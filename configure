@@ -559,7 +559,7 @@ fi
 
 # version code:
 V_MAJOR=0
-V_MINOR=57
+V_MINOR=58
 
 PACKAGE=xsane
 
@@ -5171,7 +5171,7 @@ ac_given_srcdir=$srcdir
 ac_given_INSTALL="$INSTALL"
 
 trap 'rm -fr `echo "Makefile intl/Makefile po/Makefile lib/Makefile
-	   frontend/Makefile include/Makefile doc/Makefile include/sane/config.h" | sed "s/:[^ ]*//g"` conftest*; exit 1' 1 2 15
+	   src/Makefile include/Makefile doc/Makefile include/sane/config.h" | sed "s/:[^ ]*//g"` conftest*; exit 1' 1 2 15
 EOF
 cat >> $CONFIG_STATUS <<EOF
 
@@ -5289,7 +5289,7 @@ EOF
 cat >> $CONFIG_STATUS <<EOF
 
 CONFIG_FILES=\${CONFIG_FILES-"Makefile intl/Makefile po/Makefile lib/Makefile
-	   frontend/Makefile include/Makefile doc/Makefile"}
+	   src/Makefile include/Makefile doc/Makefile"}
 EOF
 cat >> $CONFIG_STATUS <<\EOF
 for ac_file in .. $CONFIG_FILES; do if test "x$ac_file" != x..; then
@@ -5557,9 +5557,7 @@ echo "****************************************************************"
 echo "*                                                              *"
 echo "* To compile XSANE:                                            *"
 echo "* -----------------                                            *"
-echo "* enter as normal user:                                        *"
 echo "*   make                                                       *"
-echo "* and as root:                                                 *"
 echo "*   make install                                               *"
 echo "*                                                              *"
 echo "* ------------------------------------------------------------ *"
