@@ -124,9 +124,6 @@
 /* Define if you have the atexit function. */
 #undef HAVE_ATEXIT
 
-/* Define if you have the ioperm function. */
-#undef HAVE_IOPERM
-
 /* Define if you have the mkdir function.  */
 #undef HAVE_MKDIR
 
@@ -242,44 +239,8 @@
 /* Define if you have the <sys/dsreq.h> header file. */
 #undef HAVE_SYS_DSREQ_H
 
-/* Define if you have the <sys/scsi.h> header file. */
-#undef HAVE_SYS_SCSI_H
-
-/* Define if you have the <sys/scsi/targets/scgio.h> header file. */
-#undef HAVE_SYS_SCSI_TARGETS_SCGIO_H
-
-/* Define if you have the <sys/scsi/sgdefs.h> header file. */
-#undef HAVE_SYS_SCSI_SGDEFS_H
-
-/* Define if you have the <sys/scsicmd.h> header file. */
-#undef HAVE_SYS_SCSICMD_H
-
-/* Define if you have the <sys/scsiio.h> header file. */
-#undef HAVE_SYS_SCSIIO_H
-
-/* Define if you have the <sys/scanio.h> header file. */
-#undef HAVE_SYS_SCANIO_H
-
-/* Define if you have the <apollo/scsi.h> header file. */
-#undef HAVE_APOLLO_SCSI_H
-
-/* Define if you have the <bsd/dev/scsireg.h> header file. */
-#undef HAVE_BSD_DEV_SCSIREG_H
-
-/* Define if you have the <io/cam/cam.h> header file. */
-#undef HAVE_IO_CAM_CAM_H
-
-/* Define if you have the <camlib.h> header file. */
-#undef HAVE_CAMLIB_H
-
-/* Define if you have the <gscdds.h> header file. */
-#undef HAVE_GSCDDS_H
-
 /* Define if you have the <os2.h> header file.  */
 #undef HAVE_OS2_H
-
-/* Define if you have EMX's sys/hw.h headers. */
-#undef HAVE_SYS_HW_H
 
 /* Define if you have sys/types.h. OS/2 wants them before select.h, etc. */
 #undef HAVE_SYS_TYPES_H
@@ -301,15 +262,6 @@
 
 /* Define if you have the <dlfcn.h> header file.  */
 #undef HAVE_DLFCN_H
-
-/* Define if you have the dlopen function.  */
-#undef HAVE_DLOPEN
-
-/* Define if you have the <dl.h> header file.  */
-#undef HAVE_DL_H
-
-/* Define if you have the shl_load function.  */
-#undef HAVE_SHL_LOAD
 
 /* Define if you have the GIMP header files and library.  */
 #undef HAVE_LIBGIMP_GIMP_H
