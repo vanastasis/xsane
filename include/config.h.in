@@ -112,6 +112,9 @@
 /* Define if you have the __argz_stringify function.  */
 #undef HAVE___ARGZ_STRINGIFY
 
+/* Define if you have the atexit function. */
+#undef HAVE_ATEXIT
+
 /* Define if you have the dcgettext function.  */
 #undef HAVE_DCGETTEXT
 
@@ -121,8 +124,8 @@
 /* Define if you have the getpagesize function.  */
 #undef HAVE_GETPAGESIZE
 
-/* Define if you have the atexit function. */
-#undef HAVE_ATEXIT
+/* Define if you have the lstat function.  */
+#undef HAVE_LSTAT
 
 /* Define if you have the mkdir function.  */
 #undef HAVE_MKDIR
@@ -144,6 +147,9 @@
 
 /* Define if you have the setlocale function.  */
 #undef HAVE_SETLOCALE
+
+/* Define if you have the snprintf function.  */
+#undef HAVE_SNPRINTF
 
 /* Define if you have the stpcpy function.  */
 #undef HAVE_STPCPY
@@ -177,9 +183,6 @@
 
 /* Define if you have the valloc function.  */
 #undef HAVE_VALLOC
-
-/* Define if you have the snprintf function.  */
-#undef HAVE_SNPRINTF
 
 /* Ignore HAVE_USLEEP under Apollo Domain because the usleep()
    implementation in the Sys5.3 environment is broken.  */

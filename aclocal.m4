@@ -189,6 +189,8 @@ dnl
 
   ac_save_CFLAGS="$CFLAGS"
   ac_save_LIBS="$LIBS"
+  ac_save_GTK_CFLAGS="$GTK_CFLAGS"
+  ac_save_GTK_LIBS="$GTK_LIBS"
 
   if test x$gimp_config_exec_prefix != x ; then
      gimp_config_args="$gimp_config_args --exec-prefix=$gimp_config_exec_prefix"
@@ -196,6 +198,7 @@ dnl
         GIMP_CONFIG=$gimp_config_exec_prefix/bin/gimp-config
      fi
   fi
+
   if test x$gimp_config_prefix != x ; then
      gimp_config_args="$gimp_config_args --prefix=$gimp_config_prefix"
      if test x${GIMP_CONFIG+set} != xset ; then
@@ -220,8 +223,10 @@ dnl
     AC_PATH_PROG(GIMP_TOOL, gimptool, no)
     GIMP_CONFIG=$GIMP_TOOL
   fi
+
   min_gimp_version=ifelse([$1], ,1.0.0,$1)
   no_gimp=""
+
   if test "$GIMP_CONFIG" = "no" ; then
 dnl we do not have gimp-config (gimp-1.0.x does not have gimp-config)
 dnl so we have to use the GTK_* things for testing for gimp.h and gimpfeatures.h
@@ -241,8 +246,6 @@ dnl so we have to use the GTK_* things for testing for gimp.h and gimpfeatures.h
   else
 dnl Ok, we have gimp-config and so we do not need the GTK_* things because they are
 dnl included in the output of gimp-config
-    ac_save_GTK_CFLAGS="$GTK_CFLAGS"
-    ac_save_GTK_LIBS="$GTK_LIBS"
     GTK_CFLAGS=""
     GTK_LIBS=""
     GIMP_CFLAGS=`$GIMP_CONFIG $gimp_config_args --cflags`
@@ -344,7 +347,9 @@ main ()
 ], , no_gimp=yes,[echo $ac_n "cross compiling; assumed OK... $ac_c"])
      fi
   fi
+
   if test "x$no_gimp" = x ; then
+dnl gimp test succeeded or not tested
      if test "x$enable_gimptest" = "xyes" ; then
        AC_MSG_RESULT(yes)
      else
@@ -371,6 +376,16 @@ main ()
         AC_TRY_LINK([
 #include <libgimp/gimp.h>
 #include <stdio.h>
+#define GIMP_TEST_CHECK_VERSION(major, minor, micro) \
+    ($gimp_config_major_version > (major) || \
+     ($gimp_config_major_version == (major) && $gimp_config_minor_version > (minor)) || \
+     ($gimp_config_major_version == (major) && $gimp_config_minor_version == (minor) && \
+      $gimp_config_micro_version >= (micro)))                                
+
+#if !GIMP_TEST_CHECK_VERSION(1,1,25)
+#  define GimpPlugInInfo GPlugInInfo /* do test with gimp interface version 1.0 */
+#endif
+GimpPlugInInfo PLUG_IN_INFO = { NULL, NULL, NULL, NULL };
 ],    [ return ((gimp_major_version) || (gimp_minor_version) || (gimp_micro_version)); ],
       [ echo "*** The test program compiled, but did not run. This usually means"
         echo "*** that the run-time linker is not finding GIMP or finding the wrong"
