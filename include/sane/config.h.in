@@ -314,6 +314,9 @@
 /* Define if you have the GIMP header files and library.  */
 #undef HAVE_LIBGIMP_GIMP_H
 
+/* Define if you have gtk version 1.2.0 or later.  */
+#undef HAVE_GTK_SCROLLED_WINDOW_ADD_WITH_VIEWPORT
+
 /* Define if you have gtk version 0.99.3 or earlier.  */
 #undef HAVE_GTK_TOOLTIPS_SET_TIPS
 
