@@ -1,12 +1,12 @@
 %define name xsane
-%define version 0.79
+%define version @VERSION@
 %define release 1
 %define prefix /usr
 
 Name: %{name}
 Version: %{version}
 Release: %{release}
-Summary: Xsane is a frontend for the scanner program sane
+Summary: Xsane is a graphical frontend for the scanner library SANE
 Group: Graphics
 URL: http://www.xsane.org
 Buildroot: /var/tmp/%{name}-buildroot

@@ -567,14 +567,14 @@ fi
 
 # version code:
 V_MAJOR=0
-V_MINOR=83
+V_MINOR=84
 
 PACKAGE=xsane
 
 BINPROGS="xsane"
 
 # languages
-ALL_LINGUAS="cs de es fr nl ru sl sv it ja tr"
+ALL_LINGUAS="cs de es fr nl ru sl sr sv it ja tr"
 
 SANE_V_MAJOR=1
 VERSION=${V_MAJOR}.${V_MINOR}
@@ -4875,7 +4875,9 @@ if test "x${HAVE_SANE}" = "x"; then
   echo "     - if you installed SANE as rpm make sure you also included"
   echo "       sane-devel"
   echo "****************************************************************"
-  rm -f $cache_file
+  echo ""
+  echo "you may need to remove $cache_file before you run configure again"
+  echo ""
   exit
 fi
 
@@ -4885,7 +4887,9 @@ if test "x${HAVE_GTK}" = "x"; then
   echo "       if you installed gtk as rpm make sure you also included"
   echo "       gtk-devel"
   echo "****************************************************************"
-  rm -f $cache_file
+  echo ""
+  echo "you may need to remove $cache_file before you run configure again"
+  echo ""
   exit
 fi
 
@@ -5010,7 +5014,7 @@ ac_given_srcdir=$srcdir
 ac_given_INSTALL="$INSTALL"
 
 trap 'rm -fr `echo "Makefile intl/Makefile po/Makefile lib/Makefile
-	   src/Makefile include/Makefile doc/Makefile include/config.h" | sed "s/:[^ ]*//g"` conftest*; exit 1' 1 2 15
+	   src/Makefile include/Makefile doc/Makefile xsane.spec include/config.h" | sed "s/:[^ ]*//g"` conftest*; exit 1' 1 2 15
 EOF
 cat >> $CONFIG_STATUS <<EOF
 
@@ -5136,7 +5140,7 @@ EOF
 cat >> $CONFIG_STATUS <<EOF
 
 CONFIG_FILES=\${CONFIG_FILES-"Makefile intl/Makefile po/Makefile lib/Makefile
-	   src/Makefile include/Makefile doc/Makefile"}
+	   src/Makefile include/Makefile doc/Makefile xsane.spec"}
 EOF
 cat >> $CONFIG_STATUS <<\EOF
 for ac_file in .. $CONFIG_FILES; do if test "x$ac_file" != x..; then
