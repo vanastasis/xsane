@@ -559,14 +559,14 @@ fi
 
 # version code:
 V_MAJOR=0
-V_MINOR=56
+V_MINOR=57
 
 PACKAGE=xsane
 
 BINPROGS="xsane"
 
 # languages
-ALL_LINGUAS="de fr cs"
+ALL_LINGUAS="de fr cs sv"
 
 SANE_V_MAJOR=1
 VERSION=${V_MAJOR}.${V_MINOR}
