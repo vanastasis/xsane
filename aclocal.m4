@@ -387,8 +387,8 @@ main ()
 dnl ok, gimp does not work, so we have to use the gtk_* things again
      GIMP_CFLAGS=""
      GIMP_LIBS=""
-     $GTK_CFLAGS="$ac_save_GTK_CFLAGS"
-     $GTK_LIBS="$ac_save_GTK_LIBS"
+     GTK_CFLAGS="$ac_save_GTK_CFLAGS"
+     GTK_LIBS="$ac_save_GTK_LIBS"
      ifelse([$3], , :, [$3])
   fi
   CFLAGS="$ac_save_CFLAGS"
