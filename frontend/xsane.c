@@ -3,7 +3,7 @@
    Author:
    Oliver Rauch <Oliver.Rauch@Wolfsburg.DE>
 
-   Copyright (C) 1998 Oliver Rauch
+   Copyright (C) 1998,1999 Oliver Rauch
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -19,12 +19,7 @@
    along with this program; if not, write to the Free Software
    Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.  */
 
-#ifdef _AIX
-# include <lalloca.h>	/* MUST come first for AIX! */
-#endif
-
 #include <sane/config.h>
-#include <lalloca.h>
 
 #include <assert.h>
 #include <errno.h>
@@ -74,11 +69,15 @@
 
 #define OUTFILENAME     	"out.pnm"
 #define PRINTERCOMMAND  	"lpr -"
-#define XSANE_VERSION		"0.13 beta"
 #define HIST_WIDTH		256
 #define HIST_HEIGHT		100
 #define XSANE_DIALOG_WIDTH	296
 #define XSANE_DIALOG_HEIGHT	416
+#define XSANE_SLIDER_HEIGHT	10
+#define XSANE_DIALOG_POS_X	10
+#define XSANE_DIALOG_POS_X2	316
+#define XSANE_DIALOG_POS_Y	50
+#define XSANE_DIALOG_POS_Y2	492
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
@@ -111,6 +110,13 @@ GPlugInInfo PLUG_IN_INFO =
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 enum
+{
+ XSANE_UNKNOWN, XSANE_PNM, XSANE_JPEG, XSANE_PNG, XSANE_PS, XSANE_TIFF
+};
+ 
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
+enum
   {
     STANDALONE, GIMP_EXTENSION
   };
@@ -128,10 +134,13 @@ struct XsanePixmap
 
 static struct
   {
+    SANE_Int sane_backend_versioncode;
+
     GtkWidget *shell;
     GtkWidget *standard_options_shell;
     GtkWidget *advanced_options_shell;
     GtkWidget *main_dialog_scrolled;
+    GtkWidget *histogram_dialog;
 
     GtkWidget *hruler;
     GtkWidget *vruler;
@@ -154,7 +163,6 @@ static struct
     int xsane_output_format;
     long header_size;
 
-    GtkWidget *histogram_dialog;
     struct XsanePixmap histogram_raw;
     struct XsanePixmap histogram_enh;
 
@@ -270,11 +278,12 @@ static void scan_done(void);
 static void update_bool_callback(GtkWidget *widget, gpointer data);
 static void xsane_histogram_toggle_button_callback(GtkWidget *widget, gpointer data);
 static void xsane_about_dialog(GtkWidget *widget, gpointer data);
+static void xsane_info_dialog(GtkWidget *widget, gpointer data);
 static void xsane_scale_new_with_pixmap(GtkBox *parent, const char *xpm_d[], const char *desc,
                                         float min, float max, float quant, float step, float xxx,
                                         int digits, double *val, GtkObject **data, int option, void *xsane_scale_callback);
 static void xsane_pipette_changed(GtkAdjustment *adj_data, double *val);
-static void xsane_separator_new(GtkWidget *xsane_parent);
+static void xsane_separator_new(GtkWidget *xsane_parent, int dist);
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
@@ -287,7 +296,9 @@ static void xsane_save_ps_bw(FILE *outfile, FILE *imagefile,
  int bytes_per_line = (pixel_width+7)/8;
 
   fprintf(outfile, "%%!PS-Adobe-2.0 EPSF-2.0\n");
-  fprintf(outfile, "%%%%Creator: XSane Version %s (%s %s)\n", XSANE_VERSION,  PACKAGE, VERSION);
+  fprintf(outfile, "%%%%Creator: XSane Version %s (sane %d.%d)\n", VERSION,
+                                                                   SANE_VERSION_MAJOR(xsane.sane_backend_versioncode),
+                                                                   SANE_VERSION_MINOR(xsane.sane_backend_versioncode));
   fprintf(outfile, "%%%%BoundingBox: %d %d %d %d\n",
           left, bottom,(int) (left + width * 72.0),(int) (bottom + height * 72.0));
   fprintf(outfile, "%%\n");
@@ -344,7 +355,9 @@ static void xsane_save_ps_gray(FILE *outfile, FILE *imagefile,
  int x, y, count;
 
   fprintf(outfile, "%%!PS-Adobe-2.0 EPSF-2.0\n");
-  fprintf(outfile, "%%%%Creator: XSane Version %s (%s %s)\n", XSANE_VERSION,  PACKAGE, VERSION);
+  fprintf(outfile, "%%%%Creator: XSane Version %s (sane %d.%d)\n", VERSION,
+                                                                   SANE_VERSION_MAJOR(xsane.sane_backend_versioncode),
+                                                                   SANE_VERSION_MINOR(xsane.sane_backend_versioncode));
   fprintf(outfile, "%%%%BoundingBox: %d %d %d %d\n",
           left, bottom,(int) (left + width * 72.0),(int) (bottom + height * 72.0));
   fprintf(outfile, "%%\n");
@@ -398,7 +411,9 @@ static void xsane_save_ps_color(FILE *outfile, FILE *imagefile,
  int x, y, count;
 
   fprintf(outfile, "%%!PS-Adobe-2.0 EPSF-2.0\n");
-  fprintf(outfile, "%%%%Creator: XSane Version %s (%s %s)\n", XSANE_VERSION,  PACKAGE, VERSION);
+  fprintf(outfile, "%%%%Creator: XSane Version %s (sane %d.%d)\n", VERSION,
+                                                                   SANE_VERSION_MAJOR(xsane.sane_backend_versioncode),
+                                                                   SANE_VERSION_MINOR(xsane.sane_backend_versioncode));
   fprintf(outfile, "%%%%BoundingBox: %d %d %d %d\n",
           left, bottom,(int) (left + width * 72.0),(int) (bottom + height * 72.0));
   fprintf(outfile, "%%\n");
@@ -1117,6 +1132,23 @@ static void xsane_draw_histogram_pipette(struct XsanePixmap *hist)
   gdk_draw_line(xsane.histogram_raw.pixmap, xsane.gc_white, xsane.pipette_black * 2.55, 0, xsane.pipette_black * 2.55, 100);
 
   gtk_widget_draw(xsane.histogram_raw.pixmapwid, &rect);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
+static void xsane_draw_slider(GdkWindow *window, GdkGC *border_gc, GdkGC *fill_gc, int value) /* draw ^ */
+{
+ int y;
+
+  for (y=0; y < XSANE_SLIDER_HEIGHT; y++)
+  {
+    gdk_draw_line(window, fill_gc, value - y/2, y, value + y/2, y);
+  }
+
+  gdk_draw_line(window, border_gc, value, 0, value - (XSANE_SLIDER_HEIGHT - 1)/2, XSANE_SLIDER_HEIGHT-1);
+  gdk_draw_line(window, border_gc, value, 0, value + (XSANE_SLIDER_HEIGHT - 1)/2, XSANE_SLIDER_HEIGHT-1);
+  gdk_draw_line(window, border_gc, value - (XSANE_SLIDER_HEIGHT - 1)/2, XSANE_SLIDER_HEIGHT-1, 
+                                   value + (XSANE_SLIDER_HEIGHT - 1)/2, XSANE_SLIDER_HEIGHT-1);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -1933,12 +1965,12 @@ static void xsane_modus_callback(GtkWidget *xsane_parent, int *num)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void xsane_separator_new(GtkWidget *xsane_parent)
+static void xsane_separator_new(GtkWidget *xsane_parent, int dist)
 {
  GtkWidget *xsane_separator;
 
   xsane_separator = gtk_hseparator_new();
-  gtk_box_pack_start(GTK_BOX(xsane_parent), xsane_separator, FALSE, FALSE, 0);
+  gtk_box_pack_start(GTK_BOX(xsane_parent), xsane_separator, FALSE, FALSE, dist);
   gtk_widget_show(xsane_separator);
 }
 
@@ -2492,7 +2524,7 @@ GtkWidget *xsane_update_xsane_callback()
 
   if ( (xsane.xsane_color) && (!xsane.enhancement_rgb_default) )
   {
-    xsane_separator_new(xsane_vbox_xsane_modus);
+    xsane_separator_new(xsane_vbox_xsane_modus, 2);
   }
 
   xsane_scale_new_with_pixmap(GTK_BOX(xsane_vbox_xsane_modus), Gamma_xpm, DESC_GAMMA, 0.3, 3.0, 0.01, 0.01, 0.0, 2,
@@ -2506,7 +2538,7 @@ GtkWidget *xsane_update_xsane_callback()
     xsane_scale_new_with_pixmap(GTK_BOX(xsane_vbox_xsane_modus), Gamma_blue_xpm, DESC_GAMMA_B, 0.3, 3.0, 0.01, 0.01, 0.0, 2,
                                 &xsane.gamma_blue , &xsane.gamma_blue_widget, 0, xsane_gamma_changed);
 
-    xsane_separator_new(xsane_vbox_xsane_modus);
+    xsane_separator_new(xsane_vbox_xsane_modus, 2);
   }
 
   xsane_scale_new_with_pixmap(GTK_BOX(xsane_vbox_xsane_modus), brightness_xpm, DESC_BRIGHTNESS, -100.0, 100.0, 1.0, 1.0, 0.0, 0,
@@ -2520,7 +2552,7 @@ GtkWidget *xsane_update_xsane_callback()
     xsane_scale_new_with_pixmap(GTK_BOX(xsane_vbox_xsane_modus), brightness_blue_xpm, DESC_BRIGHTNESS_B, -100.0, 100.0, 1.0, 1.0, 0.0, 0,
                                 &xsane.brightness_blue,  &xsane.brightness_blue_widget, 0, xsane_gamma_changed);
 
-    xsane_separator_new(xsane_vbox_xsane_modus);
+    xsane_separator_new(xsane_vbox_xsane_modus, 2);
   }
 
   xsane_scale_new_with_pixmap(GTK_BOX(xsane_vbox_xsane_modus), contrast_xpm, DESC_CONTRAST, -100.0, 100.0, 1.0, 1.0, 0.0, 0,
@@ -2534,22 +2566,7 @@ GtkWidget *xsane_update_xsane_callback()
     xsane_scale_new_with_pixmap(GTK_BOX(xsane_vbox_xsane_modus), contrast_blue_xpm, DESC_CONTRAST_B, -100.0, 100.0, 1.0, 1.0, 0.0, 0,
                                 &xsane.contrast_blue,  &xsane.contrast_blue_widget, 0, xsane_gamma_changed);
 
-    xsane_separator_new(xsane_vbox_xsane_modus);
-  }
-/*
-  xsane_scale_new_with_pixmap(GTK_BOX(xsane_vbox_xsane_modus), pipette_white_xpm, DESC_WHITE, 0.0, 100.0, 0.1, 0.1, 0.0, 1,
-                              &xsane.pipette_white, &xsane.pipette_white_widget, 0, xsane_pipette_changed);
-
-  xsane_scale_new_with_pixmap(GTK_BOX(xsane_vbox_xsane_modus), pipette_gray_xpm, DESC_GRAY, 0.0, 100.0, 0.1, 0.1, 0.0, 1,
-                              &xsane.pipette_gray, &xsane.pipette_gray_widget, 0, xsane_pipette_changed);
-
-  xsane_scale_new_with_pixmap(GTK_BOX(xsane_vbox_xsane_modus), pipette_black_xpm, DESC_BLACK, 0.0, 100.0, 0.1, 0.1, 0.0, 1,
-                              &xsane.pipette_black, &xsane.pipette_black_widget, 0, xsane_pipette_changed);
-*/
-
-  if ( (xsane.xsane_color) && (!xsane.enhancement_rgb_default) )
-  {
-    xsane_separator_new(xsane_vbox_xsane_modus);
+    xsane_separator_new(xsane_vbox_xsane_modus, 2);
   }
 
   if (xsane.xsane_color)
@@ -2658,9 +2675,9 @@ static int decode_devname(const char *encoded_devname, int n, char *buf)
 static void query(void)
 {
   static GParamDef args[] =
-    {
+  {
       {PARAM_INT32, "run_mode", "Interactive, non-interactive"},
-    };
+  };
   static GParamDef *return_vals = NULL;
   static int nargs = sizeof(args) / sizeof(args[0]);
   static int nreturn_vals = 0;
@@ -2683,7 +2700,18 @@ static void query(void)
       nargs, nreturn_vals,
       args, return_vals);
 
-  sane_init(0, 0);
+  sane_init(&xsane.sane_backend_versioncode, 0 /* authorization callback routine (not supported) */);
+  if (SANE_VERSION_MAJOR(xsane.sane_backend_versioncode) != SANE_V_MAJOR)
+  {
+    fprintf(stderr, "\n\n"
+                    "%s warning:\n"
+                    "  Sane major version number mismatch!\n"
+                    "  xsane major version = %d\n"
+                    "  backend major version = %d\n",
+                    prog_name, SANE_V_MAJOR, SANE_VERSION_MAJOR(xsane.sane_backend_versioncode));
+    return;
+  }
+
   sane_get_devices(&devlist, SANE_FALSE);
 
   for (i = 0; devlist[i]; ++i)
@@ -2956,11 +2984,9 @@ static void advance(void)
       ++xsane.y;
       if (xsane.y % tile_height == 0)
 	{
-	  gimp_pixel_rgn_set_rect(&xsane.region, xsane.tile,
-				  0, xsane.y - tile_height,
+	  gimp_pixel_rgn_set_rect(&xsane.region, xsane.tile, 0, xsane.y - tile_height,
 				  xsane.param.pixels_per_line, tile_height);
-	  if (xsane.param.format >= SANE_FRAME_RED
-	      && xsane.param.format <= SANE_FRAME_BLUE)
+	  if (xsane.param.format >= SANE_FRAME_RED && xsane.param.format <= SANE_FRAME_BLUE)
 	    {
 	      int height;
 
@@ -2970,12 +2996,16 @@ static void advance(void)
 		  /* get the data for the existing tile: */
 		  height = tile_height;
 		  if (xsane.y + height >= xsane.param.lines)
+                  {
 		    height = xsane.param.lines - xsane.y;
+                  }
 		  gimp_pixel_rgn_get_rect(&xsane.region, xsane.tile, 0, xsane.y, xsane.param.pixels_per_line, height);
 		}
 	    }
 	  else
+          {
 	    xsane.tile_offset = 0;
+          }
 	}
     }
 }
@@ -3343,8 +3373,8 @@ static void scan_done(void)
 
 	   if (xsane.xsane_output_format == XSANE_TIFF)		/* routines that want to have filename  for saving */
 	   {
-             xsane_save_tiff(preferences.filename, infile, xsane.xsane_color, xsane.param.depth, xsane.param.pixels_per_line, xsane.param.lines,
-                             preferences.png_compression);
+             xsane_save_tiff(preferences.filename, infile, xsane.xsane_color, xsane.param.depth, xsane.param.pixels_per_line,
+                             xsane.param.lines, preferences.png_compression);
            }
 	   else							/* routines that want to have filedescriptor for saving */
            {
@@ -3354,13 +3384,13 @@ static void scan_done(void)
                switch(xsane.xsane_output_format)
                {
 	         case XSANE_JPEG:
-                   xsane_save_jpeg(outfile, infile, xsane.xsane_color, xsane.param.depth, xsane.param.pixels_per_line, xsane.param.lines,
-                                   preferences.jpeg_quality);
+                   xsane_save_jpeg(outfile, infile, xsane.xsane_color, xsane.param.depth, xsane.param.pixels_per_line,
+                                   xsane.param.lines, preferences.jpeg_quality);
                   break;
 
                  case XSANE_PNG:
-                   xsane_save_png(outfile, infile, xsane.xsane_color, xsane.param.depth, xsane.param.pixels_per_line, xsane.param.lines,
-                                  preferences.png_compression);
+                   xsane_save_png(outfile, infile, xsane.xsane_color, xsane.param.depth, xsane.param.pixels_per_line,
+                                  xsane.param.lines, preferences.png_compression);
                   break;
 
 	         case XSANE_PS:
@@ -3514,35 +3544,35 @@ static void scan_start(void)
 
   status = sane_start(dev);
   if (status != SANE_STATUS_GOOD)
-    {
-      gsg_set_sensitivity(dialog, TRUE);
+  {
+    gsg_set_sensitivity(dialog, TRUE);
 
-      snprintf(buf, sizeof(buf), "Failed to start scanner: %s", sane_strstatus(status));
-      gsg_error(buf);
-      return;
-    }
+    snprintf(buf, sizeof(buf), "Failed to start scanner: %s", sane_strstatus(status));
+    gsg_error(buf);
+    return;
+  }
 
   status = sane_get_parameters(dev, &xsane.param);
   if (status != SANE_STATUS_GOOD)
-    {
-      gsg_set_sensitivity(dialog, TRUE);
+  {
+    gsg_set_sensitivity(dialog, TRUE);
 
-      snprintf(buf, sizeof(buf), "Failed to get parameters: %s", sane_strstatus(status));
-      gsg_error(buf);
-      return;
-    }
+    snprintf(buf, sizeof(buf), "Failed to get parameters: %s", sane_strstatus(status));
+    gsg_error(buf);
+    return;
+  }
 
   xsane.num_bytes = xsane.param.lines * xsane.param.bytes_per_line;
   xsane.bytes_read = 0;
 
   switch (xsane.param.format)
-    {
+  {
     case SANE_FRAME_RGB:	frame_type = "RGB"; break;
     case SANE_FRAME_RED:	frame_type = "red"; break;
     case SANE_FRAME_GREEN:	frame_type = "green"; break;
     case SANE_FRAME_BLUE:	frame_type = "blue"; break;
     case SANE_FRAME_GRAY:	frame_type = "gray"; break;
-    }
+  }
 
   if (xsane.mode == STANDALONE)
     {				/* We are running in standalone mode */
@@ -3658,53 +3688,82 @@ static void scan_dialog(GtkWidget * widget, gpointer call_data)
   {
    char *extension;
 
-    extension = strrchr(preferences.filename, '.') + 1;
+    extension = strrchr(preferences.filename, '.');
+    if (extension)
+    {
+      extension++;
+    }
 
-    xsane.xsane_output_format = XSANE_PNM;
+    xsane.xsane_output_format = XSANE_UNKNOWN;
 
     if (extension)
     {
-      if (!strcasecmp(extension, "png"))
+      if ( (!strcasecmp(extension, "pnm")) || (!strcasecmp(extension, "ppm")) ||
+           (!strcasecmp(extension, "pgm")) || (!strcasecmp(extension, "pbm")) )
+      {
+        xsane.xsane_output_format = XSANE_PNM;
+      }
+#ifdef HAVE_LIBPNG
+      else if (!strcasecmp(extension, "png"))
       {
         xsane.xsane_output_format = XSANE_PNG;
       }
+#endif
+#ifdef HAVE_LIBJPEG
       else if ( (!strcasecmp(extension, "jpg")) || (!strcasecmp(extension, "jpeg")) )
       {
         xsane.xsane_output_format = XSANE_JPEG;
       }
+#endif
       else if (!strcasecmp(extension, "ps"))
       {
         xsane.xsane_output_format = XSANE_PS;
       }
+#ifdef HAVE_LIBTIFF
       else if ( (!strcasecmp(extension, "tif")) || (!strcasecmp(extension, "tiff")) )
       {
         xsane.xsane_output_format = XSANE_TIFF;
       }
+#endif
     }
 
-      
-      if ( (xsane.xsane_mode == XSANE_COPY) ||
-           ((xsane.xsane_mode == XSANE_SCAN)  && (xsane.xsane_output_format != XSANE_PNM)) )
+    if (xsane.xsane_output_format == XSANE_UNKNOWN)
+    {
+      if (extension)
       {
-       char filename[PATH_MAX];
-
-        gsg_make_path(sizeof(filename), filename, "xsane", "conversion", dialog->dev_name, ".tmp");
-        xsane.out = fopen(filename, "w");
+        snprintf(buf, sizeof(buf), "Unsupported output format: %s", extension);
       }
       else
       {
-        xsane.out = fopen(preferences.filename, "w");
+        snprintf(buf, sizeof(buf), "No output format given !!!");
       }
 
-      if (!xsane.out)
-      {
-        snprintf(buf, sizeof(buf), "Failed to open `%s': %s", preferences.filename, strerror(errno));
-        gsg_error(buf);
-        return;
-      }
+      gsg_error(buf);
+      return;
+    }
+      
+    if ( (xsane.xsane_mode == XSANE_COPY) ||
+         ((xsane.xsane_mode == XSANE_SCAN)  && (xsane.xsane_output_format != XSANE_PNM)) )
+    {
+     char filename[PATH_MAX];
+
+      gsg_make_path(sizeof(filename), filename, "xsane", "conversion", dialog->dev_name, ".tmp");
+      xsane.out = fopen(filename, "w");
+    }
+    else
+    {
+      xsane.out = fopen(preferences.filename, "w");
+    }
+
+    if (!xsane.out)
+    {
+      snprintf(buf, sizeof(buf), "Failed to open `%s': %s", preferences.filename, strerror(errno));
+      gsg_error(buf);
+      return;
+    }
   }
 	   
-  /* if lineart let it be */
+  if (xsane.param.depth > 1) /* if depth > 1 use gamma correction */
   {
    int gamma_gray_size  = 256; /* set this values to image depth for more than 8bpp input support!!! */
    int gamma_red_size   = 256;
@@ -3928,6 +3987,14 @@ static GtkWidget *files_build_menu(void)
   gtk_signal_connect(GTK_OBJECT(item), "activate", (GtkSignalFunc) xsane_about_dialog, 0);
   gtk_widget_show(item);
 
+
+  /* XSane info dialog */
+
+  item = gtk_menu_item_new_with_label("Info");
+  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_signal_connect(GTK_OBJECT(item), "activate", (GtkSignalFunc) xsane_info_dialog, 0);
+  gtk_widget_show(item);
+
   
   /* Exit */
 
@@ -4034,6 +4101,291 @@ static void close_callback(GtkWidget *widget, gpointer data)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
+static gint close_info_callback(GtkWidget *widget, gpointer data)
+{
+  GtkWidget *dialog = data;
+
+  gtk_widget_destroy(dialog);
+
+  gtk_widget_set_sensitive(xsane.shell, TRUE);
+  gtk_widget_set_sensitive(xsane.standard_options_shell, TRUE);
+  gtk_widget_set_sensitive(xsane.advanced_options_shell, TRUE);;
+  gtk_widget_set_sensitive(xsane.histogram_dialog, TRUE);
+
+ return FALSE;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
+static GtkWidget *xsane_info_table_text_new(GtkWidget *table, gchar *text, int row, int colomn)
+{
+ GtkWidget *hbox, *label;
+
+  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  gtk_table_attach_defaults(GTK_TABLE(table), hbox, row, row+1, colomn, colomn+1);
+  gtk_widget_show(hbox);
+
+  label = gtk_label_new(text);
+  gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 10);
+  gtk_widget_show(label);
+
+ return label;
+}
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
+static GtkWidget *xsane_info_text_new(GtkWidget *parent, gchar *text)
+{
+ GtkWidget *hbox, *label;
+
+  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  gtk_box_pack_start(GTK_BOX(parent), hbox, TRUE, TRUE, 5);
+  gtk_widget_show(hbox);
+
+  label = gtk_label_new(text);
+  gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 10);
+  gtk_widget_show(label);
+
+ return label;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
+static void xsane_info_dialog(GtkWidget *widget, gpointer data)
+{
+ GtkWidget *info_dialog, *vbox, *button, *label, *frame, *framebox, *hbox, *table;
+ char buf[256];
+ char *bufptr;
+
+  sane_get_parameters(dialog->dev, &xsane.param); /* update xsane.param */
+
+  info_dialog = gtk_window_new(GTK_WINDOW_DIALOG);
+  gtk_window_position(GTK_WINDOW(info_dialog), GTK_WIN_POS_CENTER);
+  gtk_window_set_policy(GTK_WINDOW(info_dialog), FALSE, FALSE, FALSE);
+  gtk_signal_connect(GTK_OBJECT(info_dialog), "destroy", GTK_SIGNAL_FUNC(close_info_callback), info_dialog);
+  sprintf(buf, "%s info", prog_name);
+  gtk_window_set_title(GTK_WINDOW(info_dialog), buf);
+
+  vbox = gtk_vbox_new(/* not homogeneous */ FALSE, 5);
+  gtk_container_add(GTK_CONTAINER(info_dialog), vbox);
+  gtk_widget_show(vbox);
+
+  frame = gtk_frame_new("Scanner and backend:");
+  gtk_frame_set_shadow_type(GTK_FRAME(frame), GTK_SHADOW_ETCHED_IN);
+  gtk_box_pack_start(GTK_BOX(vbox), frame, FALSE, FALSE, 5);
+  gtk_widget_show(frame);
+
+  framebox = gtk_vbox_new(/* not homogeneous */ FALSE, 0);
+  gtk_container_add(GTK_CONTAINER(frame), framebox);
+  gtk_widget_show(framebox);
+
+  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  gtk_box_pack_start(GTK_BOX(framebox), hbox, TRUE, TRUE, 5);
+  gtk_widget_show(hbox);
+
+  table = gtk_table_new(6, 2, FALSE);
+  gtk_box_pack_start(GTK_BOX(hbox), table, FALSE, FALSE, 5);
+  gtk_widget_show(table);
+
+  sprintf(buf, "Vendor:");
+  label = xsane_info_table_text_new(table, buf, 0, 0);
+  sprintf(buf, "%s", devlist[seldev]->vendor);
+  label = xsane_info_table_text_new(table, buf, 1, 0);
+
+  sprintf(buf, "Model:");
+  label = xsane_info_table_text_new(table, buf, 0, 1);
+  sprintf(buf, "%s", devlist[seldev]->model);
+  label = xsane_info_table_text_new(table, buf, 1, 1);
+
+  sprintf(buf, "Type:");
+  label = xsane_info_table_text_new(table, buf, 0, 2);
+  sprintf(buf, "%s", devlist[seldev]->type);
+  label = xsane_info_table_text_new(table, buf, 1, 2);
+
+  sprintf(buf, "Device:");
+  label = xsane_info_table_text_new(table, buf, 0, 3);
+  bufptr = strrchr(devlist[seldev]->name, ':');
+  if (bufptr)
+  {
+    sprintf(buf, "%s", bufptr+1);
+  }
+  else
+  {
+    sprintf(buf, devlist[seldev]->name);
+  }
+  label = xsane_info_table_text_new(table, buf, 1, 3);
+
+  sprintf(buf, "%s", devlist[seldev]->name);
+  bufptr = strrchr(buf, ':');
+  if (bufptr)
+  {
+    *bufptr = 0; 
+    label = xsane_info_table_text_new(table, buf, 1, 4);
+    sprintf(buf, "Loaded backend:");
+    label = xsane_info_table_text_new(table, buf, 0, 4);
+  }
+
+  sprintf(buf, "Sane version:");
+  label = xsane_info_table_text_new(table, buf, 0, 5);
+  sprintf(buf, "%d.%d build %d",SANE_VERSION_MAJOR(xsane.sane_backend_versioncode),
+                                SANE_VERSION_MINOR(xsane.sane_backend_versioncode),
+                                SANE_VERSION_BUILD(xsane.sane_backend_versioncode));
+  label = xsane_info_table_text_new(table, buf, 1, 5);
+
+
+  frame = gtk_frame_new("Recent values:");
+  gtk_frame_set_shadow_type(GTK_FRAME(frame), GTK_SHADOW_ETCHED_IN);
+  gtk_box_pack_start(GTK_BOX(vbox), frame, FALSE, FALSE, 5);
+  gtk_widget_show(frame);
+
+  framebox = gtk_vbox_new(/* not homogeneous */ FALSE, 0);
+  gtk_container_add(GTK_CONTAINER(frame), framebox);
+  gtk_widget_show(framebox);
+
+  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  gtk_box_pack_start(GTK_BOX(framebox), hbox, TRUE, TRUE, 5);
+  gtk_widget_show(hbox);
+
+  table = gtk_table_new(4, 2, FALSE);
+  gtk_box_pack_start(GTK_BOX(hbox), table, FALSE, FALSE, 5);
+  gtk_widget_show(table);
+
+  if ((xsane.xsane_color) && (xsane.scanner_gamma_color))
+  {
+   const SANE_Option_Descriptor *opt;
+
+    sprintf(buf,"Gamma correction by:");
+    label = xsane_info_table_text_new(table, buf, 0, 0);
+    sprintf(buf, "scanner");
+    label = xsane_info_table_text_new(table, buf, 1, 0);
+
+    opt = sane_get_option_descriptor(dialog->dev, dialog->well_known.gamma_vector_r);
+
+    sprintf(buf,"Gamma input depth:");
+    label = xsane_info_table_text_new(table, buf, 0, 1);
+    sprintf(buf,"%d bit", (int) (0.5 + log((double)opt->size / sizeof(opt->type)) / log(2.0)));
+    label = xsane_info_table_text_new(table, buf, 1, 1);
+
+    sprintf(buf, "Gamma output depth:");
+    label = xsane_info_table_text_new(table, buf, 0, 2);
+    sprintf(buf, "%d bit", (int) (0.5 + log(opt->constraint.range->max+1.0) / log(2.0)));
+    label = xsane_info_table_text_new(table, buf, 1, 2);
+  }
+  else if ((!xsane.xsane_color) && (xsane.scanner_gamma_gray))
+  {
+   const SANE_Option_Descriptor *opt;
+
+    sprintf(buf,"Gamma correction by:");
+    label = xsane_info_table_text_new(table, buf, 0, 0);
+    sprintf(buf, "scanner");
+    label = xsane_info_table_text_new(table, buf, 1, 0);
+    
+    opt = sane_get_option_descriptor(dialog->dev, dialog->well_known.gamma_vector);
+
+    sprintf(buf,"Gamma input depth:");
+    label = xsane_info_table_text_new(table, buf, 0, 1);
+    sprintf(buf,"%d bit", (int) (0.5 + log((double)opt->size / sizeof(opt->type)) / log(2.0)));
+    label = xsane_info_table_text_new(table, buf, 1, 1);
+
+    sprintf(buf, "Gamma output depth:");
+    label = xsane_info_table_text_new(table, buf, 0, 2);
+    sprintf(buf, "%d bit", (int) (0.5 + log(opt->constraint.range->max+1.0) / log(2.0)));
+    label = xsane_info_table_text_new(table, buf, 1, 2);
+  }
+  else
+  {
+    sprintf(buf,"Gamma correction by:");
+    label = xsane_info_table_text_new(table, buf, 0, 0);
+    sprintf(buf, "software (xsane)");
+    label = xsane_info_table_text_new(table, buf, 1, 0);
+
+    sprintf(buf,"Gamma input depth:");
+    label = xsane_info_table_text_new(table, buf, 0, 1);
+    sprintf(buf, "%d bit", xsane.param.depth);
+    label = xsane_info_table_text_new(table, buf, 1, 1);
+
+    sprintf(buf, "Gamma output depth:");
+    label = xsane_info_table_text_new(table, buf, 0, 2);
+    sprintf(buf, "%d bit", 8);
+/*    sprintf(buf, "%d bit", xsane.param.depth); */
+    label = xsane_info_table_text_new(table, buf, 1, 2);
+  }
+
+  sprintf(buf,"Scanner output depth:");
+  label = xsane_info_table_text_new(table, buf, 0, 3);
+  sprintf(buf, "%d bit", xsane.param.depth);
+  label = xsane_info_table_text_new(table, buf, 1, 3);
+
+  frame = gtk_frame_new("Xsane output formats:");
+  gtk_frame_set_shadow_type(GTK_FRAME(frame), GTK_SHADOW_ETCHED_IN);
+  gtk_box_pack_start(GTK_BOX(vbox), frame, FALSE, FALSE, 5);
+  gtk_widget_show(frame);
+
+  framebox = gtk_vbox_new(/* not homogeneous */ FALSE, 0);
+  gtk_container_add(GTK_CONTAINER(frame), framebox);
+  gtk_widget_show(framebox);
+
+  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  gtk_box_pack_start(GTK_BOX(framebox), hbox, TRUE, TRUE, 5);
+  gtk_widget_show(hbox);
+
+  table = gtk_table_new(2, 2, FALSE);
+  gtk_box_pack_start(GTK_BOX(hbox), table, FALSE, FALSE, 5);
+  gtk_widget_show(table);
+
+  sprintf(buf, "8 bit output formats: ");
+  label = xsane_info_table_text_new(table, buf, 0, 0);
+
+  bufptr=buf;
+
+#ifdef HAVE_LIBJPEG
+  sprintf(bufptr, "JPEG, ");
+  bufptr += strlen(bufptr);
+#endif
+
+#ifdef HAVE_LIBPNG
+  sprintf(bufptr, "PNG, ");
+  bufptr += strlen(bufptr);
+#endif
+
+  sprintf(bufptr, "PNM, ");
+  bufptr += strlen(bufptr);
+
+  sprintf(bufptr, "PS, ");
+  bufptr += strlen(bufptr);
+
+#ifdef HAVE_LIBTIFF
+  sprintf(bufptr, "TIFF, ");
+  bufptr += strlen(bufptr);
+#endif
+
+  bufptr--;
+  bufptr--;
+  *bufptr = 0; /* erase last comma */
+
+  label = xsane_info_table_text_new(table, buf, 1, 0);
+
+  sprintf(buf, "16 bit output formats: ");
+  label = xsane_info_table_text_new(table, buf, 0, 1);
+  sprintf(buf, "none");
+  label = xsane_info_table_text_new(table, buf, 1, 1);
+
+/*  gtk_label_set((GtkLabel *)label, "HALLO"); */
+
+  button = gtk_button_new_with_label("Close");
+  gtk_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) close_info_callback, info_dialog);
+  gtk_box_pack_start(GTK_BOX(vbox), button, FALSE, FALSE, 0);
+  gtk_widget_show(button);
+
+  gtk_widget_show(info_dialog);
+
+  gtk_widget_set_sensitive(xsane.shell, FALSE);
+  gtk_widget_set_sensitive(xsane.standard_options_shell, FALSE);
+  gtk_widget_set_sensitive(xsane.advanced_options_shell, FALSE);;
+  gtk_widget_set_sensitive(xsane.histogram_dialog, FALSE);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
 static void xsane_about_dialog(GtkWidget *widget, gpointer data)
 {
  GtkWidget *about_dialog, *vbox, *button, *label;
@@ -4048,10 +4400,11 @@ static void xsane_about_dialog(GtkWidget *widget, gpointer data)
   about_dialog = gtk_window_new(GTK_WINDOW_DIALOG);
   gtk_window_position(GTK_WINDOW(about_dialog), GTK_WIN_POS_CENTER);
   gtk_window_set_policy(GTK_WINDOW(about_dialog), FALSE, FALSE, FALSE);
+  gtk_signal_connect(GTK_OBJECT(about_dialog), "destroy", GTK_SIGNAL_FUNC(close_info_callback), about_dialog);
   sprintf(buf, "About %s", prog_name);
   gtk_window_set_title(GTK_WINDOW(about_dialog), buf);
 
-  vbox = gtk_vbox_new(/* not homogeneous */ FALSE, 0);
+  vbox = gtk_vbox_new(/* not homogeneous */ FALSE, 5);
   gtk_container_add(GTK_CONTAINER(about_dialog), vbox);
   gtk_widget_show(vbox);
 
@@ -4068,14 +4421,14 @@ static void xsane_about_dialog(GtkWidget *widget, gpointer data)
   gtk_widget_show(pixmapwidget);
   gdk_pixmap_unref(pixmap);
 
-  xsane_separator_new(vbox);
+  xsane_separator_new(vbox, 5);
 
-  sprintf(buf,"XSane version: %s\n", XSANE_VERSION);
+  sprintf(buf,"XSane version: %s\n", VERSION);
   label = gtk_label_new(buf);
   gtk_box_pack_start(GTK_BOX(vbox), label, FALSE, FALSE, 0);
   gtk_widget_show(label);
 
-  sprintf(buf,"1999 by Oliver Rauch\n");
+  sprintf(buf,"1998-1999 by Oliver Rauch\n");
   label = gtk_label_new(buf);
   gtk_box_pack_start(GTK_BOX(vbox), label, FALSE, FALSE, 0);
   gtk_widget_show(label);
@@ -4086,11 +4439,16 @@ static void xsane_about_dialog(GtkWidget *widget, gpointer data)
   gtk_widget_show(label);
 
   button = gtk_button_new_with_label("Close");
-  gtk_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) close_callback, about_dialog);
+  gtk_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) close_info_callback, about_dialog);
   gtk_box_pack_start(GTK_BOX(vbox), button, FALSE, FALSE, 0);
   gtk_widget_show(button);
 
   gtk_widget_show(about_dialog);
+
+  gtk_widget_set_sensitive(xsane.shell, FALSE);
+  gtk_widget_set_sensitive(xsane.standard_options_shell, FALSE);
+  gtk_widget_set_sensitive(xsane.advanced_options_shell, FALSE);;
+  gtk_widget_set_sensitive(xsane.histogram_dialog, FALSE);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -4227,7 +4585,7 @@ static void xsane_setup_dialog(GtkWidget *widget, gpointer data)
   gtk_widget_show(hbox);
 
 
-  xsane_separator_new(vbox);
+  xsane_separator_new(vbox, 0);
 
 #ifdef HAVE_LIBJPEG
   xsane_scale_new(GTK_BOX(vbox), "JPEG image quality", DESC_JPEG_QUALITY, 0.0, 100.0, 1.0, 1.0, 0.0, 0,
@@ -4239,7 +4597,7 @@ static void xsane_setup_dialog(GtkWidget *widget, gpointer data)
                   &preferences.png_compression, &scale, xsane_quality_changed);
 #endif
 
-  xsane_separator_new(vbox);
+  xsane_separator_new(vbox, 0);
 
 
   hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
@@ -4785,8 +5143,6 @@ static void device_dialog(void)
   char devicetext[255];
   char *textptr;
   GtkWidget *xsane_window;
-//  GtkWidget *xsane_window_standard;
-//  GtkWidget *xsane_window_advanced;
   GtkWidget *xsane_vbox_main;
   GtkWidget *xsane_vbox_standard;
   GtkWidget *xsane_vbox_advanced;
@@ -4853,9 +5209,9 @@ static void device_dialog(void)
   /* create the xsane dialog box */
 
   xsane.shell = gtk_dialog_new();
-  gtk_widget_set_uposition(xsane.shell, 10, 50);
+  gtk_widget_set_uposition(xsane.shell, XSANE_DIALOG_POS_X, XSANE_DIALOG_POS_Y);
   gtk_widget_set_usize(xsane.shell, XSANE_DIALOG_WIDTH, XSANE_DIALOG_HEIGHT);
-  sprintf(windowname, "%s %s %s", prog_name, XSANE_VERSION, devicetext);
+  sprintf(windowname, "%s %s %s", prog_name, VERSION, devicetext);
   gtk_window_set_title(GTK_WINDOW(xsane.shell), (char *) windowname);
                                               /* shrink grow auto_shrink */
   gtk_window_set_policy(GTK_WINDOW(xsane.shell), FALSE, TRUE, FALSE);
@@ -4865,7 +5221,7 @@ static void device_dialog(void)
   /* create the scanner standard options dialog box */
 
   xsane.standard_options_shell = gtk_window_new(GTK_WINDOW_DIALOG);
-  gtk_widget_set_uposition(xsane.standard_options_shell, 10, 492);
+  gtk_widget_set_uposition(xsane.standard_options_shell, XSANE_DIALOG_POS_X, XSANE_DIALOG_POS_Y2);
   sprintf(windowname, "Standard options %s", devicetext);
   gtk_window_set_title(GTK_WINDOW(xsane.standard_options_shell), (char *) windowname);
                                                                /* shrink grow  auto_shrink */
@@ -4876,7 +5232,7 @@ static void device_dialog(void)
   /* create the scanner advanced options dialog box */
 
   xsane.advanced_options_shell = gtk_window_new(GTK_WINDOW_DIALOG);
-  gtk_widget_set_uposition(xsane.advanced_options_shell, 316, 492);
+  gtk_widget_set_uposition(xsane.advanced_options_shell, XSANE_DIALOG_POS_X2, XSANE_DIALOG_POS_Y2);
   sprintf(windowname, "Advanced options %s", devicetext);
   gtk_window_set_title(GTK_WINDOW(xsane.advanced_options_shell), (char *) windowname);
                                                                /* shrink grow  auto_shrink */
@@ -4938,13 +5294,6 @@ static void device_dialog(void)
 
   /* standard options */
 
-//  xsane_window_standard = gtk_scrolled_window_new(NULL, NULL);
-//  gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(xsane_window_standard), GTK_POLICY_AUTOMATIC, GTK_POLICY_AUTOMATIC);
-//  gtk_widget_set_usize(xsane_window_standard, 300, 200);
-
-//  gtk_box_pack_start(GTK_BOX(vbox), xsane_window_standard, TRUE, TRUE, 0);
-//  gtk_widget_show(xsane_window_standard);
-
   xsane_vbox_standard = gtk_vbox_new(TRUE, 5);
   gtk_container_border_width(GTK_CONTAINER(xsane_vbox_standard), 5);
   gtk_container_add(GTK_CONTAINER(xsane.standard_options_shell), xsane_vbox_standard);
@@ -4958,13 +5307,6 @@ static void device_dialog(void)
 
 
   /* advanced options */
-
-//  xsane_window_advanced = gtk_scrolled_window_new(NULL, NULL);
-//  gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(xsane_window_advanced), GTK_POLICY_AUTOMATIC, GTK_POLICY_AUTOMATIC);
-//  gtk_widget_set_usize(xsane_window_advanced, 300, 200);
-
-//  gtk_box_pack_start(GTK_BOX(vbox), xsane_window_advanced, TRUE, TRUE, 0);
-//  gtk_widget_show(xsane_window_advanced);
 
   xsane_vbox_advanced = gtk_vbox_new(TRUE, 5);
   gtk_container_border_width(GTK_CONTAINER(xsane_vbox_advanced), 5);
@@ -5069,15 +5411,13 @@ static void device_dialog(void)
 
   /* create histogram window */
 
-//  xsane.histogram_dialog = gtk_dialog_new();
   xsane.histogram_dialog = gtk_window_new(GTK_WINDOW_DIALOG);
   gtk_window_set_policy(GTK_WINDOW(xsane.histogram_dialog), FALSE, FALSE, FALSE);
-  gtk_widget_set_uposition(xsane.histogram_dialog, 316, 50);
+  gtk_widget_set_uposition(xsane.histogram_dialog, XSANE_DIALOG_POS_X2, XSANE_DIALOG_POS_Y);
   gtk_signal_connect(GTK_OBJECT(xsane.histogram_dialog), "delete_event", GTK_SIGNAL_FUNC(xsane_histogram_win_delete), 0);
   sprintf(windowname, "%s histogram %s", prog_name, devicetext);
   gtk_window_set_title(GTK_WINDOW(xsane.histogram_dialog), windowname);
 
-//  xsane_histogram_vbox = GTK_DIALOG(xsane.histogram_dialog)->vbox;
   xsane_histogram_vbox = gtk_vbox_new(FALSE, 0);
   gtk_container_border_width(GTK_CONTAINER(xsane_histogram_vbox), 5);
   gtk_container_add(GTK_CONTAINER(xsane.histogram_dialog), xsane_histogram_vbox);
@@ -5085,7 +5425,7 @@ static void device_dialog(void)
 
   xsane_pixmap_new(xsane_histogram_vbox, "Raw image", 256, 100, &(xsane.histogram_raw));
 
-  xsane_separator_new(xsane_histogram_vbox);
+  xsane_separator_new(xsane_histogram_vbox, 0);
 
   pixmap = gdk_pixmap_create_from_xpm_d(xsane.shell->window, &mask, xsane.bg_trans, (gchar **) range_gray_xpm);
   pixmapwidget = gtk_pixmap_new(pixmap, mask);
@@ -5093,7 +5433,7 @@ static void device_dialog(void)
   gtk_widget_show(pixmapwidget);
   gdk_pixmap_unref(pixmap);
 
-  xsane_separator_new(xsane_histogram_vbox);
+  xsane_separator_new(xsane_histogram_vbox, 0);
 
   pixmap = gdk_pixmap_create_from_xpm_d(xsane.shell->window, &mask, xsane.bg_trans, (gchar **) range_red_xpm);
   pixmapwidget = gtk_pixmap_new(pixmap, mask);
@@ -5101,7 +5441,7 @@ static void device_dialog(void)
   gtk_widget_show(pixmapwidget);
   gdk_pixmap_unref(pixmap);
 
-  xsane_separator_new(xsane_histogram_vbox);
+  xsane_separator_new(xsane_histogram_vbox, 0);
 
   pixmap = gdk_pixmap_create_from_xpm_d(xsane.shell->window, &mask, xsane.bg_trans, (gchar **) range_green_xpm);
   pixmapwidget = gtk_pixmap_new(pixmap, mask);
@@ -5109,7 +5449,7 @@ static void device_dialog(void)
   gtk_widget_show(pixmapwidget);
   gdk_pixmap_unref(pixmap);
 
-  xsane_separator_new(xsane_histogram_vbox);
+  xsane_separator_new(xsane_histogram_vbox, 0);
 
   pixmap = gdk_pixmap_create_from_xpm_d(xsane.shell->window, &mask, xsane.bg_trans, (gchar **) range_blue_xpm);
   pixmapwidget = gtk_pixmap_new(pixmap, mask);
@@ -5117,7 +5457,7 @@ static void device_dialog(void)
   gtk_widget_show(pixmapwidget);
   gdk_pixmap_unref(pixmap);
 
-  xsane_separator_new(xsane_histogram_vbox);
+  xsane_separator_new(xsane_histogram_vbox, 0);
 
   xsane_scale_new_with_pixmap(GTK_BOX(xsane_histogram_vbox), pipette_white_xpm, DESC_WHITE, 0.0, 100.0, 0.1, 0.1, 0.0, 1,
                               &xsane.pipette_white, &xsane.pipette_white_widget, 0, xsane_pipette_changed);
@@ -5130,7 +5470,6 @@ static void device_dialog(void)
 
   xsane_pixmap_new(xsane_histogram_vbox, "Enhanced image", 256, 100, &(xsane.histogram_enh));
 
-//  xsane_color_hbox = GTK_DIALOG(xsane.histogram_dialog)->action_area;
   xsane_color_hbox = gtk_hbox_new(TRUE, 5);
   gtk_container_border_width(GTK_CONTAINER(xsane_color_hbox), 5);
   gtk_container_add(GTK_CONTAINER(xsane_histogram_vbox), xsane_color_hbox);
@@ -5290,7 +5629,7 @@ static gint32 choose_device(void)
   gdk_pixmap_unref(pixmap);
 
 
-  xsane_separator_new(vbox);
+  xsane_separator_new(vbox, 5);
 
 
   /* list the drivers with radiobuttons */
@@ -5409,7 +5748,18 @@ static void init(int argc, char **argv)
     }
   }
 
-  sane_init(0, 0);
+  sane_init(&xsane.sane_backend_versioncode, 0 /* authorization callback routine (not supported) */);
+  if (SANE_VERSION_MAJOR(xsane.sane_backend_versioncode) != SANE_V_MAJOR)
+  {
+    fprintf(stderr, "\n\n"
+                    "%s error:\n"
+                    "  Sane major version number mismatch!\n"
+                    "  xsane major version = %d\n"
+                    "  backend major version = %d\n"
+                    "*** PROGRAM ABORTED ***\n\n",
+                    prog_name, SANE_V_MAJOR, SANE_VERSION_MAJOR(xsane.sane_backend_versioncode));
+    return;
+  }
 
   if (argc > 1)
   {
@@ -5424,7 +5774,9 @@ static void init(int argc, char **argv)
           exit(0);
 
         case 'V':
-          printf("xsane %s (%s %s)\n", XSANE_VERSION, PACKAGE, VERSION);
+          printf("xsane %s (sane %d.%d)\n", VERSION, 
+                                            SANE_VERSION_MAJOR(xsane.sane_backend_versioncode),
+                                            SANE_VERSION_MINOR(xsane.sane_backend_versioncode));
           exit(0);
 
         case 'h':
@@ -5435,7 +5787,7 @@ static void init(int argc, char **argv)
     }
   }
 
-  sane_get_devices(&devlist, SANE_FALSE);
+  sane_get_devices(&devlist, SANE_FALSE /* local and network devices */);
 
   /* if devicename is given try to identify it, if not found, open device list */
   if (optind < argc) 
@@ -5511,7 +5863,7 @@ static void interface(int argc, char **argv)
 int main(int argc, char **argv)
 {
   dialog = 0;
-  memset(&xsane, 0, sizeof(xsane));
+  memset(&xsane, 0, sizeof(xsane)); /* set all values in xsane to 0 */
 
   xsane.mode                = STANDALONE;
   xsane.xsane_mode          = XSANE_SCAN;
