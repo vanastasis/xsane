@@ -205,10 +205,18 @@ dnl
 
   AC_PATH_PROG(GIMP_CONFIG, gimp-config, no)
   min_gimp_version=ifelse([$1], ,1.0.0,$1)
-  AC_MSG_CHECKING(for GIMP - version >= $min_gimp_version)
   no_gimp=""
   if test "$GIMP_CONFIG" = "no" ; then
-    no_gimp=yes
+    AC_CHECK_HEADERS(libgimp/gimp.h, GIMP_LIBS="-lgimp", no_gimp=yes)
+    AC_CHECK_HEADERS(libgimp/gimpfeatures.h)
+    if test "x$no_gimp" = x ; then
+      CFLAGS="${CPPFLAGS} ${GTK_CFLAGS}"
+      LIBS="${LIBS} ${GTK_LIBS} ${GIMP_LIBS}"
+      AC_MSG_CHECKING(GIMP compilation)
+      gimp_config_major_version=-1
+      gimp_config_minor_version=0
+      gimp_config_micro_version=0
+    fi
   else
     GIMP_CFLAGS="-I"`$GIMP_CONFIG $gimp_config_args --includedir`
     GIMP_LIBS="-L"`$GIMP_CONFIG $gimp_config_args --libdir`" -lgimp"
@@ -218,13 +226,17 @@ dnl
            sed 's/\([[0-9]]*\).\([[0-9]]*\).\([[0-9]]*\)/\2/'`
     gimp_config_micro_version=`$GIMP_CONFIG $gimp_config_args --version | \
            sed 's/\([[0-9]]*\).\([[0-9]]*\).\([[0-9]]*\)/\3/'`
-    if test "x$enable_gimptest" = "xyes" ; then
+      CFLAGS="$CFLAGS $GIMP_CFLAGS"
+      LIBS="$LIBS $GIMP_LIBS"
+      AC_MSG_CHECKING(for GIMP - version >= $min_gimp_version)
+  fi
+
 dnl
 dnl Now check if the installed GIMP is sufficiently new. (Also sanity
 dnl checks the results of gimp-config to some extent
 dnl
-      CFLAGS="$CFLAGS $GIMP_CFLAGS"
-      LIBS="$LIBS $GIMP_LIBS"
+  if test "x$no_gimp" = x ; then
+    if test "x$enable_gimptest" = "xyes" ; then
       rm -f conf.gimptest
       AC_TRY_RUN([
 #include <libgimp/gimp.h>
@@ -258,10 +270,11 @@ main ()
      exit(1);
    }
 
-  if ((gimp_major_version != $gimp_config_major_version) ||
-      (gimp_minor_version != $gimp_config_minor_version) ||
-      (gimp_micro_version != $gimp_config_micro_version))
-    {
+  if ( ($gimp_config_major_version != -1) &&
+       ((gimp_major_version != $gimp_config_major_version) ||
+       (gimp_minor_version != $gimp_config_minor_version) ||
+       (gimp_micro_version != $gimp_config_micro_version)) )
+  {
       printf("\n*** 'gimp-config --version' returned %d.%d.%d, but GIMP (%d.%d.%d)\n", 
              $gimp_config_major_version, $gimp_config_minor_version, $gimp_config_micro_version,
              gimp_major_version, gimp_minor_version, gimp_micro_version);
@@ -273,9 +286,9 @@ main ()
       printf("*** If gimp-config was wrong, set the environment variable GIMP_CONFIG\n");
       printf("*** to point to the correct copy of gimp-config, and remove the file config.cache\n");
       printf("*** before re-running configure\n");
-    } 
+  } 
   else
-    {
+  {
       if ((gimp_major_version > major) ||
         ((gimp_major_version == major) && (gimp_minor_version > minor)) ||
         ((gimp_major_version == major) && (gimp_minor_version == minor) && (gimp_micro_version >= micro)))
@@ -298,49 +311,48 @@ main ()
         printf("*** modify your LD_LIBRARY_PATH enviroment variable, or edit /etc/ld.so.conf\n");
         printf("*** so that the correct libraries are found at run-time))\n");
       }
-    }
+  }
   return 1;
 }
 ], , no_gimp=yes,[echo $ac_n "cross compiling; assumed OK... $ac_c"])
      fi
   fi
   if test "x$no_gimp" = x ; then
-     AC_MSG_RESULT(yes)
-     AC_CHECK_HEADERS(libgimp/gimp.h)
-     AC_CHECK_HEADERS(libgimp/gimpfeatures.h)
+     if test "x$enable_gimptest" = "xyes" ; then
+       AC_MSG_RESULT(yes)
+     else
+       AC_MSG_RESULT(not tested)
+     fi
+     if test "$GIMP_CONFIG" != "no" ; then
+       AC_CHECK_HEADERS(libgimp/gimp.h)
+       AC_CHECK_HEADERS(libgimp/gimpfeatures.h)
+     fi
      ifelse([$2], , :, [$2])     
   else
      AC_MSG_RESULT(no)
-     if test "$GIMP_CONFIG" = "no" ; then
-       echo "*** The gimp-config script installed by GIMP could not be found"
-       echo "*** If GIMP was installed in PREFIX, make sure PREFIX/bin is in"
-       echo "*** your path, or set the GIMP_CONFIG environment variable to the"
-       echo "*** full path to gimp-config."
-     else
        if test -f conf.gimptest ; then
         :
        else
-          echo "*** Could not run GIMP test program, checking why..."
-          CFLAGS="$CFLAGS $GIMP_CFLAGS"
-          LIBS="$LIBS $GIMP_LIBS"
-          AC_TRY_LINK([
+        echo "*** Could not run GIMP test program, checking why..."
+        CFLAGS="$CFLAGS $GIMP_CFLAGS"
+        LIBS="$LIBS $GIMP_LIBS"
+        AC_TRY_LINK([
 #include <libgimp/gimp.h>
 #include <stdio.h>
-],      [ return ((gimp_major_version) || (gimp_minor_version) || (gimp_micro_version)); ],
-        [ echo "*** The test program compiled, but did not run. This usually means"
-          echo "*** that the run-time linker is not finding GIMP or finding the wrong"
-          echo "*** version of GIMP. If it is not finding GIMP, you'll need to set your"
-          echo "*** LD_LIBRARY_PATH environment variable, or edit /etc/ld.so.conf to point"
-          echo "*** to the installed location  Also, make sure you have run ldconfig if that"
-          echo "*** is required on your system"
-	  echo "***"
-          echo "*** If you have an old version installed, it is best to remove it, although"
-          echo "*** you may also be able to get things to work by modifying LD_LIBRARY_PATH"
-          echo "***"
-          echo "***" ])
-          CFLAGS="$ac_save_CFLAGS"
-          LIBS="$ac_save_LIBS"
-       fi
+],    [ return ((gimp_major_version) || (gimp_minor_version) || (gimp_micro_version)); ],
+      [ echo "*** The test program compiled, but did not run. This usually means"
+        echo "*** that the run-time linker is not finding GIMP or finding the wrong"
+        echo "*** version of GIMP. If it is not finding GIMP, you'll need to set your"
+        echo "*** LD_LIBRARY_PATH environment variable, or edit /etc/ld.so.conf to point"
+        echo "*** to the installed location  Also, make sure you have run ldconfig if that"
+        echo "*** is required on your system"
+        echo "***"
+        echo "*** If you have an old version installed, it is best to remove it, although"
+        echo "*** you may also be able to get things to work by modifying LD_LIBRARY_PATH"
+        echo "***"
+        echo "***" ])
+        CFLAGS="$ac_save_CFLAGS"
+        LIBS="$ac_save_LIBS"
      fi
      GIMP_CFLAGS=""
      GIMP_LIBS=""

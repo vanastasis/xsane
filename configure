@@ -567,7 +567,7 @@ fi
 
 # version code:
 V_MAJOR=0
-V_MINOR=67
+V_MINOR=68
 
 PACKAGE=xsane
 
@@ -4330,11 +4330,98 @@ else
 fi
 
   min_gimp_version=1.0.0
-  echo $ac_n "checking for GIMP - version >= $min_gimp_version""... $ac_c" 1>&6
-echo "configure:4335: checking for GIMP - version >= $min_gimp_version" >&5
   no_gimp=""
   if test "$GIMP_CONFIG" = "no" ; then
-    no_gimp=yes
+    for ac_hdr in libgimp/gimp.h
+do
+ac_safe=`echo "$ac_hdr" | sed 'y%./+-%__p_%'`
+echo $ac_n "checking for $ac_hdr""... $ac_c" 1>&6
+echo "configure:4340: checking for $ac_hdr" >&5
+if eval "test \"`echo '$''{'ac_cv_header_$ac_safe'+set}'`\" = set"; then
+  echo $ac_n "(cached) $ac_c" 1>&6
+else
+  cat > conftest.$ac_ext <<EOF
+#line 4345 "configure"
+#include "confdefs.h"
+#include <$ac_hdr>
+EOF
+ac_try="$ac_cpp conftest.$ac_ext >/dev/null 2>conftest.out"
+{ (eval echo configure:4350: \"$ac_try\") 1>&5; (eval $ac_try) 2>&5; }
+ac_err=`grep -v '^ *+' conftest.out | grep -v "^conftest.${ac_ext}\$"`
+if test -z "$ac_err"; then
+  rm -rf conftest*
+  eval "ac_cv_header_$ac_safe=yes"
+else
+  echo "$ac_err" >&5
+  echo "configure: failed program was:" >&5
+  cat conftest.$ac_ext >&5
+  rm -rf conftest*
+  eval "ac_cv_header_$ac_safe=no"
+fi
+rm -f conftest*
+fi
+if eval "test \"`echo '$ac_cv_header_'$ac_safe`\" = yes"; then
+  echo "$ac_t""yes" 1>&6
+    ac_tr_hdr=HAVE_`echo $ac_hdr | sed 'y%abcdefghijklmnopqrstuvwxyz./-%ABCDEFGHIJKLMNOPQRSTUVWXYZ___%'`
+  cat >> confdefs.h <<EOF
+#define $ac_tr_hdr 1
+EOF
+ GIMP_LIBS="-lgimp"
+else
+  echo "$ac_t""no" 1>&6
+no_gimp=yes
+fi
+done
+
+    for ac_hdr in libgimp/gimpfeatures.h
+do
+ac_safe=`echo "$ac_hdr" | sed 'y%./+-%__p_%'`
+echo $ac_n "checking for $ac_hdr""... $ac_c" 1>&6
+echo "configure:4381: checking for $ac_hdr" >&5
+if eval "test \"`echo '$''{'ac_cv_header_$ac_safe'+set}'`\" = set"; then
+  echo $ac_n "(cached) $ac_c" 1>&6
+else
+  cat > conftest.$ac_ext <<EOF
+#line 4386 "configure"
+#include "confdefs.h"
+#include <$ac_hdr>
+EOF
+ac_try="$ac_cpp conftest.$ac_ext >/dev/null 2>conftest.out"
+{ (eval echo configure:4391: \"$ac_try\") 1>&5; (eval $ac_try) 2>&5; }
+ac_err=`grep -v '^ *+' conftest.out | grep -v "^conftest.${ac_ext}\$"`
+if test -z "$ac_err"; then
+  rm -rf conftest*
+  eval "ac_cv_header_$ac_safe=yes"
+else
+  echo "$ac_err" >&5
+  echo "configure: failed program was:" >&5
+  cat conftest.$ac_ext >&5
+  rm -rf conftest*
+  eval "ac_cv_header_$ac_safe=no"
+fi
+rm -f conftest*
+fi
+if eval "test \"`echo '$ac_cv_header_'$ac_safe`\" = yes"; then
+  echo "$ac_t""yes" 1>&6
+    ac_tr_hdr=HAVE_`echo $ac_hdr | sed 'y%abcdefghijklmnopqrstuvwxyz./-%ABCDEFGHIJKLMNOPQRSTUVWXYZ___%'`
+  cat >> confdefs.h <<EOF
+#define $ac_tr_hdr 1
+EOF
+ 
+else
+  echo "$ac_t""no" 1>&6
+fi
+done
+
+    if test "x$no_gimp" = x ; then
+      CFLAGS="${CPPFLAGS} ${GTK_CFLAGS}"
+      LIBS="${LIBS} ${GTK_LIBS} ${GIMP_LIBS}"
+      echo $ac_n "checking GIMP compilation""... $ac_c" 1>&6
+echo "configure:4421: checking GIMP compilation" >&5
+      gimp_config_major_version=-1
+      gimp_config_minor_version=0
+      gimp_config_micro_version=0
+    fi
   else
     GIMP_CFLAGS="-I"`$GIMP_CONFIG $gimp_config_args --includedir`
     GIMP_LIBS="-L"`$GIMP_CONFIG $gimp_config_args --libdir`" -lgimp"
@@ -4344,15 +4431,20 @@ echo "configure:4335: checking for GIMP - version >= $min_gimp_version" >&5
            sed 's/\([0-9]*\).\([0-9]*\).\([0-9]*\)/\2/'`
     gimp_config_micro_version=`$GIMP_CONFIG $gimp_config_args --version | \
            sed 's/\([0-9]*\).\([0-9]*\).\([0-9]*\)/\3/'`
-    if test "x$enable_gimptest" = "xyes" ; then
       CFLAGS="$CFLAGS $GIMP_CFLAGS"
       LIBS="$LIBS $GIMP_LIBS"
+      echo $ac_n "checking for GIMP - version >= $min_gimp_version""... $ac_c" 1>&6
+echo "configure:4438: checking for GIMP - version >= $min_gimp_version" >&5
+  fi
+
+  if test "x$no_gimp" = x ; then
+    if test "x$enable_gimptest" = "xyes" ; then
       rm -f conf.gimptest
       if test "$cross_compiling" = yes; then
   echo $ac_n "cross compiling; assumed OK... $ac_c"
 else
   cat > conftest.$ac_ext <<EOF
-#line 4356 "configure"
+#line 4448 "configure"
 #include "confdefs.h"
 
 #include <libgimp/gimp.h>
@@ -4386,10 +4478,11 @@ main ()
      exit(1);
    }
 
-  if ((gimp_major_version != $gimp_config_major_version) ||
-      (gimp_minor_version != $gimp_config_minor_version) ||
-      (gimp_micro_version != $gimp_config_micro_version))
-    {
+  if ( ($gimp_config_major_version != -1) &&
+       ((gimp_major_version != $gimp_config_major_version) ||
+       (gimp_minor_version != $gimp_config_minor_version) ||
+       (gimp_micro_version != $gimp_config_micro_version)) )
+  {
       printf("\n*** 'gimp-config --version' returned %d.%d.%d, but GIMP (%d.%d.%d)\n", 
              $gimp_config_major_version, $gimp_config_minor_version, $gimp_config_micro_version,
              gimp_major_version, gimp_minor_version, gimp_micro_version);
@@ -4401,9 +4494,9 @@ main ()
       printf("*** If gimp-config was wrong, set the environment variable GIMP_CONFIG\n");
       printf("*** to point to the correct copy of gimp-config, and remove the file config.cache\n");
       printf("*** before re-running configure\n");
-    } 
+  } 
   else
-    {
+  {
       if ((gimp_major_version > major) ||
         ((gimp_major_version == major) && (gimp_minor_version > minor)) ||
         ((gimp_major_version == major) && (gimp_minor_version == minor) && (gimp_micro_version >= micro)))
@@ -4426,12 +4519,12 @@ main ()
         printf("*** modify your LD_LIBRARY_PATH enviroment variable, or edit /etc/ld.so.conf\n");
         printf("*** so that the correct libraries are found at run-time))\n");
       }
-    }
+  }
   return 1;
 }
 
 EOF
-if { (eval echo configure:4435: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest${ac_exeext} && (./conftest; exit) 2>/dev/null
+if { (eval echo configure:4528: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest${ac_exeext} && (./conftest; exit) 2>/dev/null
 then
   :
 else
@@ -4446,22 +4539,27 @@ fi
      fi
   fi
   if test "x$no_gimp" = x ; then
-     echo "$ac_t""yes" 1>&6
-     for ac_hdr in libgimp/gimp.h
+     if test "x$enable_gimptest" = "xyes" ; then
+       echo "$ac_t""yes" 1>&6
+     else
+       echo "$ac_t""not tested" 1>&6
+     fi
+     if test "$GIMP_CONFIG" != "no" ; then
+       for ac_hdr in libgimp/gimp.h
 do
 ac_safe=`echo "$ac_hdr" | sed 'y%./+-%__p_%'`
 echo $ac_n "checking for $ac_hdr""... $ac_c" 1>&6
-echo "configure:4455: checking for $ac_hdr" >&5
+echo "configure:4553: checking for $ac_hdr" >&5
 if eval "test \"`echo '$''{'ac_cv_header_$ac_safe'+set}'`\" = set"; then
   echo $ac_n "(cached) $ac_c" 1>&6
 else
   cat > conftest.$ac_ext <<EOF
-#line 4460 "configure"
+#line 4558 "configure"
 #include "confdefs.h"
 #include <$ac_hdr>
 EOF
 ac_try="$ac_cpp conftest.$ac_ext >/dev/null 2>conftest.out"
-{ (eval echo configure:4465: \"$ac_try\") 1>&5; (eval $ac_try) 2>&5; }
+{ (eval echo configure:4563: \"$ac_try\") 1>&5; (eval $ac_try) 2>&5; }
 ac_err=`grep -v '^ *+' conftest.out | grep -v "^conftest.${ac_ext}\$"`
 if test -z "$ac_err"; then
   rm -rf conftest*
@@ -4487,21 +4585,21 @@ else
 fi
 done
 
-     for ac_hdr in libgimp/gimpfeatures.h
+       for ac_hdr in libgimp/gimpfeatures.h
 do
 ac_safe=`echo "$ac_hdr" | sed 'y%./+-%__p_%'`
 echo $ac_n "checking for $ac_hdr""... $ac_c" 1>&6
-echo "configure:4495: checking for $ac_hdr" >&5
+echo "configure:4593: checking for $ac_hdr" >&5
 if eval "test \"`echo '$''{'ac_cv_header_$ac_safe'+set}'`\" = set"; then
   echo $ac_n "(cached) $ac_c" 1>&6
 else
   cat > conftest.$ac_ext <<EOF
-#line 4500 "configure"
+#line 4598 "configure"
 #include "confdefs.h"
 #include <$ac_hdr>
 EOF
 ac_try="$ac_cpp conftest.$ac_ext >/dev/null 2>conftest.out"
-{ (eval echo configure:4505: \"$ac_try\") 1>&5; (eval $ac_try) 2>&5; }
+{ (eval echo configure:4603: \"$ac_try\") 1>&5; (eval $ac_try) 2>&5; }
 ac_err=`grep -v '^ *+' conftest.out | grep -v "^conftest.${ac_ext}\$"`
 if test -z "$ac_err"; then
   rm -rf conftest*
@@ -4527,23 +4625,18 @@ else
 fi
 done
 
+     fi
      HAVE_GIMP=yes     
   else
      echo "$ac_t""no" 1>&6
-     if test "$GIMP_CONFIG" = "no" ; then
-       echo "*** The gimp-config script installed by GIMP could not be found"
-       echo "*** If GIMP was installed in PREFIX, make sure PREFIX/bin is in"
-       echo "*** your path, or set the GIMP_CONFIG environment variable to the"
-       echo "*** full path to gimp-config."
-     else
        if test -f conf.gimptest ; then
         :
        else
-          echo "*** Could not run GIMP test program, checking why..."
-          CFLAGS="$CFLAGS $GIMP_CFLAGS"
-          LIBS="$LIBS $GIMP_LIBS"
-          cat > conftest.$ac_ext <<EOF
-#line 4547 "configure"
+        echo "*** Could not run GIMP test program, checking why..."
+        CFLAGS="$CFLAGS $GIMP_CFLAGS"
+        LIBS="$LIBS $GIMP_LIBS"
+        cat > conftest.$ac_ext <<EOF
+#line 4640 "configure"
 #include "confdefs.h"
 
 #include <libgimp/gimp.h>
@@ -4553,27 +4646,26 @@ int main() {
  return ((gimp_major_version) || (gimp_minor_version) || (gimp_micro_version)); 
 ; return 0; }
 EOF
-if { (eval echo configure:4557: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest${ac_exeext}; then
+if { (eval echo configure:4650: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest${ac_exeext}; then
   rm -rf conftest*
    echo "*** The test program compiled, but did not run. This usually means"
-          echo "*** that the run-time linker is not finding GIMP or finding the wrong"
-          echo "*** version of GIMP. If it is not finding GIMP, you'll need to set your"
-          echo "*** LD_LIBRARY_PATH environment variable, or edit /etc/ld.so.conf to point"
-          echo "*** to the installed location  Also, make sure you have run ldconfig if that"
-          echo "*** is required on your system"
-	  echo "***"
-          echo "*** If you have an old version installed, it is best to remove it, although"
-          echo "*** you may also be able to get things to work by modifying LD_LIBRARY_PATH"
-          echo "***"
-          echo "***" 
+        echo "*** that the run-time linker is not finding GIMP or finding the wrong"
+        echo "*** version of GIMP. If it is not finding GIMP, you'll need to set your"
+        echo "*** LD_LIBRARY_PATH environment variable, or edit /etc/ld.so.conf to point"
+        echo "*** to the installed location  Also, make sure you have run ldconfig if that"
+        echo "*** is required on your system"
+        echo "***"
+        echo "*** If you have an old version installed, it is best to remove it, although"
+        echo "*** you may also be able to get things to work by modifying LD_LIBRARY_PATH"
+        echo "***"
+        echo "***" 
 else
   echo "configure: failed program was:" >&5
   cat conftest.$ac_ext >&5
 fi
 rm -f conftest*
-          CFLAGS="$ac_save_CFLAGS"
-          LIBS="$ac_save_LIBS"
-       fi
+        CFLAGS="$ac_save_CFLAGS"
+        LIBS="$ac_save_LIBS"
      fi
      GIMP_CFLAGS=""
      GIMP_LIBS=""
@@ -4586,18 +4678,6 @@ rm -f conftest*
   rm -f conf.gimptest
 
 fi
-
-#dnl *** Simple gimp test
-#saved_CPPFLAGS="${CPPFLAGS}"
-#saved_LIBS="${LIBS}"
-#CPPFLAGS="${CPPFLAGS} ${GTK_CFLAGS}"
-#LIBS="${LIBS} ${GTK_LIBS}"
-#if test "${USE_GIMP}" = "yes"; then
-#  AC_CHECK_HEADERS(libgimp/gimp.h, GIMP_LIBS="-lgimp")
-#  AC_CHECK_HEADERS(libgimp/gimpfeatures.h)
-#fi 
-#LIBS="${saved_LIBS}"
-#CPPFLAGS="${saved_CPPFLAGS}"
  
 
 # png test must stand after test for zlib
@@ -4615,17 +4695,17 @@ if test "${USE_PNG}" = "yes"; then
 do
 ac_safe=`echo "$ac_hdr" | sed 'y%./+-%__p_%'`
 echo $ac_n "checking for $ac_hdr""... $ac_c" 1>&6
-echo "configure:4619: checking for $ac_hdr" >&5
+echo "configure:4699: checking for $ac_hdr" >&5
 if eval "test \"`echo '$''{'ac_cv_header_$ac_safe'+set}'`\" = set"; then
   echo $ac_n "(cached) $ac_c" 1>&6
 else
   cat > conftest.$ac_ext <<EOF
-#line 4624 "configure"
+#line 4704 "configure"
 #include "confdefs.h"
 #include <$ac_hdr>
 EOF
 ac_try="$ac_cpp conftest.$ac_ext >/dev/null 2>conftest.out"
-{ (eval echo configure:4629: \"$ac_try\") 1>&5; (eval $ac_try) 2>&5; }
+{ (eval echo configure:4709: \"$ac_try\") 1>&5; (eval $ac_try) 2>&5; }
 ac_err=`grep -v '^ *+' conftest.out | grep -v "^conftest.${ac_ext}\$"`
 if test -z "$ac_err"; then
   rm -rf conftest*
@@ -4646,7 +4726,7 @@ if eval "test \"`echo '$ac_cv_header_'$ac_safe`\" = yes"; then
 #define $ac_tr_hdr 1
 EOF
  echo $ac_n "checking for png_create_info_struct in -lpng""... $ac_c" 1>&6
-echo "configure:4650: checking for png_create_info_struct in -lpng" >&5
+echo "configure:4730: checking for png_create_info_struct in -lpng" >&5
 ac_lib_var=`echo png'_'png_create_info_struct | sed 'y%./+-%__p_%'`
 if eval "test \"`echo '$''{'ac_cv_lib_$ac_lib_var'+set}'`\" = set"; then
   echo $ac_n "(cached) $ac_c" 1>&6
@@ -4654,7 +4734,7 @@ else
   ac_save_LIBS="$LIBS"
 LIBS="-lpng ${GTK_LIBS} $LIBS"
 cat > conftest.$ac_ext <<EOF
-#line 4658 "configure"
+#line 4738 "configure"
 #include "confdefs.h"
 /* Override any gcc2 internal prototype to avoid an error.  */
 /* We use char because int might match the return type of a gcc2
@@ -4665,7 +4745,7 @@ int main() {
 png_create_info_struct()
 ; return 0; }
 EOF
-if { (eval echo configure:4669: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest${ac_exeext}; then
+if { (eval echo configure:4749: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest${ac_exeext}; then
   rm -rf conftest*
   eval "ac_cv_lib_$ac_lib_var=yes"
 else
