@@ -559,7 +559,7 @@ fi
 
 # version code:
 V_MAJOR=0
-V_MINOR=55
+V_MINOR=56
 
 PACKAGE=xsane
 
