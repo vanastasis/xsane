@@ -559,7 +559,7 @@ test "$program_transform_name" = "" && program_transform_name="s,x,x,"
 
 # version code:
 V_MAJOR=0
-V_MINOR=19\\337
+V_MINOR=20\\337
 
 PACKAGE=xsane
 SANE_V_MAJOR=1
@@ -2396,8 +2396,8 @@ EOF
 
 fi
 
-for ac_func in atexit mkdir strdup strndup strftime strstr strsep strtod \
-    snprintf usleep strcasecmp strncasecmp _portaccess
+for ac_func in atexit mkdir sigprocmask strdup strndup strftime strstr \
+    strsep strtod snprintf usleep strcasecmp strncasecmp _portaccess
 do
 echo $ac_n "checking for $ac_func""... $ac_c" 1>&6
 echo "configure:2404: checking for $ac_func" >&5
@@ -3638,7 +3638,7 @@ fi
 
 
 CPPFLAGS="${CPPFLAGS} \
-	  -DPATH_SANE_DATA_DIR=\$(datadir) \
+	  -DPATH_SANE_DATA_DIR=\$(sanedatadir) \
 	  -DV_MAJOR=${V_MAJOR} -DV_MINOR=${V_MINOR} -DSANE_V_MAJOR=${SANE_V_MAJOR}"
 
 echo $ac_n "checking for sane_init in -lsane""... $ac_c" 1>&6
