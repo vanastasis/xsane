@@ -559,7 +559,7 @@ test "$program_transform_name" = "" && program_transform_name="s,x,x,"
 
 # version code:
 V_MAJOR=0
-V_MINOR=14\\337
+V_MINOR=15\\337
 
 PACKAGE=xsane
 SANE_V_MAJOR=1
