@@ -1,6 +1,5 @@
 /* xsane
    Copyright (C) 1999 Oliver Rauch,
-   1997 David Mosberger-Tang and Tristan Tarrant
    This file is part of the XSANE package.
 
    SANE is free software; you can redistribute it and/or modify it under
@@ -16,40 +15,39 @@
    You should have received a copy of the GNU General Public License
    along with sane; see the file COPYING.  If not, write to the Free
    Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.  */
+
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
 /*
+
   The preview strategy is as follows:
+  -----------------------------------
 
-   1) A preview always acquires an image that covers the entire
-      scan surface.  This is necessary so the user can see not
-      only what is, but also what isn't selected.
+   1) The preview is done on the full scan area or a part of it.
 
-   2) The preview must be zoomable so the user can precisely pick
+   2) The preview is zoomable so the user can precisely pick
       the selection area even for small scans on a large scan
-      surface.  The user also should have the option of resizing
-      the preview window.
+      surface.
 
-   3) We let the user/backend pick whether a preview is in color,
+   3) The preview window is resizeable.
+
+   4) The preview scan resolution depends on preview window size
+      and the selected preview surface (zoom area).
+
+   5) We let the user/backend pick whether a preview is in color,
       grayscale, lineart or what not.  The only options that the
       preview may (temporarily) modify are:
 
 	- resolution (set so the preview fills the window)
 	- scan area options (top-left corner, bottom-right corner)
 	- preview option (to let the backend know we're doing a preview)
+        - gamma table is set to default (gamma=1.0)
 
-   4) The size of the scan surface is determined based on the constraints
+   5) The initial size of the scan surface is determined based on the constraints
       of the four corner coordinates.  Missing constraints are replaced
       by +/-INF as appropriate (-INF form top-left, +INF for bottom-right
       coords).
-
-   5) The size of the preview window is determined based on the scan
-      surface size:
-
-          If the surface area is specified in pixels and if that size
-	  fits on the screen, we use that size.  In all other cases,
-	  we make the window of a size so that neither the width nor
-	  the height is bigger than some fraction of the screen-size
-	  while preserving the aspect ratio (a surface width or height
-	  of INF implies an aspect ratio of 1).
 
    6) Given the preview window size and the scan surface size, we
       select the resolution so the acquired preview image just fits
@@ -62,7 +60,7 @@
       preview image (in pixels).  An initial scale factor is chosen
       so the image fits into the preview window.
 
-      */
+*/
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
@@ -110,6 +108,31 @@
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
+#define PRESET_AREA_ITEMS 11
+typedef struct
+{
+  char *name;
+  float width;
+  float height;
+} Preset_area;
+
+static const Preset_area preset_area[] =
+{
+ { "full size",	INF,	INF },
+ { "DIN A3",	296.98,	420.0 },
+ { "DIN A4",	210.0,	296.98 },
+ { "DIN A4H",	296.98,	210.0 },
+ { "DIN A5",	148.5,	210.0 },
+ { "DIN A5H",	210.0,	148.5 },
+ { "9x13 cm",	90.0,	130.0 },
+ { "13x9 cm",	130.0,	90.0 },
+ { "legal",	10.0,	10.0 },
+ { "letter",	215.9,	279.4 },
+ { "custom",	INF,	INF }
+};
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
 static SANE_Int *preview_gamma_data_red   = 0;
 static SANE_Int *preview_gamma_data_green = 0;
 static SANE_Int *preview_gamma_data_blue  = 0;
@@ -132,6 +155,8 @@ static void preview_get_color(Preview *p, int x, int y, int *red, int *green, in
 static void preview_pipette_white(GtkWidget *window, gpointer data);
 static void preview_pipette_gray(GtkWidget *window, gpointer data);
 static void preview_pipette_black(GtkWidget *window, gpointer data);
+static void preview_full_preview_area(GtkWidget *widget, gpointer call_data);
+static void preview_preset_area_callback(GtkWidget *widget, gpointer call_data);
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
@@ -264,6 +289,61 @@ static void preview_update_selection(Preview *p)
   }
 
   preview_draw_selection(p);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
+void preview_update_batch_selection(Preview *p)
+{
+ float min_x, max_x, min_y, max_y, normal_x, normal_y;
+ int selection_coord[4];
+ Batch_selection *batch_selection;
+
+  if (!p->gc) /* window isn't mapped yet */
+  {
+    return;
+  }
+
+  min_x = p->surface[0];
+  if (min_x <= -INF)
+  {
+    min_x = 0.0;
+  }
+
+  min_y = p->surface[1];
+  if (min_y <= -INF)
+  {
+    min_y = 0.0;
+  }
+
+  max_x = p->surface[2];
+  if (max_x >= INF)
+  {
+    max_x = p->preview_width;
+  }
+
+  max_y = p->surface[3];
+  if (max_y >= INF)
+  {
+    max_y = p->preview_height;
+  }
+
+  normal_x = (p->preview_width  - 1) / (max_x - min_x);
+  normal_y = (p->preview_height - 1) / (max_y - min_y);
+
+  batch_selection = p->batch_selection;
+
+  while (batch_selection)
+  {
+    selection_coord[0] = ((batch_selection->coord[0] - min_x) * normal_x) + 0.5;
+    selection_coord[1] = ((batch_selection->coord[1] - min_y) * normal_y) + 0.5;
+    selection_coord[2] = ((batch_selection->coord[2] - min_x) * normal_x) + 0.5;
+    selection_coord[3] = ((batch_selection->coord[3] - min_y) * normal_y) + 0.5;
+
+    preview_draw_rect(p->window->window, p->gc, selection_coord);
+
+    batch_selection = batch_selection->next;
+  }
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -1263,7 +1343,7 @@ static void preview_scan_start(Preview *p)
   {
     p->previous_selection = p->selection;
     p->selection.active = FALSE;
-    preview_draw_selection(p);
+    preview_draw_selection(p);		/* undraw selection and mark selctions as not active */
   }
 
   p->scanning = TRUE;
@@ -1282,6 +1362,10 @@ static void preview_scan_start(Preview *p)
 
 static void preview_establish_selection(Preview *p)
 {
+  /* This routine only shall be called if the preview area really is changed.
+     The preview area that is sent to the backend is quantisized with the
+     size of one pixel in the preview window!!! */
+
   float min, max, normal, dev_selection[4];
   int i;
 
@@ -1431,20 +1515,20 @@ static gint preview_event_handler(GtkWidget *window, GdkEvent *event, gpointer d
   int i, tmp;
 
   if (event->type == GDK_EXPOSE)
+  {
+    if (!p->gc)
     {
-      if (!p->gc)
-	{
-	  p->gc = gdk_gc_new (p->window->window);
-	  gdk_gc_set_function (p->gc, GDK_INVERT);
-	  gdk_gc_set_line_attributes (p->gc, 1, GDK_LINE_ON_OFF_DASH, GDK_CAP_BUTT, GDK_JOIN_MITER);
-	  preview_paint_image(p);
-	}
-      else
-	{
-	  p->selection.active = FALSE;
-	  preview_draw_selection(p);
-	}
+      p->gc = gdk_gc_new(p->window->window);
+      gdk_gc_set_function(p->gc, GDK_INVERT);
+      gdk_gc_set_line_attributes(p->gc, 1, GDK_LINE_ON_OFF_DASH, GDK_CAP_BUTT, GDK_JOIN_MITER);
+      preview_paint_image(p);
     }
+    else
+    {
+      p->selection.active = FALSE;
+      preview_draw_selection(p);
+    }
+  }
   else if (!p->scanning)
     switch (event->type)
       {
@@ -1786,14 +1870,16 @@ Preview *preview_new(GSGDialog *dialog)
   GtkBox *vbox, *hbox;
   GtkWidget *top_hbox;
   GdkCursor *cursor;
+  GtkWidget *preset_area_option_menu, *preset_area_menu, *preset_area_item;
   Preview *p;
+  int i;
 
   p = malloc(sizeof(*p));
   if (!p)
   {
     return 0;
   }
-  memset (p, 0, sizeof(*p));
+  memset(p, 0, sizeof(*p));
 
   p->mode      = MODE_NORMAL; /* no pipette functions etc */
   p->dialog    = dialog;
@@ -1806,13 +1892,16 @@ Preview *preview_new(GSGDialog *dialog)
     gtk_preview_set_install_cmap(preferences.preview_own_cmap);
   }
 
+  p->preset_width  = INF;	/* use full scanarea */
+  p->preset_height = INF;	/* use full scanarea */
+
 #ifndef XSERVER_WITH_BUGGY_VISUALS
   gtk_widget_push_visual(gtk_preview_get_visual ());
 #endif
   gtk_widget_push_colormap(gtk_preview_get_cmap());
 
   p->top = gtk_dialog_new();
-  gtk_signal_connect(GTK_OBJECT(p->top), "destroy", GTK_SIGNAL_FUNC (preview_top_destroyed), p);
+  gtk_signal_connect(GTK_OBJECT(p->top), "destroy", GTK_SIGNAL_FUNC(preview_top_destroyed), p);
   gtk_window_set_title(GTK_WINDOW(p->top), "xsane preview");
   vbox = GTK_BOX(GTK_DIALOG(p->top)->vbox);
   hbox = GTK_BOX(GTK_DIALOG(p->top)->action_area);
@@ -1838,6 +1927,33 @@ Preview *preview_new(GSGDialog *dialog)
   gtk_widget_set_sensitive(p->zoom_not, FALSE); /* no zoom at this point, so no zoom not */
   gtk_widget_set_sensitive(p->zoom_out, FALSE); /* no zoom at this point, so no zoom out */
   gtk_widget_set_sensitive(p->zoom_undo, FALSE); /* no zoom at this point, so no zoom undo */
+
+
+
+  xsane_button_new_with_pixmap(top_hbox, full_preview_area_xpm, DESC_FULL_PREVIEW_AREA,
+                               (GtkSignalFunc) preview_full_preview_area, p);
+
+  /* select maximum scanarea */
+  preset_area_menu = gtk_menu_new();
+
+  for (i = 0; i < PRESET_AREA_ITEMS; ++i)
+  {
+    preset_area_item = gtk_menu_item_new_with_label(preset_area[i].name);
+    gtk_container_add(GTK_CONTAINER(preset_area_menu), preset_area_item);
+    gtk_signal_connect(GTK_OBJECT(preset_area_item), "activate", (GtkSignalFunc) preview_preset_area_callback, p);
+    gtk_object_set_data(GTK_OBJECT(preset_area_item), "Selection", (void *) i);  
+
+    gtk_widget_show(preset_area_item);
+  }                  
+
+  preset_area_option_menu = gtk_option_menu_new();
+  gtk_box_pack_start(GTK_BOX(top_hbox), preset_area_option_menu, FALSE, FALSE, 2);
+  gtk_option_menu_set_menu(GTK_OPTION_MENU(preset_area_option_menu), preset_area_menu);
+  gtk_option_menu_set_history(GTK_OPTION_MENU(preset_area_option_menu), 0); /* full area */
+//  gsg_set_tooltip(tooltips, preset_area_option_menu, desc);
+
+  gtk_widget_show(preset_area_option_menu);
+  p->preset_area_option_menu = preset_area_option_menu;
 
 #if 0 
   p->zoom_view = gtk_preview_new(GTK_PREVIEW_COLOR);
@@ -1964,7 +2080,10 @@ static void preview_area_correct(Preview *p)
 
 void preview_update_surface(Preview *p, int surface_changed)
 {
- float val, width, height;
+ float val;
+ float width, height;
+ float max_width, max_height;
+ float preset_width, preset_height;
  const SANE_Option_Descriptor *opt;
  int i;
  SANE_Value_Type type;
@@ -1997,19 +2116,69 @@ void preview_update_surface(Preview *p, int surface_changed)
       }
     }
 
-    if (p->scanner_surface[i] != val)
+    if (p->max_scanner_surface[i] != val)
     {
        surface_changed = 1;
-       p->scanner_surface[i] = val;
-       p->surface[i] = val;
-       p->image_surface[i] = val;
+       p->max_scanner_surface[i] = val;
+       p->scanner_surface[i]     = val;
+       p->surface[i]             = val;
+       p->image_surface[i]       = val;
     }
+  }
+
+  max_width  = p->max_scanner_surface[GSG_BR_X] - p->max_scanner_surface[GSG_TL_X];
+  max_height = p->max_scanner_surface[GSG_BR_Y] - p->max_scanner_surface[GSG_TL_Y];
+
+  width  = p->scanner_surface[GSG_BR_X] - p->scanner_surface[GSG_TL_X];
+  height = p->scanner_surface[GSG_BR_Y] - p->scanner_surface[GSG_TL_Y];
+
+  preset_width  = p->preset_width;
+  preset_height = p->preset_height;
+
+  if (preset_width > max_width)
+  {
+    preset_width = max_width;
+  }
+
+  if (preset_height > max_height)
+  {
+    preset_height = max_height;
+  }
+
+  if ( (width != preset_width) || (height != preset_height) )
+  {
+    p->scanner_surface[GSG_TL_X] = p->scanner_surface[GSG_TL_X];
+    p->surface[GSG_TL_X]         = p->scanner_surface[GSG_TL_X];
+    p->image_surface[GSG_TL_X]   = p->scanner_surface[GSG_TL_X];
+
+    p->scanner_surface[GSG_BR_X] = p->scanner_surface[GSG_TL_X] + preset_width;
+    p->surface[GSG_BR_X]         = p->scanner_surface[GSG_TL_X] + preset_width;
+    p->image_surface[GSG_BR_X]   = p->scanner_surface[GSG_TL_X] + preset_width;
+
+    p->scanner_surface[GSG_TL_Y] = p->scanner_surface[GSG_TL_Y];
+    p->surface[GSG_TL_Y]         = p->scanner_surface[GSG_TL_Y];
+    p->image_surface[GSG_TL_Y]   = p->scanner_surface[GSG_TL_Y];
+
+    p->scanner_surface[GSG_BR_Y] = p->scanner_surface[GSG_TL_Y] + preset_height;
+    p->surface[GSG_BR_Y]         = p->scanner_surface[GSG_TL_Y] + preset_height;
+    p->image_surface[GSG_BR_Y]   = p->scanner_surface[GSG_TL_Y] + preset_height;
+
+    surface_changed = 1;
   }
 
   if (p->surface_unit != unit)
   {
     surface_changed = 1;
     p->surface_unit = unit;
+  }
+
+  if (p->surface_unit == SANE_UNIT_MM)
+  {
+    gtk_widget_set_sensitive(p->preset_area_option_menu, TRUE); /* enable preset area */
+  }
+  else
+  {
+    gtk_widget_set_sensitive(p->preset_area_option_menu, FALSE); /* disable preset area */
   }
 
   if (p->surface_type != type)
@@ -2042,8 +2211,8 @@ void preview_update_surface(Preview *p, int surface_changed)
     }
     else
     {
-      width  += SANE_UNFIX (1.0);
-      height += SANE_UNFIX (1.0);
+      width  += SANE_UNFIX(1.0);
+      height += SANE_UNFIX(1.0);
     }
 
     assert(width > 0.0 && height > 0.0);
@@ -2073,18 +2242,17 @@ void preview_update_surface(Preview *p, int surface_changed)
   if (surface_changed)
   {
     gtk_widget_set_usize(GTK_WIDGET(p->window), p->preview_width, p->preview_height);
-    if (GTK_WIDGET_DRAWABLE (p->window))
-    {
-      preview_area_resize(p->window);
-    }
+    /* preview_area_resize is automatically called by signal handler */
 
     if (preferences.preserve_preview)
     {
       preview_restore_image(p);
     }
   }
-
-  preview_update_selection(p);
+  else
+  {
+    preview_update_selection(p);
+  }
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -2246,6 +2414,12 @@ static void preview_zoom_not(GtkWidget *window, gpointer data)
   gtk_widget_set_sensitive(p->zoom_not, FALSE); /* forbid unzoom */
   gtk_widget_set_sensitive(p->zoom_out, FALSE); /* forbid zoom out */
   gtk_widget_set_sensitive(p->zoom_undo,TRUE);  /* allow zoom undo */
+
+  while (gtk_events_pending()) /* make sure all selection draw is done now */
+  {
+    gtk_main_iteration();
+  }
+
   preview_scan(p);
 }
 
@@ -2291,6 +2465,12 @@ static void preview_zoom_out(GtkWidget *window, gpointer data)
   preview_update_surface(p, 1);
   gtk_widget_set_sensitive(p->zoom_not, TRUE); /* allow unzoom */
   gtk_widget_set_sensitive(p->zoom_undo,TRUE); /* allow zoom undo */
+
+  while (gtk_events_pending()) /* make sure all selection draw is done now */
+  {
+    gtk_main_iteration();
+  }
+
   preview_scan(p);
 }
 
@@ -2333,6 +2513,12 @@ static void preview_zoom_in(GtkWidget *window, gpointer data)
   gtk_widget_set_sensitive(p->zoom_not, TRUE); /* allow unzoom */
   gtk_widget_set_sensitive(p->zoom_out, TRUE); /* allow zoom out */
   gtk_widget_set_sensitive(p->zoom_undo,TRUE); /* allow zoom undo */
+
+  while (gtk_events_pending()) /* make sure all selection draw is done now */
+  {
+    gtk_main_iteration();
+  }
+
   preview_scan(p);
 }
 
@@ -2352,6 +2538,12 @@ static void preview_zoom_undo(GtkWidget *window, gpointer data)
   gtk_widget_set_sensitive(p->zoom_not, TRUE);   /* allow unzoom */
   gtk_widget_set_sensitive(p->zoom_out, TRUE); /* allow zoom out */
   gtk_widget_set_sensitive(p->zoom_undo, FALSE); /* forbid zoom undo */
+
+  while (gtk_events_pending()) /* make sure all selection draw is done now */
+  {
+    gtk_main_iteration();
+  }
+
   preview_scan(p);
 }
 
@@ -2466,6 +2658,37 @@ static void preview_pipette_black(GtkWidget *window, gpointer data)
 
   gdk_window_set_cursor(p->window->window, cursor);
   gdk_cursor_destroy(cursor);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
+static void preview_full_preview_area(GtkWidget *widget, gpointer call_data)
+{
+ Preview *p = call_data;
+
+  p->selection.active = TRUE;
+  p->selection.coord[0] = 0;
+  p->selection.coord[1] = 0;
+  p->selection.coord[2] = p->preview_width-1;
+  p->selection.coord[3] = p->preview_height-1;
+
+  preview_draw_selection(p);
+  preview_establish_selection(p);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
+static void preview_preset_area_callback(GtkWidget *widget, gpointer call_data)
+{
+ Preview *p = call_data;
+ int selection;
+
+  selection = (int) gtk_object_get_data(GTK_OBJECT(widget), "Selection");
+
+   p->preset_width  = preset_area[selection].width;
+   p->preset_height = preset_area[selection].height;
+
+  preview_update_surface(p, 0);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
