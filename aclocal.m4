@@ -357,6 +357,8 @@ main ()
        AC_CHECK_HEADERS(libgimp/gimpfeatures.h)
        CPPFLAGS="$ac_save_CPPFLAGS"
      fi
+     CFLAGS="$ac_save_CFLAGS"
+     LIBS="$ac_save_LIBS"
      ifelse([$2], , :, [$2])     
   else
      AC_MSG_RESULT(no)
@@ -389,10 +391,10 @@ dnl ok, gimp does not work, so we have to use the gtk_* things again
      GIMP_LIBS=""
      GTK_CFLAGS="$ac_save_GTK_CFLAGS"
      GTK_LIBS="$ac_save_GTK_LIBS"
+     CFLAGS="${CFLAGS} ${GTK_CFLAGS}"
+     LIBS="${LIBS} ${GTK_LIBS} ${GIMP_LIBS}"
      ifelse([$3], , :, [$3])
   fi
-  CFLAGS="$ac_save_CFLAGS"
-  LIBS="$ac_save_LIBS"
   AC_SUBST(GIMP_CFLAGS)
   AC_SUBST(GIMP_LIBS)
   rm -f conf.gimptest
