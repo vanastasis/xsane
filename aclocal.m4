@@ -639,8 +639,8 @@ static char *f (char * (*g) (char **, int), char **p, ...)
 }                                                                               int test (int i, double x);
 struct s1 {int (*f) (int a);};
 struct s2 {int (*f) (double a);};
-int pairnames (int, char **, FILE *(*)(struct buf *, struct stat *, int), int, i
-nt);
+int pairnames (int, char **, FILE *(*)(struct buf *, struct stat *, int), int,
+ int);
 int argc;
 char **argv;
 ], [
