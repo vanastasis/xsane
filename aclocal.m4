@@ -11,20 +11,27 @@ AC_DEFUN(AM_PATH_GTK2,
 
   if test $USE_GTK2 != no ; then
     min_gtk_version=ifelse([$1], ,2.0.0,$1)
-    AC_MSG_CHECKING(for GTK - version >= $min_gtk_version)
-
-    if `pkg-config gtk+-2.0 --atleast-version=$min_gtk_version` ; then
-      GTK_CFLAGS=`pkg-config gtk+-2.0 --cflags`
-      GTK_LIBS=`pkg-config gtk+-2.0 --libs`
-      AC_MSG_RESULT(yes)
-      ifelse([$2], , :, [$2])
-    else
-      AC_MSG_RESULT(no)
+    if `pkg-config --atleast-pkgconfig-version=0` ; then
+      AC_MSG_CHECKING(for GTK - version >= $min_gtk_version)
+      if `pkg-config gtk+-2.0 --atleast-version=$min_gtk_version` ; then
+        GTK_CFLAGS=`pkg-config gtk+-2.0 --cflags`
+        GTK_LIBS=`pkg-config gtk+-2.0 --libs`
+        AC_MSG_RESULT(yes)
+        ifelse([$2], , :, [$2])
+      else
+        AC_MSG_RESULT(no)
       ifelse([$3], , :, [$3])
+      fi
+    else
+    AC_MSG_WARN(***************************************************************)
+    AC_MSG_WARN(*** pgk-config is not avilable: test for gtk2 not possible ****)
+    AC_MSG_WARN(***************************************************************)
+    ifelse([$3], , :, [$3])
     fi
   else
     ifelse([$3], , :, [$3])
   fi
+
 
   AC_SUBST(GTK_CFLAGS)
   AC_SUBST(GTK_LIBS)
@@ -853,6 +860,10 @@ AC_DEFUN(AM_WITH_NLS,
 		 [AC_TRY_LINK([], [return (int) gettext ("")],
 		 gt_cv_func_gettext_libintl=yes,
 		 gt_cv_func_gettext_libintl=no)])])
+	   fi
+
+	   if test "$gt_cv_func_gettext_libintl" = "yes"; then
+	    LIBS="-lintl $LIBS"
 	   fi
 
 	   if test "$gt_cv_func_gettext_libc" = "yes" \

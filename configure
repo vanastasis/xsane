@@ -992,14 +992,14 @@ ac_config_headers="$ac_config_headers include/config.h"
 
 # version code:
 V_MAJOR=0
-V_MINOR=89
+V_MINOR=90
 
 PACKAGE=xsane
 
 BINPROGS="xsane"
 
 # languages
-ALL_LINGUAS="cs de es fr nl pt pt_BR ru sk sl sr sv it ja tr"
+ALL_LINGUAS="cs da de es fr it ja nl pt pt_BR ro ru sk sl sr sv vi tr"
 
 SANE_V_MAJOR=1
 VERSION=${V_MAJOR}.${V_MINOR}
@@ -4834,6 +4834,10 @@ fi
 
 	   fi
 
+	   if test "$gt_cv_func_gettext_libintl" = "yes"; then
+	    LIBS="-lintl $LIBS"
+	   fi
+
 	   if test "$gt_cv_func_gettext_libc" = "yes" \
 	      || test "$gt_cv_func_gettext_libintl" = "yes"; then
 	      cat >>confdefs.h <<\EOF
@@ -4842,7 +4846,7 @@ EOF
 
 	      # Extract the first word of "msgfmt", so it can be a program name with args.
 set dummy msgfmt; ac_word=$2
-echo "$as_me:4845: checking for $ac_word" >&5
+echo "$as_me:4849: checking for $ac_word" >&5
 echo $ECHO_N "checking for $ac_word... $ECHO_C" >&6
 if test "${ac_cv_path_MSGFMT+set}" = set; then
   echo $ECHO_N "(cached) $ECHO_C" >&6
@@ -4869,10 +4873,10 @@ esac
 fi
 MSGFMT="$ac_cv_path_MSGFMT"
 if test -n "$MSGFMT"; then
-  echo "$as_me:4872: result: $MSGFMT" >&5
+  echo "$as_me:4876: result: $MSGFMT" >&5
 echo "${ECHO_T}$MSGFMT" >&6
 else
-  echo "$as_me:4875: result: no" >&5
+  echo "$as_me:4879: result: no" >&5
 echo "${ECHO_T}no" >&6
 fi
 	      if test "$MSGFMT" != "no"; then
@@ -4880,13 +4884,13 @@ fi
 for ac_func in dcgettext
 do
 as_ac_var=`echo "ac_cv_func_$ac_func" | $as_tr_sh`
-echo "$as_me:4883: checking for $ac_func" >&5
+echo "$as_me:4887: checking for $ac_func" >&5
 echo $ECHO_N "checking for $ac_func... $ECHO_C" >&6
 if eval "test \"\${$as_ac_var+set}\" = set"; then
   echo $ECHO_N "(cached) $ECHO_C" >&6
 else
   cat >conftest.$ac_ext <<_ACEOF
-#line 4889 "configure"
+#line 4893 "configure"
 #include "confdefs.h"
 /* System header to define __stub macros and hopefully few prototypes,
     which can conflict with char $ac_func (); below.  */
@@ -4917,16 +4921,16 @@ f = $ac_func;
 }
 _ACEOF
 rm -f conftest.$ac_objext conftest$ac_exeext
-if { (eval echo "$as_me:4920: \"$ac_link\"") >&5
+if { (eval echo "$as_me:4924: \"$ac_link\"") >&5
   (eval $ac_link) 2>&5
   ac_status=$?
-  echo "$as_me:4923: \$? = $ac_status" >&5
+  echo "$as_me:4927: \$? = $ac_status" >&5
   (exit $ac_status); } &&
          { ac_try='test -s conftest$ac_exeext'
-  { (eval echo "$as_me:4926: \"$ac_try\"") >&5
+  { (eval echo "$as_me:4930: \"$ac_try\"") >&5
   (eval $ac_try) 2>&5
   ac_status=$?
-  echo "$as_me:4929: \$? = $ac_status" >&5
+  echo "$as_me:4933: \$? = $ac_status" >&5
   (exit $ac_status); }; }; then
   eval "$as_ac_var=yes"
 else
@@ -4936,7 +4940,7 @@ eval "$as_ac_var=no"
 fi
 rm -f conftest.$ac_objext conftest$ac_exeext conftest.$ac_ext
 fi
-echo "$as_me:4939: result: `eval echo '${'$as_ac_var'}'`" >&5
+echo "$as_me:4943: result: `eval echo '${'$as_ac_var'}'`" >&5
 echo "${ECHO_T}`eval echo '${'$as_ac_var'}'`" >&6
 if test `eval echo '${'$as_ac_var'}'` = yes; then
   cat >>confdefs.h <<EOF
@@ -4948,7 +4952,7 @@ done
 
 		# Extract the first word of "gmsgfmt", so it can be a program name with args.
 set dummy gmsgfmt; ac_word=$2
-echo "$as_me:4951: checking for $ac_word" >&5
+echo "$as_me:4955: checking for $ac_word" >&5
 echo $ECHO_N "checking for $ac_word... $ECHO_C" >&6
 if test "${ac_cv_path_GMSGFMT+set}" = set; then
   echo $ECHO_N "(cached) $ECHO_C" >&6
@@ -4965,7 +4969,7 @@ for ac_dir in $ac_dummy; do
   test -z "$ac_dir" && ac_dir=.
   if $as_executable_p "$ac_dir/$ac_word"; then
    ac_cv_path_GMSGFMT="$ac_dir/$ac_word"
-   echo "$as_me:4968: found $ac_dir/$ac_word" >&5
+   echo "$as_me:4972: found $ac_dir/$ac_word" >&5
    break
 fi
 done
@@ -4977,16 +4981,16 @@ fi
 GMSGFMT=$ac_cv_path_GMSGFMT
 
 if test -n "$GMSGFMT"; then
-  echo "$as_me:4980: result: $GMSGFMT" >&5
+  echo "$as_me:4984: result: $GMSGFMT" >&5
 echo "${ECHO_T}$GMSGFMT" >&6
 else
-  echo "$as_me:4983: result: no" >&5
+  echo "$as_me:4987: result: no" >&5
 echo "${ECHO_T}no" >&6
 fi
 
 		# Extract the first word of "xgettext", so it can be a program name with args.
 set dummy xgettext; ac_word=$2
-echo "$as_me:4989: checking for $ac_word" >&5
+echo "$as_me:4993: checking for $ac_word" >&5
 echo $ECHO_N "checking for $ac_word... $ECHO_C" >&6
 if test "${ac_cv_path_XGETTEXT+set}" = set; then
   echo $ECHO_N "(cached) $ECHO_C" >&6
@@ -5013,15 +5017,15 @@ esac
 fi
 XGETTEXT="$ac_cv_path_XGETTEXT"
 if test -n "$XGETTEXT"; then
-  echo "$as_me:5016: result: $XGETTEXT" >&5
+  echo "$as_me:5020: result: $XGETTEXT" >&5
 echo "${ECHO_T}$XGETTEXT" >&6
 else
-  echo "$as_me:5019: result: no" >&5
+  echo "$as_me:5023: result: no" >&5
 echo "${ECHO_T}no" >&6
 fi
 
 		cat >conftest.$ac_ext <<_ACEOF
-#line 5024 "configure"
+#line 5028 "configure"
 #include "confdefs.h"
 
 int
@@ -5034,16 +5038,16 @@ extern int _nl_msg_cat_cntr;
 }
 _ACEOF
 rm -f conftest.$ac_objext conftest$ac_exeext
-if { (eval echo "$as_me:5037: \"$ac_link\"") >&5
+if { (eval echo "$as_me:5041: \"$ac_link\"") >&5
   (eval $ac_link) 2>&5
   ac_status=$?
-  echo "$as_me:5040: \$? = $ac_status" >&5
+  echo "$as_me:5044: \$? = $ac_status" >&5
   (exit $ac_status); } &&
          { ac_try='test -s conftest$ac_exeext'
-  { (eval echo "$as_me:5043: \"$ac_try\"") >&5
+  { (eval echo "$as_me:5047: \"$ac_try\"") >&5
   (eval $ac_try) 2>&5
   ac_status=$?
-  echo "$as_me:5046: \$? = $ac_status" >&5
+  echo "$as_me:5050: \$? = $ac_status" >&5
   (exit $ac_status); }; }; then
   CATOBJEXT=.gmo
 		   DATADIRNAME=share
@@ -5061,7 +5065,7 @@ rm -f conftest.$ac_objext conftest$ac_exeext conftest.$ac_ext
 fi
 
         if test "$CATOBJEXT" = "NONE"; then
-	  echo "$as_me:5064: checking whether catgets can be used" >&5
+	  echo "$as_me:5068: checking whether catgets can be used" >&5
 echo $ECHO_N "checking whether catgets can be used... $ECHO_C" >&6
 
 # Check whether --with-catgets or --without-catgets was given.
@@ -5071,12 +5075,12 @@ if test "${with_catgets+set}" = set; then
 else
   nls_cv_use_catgets=no
 fi;
-	  echo "$as_me:5074: result: $nls_cv_use_catgets" >&5
+	  echo "$as_me:5078: result: $nls_cv_use_catgets" >&5
 echo "${ECHO_T}$nls_cv_use_catgets" >&6
 
 	  if test "$nls_cv_use_catgets" = "yes"; then
 
-echo "$as_me:5079: checking for main in -li" >&5
+echo "$as_me:5083: checking for main in -li" >&5
 echo $ECHO_N "checking for main in -li... $ECHO_C" >&6
 if test "${ac_cv_lib_i_main+set}" = set; then
   echo $ECHO_N "(cached) $ECHO_C" >&6
@@ -5084,7 +5088,7 @@ else
   ac_check_lib_save_LIBS=$LIBS
 LIBS="-li  $LIBS"
 cat >conftest.$ac_ext <<_ACEOF
-#line 5087 "configure"
+#line 5091 "configure"
 #include "confdefs.h"
 
 int
@@ -5096,16 +5100,16 @@ main ();
 }
 _ACEOF
 rm -f conftest.$ac_objext conftest$ac_exeext
-if { (eval echo "$as_me:5099: \"$ac_link\"") >&5
+if { (eval echo "$as_me:5103: \"$ac_link\"") >&5
   (eval $ac_link) 2>&5
   ac_status=$?
-  echo "$as_me:5102: \$? = $ac_status" >&5
+  echo "$as_me:5106: \$? = $ac_status" >&5
   (exit $ac_status); } &&
          { ac_try='test -s conftest$ac_exeext'
-  { (eval echo "$as_me:5105: \"$ac_try\"") >&5
+  { (eval echo "$as_me:5109: \"$ac_try\"") >&5
   (eval $ac_try) 2>&5
   ac_status=$?
-  echo "$as_me:5108: \$? = $ac_status" >&5
+  echo "$as_me:5112: \$? = $ac_status" >&5
   (exit $ac_status); }; }; then
   ac_cv_lib_i_main=yes
 else
@@ -5116,7 +5120,7 @@ fi
 rm -f conftest.$ac_objext conftest$ac_exeext conftest.$ac_ext
 LIBS=$ac_check_lib_save_LIBS
 fi
-echo "$as_me:5119: result: $ac_cv_lib_i_main" >&5
+echo "$as_me:5123: result: $ac_cv_lib_i_main" >&5
 echo "${ECHO_T}$ac_cv_lib_i_main" >&6
 if test $ac_cv_lib_i_main = yes; then
   cat >>confdefs.h <<EOF
@@ -5127,13 +5131,13 @@ EOF
 
 fi
 
-	    echo "$as_me:5130: checking for catgets" >&5
+	    echo "$as_me:5134: checking for catgets" >&5
 echo $ECHO_N "checking for catgets... $ECHO_C" >&6
 if test "${ac_cv_func_catgets+set}" = set; then
   echo $ECHO_N "(cached) $ECHO_C" >&6
 else
   cat >conftest.$ac_ext <<_ACEOF
-#line 5136 "configure"
+#line 5140 "configure"
 #include "confdefs.h"
 /* System header to define __stub macros and hopefully few prototypes,
     which can conflict with char catgets (); below.  */
@@ -5164,16 +5168,16 @@ f = catgets;
 }
 _ACEOF
 rm -f conftest.$ac_objext conftest$ac_exeext
-if { (eval echo "$as_me:5167: \"$ac_link\"") >&5
+if { (eval echo "$as_me:5171: \"$ac_link\"") >&5
   (eval $ac_link) 2>&5
   ac_status=$?
-  echo "$as_me:5170: \$? = $ac_status" >&5
+  echo "$as_me:5174: \$? = $ac_status" >&5
   (exit $ac_status); } &&
          { ac_try='test -s conftest$ac_exeext'
-  { (eval echo "$as_me:5173: \"$ac_try\"") >&5
+  { (eval echo "$as_me:5177: \"$ac_try\"") >&5
   (eval $ac_try) 2>&5
   ac_status=$?
-  echo "$as_me:5176: \$? = $ac_status" >&5
+  echo "$as_me:5180: \$? = $ac_status" >&5
   (exit $ac_status); }; }; then
   ac_cv_func_catgets=yes
 else
@@ -5183,7 +5187,7 @@ ac_cv_func_catgets=no
 fi
 rm -f conftest.$ac_objext conftest$ac_exeext conftest.$ac_ext
 fi
-echo "$as_me:5186: result: $ac_cv_func_catgets" >&5
+echo "$as_me:5190: result: $ac_cv_func_catgets" >&5
 echo "${ECHO_T}$ac_cv_func_catgets" >&6
 if test $ac_cv_func_catgets = yes; then
   cat >>confdefs.h <<\EOF
@@ -5193,7 +5197,7 @@ EOF
 	       INTLOBJS="\$(CATOBJS)"
 	       # Extract the first word of "gencat", so it can be a program name with args.
 set dummy gencat; ac_word=$2
-echo "$as_me:5196: checking for $ac_word" >&5
+echo "$as_me:5200: checking for $ac_word" >&5
 echo $ECHO_N "checking for $ac_word... $ECHO_C" >&6
 if test "${ac_cv_path_GENCAT+set}" = set; then
   echo $ECHO_N "(cached) $ECHO_C" >&6
@@ -5210,7 +5214,7 @@ for ac_dir in $ac_dummy; do
   test -z "$ac_dir" && ac_dir=.
   if $as_executable_p "$ac_dir/$ac_word"; then
    ac_cv_path_GENCAT="$ac_dir/$ac_word"
-   echo "$as_me:5213: found $ac_dir/$ac_word" >&5
+   echo "$as_me:5217: found $ac_dir/$ac_word" >&5
    break
 fi
 done
@@ -5222,16 +5226,16 @@ fi
 GENCAT=$ac_cv_path_GENCAT
 
 if test -n "$GENCAT"; then
-  echo "$as_me:5225: result: $GENCAT" >&5
+  echo "$as_me:5229: result: $GENCAT" >&5
 echo "${ECHO_T}$GENCAT" >&6
 else
-  echo "$as_me:5228: result: no" >&5
+  echo "$as_me:5232: result: no" >&5
 echo "${ECHO_T}no" >&6
 fi
 	       if test "$GENCAT" != "no"; then
 		 # Extract the first word of "gmsgfmt", so it can be a program name with args.
 set dummy gmsgfmt; ac_word=$2
-echo "$as_me:5234: checking for $ac_word" >&5
+echo "$as_me:5238: checking for $ac_word" >&5
 echo $ECHO_N "checking for $ac_word... $ECHO_C" >&6
 if test "${ac_cv_path_GMSGFMT+set}" = set; then
   echo $ECHO_N "(cached) $ECHO_C" >&6
@@ -5248,7 +5252,7 @@ for ac_dir in $ac_dummy; do
   test -z "$ac_dir" && ac_dir=.
   if $as_executable_p "$ac_dir/$ac_word"; then
    ac_cv_path_GMSGFMT="$ac_dir/$ac_word"
-   echo "$as_me:5251: found $ac_dir/$ac_word" >&5
+   echo "$as_me:5255: found $ac_dir/$ac_word" >&5
    break
 fi
 done
@@ -5260,17 +5264,17 @@ fi
 GMSGFMT=$ac_cv_path_GMSGFMT
 
 if test -n "$GMSGFMT"; then
-  echo "$as_me:5263: result: $GMSGFMT" >&5
+  echo "$as_me:5267: result: $GMSGFMT" >&5
 echo "${ECHO_T}$GMSGFMT" >&6
 else
-  echo "$as_me:5266: result: no" >&5
+  echo "$as_me:5270: result: no" >&5
 echo "${ECHO_T}no" >&6
 fi
 
 		 if test "$GMSGFMT" = "no"; then
 		   # Extract the first word of "msgfmt", so it can be a program name with args.
 set dummy msgfmt; ac_word=$2
-echo "$as_me:5273: checking for $ac_word" >&5
+echo "$as_me:5277: checking for $ac_word" >&5
 echo $ECHO_N "checking for $ac_word... $ECHO_C" >&6
 if test "${ac_cv_path_GMSGFMT+set}" = set; then
   echo $ECHO_N "(cached) $ECHO_C" >&6
@@ -5297,17 +5301,17 @@ esac
 fi
 GMSGFMT="$ac_cv_path_GMSGFMT"
 if test -n "$GMSGFMT"; then
-  echo "$as_me:5300: result: $GMSGFMT" >&5
+  echo "$as_me:5304: result: $GMSGFMT" >&5
 echo "${ECHO_T}$GMSGFMT" >&6
 else
-  echo "$as_me:5303: result: no" >&5
+  echo "$as_me:5307: result: no" >&5
 echo "${ECHO_T}no" >&6
 fi
 
 		 fi
 		 # Extract the first word of "xgettext", so it can be a program name with args.
 set dummy xgettext; ac_word=$2
-echo "$as_me:5310: checking for $ac_word" >&5
+echo "$as_me:5314: checking for $ac_word" >&5
 echo $ECHO_N "checking for $ac_word... $ECHO_C" >&6
 if test "${ac_cv_path_XGETTEXT+set}" = set; then
   echo $ECHO_N "(cached) $ECHO_C" >&6
@@ -5334,10 +5338,10 @@ esac
 fi
 XGETTEXT="$ac_cv_path_XGETTEXT"
 if test -n "$XGETTEXT"; then
-  echo "$as_me:5337: result: $XGETTEXT" >&5
+  echo "$as_me:5341: result: $XGETTEXT" >&5
 echo "${ECHO_T}$XGETTEXT" >&6
 else
-  echo "$as_me:5340: result: no" >&5
+  echo "$as_me:5344: result: no" >&5
 echo "${ECHO_T}no" >&6
 fi
 
@@ -5365,7 +5369,7 @@ fi
                 INTLOBJS="\$(GETTOBJS)"
         # Extract the first word of "msgfmt", so it can be a program name with args.
 set dummy msgfmt; ac_word=$2
-echo "$as_me:5368: checking for $ac_word" >&5
+echo "$as_me:5372: checking for $ac_word" >&5
 echo $ECHO_N "checking for $ac_word... $ECHO_C" >&6
 if test "${ac_cv_path_MSGFMT+set}" = set; then
   echo $ECHO_N "(cached) $ECHO_C" >&6
@@ -5392,16 +5396,16 @@ esac
 fi
 MSGFMT="$ac_cv_path_MSGFMT"
 if test -n "$MSGFMT"; then
-  echo "$as_me:5395: result: $MSGFMT" >&5
+  echo "$as_me:5399: result: $MSGFMT" >&5
 echo "${ECHO_T}$MSGFMT" >&6
 else
-  echo "$as_me:5398: result: no" >&5
+  echo "$as_me:5402: result: no" >&5
 echo "${ECHO_T}no" >&6
 fi
 
         # Extract the first word of "gmsgfmt", so it can be a program name with args.
 set dummy gmsgfmt; ac_word=$2
-echo "$as_me:5404: checking for $ac_word" >&5
+echo "$as_me:5408: checking for $ac_word" >&5
 echo $ECHO_N "checking for $ac_word... $ECHO_C" >&6
 if test "${ac_cv_path_GMSGFMT+set}" = set; then
   echo $ECHO_N "(cached) $ECHO_C" >&6
@@ -5418,7 +5422,7 @@ for ac_dir in $ac_dummy; do
   test -z "$ac_dir" && ac_dir=.
   if $as_executable_p "$ac_dir/$ac_word"; then
    ac_cv_path_GMSGFMT="$ac_dir/$ac_word"
-   echo "$as_me:5421: found $ac_dir/$ac_word" >&5
+   echo "$as_me:5425: found $ac_dir/$ac_word" >&5
    break
 fi
 done
@@ -5430,16 +5434,16 @@ fi
 GMSGFMT=$ac_cv_path_GMSGFMT
 
 if test -n "$GMSGFMT"; then
-  echo "$as_me:5433: result: $GMSGFMT" >&5
+  echo "$as_me:5437: result: $GMSGFMT" >&5
 echo "${ECHO_T}$GMSGFMT" >&6
 else
-  echo "$as_me:5436: result: no" >&5
+  echo "$as_me:5440: result: no" >&5
 echo "${ECHO_T}no" >&6
 fi
 
         # Extract the first word of "xgettext", so it can be a program name with args.
 set dummy xgettext; ac_word=$2
-echo "$as_me:5442: checking for $ac_word" >&5
+echo "$as_me:5446: checking for $ac_word" >&5
 echo $ECHO_N "checking for $ac_word... $ECHO_C" >&6
 if test "${ac_cv_path_XGETTEXT+set}" = set; then
   echo $ECHO_N "(cached) $ECHO_C" >&6
@@ -5466,10 +5470,10 @@ esac
 fi
 XGETTEXT="$ac_cv_path_XGETTEXT"
 if test -n "$XGETTEXT"; then
-  echo "$as_me:5469: result: $XGETTEXT" >&5
+  echo "$as_me:5473: result: $XGETTEXT" >&5
 echo "${ECHO_T}$XGETTEXT" >&6
 else
-  echo "$as_me:5472: result: no" >&5
+  echo "$as_me:5476: result: no" >&5
 echo "${ECHO_T}no" >&6
 fi
 
@@ -5488,7 +5492,7 @@ fi
 			if $XGETTEXT --omit-header /dev/null 2> /dev/null; then
 	  : ;
 	else
-	  echo "$as_me:5491: result: found xgettext programs is not GNU xgettext; ignore it" >&5
+	  echo "$as_me:5495: result: found xgettext programs is not GNU xgettext; ignore it" >&5
 echo "${ECHO_T}found xgettext programs is not GNU xgettext; ignore it" >&6
 	  XGETTEXT=":"
 	fi
@@ -5518,7 +5522,7 @@ echo "${ECHO_T}found xgettext programs is not GNU xgettext; ignore it" >&6
      if test "x$ALL_LINGUAS" = "x"; then
        LINGUAS=
      else
-       echo "$as_me:5521: checking for catalogs to be installed" >&5
+       echo "$as_me:5525: checking for catalogs to be installed" >&5
 echo $ECHO_N "checking for catalogs to be installed... $ECHO_C" >&6
        NEW_LINGUAS=
        for lang in ${LINGUAS=$ALL_LINGUAS}; do
@@ -5527,7 +5531,7 @@ echo $ECHO_N "checking for catalogs to be installed... $ECHO_C" >&6
          esac
        done
        LINGUAS=$NEW_LINGUAS
-       echo "$as_me:5530: result: $LINGUAS" >&5
+       echo "$as_me:5534: result: $LINGUAS" >&5
 echo "${ECHO_T}$LINGUAS" >&6
      fi
 
@@ -5545,23 +5549,23 @@ echo "${ECHO_T}$LINGUAS" >&6
 
             test -d intl || mkdir intl
    if test "$CATOBJEXT" = ".cat"; then
-     echo "$as_me:5548: checking for linux/version.h" >&5
+     echo "$as_me:5552: checking for linux/version.h" >&5
 echo $ECHO_N "checking for linux/version.h... $ECHO_C" >&6
 if test "${ac_cv_header_linux_version_h+set}" = set; then
   echo $ECHO_N "(cached) $ECHO_C" >&6
 else
   cat >conftest.$ac_ext <<_ACEOF
-#line 5554 "configure"
+#line 5558 "configure"
 #include "confdefs.h"
 #include <linux/version.h>
 _ACEOF
-if { (eval echo "$as_me:5558: \"$ac_cpp conftest.$ac_ext\"") >&5
+if { (eval echo "$as_me:5562: \"$ac_cpp conftest.$ac_ext\"") >&5
   (eval $ac_cpp conftest.$ac_ext) 2>conftest.er1
   ac_status=$?
   egrep -v '^ *\+' conftest.er1 >conftest.err
   rm -f conftest.er1
   cat conftest.err >&5
-  echo "$as_me:5564: \$? = $ac_status" >&5
+  echo "$as_me:5568: \$? = $ac_status" >&5
   (exit $ac_status); } >/dev/null; then
   if test -s conftest.err; then
     ac_cpp_err=$ac_c_preproc_warn_flag
@@ -5580,7 +5584,7 @@ else
 fi
 rm -f conftest.err conftest.$ac_ext
 fi
-echo "$as_me:5583: result: $ac_cv_header_linux_version_h" >&5
+echo "$as_me:5587: result: $ac_cv_header_linux_version_h" >&5
 echo "${ECHO_T}$ac_cv_header_linux_version_h" >&6
 if test $ac_cv_header_linux_version_h = yes; then
   msgformat=linux
@@ -5662,7 +5666,7 @@ fi;
 
   # Extract the first word of "sane-config", so it can be a program name with args.
 set dummy sane-config; ac_word=$2
-echo "$as_me:5665: checking for $ac_word" >&5
+echo "$as_me:5669: checking for $ac_word" >&5
 echo $ECHO_N "checking for $ac_word... $ECHO_C" >&6
 if test "${ac_cv_path_SANE_CONFIG+set}" = set; then
   echo $ECHO_N "(cached) $ECHO_C" >&6
@@ -5679,7 +5683,7 @@ for ac_dir in $ac_dummy; do
   test -z "$ac_dir" && ac_dir=.
   if $as_executable_p "$ac_dir/$ac_word"; then
    ac_cv_path_SANE_CONFIG="$ac_dir/$ac_word"
-   echo "$as_me:5682: found $ac_dir/$ac_word" >&5
+   echo "$as_me:5686: found $ac_dir/$ac_word" >&5
    break
 fi
 done
@@ -5691,15 +5695,15 @@ fi
 SANE_CONFIG=$ac_cv_path_SANE_CONFIG
 
 if test -n "$SANE_CONFIG"; then
-  echo "$as_me:5694: result: $SANE_CONFIG" >&5
+  echo "$as_me:5698: result: $SANE_CONFIG" >&5
 echo "${ECHO_T}$SANE_CONFIG" >&6
 else
-  echo "$as_me:5697: result: no" >&5
+  echo "$as_me:5701: result: no" >&5
 echo "${ECHO_T}no" >&6
 fi
 
   min_sane_version=1.0.0
-  echo "$as_me:5702: checking for SANE - version >= $min_sane_version" >&5
+  echo "$as_me:5706: checking for SANE - version >= $min_sane_version" >&5
 echo $ECHO_N "checking for SANE - version >= $min_sane_version... $ECHO_C" >&6
   no_sane=""
   if test "$SANE_CONFIG" = "no" ; then
@@ -5728,7 +5732,7 @@ echo $ECHO_N "checking for SANE - version >= $min_sane_version... $ECHO_C" >&6
   echo $ac_n "cross compiling; assumed OK... $ac_c"
 else
   cat >conftest.$ac_ext <<_ACEOF
-#line 5731 "configure"
+#line 5735 "configure"
 #include "confdefs.h"
 
 #include <sane/sane.h>
@@ -5781,15 +5785,15 @@ main ()
 
 _ACEOF
 rm -f conftest$ac_exeext
-if { (eval echo "$as_me:5784: \"$ac_link\"") >&5
+if { (eval echo "$as_me:5788: \"$ac_link\"") >&5
   (eval $ac_link) 2>&5
   ac_status=$?
-  echo "$as_me:5787: \$? = $ac_status" >&5
+  echo "$as_me:5791: \$? = $ac_status" >&5
   (exit $ac_status); } && { ac_try='./conftest$ac_exeext'
-  { (eval echo "$as_me:5789: \"$ac_try\"") >&5
+  { (eval echo "$as_me:5793: \"$ac_try\"") >&5
   (eval $ac_try) 2>&5
   ac_status=$?
-  echo "$as_me:5792: \$? = $ac_status" >&5
+  echo "$as_me:5796: \$? = $ac_status" >&5
   (exit $ac_status); }; }; then
   :
 else
@@ -5806,11 +5810,11 @@ fi
      fi
   fi
   if test "x$no_sane" = x ; then
-     echo "$as_me:5809: result: yes" >&5
+     echo "$as_me:5813: result: yes" >&5
 echo "${ECHO_T}yes" >&6
      HAVE_SANE=yes
   else
-     echo "$as_me:5813: result: no" >&5
+     echo "$as_me:5817: result: no" >&5
 echo "${ECHO_T}no" >&6
      if test "$SANE_CONFIG" = "no" ; then
        echo "*** The sane-config script installed by SANE could not be found"
@@ -5826,7 +5830,7 @@ echo "${ECHO_T}no" >&6
           LIBS="$LIBS $SANE_LIBS"
           LDFLAGS="$LDFLAGS $SANE_LDFLAGS"
           cat >conftest.$ac_ext <<_ACEOF
-#line 5829 "configure"
+#line 5833 "configure"
 #include "confdefs.h"
 
 #include <sane/sane.h>
@@ -5841,16 +5845,16 @@ main ()
 }
 _ACEOF
 rm -f conftest.$ac_objext conftest$ac_exeext
-if { (eval echo "$as_me:5844: \"$ac_link\"") >&5
+if { (eval echo "$as_me:5848: \"$ac_link\"") >&5
   (eval $ac_link) 2>&5
   ac_status=$?
-  echo "$as_me:5847: \$? = $ac_status" >&5
+  echo "$as_me:5851: \$? = $ac_status" >&5
   (exit $ac_status); } &&
          { ac_try='test -s conftest$ac_exeext'
-  { (eval echo "$as_me:5850: \"$ac_try\"") >&5
+  { (eval echo "$as_me:5854: \"$ac_try\"") >&5
   (eval $ac_try) 2>&5
   ac_status=$?
-  echo "$as_me:5853: \$? = $ac_status" >&5
+  echo "$as_me:5857: \$? = $ac_status" >&5
   (exit $ac_status); }; }; then
    echo "*** The test program compiled, but did not run. This usually means"
           echo "*** that the run-time linker is not finding SANE or finding the wrong"
@@ -5894,19 +5898,28 @@ fi;
 
   if test $USE_GTK2 != no ; then
     min_gtk_version=2.0.0
-    echo "$as_me:5897: checking for GTK - version >= $min_gtk_version" >&5
+    if `pkg-config --atleast-pkgconfig-version=0` ; then
+      echo "$as_me:5902: checking for GTK - version >= $min_gtk_version" >&5
 echo $ECHO_N "checking for GTK - version >= $min_gtk_version... $ECHO_C" >&6
-
-    if `pkg-config gtk+-2.0 --atleast-version=$min_gtk_version` ; then
-      GTK_CFLAGS=`pkg-config gtk+-2.0 --cflags`
-      GTK_LIBS=`pkg-config gtk+-2.0 --libs`
-      echo "$as_me:5903: result: yes" >&5
+      if `pkg-config gtk+-2.0 --atleast-version=$min_gtk_version` ; then
+        GTK_CFLAGS=`pkg-config gtk+-2.0 --cflags`
+        GTK_LIBS=`pkg-config gtk+-2.0 --libs`
+        echo "$as_me:5907: result: yes" >&5
 echo "${ECHO_T}yes" >&6
-      HAVE_GTK=yes
-    else
-      echo "$as_me:5907: result: no" >&5
+        HAVE_GTK=yes
+      else
+        echo "$as_me:5911: result: no" >&5
 echo "${ECHO_T}no" >&6
       :
+      fi
+    else
+    { echo "$as_me:5916: WARNING: ***************************************************************" >&5
+echo "$as_me: WARNING: ***************************************************************" >&2;}
+    { echo "$as_me:5918: WARNING: *** pgk-config is not avilable: test for gtk2 not possible ****" >&5
+echo "$as_me: WARNING: *** pgk-config is not avilable: test for gtk2 not possible ****" >&2;}
+    { echo "$as_me:5920: WARNING: ***************************************************************" >&5
+echo "$as_me: WARNING: ***************************************************************" >&2;}
+    :
     fi
   else
     :
@@ -5952,7 +5965,7 @@ fi;
 
   # Extract the first word of "gtk-config", so it can be a program name with args.
 set dummy gtk-config; ac_word=$2
-echo "$as_me:5955: checking for $ac_word" >&5
+echo "$as_me:5968: checking for $ac_word" >&5
 echo $ECHO_N "checking for $ac_word... $ECHO_C" >&6
 if test "${ac_cv_path_GTK_CONFIG+set}" = set; then
   echo $ECHO_N "(cached) $ECHO_C" >&6
@@ -5969,7 +5982,7 @@ for ac_dir in $ac_dummy; do
   test -z "$ac_dir" && ac_dir=.
   if $as_executable_p "$ac_dir/$ac_word"; then
    ac_cv_path_GTK_CONFIG="$ac_dir/$ac_word"
-   echo "$as_me:5972: found $ac_dir/$ac_word" >&5
+   echo "$as_me:5985: found $ac_dir/$ac_word" >&5
    break
 fi
 done
@@ -5981,15 +5994,15 @@ fi
 GTK_CONFIG=$ac_cv_path_GTK_CONFIG
 
 if test -n "$GTK_CONFIG"; then
-  echo "$as_me:5984: result: $GTK_CONFIG" >&5
+  echo "$as_me:5997: result: $GTK_CONFIG" >&5
 echo "${ECHO_T}$GTK_CONFIG" >&6
 else
-  echo "$as_me:5987: result: no" >&5
+  echo "$as_me:6000: result: no" >&5
 echo "${ECHO_T}no" >&6
 fi
 
   min_gtk_version=1.2.0
-  echo "$as_me:5992: checking for GTK - version >= $min_gtk_version" >&5
+  echo "$as_me:6005: checking for GTK - version >= $min_gtk_version" >&5
 echo $ECHO_N "checking for GTK - version >= $min_gtk_version... $ECHO_C" >&6
   no_gtk=""
   if test "$GTK_CONFIG" = "no" ; then
@@ -6013,7 +6026,7 @@ echo $ECHO_N "checking for GTK - version >= $min_gtk_version... $ECHO_C" >&6
   echo $ac_n "cross compiling; assumed OK... $ac_c"
 else
   cat >conftest.$ac_ext <<_ACEOF
-#line 6016 "configure"
+#line 6029 "configure"
 #include "confdefs.h"
 
 #include <gtk/gtk.h>
@@ -6077,15 +6090,15 @@ main ()
 
 _ACEOF
 rm -f conftest$ac_exeext
-if { (eval echo "$as_me:6080: \"$ac_link\"") >&5
+if { (eval echo "$as_me:6093: \"$ac_link\"") >&5
   (eval $ac_link) 2>&5
   ac_status=$?
-  echo "$as_me:6083: \$? = $ac_status" >&5
+  echo "$as_me:6096: \$? = $ac_status" >&5
   (exit $ac_status); } && { ac_try='./conftest$ac_exeext'
-  { (eval echo "$as_me:6085: \"$ac_try\"") >&5
+  { (eval echo "$as_me:6098: \"$ac_try\"") >&5
   (eval $ac_try) 2>&5
   ac_status=$?
-  echo "$as_me:6088: \$? = $ac_status" >&5
+  echo "$as_me:6101: \$? = $ac_status" >&5
   (exit $ac_status); }; }; then
   :
 else
@@ -6101,11 +6114,11 @@ fi
      fi
   fi
   if test "x$no_gtk" = x ; then
-     echo "$as_me:6104: result: yes" >&5
+     echo "$as_me:6117: result: yes" >&5
 echo "${ECHO_T}yes" >&6
      HAVE_GTK=yes
   else
-     echo "$as_me:6108: result: no" >&5
+     echo "$as_me:6121: result: no" >&5
 echo "${ECHO_T}no" >&6
      if test "$GTK_CONFIG" = "no" ; then
        echo "*** The gtk-config script installed by GTK could not be found"
@@ -6120,7 +6133,7 @@ echo "${ECHO_T}no" >&6
           CFLAGS="$CFLAGS $GTK_CFLAGS"
           LIBS="$LIBS $GTK_LIBS"
           cat >conftest.$ac_ext <<_ACEOF
-#line 6123 "configure"
+#line 6136 "configure"
 #include "confdefs.h"
 
 #include <gtk/gtk.h>
@@ -6135,16 +6148,16 @@ main ()
 }
 _ACEOF
 rm -f conftest.$ac_objext conftest$ac_exeext
-if { (eval echo "$as_me:6138: \"$ac_link\"") >&5
+if { (eval echo "$as_me:6151: \"$ac_link\"") >&5
   (eval $ac_link) 2>&5
   ac_status=$?
-  echo "$as_me:6141: \$? = $ac_status" >&5
+  echo "$as_me:6154: \$? = $ac_status" >&5
   (exit $ac_status); } &&
          { ac_try='test -s conftest$ac_exeext'
-  { (eval echo "$as_me:6144: \"$ac_try\"") >&5
+  { (eval echo "$as_me:6157: \"$ac_try\"") >&5
   (eval $ac_try) 2>&5
   ac_status=$?
-  echo "$as_me:6147: \$? = $ac_status" >&5
+  echo "$as_me:6160: \$? = $ac_status" >&5
   (exit $ac_status); }; }; then
    echo "*** The test program compiled, but did not run. This usually means"
           echo "*** that the run-time linker is not finding GTK or finding the wrong"
@@ -6228,7 +6241,7 @@ fi;
 
   # Extract the first word of "gimp-config", so it can be a program name with args.
 set dummy gimp-config; ac_word=$2
-echo "$as_me:6231: checking for $ac_word" >&5
+echo "$as_me:6244: checking for $ac_word" >&5
 echo $ECHO_N "checking for $ac_word... $ECHO_C" >&6
 if test "${ac_cv_path_GIMP_CONFIG+set}" = set; then
   echo $ECHO_N "(cached) $ECHO_C" >&6
@@ -6245,7 +6258,7 @@ for ac_dir in $ac_dummy; do
   test -z "$ac_dir" && ac_dir=.
   if $as_executable_p "$ac_dir/$ac_word"; then
    ac_cv_path_GIMP_CONFIG="$ac_dir/$ac_word"
-   echo "$as_me:6248: found $ac_dir/$ac_word" >&5
+   echo "$as_me:6261: found $ac_dir/$ac_word" >&5
    break
 fi
 done
@@ -6257,10 +6270,10 @@ fi
 GIMP_CONFIG=$ac_cv_path_GIMP_CONFIG
 
 if test -n "$GIMP_CONFIG"; then
-  echo "$as_me:6260: result: $GIMP_CONFIG" >&5
+  echo "$as_me:6273: result: $GIMP_CONFIG" >&5
 echo "${ECHO_T}$GIMP_CONFIG" >&6
 else
-  echo "$as_me:6263: result: no" >&5
+  echo "$as_me:6276: result: no" >&5
 echo "${ECHO_T}no" >&6
 fi
 
@@ -6279,7 +6292,7 @@ fi
     fi
     # Extract the first word of "gimptool", so it can be a program name with args.
 set dummy gimptool; ac_word=$2
-echo "$as_me:6282: checking for $ac_word" >&5
+echo "$as_me:6295: checking for $ac_word" >&5
 echo $ECHO_N "checking for $ac_word... $ECHO_C" >&6
 if test "${ac_cv_path_GIMP_TOOL+set}" = set; then
   echo $ECHO_N "(cached) $ECHO_C" >&6
@@ -6296,7 +6309,7 @@ for ac_dir in $ac_dummy; do
   test -z "$ac_dir" && ac_dir=.
   if $as_executable_p "$ac_dir/$ac_word"; then
    ac_cv_path_GIMP_TOOL="$ac_dir/$ac_word"
-   echo "$as_me:6299: found $ac_dir/$ac_word" >&5
+   echo "$as_me:6312: found $ac_dir/$ac_word" >&5
    break
 fi
 done
@@ -6308,10 +6321,10 @@ fi
 GIMP_TOOL=$ac_cv_path_GIMP_TOOL
 
 if test -n "$GIMP_TOOL"; then
-  echo "$as_me:6311: result: $GIMP_TOOL" >&5
+  echo "$as_me:6324: result: $GIMP_TOOL" >&5
 echo "${ECHO_T}$GIMP_TOOL" >&6
 else
-  echo "$as_me:6314: result: no" >&5
+  echo "$as_me:6327: result: no" >&5
 echo "${ECHO_T}no" >&6
 fi
 
@@ -6328,23 +6341,23 @@ fi
 for ac_header in libgimp/gimp.h
 do
 as_ac_Header=`echo "ac_cv_header_$ac_header" | $as_tr_sh`
-echo "$as_me:6331: checking for $ac_header" >&5
+echo "$as_me:6344: checking for $ac_header" >&5
 echo $ECHO_N "checking for $ac_header... $ECHO_C" >&6
 if eval "test \"\${$as_ac_Header+set}\" = set"; then
   echo $ECHO_N "(cached) $ECHO_C" >&6
 else
   cat >conftest.$ac_ext <<_ACEOF
-#line 6337 "configure"
+#line 6350 "configure"
 #include "confdefs.h"
 #include <$ac_header>
 _ACEOF
-if { (eval echo "$as_me:6341: \"$ac_cpp conftest.$ac_ext\"") >&5
+if { (eval echo "$as_me:6354: \"$ac_cpp conftest.$ac_ext\"") >&5
   (eval $ac_cpp conftest.$ac_ext) 2>conftest.er1
   ac_status=$?
   egrep -v '^ *\+' conftest.er1 >conftest.err
   rm -f conftest.er1
   cat conftest.err >&5
-  echo "$as_me:6347: \$? = $ac_status" >&5
+  echo "$as_me:6360: \$? = $ac_status" >&5
   (exit $ac_status); } >/dev/null; then
   if test -s conftest.err; then
     ac_cpp_err=$ac_c_preproc_warn_flag
@@ -6363,7 +6376,7 @@ else
 fi
 rm -f conftest.err conftest.$ac_ext
 fi
-echo "$as_me:6366: result: `eval echo '${'$as_ac_Header'}'`" >&5
+echo "$as_me:6379: result: `eval echo '${'$as_ac_Header'}'`" >&5
 echo "${ECHO_T}`eval echo '${'$as_ac_Header'}'`" >&6
 if test `eval echo '${'$as_ac_Header'}'` = yes; then
   cat >>confdefs.h <<EOF
@@ -6378,23 +6391,23 @@ done
 for ac_header in libgimp/gimpfeatures.h
 do
 as_ac_Header=`echo "ac_cv_header_$ac_header" | $as_tr_sh`
-echo "$as_me:6381: checking for $ac_header" >&5
+echo "$as_me:6394: checking for $ac_header" >&5
 echo $ECHO_N "checking for $ac_header... $ECHO_C" >&6
 if eval "test \"\${$as_ac_Header+set}\" = set"; then
   echo $ECHO_N "(cached) $ECHO_C" >&6
 else
   cat >conftest.$ac_ext <<_ACEOF
-#line 6387 "configure"
+#line 6400 "configure"
 #include "confdefs.h"
 #include <$ac_header>
 _ACEOF
-if { (eval echo "$as_me:6391: \"$ac_cpp conftest.$ac_ext\"") >&5
+if { (eval echo "$as_me:6404: \"$ac_cpp conftest.$ac_ext\"") >&5
   (eval $ac_cpp conftest.$ac_ext) 2>conftest.er1
   ac_status=$?
   egrep -v '^ *\+' conftest.er1 >conftest.err
   rm -f conftest.er1
   cat conftest.err >&5
-  echo "$as_me:6397: \$? = $ac_status" >&5
+  echo "$as_me:6410: \$? = $ac_status" >&5
   (exit $ac_status); } >/dev/null; then
   if test -s conftest.err; then
     ac_cpp_err=$ac_c_preproc_warn_flag
@@ -6413,7 +6426,7 @@ else
 fi
 rm -f conftest.err conftest.$ac_ext
 fi
-echo "$as_me:6416: result: `eval echo '${'$as_ac_Header'}'`" >&5
+echo "$as_me:6429: result: `eval echo '${'$as_ac_Header'}'`" >&5
 echo "${ECHO_T}`eval echo '${'$as_ac_Header'}'`" >&6
 if test `eval echo '${'$as_ac_Header'}'` = yes; then
   cat >>confdefs.h <<EOF
@@ -6427,7 +6440,7 @@ done
     CFLAGS="${CFLAGS} ${GTK_CFLAGS}"
     LIBS="${LIBS} ${GTK_LIBS} ${GIMP_LIBS}"
     if test "x$no_gimp" = x ; then
-      echo "$as_me:6430: checking GIMP compilation" >&5
+      echo "$as_me:6443: checking GIMP compilation" >&5
 echo $ECHO_N "checking GIMP compilation... $ECHO_C" >&6
       gimp_config_major_version=-1
       gimp_config_minor_version=0
@@ -6446,7 +6459,7 @@ echo $ECHO_N "checking GIMP compilation... $ECHO_C" >&6
            sed 's/\([0-9]*\).\([0-9]*\).\([0-9]*\)/\3/'`
       CFLAGS="${CFLAGS} ${GIMP_CFLAGS}"
       LIBS="${LIBS} ${GIMP_LIBS}"
-      echo "$as_me:6449: checking for GIMP - version >= $min_gimp_version" >&5
+      echo "$as_me:6462: checking for GIMP - version >= $min_gimp_version" >&5
 echo $ECHO_N "checking for GIMP - version >= $min_gimp_version... $ECHO_C" >&6
   fi
 
@@ -6457,7 +6470,7 @@ echo $ECHO_N "checking for GIMP - version >= $min_gimp_version... $ECHO_C" >&6
   echo $ac_n "cross compiling; assumed OK... $ac_c"
 else
   cat >conftest.$ac_ext <<_ACEOF
-#line 6460 "configure"
+#line 6473 "configure"
 #include "confdefs.h"
 
 #include <libgimp/gimp.h>
@@ -6537,15 +6550,15 @@ main ()
 
 _ACEOF
 rm -f conftest$ac_exeext
-if { (eval echo "$as_me:6540: \"$ac_link\"") >&5
+if { (eval echo "$as_me:6553: \"$ac_link\"") >&5
   (eval $ac_link) 2>&5
   ac_status=$?
-  echo "$as_me:6543: \$? = $ac_status" >&5
+  echo "$as_me:6556: \$? = $ac_status" >&5
   (exit $ac_status); } && { ac_try='./conftest$ac_exeext'
-  { (eval echo "$as_me:6545: \"$ac_try\"") >&5
+  { (eval echo "$as_me:6558: \"$ac_try\"") >&5
   (eval $ac_try) 2>&5
   ac_status=$?
-  echo "$as_me:6548: \$? = $ac_status" >&5
+  echo "$as_me:6561: \$? = $ac_status" >&5
   (exit $ac_status); }; }; then
   :
 else
@@ -6561,10 +6574,10 @@ fi
 
   if test "x$no_gimp" = x ; then
      if test "x$enable_gimptest" = "xyes" ; then
-       echo "$as_me:6564: result: yes" >&5
+       echo "$as_me:6577: result: yes" >&5
 echo "${ECHO_T}yes" >&6
      else
-       echo "$as_me:6567: result: not tested" >&5
+       echo "$as_me:6580: result: not tested" >&5
 echo "${ECHO_T}not tested" >&6
      fi
      if test "$GIMP_CONFIG" != "no" ; then
@@ -6574,23 +6587,23 @@ echo "${ECHO_T}not tested" >&6
 for ac_header in libgimp/gimp.h
 do
 as_ac_Header=`echo "ac_cv_header_$ac_header" | $as_tr_sh`
-echo "$as_me:6577: checking for $ac_header" >&5
+echo "$as_me:6590: checking for $ac_header" >&5
 echo $ECHO_N "checking for $ac_header... $ECHO_C" >&6
 if eval "test \"\${$as_ac_Header+set}\" = set"; then
   echo $ECHO_N "(cached) $ECHO_C" >&6
 else
   cat >conftest.$ac_ext <<_ACEOF
-#line 6583 "configure"
+#line 6596 "configure"
 #include "confdefs.h"
 #include <$ac_header>
 _ACEOF
-if { (eval echo "$as_me:6587: \"$ac_cpp conftest.$ac_ext\"") >&5
+if { (eval echo "$as_me:6600: \"$ac_cpp conftest.$ac_ext\"") >&5
   (eval $ac_cpp conftest.$ac_ext) 2>conftest.er1
   ac_status=$?
   egrep -v '^ *\+' conftest.er1 >conftest.err
   rm -f conftest.er1
   cat conftest.err >&5
-  echo "$as_me:6593: \$? = $ac_status" >&5
+  echo "$as_me:6606: \$? = $ac_status" >&5
   (exit $ac_status); } >/dev/null; then
   if test -s conftest.err; then
     ac_cpp_err=$ac_c_preproc_warn_flag
@@ -6609,7 +6622,7 @@ else
 fi
 rm -f conftest.err conftest.$ac_ext
 fi
-echo "$as_me:6612: result: `eval echo '${'$as_ac_Header'}'`" >&5
+echo "$as_me:6625: result: `eval echo '${'$as_ac_Header'}'`" >&5
 echo "${ECHO_T}`eval echo '${'$as_ac_Header'}'`" >&6
 if test `eval echo '${'$as_ac_Header'}'` = yes; then
   cat >>confdefs.h <<EOF
@@ -6622,23 +6635,23 @@ done
 for ac_header in libgimp/gimpfeatures.h
 do
 as_ac_Header=`echo "ac_cv_header_$ac_header" | $as_tr_sh`
-echo "$as_me:6625: checking for $ac_header" >&5
+echo "$as_me:6638: checking for $ac_header" >&5
 echo $ECHO_N "checking for $ac_header... $ECHO_C" >&6
 if eval "test \"\${$as_ac_Header+set}\" = set"; then
   echo $ECHO_N "(cached) $ECHO_C" >&6
 else
   cat >conftest.$ac_ext <<_ACEOF
-#line 6631 "configure"
+#line 6644 "configure"
 #include "confdefs.h"
 #include <$ac_header>
 _ACEOF
-if { (eval echo "$as_me:6635: \"$ac_cpp conftest.$ac_ext\"") >&5
+if { (eval echo "$as_me:6648: \"$ac_cpp conftest.$ac_ext\"") >&5
   (eval $ac_cpp conftest.$ac_ext) 2>conftest.er1
   ac_status=$?
   egrep -v '^ *\+' conftest.er1 >conftest.err
   rm -f conftest.er1
   cat conftest.err >&5
-  echo "$as_me:6641: \$? = $ac_status" >&5
+  echo "$as_me:6654: \$? = $ac_status" >&5
   (exit $ac_status); } >/dev/null; then
   if test -s conftest.err; then
     ac_cpp_err=$ac_c_preproc_warn_flag
@@ -6657,7 +6670,7 @@ else
 fi
 rm -f conftest.err conftest.$ac_ext
 fi
-echo "$as_me:6660: result: `eval echo '${'$as_ac_Header'}'`" >&5
+echo "$as_me:6673: result: `eval echo '${'$as_ac_Header'}'`" >&5
 echo "${ECHO_T}`eval echo '${'$as_ac_Header'}'`" >&6
 if test `eval echo '${'$as_ac_Header'}'` = yes; then
   cat >>confdefs.h <<EOF
@@ -6673,7 +6686,7 @@ done
      LIBS="$ac_save_LIBS"
      HAVE_GIMP=yes
   else
-     echo "$as_me:6676: result: no" >&5
+     echo "$as_me:6689: result: no" >&5
 echo "${ECHO_T}no" >&6
        if test -f conf.gimptest ; then
         :
@@ -6682,7 +6695,7 @@ echo "${ECHO_T}no" >&6
         CFLAGS="$CFLAGS $GIMP_CFLAGS"
         LIBS="$LIBS $GIMP_LIBS"
         cat >conftest.$ac_ext <<_ACEOF
-#line 6685 "configure"
+#line 6698 "configure"
 #include "confdefs.h"
 
 #include <libgimp/gimp.h>
@@ -6707,16 +6720,16 @@ main ()
 }
 _ACEOF
 rm -f conftest.$ac_objext conftest$ac_exeext
-if { (eval echo "$as_me:6710: \"$ac_link\"") >&5
+if { (eval echo "$as_me:6723: \"$ac_link\"") >&5
   (eval $ac_link) 2>&5
   ac_status=$?
-  echo "$as_me:6713: \$? = $ac_status" >&5
+  echo "$as_me:6726: \$? = $ac_status" >&5
   (exit $ac_status); } &&
          { ac_try='test -s conftest$ac_exeext'
-  { (eval echo "$as_me:6716: \"$ac_try\"") >&5
+  { (eval echo "$as_me:6729: \"$ac_try\"") >&5
   (eval $ac_try) 2>&5
   ac_status=$?
-  echo "$as_me:6719: \$? = $ac_status" >&5
+  echo "$as_me:6732: \$? = $ac_status" >&5
   (exit $ac_status); }; }; then
    echo "*** The test program compiled, but did not run. This usually means"
         echo "*** that the run-time linker is not finding GIMP or finding the wrong"
@@ -6764,23 +6777,23 @@ if test "${USE_PNG}" = "yes"; then
 for ac_header in png.h
 do
 as_ac_Header=`echo "ac_cv_header_$ac_header" | $as_tr_sh`
-echo "$as_me:6767: checking for $ac_header" >&5
+echo "$as_me:6780: checking for $ac_header" >&5
 echo $ECHO_N "checking for $ac_header... $ECHO_C" >&6
 if eval "test \"\${$as_ac_Header+set}\" = set"; then
   echo $ECHO_N "(cached) $ECHO_C" >&6
 else
   cat >conftest.$ac_ext <<_ACEOF
-#line 6773 "configure"
+#line 6786 "configure"
 #include "confdefs.h"
 #include <$ac_header>
 _ACEOF
-if { (eval echo "$as_me:6777: \"$ac_cpp conftest.$ac_ext\"") >&5
+if { (eval echo "$as_me:6790: \"$ac_cpp conftest.$ac_ext\"") >&5
   (eval $ac_cpp conftest.$ac_ext) 2>conftest.er1
   ac_status=$?
   egrep -v '^ *\+' conftest.er1 >conftest.err
   rm -f conftest.er1
   cat conftest.err >&5
-  echo "$as_me:6783: \$? = $ac_status" >&5
+  echo "$as_me:6796: \$? = $ac_status" >&5
   (exit $ac_status); } >/dev/null; then
   if test -s conftest.err; then
     ac_cpp_err=$ac_c_preproc_warn_flag
@@ -6799,14 +6812,14 @@ else
 fi
 rm -f conftest.err conftest.$ac_ext
 fi
-echo "$as_me:6802: result: `eval echo '${'$as_ac_Header'}'`" >&5
+echo "$as_me:6815: result: `eval echo '${'$as_ac_Header'}'`" >&5
 echo "${ECHO_T}`eval echo '${'$as_ac_Header'}'`" >&6
 if test `eval echo '${'$as_ac_Header'}'` = yes; then
   cat >>confdefs.h <<EOF
 #define `echo "HAVE_$ac_header" | $as_tr_cpp` 1
 EOF
 
-echo "$as_me:6809: checking for png_create_info_struct in -lpng" >&5
+echo "$as_me:6822: checking for png_create_info_struct in -lpng" >&5
 echo $ECHO_N "checking for png_create_info_struct in -lpng... $ECHO_C" >&6
 if test "${ac_cv_lib_png_png_create_info_struct+set}" = set; then
   echo $ECHO_N "(cached) $ECHO_C" >&6
@@ -6814,7 +6827,7 @@ else
   ac_check_lib_save_LIBS=$LIBS
 LIBS="-lpng ${GTK_LIBS} $LIBS"
 cat >conftest.$ac_ext <<_ACEOF
-#line 6817 "configure"
+#line 6830 "configure"
 #include "confdefs.h"
 
 /* Override any gcc2 internal prototype to avoid an error.  */
@@ -6833,16 +6846,16 @@ png_create_info_struct ();
 }
 _ACEOF
 rm -f conftest.$ac_objext conftest$ac_exeext
-if { (eval echo "$as_me:6836: \"$ac_link\"") >&5
+if { (eval echo "$as_me:6849: \"$ac_link\"") >&5
   (eval $ac_link) 2>&5
   ac_status=$?
-  echo "$as_me:6839: \$? = $ac_status" >&5
+  echo "$as_me:6852: \$? = $ac_status" >&5
   (exit $ac_status); } &&
          { ac_try='test -s conftest$ac_exeext'
-  { (eval echo "$as_me:6842: \"$ac_try\"") >&5
+  { (eval echo "$as_me:6855: \"$ac_try\"") >&5
   (eval $ac_try) 2>&5
   ac_status=$?
-  echo "$as_me:6845: \$? = $ac_status" >&5
+  echo "$as_me:6858: \$? = $ac_status" >&5
   (exit $ac_status); }; }; then
   ac_cv_lib_png_png_create_info_struct=yes
 else
@@ -6853,7 +6866,7 @@ fi
 rm -f conftest.$ac_objext conftest$ac_exeext conftest.$ac_ext
 LIBS=$ac_check_lib_save_LIBS
 fi
-echo "$as_me:6856: result: $ac_cv_lib_png_png_create_info_struct" >&5
+echo "$as_me:6869: result: $ac_cv_lib_png_png_create_info_struct" >&5
 echo "${ECHO_T}$ac_cv_lib_png_png_create_info_struct" >&6
 if test $ac_cv_lib_png_png_create_info_struct = yes; then
   cat >>confdefs.h <<EOF
@@ -6989,7 +7002,7 @@ DEFS=-DHAVE_CONFIG_H
 : ${CONFIG_STATUS=./config.status}
 ac_clean_files_save=$ac_clean_files
 ac_clean_files="$ac_clean_files $CONFIG_STATUS"
-{ echo "$as_me:6992: creating $CONFIG_STATUS" >&5
+{ echo "$as_me:7005: creating $CONFIG_STATUS" >&5
 echo "$as_me: creating $CONFIG_STATUS" >&6;}
 cat >$CONFIG_STATUS <<_ACEOF
 #! $SHELL
@@ -7165,7 +7178,7 @@ cat >>$CONFIG_STATUS <<\EOF
     echo "$ac_cs_version"; exit 0 ;;
   --he | --h)
     # Conflict between --help and --header
-    { { echo "$as_me:7168: error: ambiguous option: $1
+    { { echo "$as_me:7181: error: ambiguous option: $1
 Try \`$0 --help' for more information." >&5
 echo "$as_me: error: ambiguous option: $1
 Try \`$0 --help' for more information." >&2;}
@@ -7184,7 +7197,7 @@ Try \`$0 --help' for more information." >&2;}
     ac_need_defaults=false;;
 
   # This is an error.
-  -*) { { echo "$as_me:7187: error: unrecognized option: $1
+  -*) { { echo "$as_me:7200: error: unrecognized option: $1
 Try \`$0 --help' for more information." >&5
 echo "$as_me: error: unrecognized option: $1
 Try \`$0 --help' for more information." >&2;}
@@ -7229,7 +7242,7 @@ do
   "xsane.spec" ) CONFIG_FILES="$CONFIG_FILES xsane.spec" ;;
   "$ac_config_links_1" ) CONFIG_LINKS="$CONFIG_LINKS $ac_config_links_1" ;;
   "include/config.h" ) CONFIG_HEADERS="$CONFIG_HEADERS include/config.h" ;;
-  *) { { echo "$as_me:7232: error: invalid argument: $ac_config_target" >&5
+  *) { { echo "$as_me:7245: error: invalid argument: $ac_config_target" >&5
 echo "$as_me: error: invalid argument: $ac_config_target" >&2;}
    { (exit 1); exit 1; }; };;
   esac
@@ -7483,7 +7496,7 @@ done; }
   esac
 
   if test x"$ac_file" != x-; then
-    { echo "$as_me:7486: creating $ac_file" >&5
+    { echo "$as_me:7499: creating $ac_file" >&5
 echo "$as_me: creating $ac_file" >&6;}
     rm -f "$ac_file"
   fi
@@ -7501,7 +7514,7 @@ echo "$as_me: creating $ac_file" >&6;}
       -) echo $tmp/stdin ;;
       [\\/$]*)
          # Absolute (can't be DOS-style, as IFS=:)
-         test -f "$f" || { { echo "$as_me:7504: error: cannot find input file: $f" >&5
+         test -f "$f" || { { echo "$as_me:7517: error: cannot find input file: $f" >&5
 echo "$as_me: error: cannot find input file: $f" >&2;}
    { (exit 1); exit 1; }; }
          echo $f;;
@@ -7514,7 +7527,7 @@ echo "$as_me: error: cannot find input file: $f" >&2;}
            echo $srcdir/$f
          else
            # /dev/null tree
-           { { echo "$as_me:7517: error: cannot find input file: $f" >&5
+           { { echo "$as_me:7530: error: cannot find input file: $f" >&5
 echo "$as_me: error: cannot find input file: $f" >&2;}
    { (exit 1); exit 1; }; }
          fi;;
@@ -7575,7 +7588,7 @@ for ac_file in : $CONFIG_HEADERS; do test "x$ac_file" = x: && continue
   * )   ac_file_in=$ac_file.in ;;
   esac
 
-  test x"$ac_file" != x- && { echo "$as_me:7578: creating $ac_file" >&5
+  test x"$ac_file" != x- && { echo "$as_me:7591: creating $ac_file" >&5
 echo "$as_me: creating $ac_file" >&6;}
 
   # First look for the input files in the build tree, otherwise in the
@@ -7586,7 +7599,7 @@ echo "$as_me: creating $ac_file" >&6;}
       -) echo $tmp/stdin ;;
       [\\/$]*)
          # Absolute (can't be DOS-style, as IFS=:)
-         test -f "$f" || { { echo "$as_me:7589: error: cannot find input file: $f" >&5
+         test -f "$f" || { { echo "$as_me:7602: error: cannot find input file: $f" >&5
 echo "$as_me: error: cannot find input file: $f" >&2;}
    { (exit 1); exit 1; }; }
          echo $f;;
@@ -7599,7 +7612,7 @@ echo "$as_me: error: cannot find input file: $f" >&2;}
            echo $srcdir/$f
          else
            # /dev/null tree
-           { { echo "$as_me:7602: error: cannot find input file: $f" >&5
+           { { echo "$as_me:7615: error: cannot find input file: $f" >&5
 echo "$as_me: error: cannot find input file: $f" >&2;}
    { (exit 1); exit 1; }; }
          fi;;
@@ -7716,7 +7729,7 @@ cat >>$CONFIG_STATUS <<\EOF
   rm -f $tmp/in
   if test x"$ac_file" != x-; then
     if cmp -s $ac_file $tmp/config.h 2>/dev/null; then
-      { echo "$as_me:7719: $ac_file is unchanged" >&5
+      { echo "$as_me:7732: $ac_file is unchanged" >&5
 echo "$as_me: $ac_file is unchanged" >&6;}
     else
       ac_dir=`$as_expr X"$ac_file" : 'X\(.*[^/]\)//*[^/][^/]*/*$' \| \
@@ -7767,11 +7780,11 @@ for ac_file in : $CONFIG_LINKS; do test "x$ac_file" = x: && continue
   ac_dest=`echo "$ac_file" | sed 's,:.*,,'`
   ac_source=`echo "$ac_file" | sed 's,[^:]*:,,'`
 
-  { echo "$as_me:7770: linking $srcdir/$ac_source to $ac_dest" >&5
+  { echo "$as_me:7783: linking $srcdir/$ac_source to $ac_dest" >&5
 echo "$as_me: linking $srcdir/$ac_source to $ac_dest" >&6;}
 
   if test ! -r $srcdir/$ac_source; then
-    { { echo "$as_me:7774: error: $srcdir/$ac_source: File not found" >&5
+    { { echo "$as_me:7787: error: $srcdir/$ac_source: File not found" >&5
 echo "$as_me: error: $srcdir/$ac_source: File not found" >&2;}
    { (exit 1); exit 1; }; }
   fi
@@ -7821,7 +7834,7 @@ done; }
   # Make a symlink if possible; otherwise try a hard link.
   ln -s $ac_rel_source $ac_dest 2>/dev/null ||
     ln $srcdir/$ac_source $ac_dest ||
-    { { echo "$as_me:7824: error: cannot link $ac_dest to $srcdir/$ac_source" >&5
+    { { echo "$as_me:7837: error: cannot link $ac_dest to $srcdir/$ac_source" >&5
 echo "$as_me: error: cannot link $ac_dest to $srcdir/$ac_source" >&2;}
    { (exit 1); exit 1; }; }
 done
