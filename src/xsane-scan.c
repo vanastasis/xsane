@@ -2352,7 +2352,8 @@ void xsane_scan_dialog(GtkWidget * widget, gpointer call_data)
       gamma_gray_max  = opt->constraint.range->max;
     }
 
-    if (xsane.scanner_gamma_color) /* gamma table for red, green and blue available */
+    if ( xsane.xsane_color && /* color scan */
+         xsane.scanner_gamma_color ) /* gamma table for red, green and blue available */
     {
      double gamma_red, gamma_green, gamma_blue;
 

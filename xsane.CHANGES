@@ -1387,4 +1387,50 @@ xsane-0.71 -> 0.72:
    - french translation   - thanks to Laurent Grawet <laurent.grawet@ibelgique.com>
 
 
+xsane-0.72 -> 0.73:
+-------------------
+
+ - moved call to display license after test for command line options,
+   so it is not necessary to accept the license to print help/version/license
+
+ - added slowenian translation, thanks to Ales Kosir <ales.kosir@zaslon.com>
+
+ - an error message is printed when a preview file could not be created
+
+ - netscape is called with option new-window now
+
+ - rotating scanned image uses memory mapped image file if possible
+   thanks to Salvador Pinto Abreu <spa@di.uevora.pt> for his suggestions
+
+ - xsane windows are set insensitive while faxproject is generated/queued.
+   For this waitpid is called in a loop.
+
+ - before a html documentation is displayed xsane does test if the requetsted file
+   does exist in the subdirectory language_dir = gettext("language_dir")
+   (what e.g. gives "de" for german). If it does exist it is displayed, otherwise
+   the original english doc is displayed.
+   "language_dir" has to be part of the translation table, it should be
+   translated to the correct translation direcotry name, e.g. de for german
+
+ - preferences.printer momory is defined dynamicall now (has been defined to 10
+   pointers to printerdefinition before)
+
+ - chaged with of some setup fields - have been too small for large fonts
+
+ - xsane-scan:xsane_scan_dialog():
+   added test for color scan to the test if gamma tables for red, green and blue
+   exists (coolscan backend defines color gamma tables in grayscale mode
+   what caused segfault in xsane).
+
+ - added preselect scanarea after preview scan (selection in enhancment setup)
+
+ - added automatic color correction after preview scan (selection in enhancement setup)
+
+ - removed bug (that caused segfault when opening setup dialog) in xsane_enhance_notebook
+   while setting up menu itmes for grayscale scanmode selection:
+   replaced xsane.well_known.scanSOURCE xsane.well_known.scanMODE
+
+ - added option in prefences/setup saving options: save device preferences at exit
+
+ - now using always gdk_window_get_root_origin() to get a position of a window on desktop
 

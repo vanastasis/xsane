@@ -1526,6 +1526,21 @@ static void preview_scan_done(Preview *p)
   xsane_update_histogram();
 
   sane_get_parameters(xsane.dev, &xsane.param); /* update xsane.param */
+
+  if (preferences.preselect_scanarea)
+  {
+    preview_autoselect_scanarea(p, p->selection.coordinate); /* get autoselection coordinates */
+    preview_draw_selection(p); 
+    preview_establish_selection(p); 
+    xsane_update_histogram(); /* update histogram (necessary because overwritten by preview_update_surface */
+  }
+
+  if (preferences.auto_correct_colors)
+  {
+    xsane_calculate_histogram();
+    xsane_set_auto_enhancement();
+    xsane_enhancement_by_histogram(preferences.auto_enhance_gamma);
+  }
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -2807,6 +2822,7 @@ Preview *preview_new(void)
  int i;
  char buf[256];
  char filename[PATH_MAX];
+ int error_flag;
 
   DBG(DBG_proc, "preview_new\n");
 
@@ -2830,20 +2846,48 @@ Preview *preview_new(void)
   gtk_preview_set_install_cmap(preferences.preview_own_cmap);
 
 
+  umask(0177); /* create temporary file with "-rw-------" permissions */
+  error_flag = 0;
+
   for(i=0; i<=2; i++) /* create random filenames for previews */
   {
     if (preview_make_image_path(p, sizeof(filename), filename, i)>=0)
     {
-      umask(0177);			/* create temporary file with "-rw-------" permissions */
-      fclose(fopen(filename, "wb"));	/* make sure file exists, b = binary mode for win32 */
-      umask(XSANE_DEFAULT_UMASK);	/* define new file permissions */
-      p->filename[i] = strdup(filename);/* store filename */
+     FILE *testfile;
+
+      testfile = fopen(filename, "wb");
+      if (testfile)
+      {
+        fclose(testfile);
+        p->filename[i] = strdup(filename);/* store filename */
+        DBG(DBG_info, "preview file %s created\n", filename);
+      }
+      else
+      {
+        p->filename[i] = NULL; /* mark filename does not exist */
+        DBG(DBG_error, "ERROR: could not create preview file %s\n", filename);
+        error_flag = 1;
+      }
     }
     else
     {
-      fprintf(stderr, "could not create filename for preview-level %d\n", i);
+      DBG(DBG_error, "ERROR: could not create filename for preview level %d\n", i);
       p->filename[i] = NULL;
+      error_flag = 2;
     }
+  }
+
+  umask(XSANE_DEFAULT_UMASK);	/* define new file permissions */
+
+  if (error_flag == 1)
+  {
+    snprintf(buf, sizeof(buf), ERR_CREATE_PREVIEW_FILE);
+    xsane_back_gtk_error(buf, TRUE);
+  }
+  else if (error_flag == 2)
+  {
+    snprintf(buf, sizeof(buf), ERR_CREATE_PREVIEW_FILENAME);
+    xsane_back_gtk_error(buf, TRUE);
   }
 
   p->preset_width  = INF;	/* use full scanarea */
@@ -3480,9 +3524,6 @@ static void preview_save_image(Preview *p)
   if (p->filename[level])
   {
     /* save preview image */
-#if 0
-    remove(p->filename[level]); /* remove existing preview */
-#endif
     umask(0177); /* create temporary file with "-rw-------" permissions */
     out = fopen(p->filename[level], "wb"); /* b = binary mode for win32*/
     umask(XSANE_DEFAULT_UMASK); /* define new file permissions */

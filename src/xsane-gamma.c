@@ -81,6 +81,7 @@ void xsane_create_histogram_dialog(const char *devicetext);
 static gint xsane_gamma_win_delete(GtkWidget *widget, gpointer data);
 void xsane_create_gamma_dialog(const char *devicetext);
 void xsane_update_gamma_dialog(void);
+void xsane_set_auto_enhancement(void);
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
@@ -1060,7 +1061,7 @@ void xsane_create_gamma_curve(SANE_Int *gammadata, int negative, double gamma,
  double b;
  int maxin = numbers-1;
 
-  DBG(DBG_proc, "xsane_create_gamma_curve(neg=%d, gam=%3.2f, bri=%3.2f, ctr=%3.2f, nrs=%d, max=%d\n",
+  DBG(DBG_proc, "xsane_create_gamma_curve(neg=%d, gam=%3.2f, bri=%3.2f, ctr=%3.2f, nrs=%d, max=%d)\n",
                  negative, gamma, brightness, contrast, numbers, maxout);
 
   if (contrast < -100.0)
@@ -1975,5 +1976,45 @@ void xsane_update_gamma_dialog()
   }
 }
 #endif
+
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
+void xsane_set_auto_enhancement()
+{
+  DBG(DBG_proc, "xsane_set_auto_enhancement\n");
+  xsane.slider_gray.value[0] = xsane.auto_black;
+  xsane.slider_gray.value[1] = xsane.auto_gray;
+  xsane.slider_gray.value[2] = xsane.auto_white;
+
+  if (xsane.enhancement_rgb_default) /* set same values for color components */
+  {
+    xsane.slider_red.value[0] = xsane.auto_black;
+    xsane.slider_red.value[1] = xsane.auto_gray;
+    xsane.slider_red.value[2] = xsane.auto_white;
+  
+    xsane.slider_green.value[0] = xsane.auto_black;
+    xsane.slider_green.value[1] = xsane.auto_gray;
+    xsane.slider_green.value[2] = xsane.auto_white;
+  
+    xsane.slider_blue.value[0] = xsane.auto_black;
+    xsane.slider_blue.value[1] = xsane.auto_gray;
+    xsane.slider_blue.value[2] = xsane.auto_white;
+  }
+  else /* set different values for each color component */
+  {
+    xsane.slider_red.value[0] = xsane.auto_black_red;
+    xsane.slider_red.value[1] = xsane.auto_gray_red;
+    xsane.slider_red.value[2] = xsane.auto_white_red;
+  
+    xsane.slider_green.value[0] = xsane.auto_black_green;
+    xsane.slider_green.value[1] = xsane.auto_gray_green;
+    xsane.slider_green.value[2] = xsane.auto_white_green;
+  
+    xsane.slider_blue.value[0] = xsane.auto_black_blue;
+    xsane.slider_blue.value[1] = xsane.auto_gray_blue;
+    xsane.slider_blue.value[2] = xsane.auto_white_blue;
+  }
+}
 
 /* ---------------------------------------------------------------------------------------------------------------------- */

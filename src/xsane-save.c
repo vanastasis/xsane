@@ -43,6 +43,11 @@
 #include <time.h>
 #endif
 
+#ifdef HAVE_MMAP
+#include <unistd.h>
+#include <sys/mman.h>
+#endif
+
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 static int cancel_save;
@@ -423,6 +428,9 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, int color, int bits,
  int x, y, pos0, bytespp, i;
  int pixel_width  = *pixel_width_ptr;
  int pixel_height = *pixel_height_ptr;
+#ifdef HAVE_MMAP
+ char *mmaped_imagefile = NULL;
+#endif
 
   DBG(DBG_proc, "xsane_save_rotate_image\n");
 
@@ -447,6 +455,19 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, int color, int bits,
     bits = 8; /* so we have at least 8 bits/pixel here */
   }
 
+#ifdef HAVE_MMAP
+  mmaped_imagefile = mmap(NULL, pixel_width * pixel_height * bytespp, PROT_READ, MAP_PRIVATE, fileno(imagefile), 0);
+  if (mmaped_imagefile == (void *) -1) /* mmap failed */
+  {
+    DBG(DBG_info, "xsane_save_rotate_image: unable to memory map image file\n");
+    mmaped_imagefile = NULL;
+  }
+  else
+  {
+    DBG(DBG_info, "xsane_save_rotate_image: using memory mapped image file\n");
+  }
+#endif
+
   switch (rotation)
   {
     default:
@@ -463,10 +484,24 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, int color, int bits,
       {
         for (y=pixel_height-1; y>=0; y--)
         {
-          fseek(imagefile, pos0 + bytespp * (x + y * pixel_width), SEEK_SET); /* go to the correct position */
-          for (i=0; i<bytespp; i++)
+#ifdef HAVE_MMAP
+          if (mmaped_imagefile)
           {
-            fputc(fgetc(imagefile), outfile);
+           char *p = mmaped_imagefile + pos0 + bytespp * (x + y * pixel_width); /* calculate correct position */
+
+            for (i=0; i<bytespp; i++)
+            {
+              fputc(*p++, outfile);
+            }
+          }
+          else
+#endif
+          {
+            fseek(imagefile, pos0 + bytespp * (x + y * pixel_width), SEEK_SET); /* go to the correct position */
+            for (i=0; i<bytespp; i++)
+            {
+              fputc(fgetc(imagefile), outfile);
+            }
           }
         }
 
@@ -492,10 +527,24 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, int color, int bits,
       {
         for (x=pixel_width-1; x>=0; x--)
         {
-          fseek(imagefile, pos0 + bytespp * (x + y * pixel_width), SEEK_SET); /* go to the correct position */
-          for (i=0; i<bytespp; i++)
+#ifdef HAVE_MMAP
+          if (mmaped_imagefile)
           {
-            fputc(fgetc(imagefile), outfile);
+           char *p = mmaped_imagefile + pos0 + bytespp * (x + y * pixel_width);  /* calculate correct position */
+
+            for (i=0; i<bytespp; i++)
+            {
+              fputc(*p++, outfile);
+            }
+          }
+          else
+#endif
+          {
+            fseek(imagefile, pos0 + bytespp * (x + y * pixel_width), SEEK_SET); /* go to the correct position */
+            for (i=0; i<bytespp; i++)
+            {
+              fputc(fgetc(imagefile), outfile);
+            }
           }
         }
 
@@ -523,10 +572,24 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, int color, int bits,
       {
         for (y=0; y<pixel_height; y++)
         {
-          fseek(imagefile, pos0 + bytespp * (x + y * pixel_width), SEEK_SET); /* go to the correct position */
-          for (i=0; i<bytespp; i++)
+#ifdef HAVE_MMAP
+          if (mmaped_imagefile)
           {
-            fputc(fgetc(imagefile), outfile);
+           char *p = mmaped_imagefile + pos0 + bytespp * (x + y * pixel_width);  /* calculate correct position */
+
+            for (i=0; i<bytespp; i++)
+            {
+              fputc(*p++, outfile);
+            }
+          }
+          else
+#endif
+          {
+            fseek(imagefile, pos0 + bytespp * (x + y * pixel_width), SEEK_SET); /* go to the correct position */
+            for (i=0; i<bytespp; i++)
+            {
+              fputc(fgetc(imagefile), outfile);
+            }
           }
         }
 
@@ -543,6 +606,13 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, int color, int bits,
       }
      break;
   }
+
+#ifdef HAVE_MMAP
+  if (mmaped_imagefile)
+  {
+    munmap(mmaped_imagefile, pixel_width * pixel_height * bytespp);
+  }
+#endif
 
   return (cancel_save);
 }

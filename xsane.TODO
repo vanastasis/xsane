@@ -6,6 +6,8 @@ If you have any suggestions: mail to Oliver.Rauch@rauch-domain.de
 first steps:
  * options:
  - fax-function:
+    + display scanned fax page in preview window?
+    + add coverpage with simple text field or call editor
     - add send delayed option
     - add options for sender/receiver Name
     - what about faxprojects with mixed normal- and fine-mode pages?
@@ -20,6 +22,7 @@ first steps:
       and show it in the preview.
  - preview:
     - force aspect ratio of selection area
+    - predefined reduced scanarea with size and position, userselectable
  - batch scan function
     - select multiple scan areas before starting the scan
 
@@ -46,7 +49,8 @@ second steps:
    - drag and drop for preview image?
    - other drag and drop functions?
 
- + add color management - may be via xcmsdb (not until xsane-1.0 I think)
+ + add color management - may be via xcmsdb or scarse (www.scarse.org)
+   (not until xsane-1.0 I think)
  - average of a multiple scan of the same image
 
  - TWAIN:
