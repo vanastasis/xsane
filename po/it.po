@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: XSANE 0.76\n"
-"POT-Creation-Date: 2001-11-11 17:41+0100\n"
+"POT-Creation-Date: 2001-12-07 16:40+0100\n"
 "PO-Revision-Date: 2000-09-29  23:48+0100\n"
 "Last-Translator: Colorio Mauro <linuxbox@interfree.it>\n"
 "Language-Team: Italian <it@li.org>\n"
@@ -119,6 +119,11 @@ msgstr "Visualizza"
 msgid "Viewer: select output filename"
 msgstr "selezione nome file output"
 
+#. WINDOW_OCR_OUTPUT_FILENAME
+#, fuzzy
+msgid "Select output filename for OCR text file"
+msgstr "selezione nome file output"
+
 #. WINDOW_OUTPUT_FILENAME
 msgid "select output filename"
 msgstr "selezione nome file output"
@@ -138,6 +143,11 @@ msgstr "cambia directory di lavoro"
 #. WINDOW_TMP_PATH
 msgid "select temporary directory"
 msgstr "seleziona directory temporanea"
+
+#. WINDOW_SCALE
+#, fuzzy
+msgid "Scale image"
+msgstr "Immagine Raw"
 
 #. WINDOW_DESPECKLE
 #, fuzzy
@@ -190,6 +200,16 @@ msgstr "Immagine Raw"
 #. MENU_ITEM_CLOSE
 msgid "Close"
 msgstr "Chiudi"
+
+#. MENU_ITEM_CLONE
+#, fuzzy
+msgid "Clone"
+msgstr "Chiudi"
+
+#. MENU_ITEM_SCALE
+#, fuzzy
+msgid "Scale"
+msgstr "Scanner"
 
 #. MENU_ITEM_DESPECKLE
 msgid "Despeckle"
@@ -327,6 +347,10 @@ msgstr "Cancella progetto"
 
 #. BUTTON_DO_NOT_CLOSE
 msgid "Do not close"
+msgstr ""
+
+#. BUTTON_SCALE_BIND
+msgid "Bind scale"
 msgstr ""
 
 #. RADIO_BUTTON_FINE_MODE
@@ -613,14 +637,24 @@ msgid ""
 "Size %d x %d pixel, %d bit/color, %d colors, %1.0f dpi x %1.0f dpi, %1.1f %s"
 msgstr ""
 
-#. TEXT_BLUR_RADIUS
-msgid "Blur radius:"
-msgstr ""
+#. TEXT_X_SCALE_FACTOR
+#, fuzzy
+msgid "X-Scale factor:"
+msgstr "Impostare il fattore di zoom"
+
+#. TEXT_Y_SCALE_FACTOR
+#, fuzzy
+msgid "Y-Scale factor:"
+msgstr "Impostare il fattore di zoom"
 
 #. TEXT_DESPECKLE_RADIUS
 #, fuzzy
 msgid "Despeckle radius:"
 msgstr "Cancella progetto"
+
+#. TEXT_BLUR_RADIUS
+msgid "Blur radius:"
+msgstr ""
 
 #. TEXT_SETUP_PRINTER_SEL
 msgid "Printer selection:"
@@ -838,6 +872,21 @@ msgstr "Password :"
 msgid "Viewer (png):"
 msgstr "Visualizzatore (Postscript):"
 
+#. TEXT_SETUP_OCR_COMMAND
+#, fuzzy
+msgid "OCR Command:"
+msgstr "Comando:"
+
+#. TEXT_SETUP_OCR_INPUTFILE_OPT
+#, fuzzy
+msgid "Inputfile option:"
+msgstr "Opzione file postscript:"
+
+#. TEXT_SETUP_OCR_OUTPUTFILE_OPT
+#, fuzzy
+msgid "Outputfile option:"
+msgstr "Opzione file postscript:"
+
 #. TEXT_SETUP_PERMISSION_USER
 msgid "user"
 msgstr ""
@@ -870,6 +919,10 @@ msgstr "Fax"
 #, fuzzy
 msgid "Mail"
 msgstr "Email:"
+
+#. NOTEBOOK_OCR_OPTIONS
+msgid "OCR"
+msgstr ""
 
 #. NOTEBOOK_DISPLAY_OPTIONS
 #, fuzzy
@@ -1702,6 +1755,18 @@ msgstr "Inserire il comando da eseguire per visualizzare un fax"
 msgid "Mail is sent in html mode, images are displayed directly"
 msgstr ""
 
+#. DESC_OCR_COMMAND
+msgid "Enter command to start ocr program"
+msgstr ""
+
+#. DESC_OCR_INPUTFILE_OPT
+msgid "Enter option of the ocr program to define input file"
+msgstr ""
+
+#. DESC_OCR_OUTPUTFILE_OPT
+msgid "Enter option of the ocr program to define output file"
+msgstr ""
+
 #. DESC_PERMISSION_READ
 msgid "read"
 msgstr ""
@@ -1768,6 +1833,10 @@ msgstr "Usa tutta l'area di scan"
 msgid "Rotate preview and scan"
 msgstr ""
 
+#. DESC_VIEWER_OCR
+msgid "Optical Character Recognition"
+msgstr ""
+
 #. DESC_VIEWER_CLONE
 #, fuzzy
 msgid "Clone image"
@@ -1810,6 +1879,11 @@ msgstr "Impossibile cambiare la directory di lavoro a"
 #. ERR_FILENAME_TOO_LONG
 msgid "Filename too long"
 msgstr "Nome file troppo lungo"
+
+#. ERR_CREATE_TEMP_FILE
+#, fuzzy
+msgid "Could not create temporary file"
+msgstr "Crea progetto"
 
 #. ERR_SET_OPTION
 msgid "Failed to set value of option"
@@ -1855,6 +1929,10 @@ msgstr "Formato di file per il salvataggio sconosciuto"
 #. ERR_OPEN_FAILED
 msgid "Failed to open"
 msgstr "Errore di apertura"
+
+#. ERR_CREATE_SECURE_FILE
+msgid "Could not create secure file (may be a link does exist):"
+msgstr ""
 
 #. ERR_FAILED_PRINTER_PIPE
 msgid "Failed to open pipe for executing printercommand"
@@ -1917,6 +1995,11 @@ msgstr "Errore nell'esecuzione del comando fax:"
 #, fuzzy
 msgid "Failed to execute mail image viewer:"
 msgstr "Impossibile eseguire il visualizzatore di fax:"
+
+#. ERR_FAILED_EXEC_OCR_CMD
+#, fuzzy
+msgid "Failed to execute ocr command:"
+msgstr "Errore nell'esecuzione del comando fax:"
 
 #. ERR_BAD_FRAME_FORMAT
 msgid "bad frame format"
@@ -2246,6 +2329,35 @@ msgstr "Cancella progetto"
 msgid "letter land."
 msgstr ""
 
+#. MENU_ITEM_MEDIUM_FULL_RANGE
+msgid "Full range"
+msgstr ""
+
+#. MENU_ITEM_MEDIUM_SLIDE
+msgid "Slide"
+msgstr ""
+
+#. MENU_ITEM_MEDIUM_STANDARD_NEG
+#, fuzzy
+msgid "Standard negative"
+msgstr "Opzioni standard"
+
+#. MENU_ITEM_MEDIUM_AGFA_NEG
+msgid "Agfa negative"
+msgstr ""
+
+#. MENU_ITEM_MEDIUM_FUJI_NEG
+msgid "Fuji negative"
+msgstr ""
+
+#. MENU_ITEM_MEDIUM_KODAK_NEG
+msgid "Kodak negative"
+msgstr ""
+
+#. MENU_ITEM_MEDIUM_KONICA_NEG
+msgid "Konica negative"
+msgstr ""
+
 #. Sane backend messages
 msgid "flatbed scanner"
 msgstr "flatbed scanner"
@@ -2316,9 +2428,6 @@ msgstr "Acesso alla risorsa negato"
 #, fuzzy
 #~ msgid "Bottom offset for postscript"
 #~ msgstr "Margine inferiore per postscript [mm]:"
-
-#~ msgid "Scan"
-#~ msgstr "Scanner"
 
 #, fuzzy
 #~ msgid "Failed to execute mail command:"
