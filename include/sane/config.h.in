@@ -314,6 +314,9 @@
 /* Define if you have the GIMP header files and library.  */
 #undef HAVE_LIBGIMP_GIMP_H
 
+/* Define if you have the GIMPfeatures header file.  */
+#undef HAVE_LIBGIMP_GIMPFEATURES_H
+
 /* Define if you have libjpeg.  */
 #undef HAVE_LIBJPEG
 
