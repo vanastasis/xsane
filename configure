@@ -992,7 +992,7 @@ ac_config_headers="$ac_config_headers include/config.h"
 
 # version code:
 V_MAJOR=0
-V_MINOR=91
+V_MINOR=92
 
 PACKAGE=xsane
 
