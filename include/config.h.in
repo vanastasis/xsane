@@ -97,11 +97,11 @@
 /* Define to the name of the distribution.  */
 #undef PACKAGE
 
-/* The concatenation of the strings PACKAGE, "-", and VERSION.  */
-#undef PACKAGE_VERSION
-
 /* Define to the version of the distribution.  */
 #undef VERSION
+
+/* The concatenation of the strings PACKAGE, "-", and VERSION.  */
+#undef XSANE_PACKAGE_VERSION
 
 /* Define if you have the __argz_count function.  */
 #undef HAVE___ARGZ_COUNT
@@ -266,8 +266,11 @@
 /* Define if you have the <dlfcn.h> header file.  */
 #undef HAVE_DLFCN_H
 
-/* Define if you have the GIMP header files and library.  */
-#undef HAVE_LIBGIMP_GIMP_H
+/* Define if you have GIMP installed - no matter what version.  */
+#undef HAVE_ANY_GIMP
+
+/* Define if you have GIMP-2.0 installed.  */
+#undef HAVE_GIMP_2
 
 /* Define if you have the GIMPfeatures header file.  */
 #undef HAVE_LIBGIMP_GIMPFEATURES_H
