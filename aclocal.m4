@@ -204,6 +204,22 @@ dnl
   fi
 
   AC_PATH_PROG(GIMP_CONFIG, gimp-config, no)
+  if test "$GIMP_CONFIG" = "no" ; then
+    if test x$gimp_config_exec_prefix != x ; then
+       gimp_config_args="$gimp_config_args --exec-prefix=$gimp_config_exec_prefix"
+       if test x${GIMP_TOOL+set} != xset ; then
+          GIMP_TOOL=$gimp_config_exec_prefix/bin/gimptool
+       fi
+    fi
+    if test x$gimp_config_prefix != x ; then
+       gimp_config_args="$gimp_config_args --prefix=$gimp_config_prefix"
+       if test x${GIMP_TOOL+set} != xset ; then
+          GIMP_TOOL=$gimp_config_prefix/bin/gimptool
+       fi
+    fi
+    AC_PATH_PROG(GIMP_TOOL, gimptool, no)
+    GIMP_CONFIG=$GIMP_TOOL
+  fi
   min_gimp_version=ifelse([$1], ,1.0.0,$1)
   no_gimp=""
   if test "$GIMP_CONFIG" = "no" ; then
@@ -225,6 +241,8 @@ dnl so we have to use the GTK_* things for testing for gimp.h and gimpfeatures.h
   else
 dnl Ok, we have gimp-config and so we do not need the GTK_* things because they are
 dnl included in the output of gimp-config
+    ac_save_GTK_CFLAGS="$GTK_CFLAGS"
+    ac_save_GTK_LIBS="$GTK_LIBS"
     GTK_CFLAGS=""
     GTK_LIBS=""
     GIMP_CFLAGS=`$GIMP_CONFIG $gimp_config_args --cflags`
@@ -366,8 +384,11 @@ main ()
         CFLAGS="$ac_save_CFLAGS"
         LIBS="$ac_save_LIBS"
      fi
+dnl ok, gimp does not work, so we have to use the gtk_* things again
      GIMP_CFLAGS=""
      GIMP_LIBS=""
+     $GTK_CFLAGS="$ac_save_GTK_CFLAGS"
+     $GTK_LIBS="$ac_save_GTK_LIBS"
      ifelse([$3], , :, [$3])
   fi
   CFLAGS="$ac_save_CFLAGS"
@@ -513,7 +534,7 @@ main ()
           AC_TRY_LINK([
 #include <sane/sane.h>
 #include <stdio.h>
-],      [ return ((sane_major_version) || (sane_minor_version) || (sane_micro_version)); ],
+],      [ return (SANE_CURRENT_MAJOR); ],
         [ echo "*** The test program compiled, but did not run. This usually means"
           echo "*** that the run-time linker is not finding SANE or finding the wrong"
           echo "*** version of SANE. If it is not finding SANE, you'll need to set your"
