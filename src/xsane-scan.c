@@ -217,10 +217,9 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
               fwrite(buf8, 1, len, xsane.out);
             }
           }
-         break; /* SANE_FRAME_FRAY */
+         break; /* SANE_FRAME_GRAY */
 
         case SANE_FRAME_RGB:
-
           {
            int i;
            char val;
@@ -438,57 +437,128 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
       switch (xsane.param.format)
       {
         case SANE_FRAME_GRAY:
-          if (xsane.mode == XSANE_STANDALONE)
           {
            int i;
            guint16 val;
 
-            if (!xsane.scanner_gamma_gray) /* gamma correction by xsane */
+            if (xsane.reduce_16bit_image_to_8bit) /* reduce 16 bit image to 8 bit */
             {
-              for (i=0; i < len/2; ++i)
+             char val8;
+
+              DBG(DBG_info, "reducing 16 bit image to 8 bit\n");
+
+              if (!xsane.scanner_gamma_gray) /* gamma correction by xsane */
               {
-                val = xsane.gamma_data[buf16[i]];
-                fwrite(&val, 2, 1, xsane.out);
+                for (i=0; i < len/2; ++i)
+                {
+                  val = xsane.gamma_data[buf16[i]];
+                  val8 = val/256; /* reduce to 8 bit */
+                  fwrite(&val8, 1, 1, xsane.out);
+                }
+              }
+              else /* gamma correction by scanner */
+              {
+                for (i=0; i < len/2; ++i)
+                {
+                  val = buf16[i];
+                  val8 = val/256; /* reduce to 8 bit */
+                  fwrite(&val8, 1, 1, xsane.out);
+                }
               }
             }
-            else /* gamma correction by scanner */
+            else /* save as 16 bit image */
             {
-              fwrite(buf16, 2, len/2, xsane.out);
+              if (!xsane.scanner_gamma_gray) /* gamma correction by xsane */
+              {
+                for (i=0; i < len/2; ++i)
+                {
+                  val = xsane.gamma_data[buf16[i]];
+                  fwrite(&val, 2, 1, xsane.out);
+                }
+              }
+              else /* gamma correction by scanner */
+              {
+                fwrite(buf16, 2, len/2, xsane.out);
+              }
             }
           }
          break;
 
         case SANE_FRAME_RGB:
-          if (xsane.mode == XSANE_STANDALONE)
           {
            int i;
            guint16 val;
 
-            if (!xsane.scanner_gamma_color) /* gamma correction by xsane */
+            if (xsane.reduce_16bit_image_to_8bit) /* reduce 16 bit image to 8 bit */
             {
-              for (i=0; i < len/2; ++i)
+             char val8;
+
+              DBG(DBG_info, "reducing 16 bit image to 8 bit\n");
+
+              if (!xsane.scanner_gamma_color) /* gamma correction by xsane */
               {
-                if (xsane.pixelcolor == 0)
+                for (i=0; i < len/2; ++i)
                 {
-                  val = xsane.gamma_data_red[buf16[i]];
+                  if (xsane.pixelcolor == 0)
+                  {
+                    val = xsane.gamma_data_red[buf16[i]];
+                    val8 = val/256; /* reduce to 8 bit */
+                    xsane.pixelcolor++;
+                  }
+                  else if (xsane.pixelcolor == 1)
+                  {
+                    val = xsane.gamma_data_green[buf16[i]];
+                    val8 = val/256; /* reduce to 8 bit */
+                    xsane.pixelcolor++;
+                  }
+                  else
+                  {
+                    val = xsane.gamma_data_blue[buf16[i]];
+                    val8 = val/256; /* reduce to 8 bit */
+                    xsane.pixelcolor = 0;
+                  }
+                  fwrite(&val8, 1, 1, xsane.out);
+                }
+              }
+              else /* gamma correction by scanner */
+              {
+                for (i=0; i < len/2; ++i)
+                {
+                  val = buf16[i];
+                  val8 = val/256; /* reduce to 8 bit */
                   xsane.pixelcolor++;
+                  fwrite(&val8, 1, 1, xsane.out);
                 }
-                else if (xsane.pixelcolor == 1)
-                {
-                  val = xsane.gamma_data_green[buf16[i]];
-                  xsane.pixelcolor++;
-                }
-                else
-                {
-                  val = xsane.gamma_data_blue[buf16[i]];
-                  xsane.pixelcolor = 0;
-                }
-                fwrite(&val, 2, 1, xsane.out);
               }
             }
-            else /* gamma correction by scanner */
+            else /* save as 16 bit image */
             {
-              fwrite(buf16, 2, len/2, xsane.out);
+              if (!xsane.scanner_gamma_color) /* gamma correction by xsane */
+              {
+                for (i=0; i < len/2; ++i)
+                {
+                  if (xsane.pixelcolor == 0)
+                  {
+                    val = xsane.gamma_data_red[buf16[i]];
+                    xsane.pixelcolor++;
+                  }
+                  else if (xsane.pixelcolor == 1)
+                  {
+                    val = xsane.gamma_data_green[buf16[i]];
+                    xsane.pixelcolor++;
+                  }
+                  else
+                  {
+                    val = xsane.gamma_data_blue[buf16[i]];
+                    xsane.pixelcolor = 0;
+                  }
+                  fwrite(&val, 2, 1, xsane.out);
+                }
+              }
+              else /* gamma correction by scanner */
+              {
+                fwrite(buf16, 2, len/2, xsane.out);
+              }
             }
           }
          break;
@@ -496,7 +566,11 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
         case SANE_FRAME_RED:
         case SANE_FRAME_GREEN:
         case SANE_FRAME_BLUE:
-          if (xsane.mode == XSANE_STANDALONE)
+          /* this is incomplete:
+             - missing: gamma correction by xsane
+             - missing: reduction to 8 bit
+             but I do not think there are 3 pass scanners with more
+             than 24 bits/pixel */
           {
             for (i = 0; i < len/2; ++i)
             {
@@ -508,41 +582,90 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
 
 #ifdef SUPPORT_RGBA
         case SANE_FRAME_RGBA:
-          if (xsane.mode == XSANE_STANDALONE)
           {
            int i;
            guint16 val;
 
-            if (!xsane.scanner_gamma_color)
+            if (xsane.reduce_16bit_image_to_8bit) /* reduce 16 bit image to 8 bit */
             {
-              for (i=0; i < len/2; ++i)
+             char val8;
+
+              DBG(DBG_info, "reducing 16 bit image to 8 bit\n");
+
+              if (!xsane.scanner_gamma_color)
               {
-                if (xsane.pixelcolor == 0)
+                for (i=0; i < len/2; ++i)
                 {
-                  val = xsane.gamma_data_red[buf16[i]];
-                  xsane.pixelcolor++;
+                  if (xsane.pixelcolor == 0)
+                  {
+                    val = xsane.gamma_data_red[buf16[i]];
+                    val8 = val/256; /* reduce to 8 bit */
+                    xsane.pixelcolor++;
+                  }
+                  else if (xsane.pixelcolor == 1)
+                  {
+                    val = xsane.gamma_data_green[buf16[i]];
+                    val8 = val/256; /* reduce to 8 bit */
+                    xsane.pixelcolor++;
+                  }
+                  else if (xsane.pixelcolor == 2)
+                  {
+                    val = xsane.gamma_data_blue[buf16[i]];
+                    val8 = val/256; /* reduce to 8 bit */
+                    xsane.pixelcolor++;
+                  }
+                  else
+                  {
+                    val = buf16[i]; /* no gamma table for infrared channel */
+                    val8 = val/256; /* reduce to 8 bit */
+                    xsane.pixelcolor = 0;
+                  }
+                  fwrite(&val8, 1, 1, xsane.out);
                 }
-                else if (xsane.pixelcolor == 1)
+              }
+              else /* gamma correction done by scanner */
+              {
+                for (i=0; i < len/2; ++i)
                 {
-                  val = xsane.gamma_data_green[buf16[i]];
-                  xsane.pixelcolor++;
+                  val = buf16[i];
+                  val8 = val/256; /* reduce to 8 bit */
+                  fwrite(&val8, 1, 1, xsane.out);
                 }
-                else if (xsane.pixelcolor == 2)
-                {
-                  val = xsane.gamma_data_blue[buf16[i]];
-                  xsane.pixelcolor++;
-                }
-                else
-                {
-                  val = buf16[i]; /* no gamma table for infrared channel */
-                  xsane.pixelcolor = 0;
-                }
-                fwrite(&val, 2, 1, xsane.out);
               }
             }
-            else
+            else /* save as 16 bit image */
             {
-              fwrite(buf16, 2, len/2, xsane.out);
+              if (!xsane.scanner_gamma_color)
+              {
+                for (i=0; i < len/2; ++i)
+                {
+                  if (xsane.pixelcolor == 0)
+                  {
+                    val = xsane.gamma_data_red[buf16[i]];
+                    xsane.pixelcolor++;
+                  }
+                  else if (xsane.pixelcolor == 1)
+                  {
+                    val = xsane.gamma_data_green[buf16[i]];
+                    xsane.pixelcolor++;
+                  }
+                  else if (xsane.pixelcolor == 2)
+                  {
+                    val = xsane.gamma_data_blue[buf16[i]];
+                    xsane.pixelcolor++;
+                  }
+                  else
+                  {
+                    val = buf16[i]; /* no gamma table for infrared channel */
+                    xsane.pixelcolor = 0;
+                  }
+                  fwrite(&val, 2, 1, xsane.out);
+                }
+              }
+              else /* gamma correction done by scanner */
+              {
+                fwrite(buf16, 2, len/2, xsane.out);
+              }
             }
           }
          break;
@@ -1436,7 +1559,7 @@ static void xsane_start_scan(void)
         return;
       }
 
-      if (xsane.expand_lineart_to_grayscale)
+      if ( (xsane.expand_lineart_to_grayscale) || (xsane.reduce_16bit_image_to_8bit) )
       {
         xsane_write_pnm_header(xsane.out, xsane.param.pixels_per_line, xsane.param.lines, 8);
       }
@@ -1489,6 +1612,8 @@ void xsane_scan_dialog(GtkWidget * widget, gpointer call_data)
 
   DBG(DBG_proc, "xsane_scan_dialog\n");
 
+  xsane.reduce_16bit_image_to_8bit = 0;
+
   sane_get_parameters(xsane.dev, &xsane.param); /* update xsane.param */
 
   xsane_define_output_filename(); /* make xsane.output_filename up to date */
@@ -1532,6 +1657,18 @@ void xsane_scan_dialog(GtkWidget * widget, gpointer call_data)
         xsane_back_gtk_error(buf, TRUE);
         return;
       }
+      else if ( ( (xsane.xsane_output_format == XSANE_JPEG) && xsane.param.depth == 16) ||
+                ( (xsane.xsane_output_format == XSANE_PS) && xsane.param.depth == 16) )
+                
+      {
+        snprintf(buf, sizeof(buf), TEXT_REDUCE_16BIT_TO_8BIT);
+        if (xsane_back_gtk_decision(ERR_HEADER_INFO, (gchar **) info_xpm, buf, BUTTON_REDUCE, BUTTON_CANCEL, TRUE /* wait */) == FALSE)
+        {
+          return;
+        }
+        xsane.reduce_16bit_image_to_8bit = 1;
+      }
+      
 #ifdef SUPPORT_RGBA
       else if ((xsane.xsane_output_format == XSANE_RGBA) && (xsane.param.format != SANE_FRAME_RGBA))
       {
@@ -1577,9 +1714,21 @@ void xsane_scan_dialog(GtkWidget * widget, gpointer call_data)
   {
     if ((xsane.param.depth != 1) && (xsane.param.depth != 8)) /* not support bit depth ? */
     {
-      snprintf(buf, sizeof(buf), "%s %d.", ERR_GIMP_BAD_DEPTH, xsane.param.depth);
-      xsane_back_gtk_error(buf, TRUE);
-     return;
+      if (xsane.param.depth == 16) /* 16 bit can be reduced to 8 bit */
+      {
+        snprintf(buf, sizeof(buf), TEXT_GIMP_REDUCE_16BIT_TO_8BIT);
+        if (xsane_back_gtk_decision(ERR_HEADER_INFO, (gchar **) info_xpm, buf, BUTTON_REDUCE, BUTTON_CANCEL, TRUE /* wait */) == FALSE)
+        {
+          return;
+        }
+        xsane.reduce_16bit_image_to_8bit = 1;
+      }
+      else /* unsupported bit depth */
+      {
+        snprintf(buf, sizeof(buf), ERR_GIMP_BAD_DEPTH, xsane.param.depth);
+        xsane_back_gtk_error(buf, TRUE);
+       return;
+      }
     }
   }
 #endif

@@ -215,7 +215,7 @@ static void preview_rotate_devicesurface_to_previewsurface(int rotation, float d
 {
   DBG(DBG_proc, "preview_rotate_devicesurface_to_previewsurface(rotation = %d)\n", rotation);
 
-  switch (rotation)
+  switch (rotation & 3)
   {
     case 0: /* 0 degree */
     default:
@@ -245,6 +245,14 @@ static void preview_rotate_devicesurface_to_previewsurface(int rotation, float d
       *(psurface+2) = dsurface[3];
       *(psurface+3) = dsurface[0];
      break;
+  }
+
+  if (rotation & 4) /* mirror in x direction */
+  {
+   float help=*(psurface+0);
+
+    *(psurface+0) = *(psurface+2);
+    *(psurface+2) = help; 
   }
 
   DBG(DBG_info, "device[%3.2f %3.2f %3.2f %3.2f] -> preview[%3.2f %3.2f %3.2f %3.2f]\n",
@@ -287,6 +295,34 @@ static void preview_rotate_previewsurface_to_devicesurface(int rotation, float p
       *(dsurface+1) = psurface[0];
       *(dsurface+2) = psurface[1];
       *(dsurface+3) = psurface[2];
+     break;
+
+    case 4: /* 0 degree, x mirror */
+      *(dsurface+0) = psurface[2];
+      *(dsurface+1) = psurface[1];
+      *(dsurface+2) = psurface[0];
+      *(dsurface+3) = psurface[3];
+     break;
+
+    case 5: /* 90 degree, x mirror  */
+      *(dsurface+0) = psurface[1];
+      *(dsurface+1) = psurface[0];
+      *(dsurface+2) = psurface[3];
+      *(dsurface+3) = psurface[2];
+     break;
+
+    case 6: /* 180 degree, x mirror */
+      *(dsurface+0) = psurface[0];
+      *(dsurface+1) = psurface[3];
+      *(dsurface+2) = psurface[2];
+      *(dsurface+3) = psurface[1];
+     break;
+
+    case 7: /* 270 degree, x mirror */
+      *(dsurface+0) = psurface[3];
+      *(dsurface+1) = psurface[2];
+      *(dsurface+2) = psurface[1];
+      *(dsurface+3) = psurface[0];
      break;
   }
 
@@ -355,6 +391,34 @@ static void preview_transform_coordinates_device_to_window(Preview *p, float pre
       *(win_coord+2) = xscale * (maxx - p->surface[0]);
       *(win_coord+3) = yscale * (p->surface[1] - miny);
      break;
+
+    case 4: /* 0 degree, x mirror */
+      *(win_coord+0) = xscale * (p->surface[0] - maxx);
+      *(win_coord+1) = yscale * (miny - p->surface[1]);
+      *(win_coord+2) = xscale * (p->surface[0] - minx);
+      *(win_coord+3) = yscale * (maxy - p->surface[1]);
+     break;
+
+    case 5: /* 90 degree, x mirror */
+      *(win_coord+0) = xscale * (minx - p->surface[0]);
+      *(win_coord+1) = yscale * (miny - p->surface[1]);
+      *(win_coord+2) = xscale * (maxx - p->surface[0]);
+      *(win_coord+3) = yscale * (maxy - p->surface[1]); 
+     break;
+
+    case 6: /* 180 degree, x mirror */
+      *(win_coord+0) = xscale * (minx - p->surface[0]);
+      *(win_coord+1) = yscale * (p->surface[1] - maxy);
+      *(win_coord+2) = xscale * (maxx - p->surface[0]);
+      *(win_coord+3) = yscale * (p->surface[1] - miny);
+     break;
+
+    case 7: /* 270 degree, x mirror */
+      *(win_coord+0) = xscale * (p->surface[0] - maxx);
+      *(win_coord+1) = yscale * (p->surface[1] - maxy);
+      *(win_coord+2) = xscale * (p->surface[0] - minx);
+      *(win_coord+3) = yscale * (p->surface[1] - miny);
+     break;
   }
 
   DBG(DBG_info, "preview[%3.2f %3.2f %3.2f %3.2f] -> window[%3.2f %3.2f %3.2f %3.2f]\n",
@@ -394,6 +458,26 @@ static void preview_transform_coordinate_window_to_device(Preview *p, float winx
       *devicex = p->surface[0] + winx / xscale;
       *devicey = p->surface[1] - winy / yscale;
      break;
+
+    case 4: /* 0 degree, x mirror */
+      *devicex = p->surface[0] - winx / xscale;
+      *devicey = p->surface[1] + winy / yscale;
+     break;
+
+    case 5: /* 90 degree, x mirror */
+      *devicex = p->surface[0] + winx / xscale;
+      *devicey = p->surface[1] + winy / yscale;
+     break;
+
+    case 6: /* 180 degree, x mirror */
+      *devicex = p->surface[0] + winx / xscale;
+      *devicey = p->surface[1] - winy / yscale;
+     break;
+
+    case 7: /* 270 degree, x mirror */
+      *devicex = p->surface[0] - winx / xscale;
+      *devicey = p->surface[1] - winy / yscale;
+     break;
   }
 
   DBG(DBG_info, "window[%3.2f %3.2f] -> device[%3.2f %3.2f]\n", winx, winy, *devicex, *devicey);
@@ -430,6 +514,26 @@ static void preview_transform_coordinate_window_to_image(Preview *p, int winx, i
     case 3: /* 270 degree */
       *imagex = p->image_width - winy * yscale;
       *imagey = winx * xscale;
+     break;
+
+    case 4: /* 0 degree, x mirror */
+      *imagex = p->image_width - winx * xscale;
+      *imagey = winy * yscale;
+     break;
+
+    case 5: /* 90 degree, x mirror */
+      *imagex = winy * yscale;
+      *imagey = winx * xscale;
+     break;
+
+    case 6: /* 180 degree, x mirror */
+      *imagex = winx * xscale;
+      *imagey = p->image_height - winy * yscale;
+     break;
+
+    case 7: /* 270 degree, x mirror */
+      *imagex = p->image_width - winy * yscale;
+      *imagey = p->image_height - winx * xscale;
      break;
   }
 
@@ -677,7 +781,7 @@ static void preview_get_scale_device_to_image(Preview *p, float *xscalep, float 
   device_width  = fabs(p->image_surface[2] - p->image_surface[0]);
   device_height = fabs(p->image_surface[3] - p->image_surface[1]);
 
-  if ( (p->rotation == 0) || (p->rotation == 2) ) /* 0 or 180 degree */
+  if ( ((p->rotation & 3) == 0) || ((p->rotation & 3) == 2) ) /* 0 or 180 degree */
   {
     if ( (device_width >0) && (device_width < INF) )
     {
@@ -764,7 +868,7 @@ static void preview_get_scale_window_to_image(Preview *p, float *xscalep, float 
  float xscale = 1.0;
  float yscale = 1.0;
 
-  switch (p->rotation)
+  switch (p->rotation & 3)
   {
     case 0: /* do not rotate - 0 degree */
     case 2: /* rotate 180 degree */
@@ -816,7 +920,7 @@ static void preview_get_scale_window_to_image(Preview *p, float *xscalep, float 
 static void preview_paint_image(Preview *p)
 {
  float xscale, yscale, src_x, src_y;
- int dst_x, dst_y, height, x, y, old_y, src_offset;
+ int dst_x, dst_y, height, x, y, old_y, src_offset, x_direction;
 
   DBG(DBG_proc, "preview_paint_image (rotation=%d)\n", p->rotation);
 
@@ -840,7 +944,7 @@ static void preview_paint_image(Preview *p)
     preview_get_scale_window_to_image(p, &xscale, &yscale);
   }
 
-  switch (p->rotation)
+  switch (p->rotation & 3)
   {
     case 0: /* do not rotate - 0 degree */
     default:
@@ -864,7 +968,17 @@ static void preview_paint_image(Preview *p)
         {
           break;
         }
-        src_offset = y * 3 * p->image_width;
+
+        if (p->rotation & 4) /* mirror in x direction */
+        {
+          src_offset = (y+1) * 3 * p->image_width - 3;
+          x_direction = -1;
+        }
+        else /* not mirrored */
+        {
+          src_offset = y * 3 * p->image_width;
+          x_direction = 1;
+        }
 
         if (old_y != y) /* create new line ? - not necessary if the same line is used several times */
         {
@@ -879,9 +993,9 @@ static void preview_paint_image(Preview *p)
               break;
             }
 
-            p->preview_row[3*dst_x + 0] = p->image_data_enh[src_offset + 3*x + 0]; /* R */
-            p->preview_row[3*dst_x + 1] = p->image_data_enh[src_offset + 3*x + 1]; /* G */
-            p->preview_row[3*dst_x + 2] = p->image_data_enh[src_offset + 3*x + 2]; /* B */
+            p->preview_row[3*dst_x + 0] = p->image_data_enh[src_offset + x_direction * 3 * x + 0]; /* R */
+            p->preview_row[3*dst_x + 1] = p->image_data_enh[src_offset + x_direction * 3 * x + 1]; /* G */
+            p->preview_row[3*dst_x + 2] = p->image_data_enh[src_offset + x_direction * 3 * x + 2]; /* B */
             src_x += xscale; /* calculate new source x position index */
           }
         }
@@ -913,7 +1027,17 @@ static void preview_paint_image(Preview *p)
         {
           break;
         }
-        src_offset = y * 3;
+
+        if (p->rotation & 4) /* mirror in x direction */
+        {
+          src_offset = y * 3 + 3 * p->image_width * (p->image_height-1);
+          x_direction = -1;
+        }
+        else /* not mirrored */
+        {
+          src_offset = y * 3;
+          x_direction = 1;
+        }
 
         if (old_y != y) /* create new line ? - not necessary if the same line is used several times */
         {
@@ -928,9 +1052,9 @@ static void preview_paint_image(Preview *p)
               break;
             }
 
-            p->preview_row[3*dst_x + 0] = p->image_data_enh[src_offset + 3*x*p->image_width + 0]; /* R */
-            p->preview_row[3*dst_x + 1] = p->image_data_enh[src_offset + 3*x*p->image_width + 1]; /* G */
-            p->preview_row[3*dst_x + 2] = p->image_data_enh[src_offset + 3*x*p->image_width + 2]; /* B */
+            p->preview_row[3*dst_x + 0] = p->image_data_enh[src_offset + x_direction * 3 * x * p->image_width + 0]; /* R */
+            p->preview_row[3*dst_x + 1] = p->image_data_enh[src_offset + x_direction * 3 * x * p->image_width + 1]; /* G */
+            p->preview_row[3*dst_x + 2] = p->image_data_enh[src_offset + x_direction * 3 * x * p->image_width + 2]; /* B */
             src_x -= xscale;
           }
         }
@@ -973,7 +1097,16 @@ static void preview_paint_image(Preview *p)
           break;
         }
 
-        src_offset = y * 3 * p->image_width;
+        if (p->rotation & 4) /* mirror in x direction */
+        {
+          src_offset = (y+1) * 3 * p->image_width - 3;
+          x_direction = -1;
+        }
+        else /* not mirrored */
+        {
+          src_offset = y * 3 * p->image_width;
+          x_direction = 1;
+        }
 
         if (old_y != y) /* create new line ? - not necessary if the same line is used several times */
         {
@@ -988,9 +1121,9 @@ static void preview_paint_image(Preview *p)
               break;
             }
 
-            p->preview_row[3*dst_x + 0] = p->image_data_enh[src_offset + 3*x + 0]; /* R */
-            p->preview_row[3*dst_x + 1] = p->image_data_enh[src_offset + 3*x + 1]; /* G */
-            p->preview_row[3*dst_x + 2] = p->image_data_enh[src_offset + 3*x + 2]; /* B */
+            p->preview_row[3*dst_x + 0] = p->image_data_enh[src_offset + x_direction * 3 * x + 0]; /* R */
+            p->preview_row[3*dst_x + 1] = p->image_data_enh[src_offset + x_direction * 3 * x + 1]; /* G */
+            p->preview_row[3*dst_x + 2] = p->image_data_enh[src_offset + x_direction * 3 * x + 2]; /* B */
             src_x -= xscale;
           }
         }
@@ -1022,7 +1155,17 @@ static void preview_paint_image(Preview *p)
         {
           break;
         }
-        src_offset = (p->image_width - y - 1) * 3;
+
+        if (p->rotation & 4) /* mirror in x direction */
+        {
+          src_offset = (p->image_width - y - 1) * 3 + 3 * p->image_width * (p->image_height - 1);
+          x_direction = -1;
+        }
+        else /* not mirrored */
+        {
+          src_offset = (p->image_width - y - 1) * 3;
+          x_direction = 1;
+        }
 
         if (old_y != y) /* create new line ? - not necessary if the same line is used several times */
         {
@@ -1037,9 +1180,9 @@ static void preview_paint_image(Preview *p)
               break;
             }
 
-            p->preview_row[3*dst_x + 0] = p->image_data_enh[src_offset + 3*x*p->image_width + 0]; /* R */
-            p->preview_row[3*dst_x + 1] = p->image_data_enh[src_offset + 3*x*p->image_width + 1]; /* G */
-            p->preview_row[3*dst_x + 2] = p->image_data_enh[src_offset + 3*x*p->image_width + 2]; /* B */
+            p->preview_row[3*dst_x + 0] = p->image_data_enh[src_offset + x_direction * 3 * x * p->image_width + 0]; /* R */
+            p->preview_row[3*dst_x + 1] = p->image_data_enh[src_offset + x_direction * 3 * x * p->image_width + 1]; /* G */
+            p->preview_row[3*dst_x + 2] = p->image_data_enh[src_offset + x_direction * 3 * x * p->image_width + 2]; /* B */
             src_x += xscale;
           }
         }
@@ -2193,6 +2336,26 @@ static gint preview_motion_event_handler(GtkWidget *window, GdkEvent *event, gpo
                dx = (p->selection_xpos - event->motion.x) / xscale;
                dy = (event->motion.y - p->selection_ypos) / yscale;
              break;
+
+            case 4: /* 0 degree, x mirror */
+               dx = (event->motion.x - p->selection_xpos) / xscale;
+               dy = (p->selection_ypos - event->motion.y) / yscale;
+             break;
+
+            case 5: /* 90 degree, x mirror */
+               dx = (p->selection_xpos - event->motion.x) / xscale;
+               dy = (p->selection_ypos - event->motion.y) / yscale;
+             break;
+
+            case 6: /* 180 degree, x mirror */
+               dx = (p->selection_xpos - event->motion.x) / xscale;
+               dy = (event->motion.y - p->selection_ypos) / yscale;
+             break;
+
+            case 7: /* 270 degree, x mirror */
+               dx = (event->motion.x - p->selection_xpos) / xscale;
+               dy = (event->motion.y - p->selection_ypos) / yscale;
+             break;
           }
 
           p->selection_xpos = event->motion.x;
@@ -2878,6 +3041,7 @@ Preview *preview_new(void)
   p->calibration = 0; /* do not display calibration image */
   p->input_tag   = -1;
   p->rotation    = 0;
+
   p->index_xmin        = 0;
   p->index_xmax        = 2;
   p->index_ymin        = 1;
@@ -3037,15 +3201,30 @@ Preview *preview_new(void)
   /* select rotation */
   rotation_menu = gtk_menu_new();
 
-  for (i = 0; i < 4; ++i)
+  for (i = 0; i < 12; ++i)
   {
    char buffer[256];
+   int rot;
 
-    snprintf(buffer, sizeof(buffer), "%d", i*90);  
+    if (i<4)
+    {
+      snprintf(buffer, sizeof(buffer), "%03d  ", i*90);  
+      rot = i;
+    }
+    else if (i<8)
+    {
+      snprintf(buffer, sizeof(buffer), "%03d |", i*90-360);  
+      rot = i;
+    }
+    else
+    {
+      snprintf(buffer, sizeof(buffer), "%03d -", i*90-2*360);  
+      rot = (((i & 3) + 2) & 3) + 4;
+    }
     rotation_item = gtk_menu_item_new_with_label(buffer);
     gtk_container_add(GTK_CONTAINER(rotation_menu), rotation_item);
     gtk_signal_connect(GTK_OBJECT(rotation_item), "activate", (GtkSignalFunc) preview_rotation_callback, p);
-    gtk_object_set_data(GTK_OBJECT(rotation_item), "Selection", (void *) i);  
+    gtk_object_set_data(GTK_OBJECT(rotation_item), "Selection", (void *) rot);  
 
     gtk_widget_show(rotation_item);
   }                  
@@ -3170,7 +3349,7 @@ static void preview_area_correct(Preview *p)
 
   DBG(DBG_proc, "preview_area_correct\n");
 
-  if ( (p->rotation == 0) || (p->rotation == 2) )
+  if ( ((p->rotation & 3) == 0) || ((p->rotation & 3) == 2) )
   {
     aspect = p->aspect;
   }
@@ -3338,7 +3517,7 @@ void preview_update_surface(Preview *p, int surface_changed)
     }
     else /* we have a surface size that can be used to calculate the aspect ratio */
     {
-      if ((p->rotation == 0) || (p->rotation == 2)) /* 0 or 180 degree */
+      if (((p->rotation & 3) == 0) || ((p->rotation & 3) == 2)) /* 0 or 180 degree */
       {
         p->aspect = width/height;
       }
@@ -3359,7 +3538,7 @@ void preview_update_surface(Preview *p, int surface_changed)
   {
     DBG(DBG_info, "preview_update_surface: defining size of preview window\n");
 
-    p->preview_window_width  = 0.5 * gdk_screen_width();
+    p->preview_window_width  = 0.3 * gdk_screen_width();
     p->preview_window_height = 0.5 * gdk_screen_height();
     preview_area_correct(p); /* calculate preview_width and height */
     gtk_widget_set_usize(GTK_WIDGET(p->window), p->preview_width, p->preview_height);
@@ -3415,7 +3594,7 @@ void preview_scan(Preview *p)
   {
    float aspect;
 
-    if ( (p->rotation == 0) || (p->rotation == 2) )
+    if ( ((p->rotation & 3) == 0) || ((p->rotation & 3) == 2) )
     {
       aspect = p->aspect;
     }
@@ -3998,14 +4177,51 @@ static void preview_rotation_callback(GtkWidget *widget, gpointer call_data)
       p->index_ymin = 3;
       p->index_ymax = 1;
      break;
+
+    case 4: /* 0 degree, x mirror */
+      p->index_xmin = 2;
+      p->index_xmax = 0;
+      p->index_ymin = 1;
+      p->index_ymax = 3;
+     break;
+
+    case 5: /* 90 degree, x mirror */
+      p->index_xmin = 0;
+      p->index_xmax = 2;
+      p->index_ymin = 1;
+      p->index_ymax = 3;
+     break;
+
+    case 6: /* 180 degree, x mirror */
+      p->index_xmin = 0;
+      p->index_xmax = 2;
+      p->index_ymin = 3;
+      p->index_ymax = 1;
+     break;
+
+    case 7: /* 270 degree, x mirror */
+      p->index_xmin = 2;
+      p->index_xmax = 0;
+      p->index_ymin = 3;
+      p->index_ymax = 1;
   }
 
-  /* rotate the selection area */
+  /* at first undo mirror function, this is necessary because order does matter */
+  if (p->rotation & 4)
+  {
+    rotated_surface[0] = p->surface[0];
+    rotated_surface[1] = p->surface[1];
+    rotated_surface[2] = p->surface[2];
+    rotated_surface[3] = p->surface[3];
+    preview_rotate_devicesurface_to_previewsurface(4, rotated_surface, p->surface);
+  }
+
+  /* now rotate the selection area and do mirror function (can be done in one step) */
   rotated_surface[0] = p->surface[0];
   rotated_surface[1] = p->surface[1];
   rotated_surface[2] = p->surface[2];
   rotated_surface[3] = p->surface[3];
-  preview_rotate_devicesurface_to_previewsurface((rot-p->rotation) & 3, rotated_surface, p->surface);
+  preview_rotate_devicesurface_to_previewsurface(( ( (rot & 3) - (p->rotation & 3) )  & 3 ) + /* rotation */ (rot & 4)/* x mirror */, rotated_surface, p->surface);
 
   p->rotation = rot;
 
@@ -4120,10 +4336,38 @@ void preview_calculate_histogram(Preview *p,
      break;
 
     case 3: /* 270 degree */
-      min_x = (p->selection.coordinate[3] - p->surface[3]) * xscale;
-      min_y = (p->selection.coordinate[0] - p->surface[0]) * yscale;
-      max_x = (p->selection.coordinate[1] - p->surface[3]) * xscale;
-      max_y = (p->selection.coordinate[2] - p->surface[0]) * yscale;
+      min_x = (p->selection.coordinate[3] - p->surface[0]) * xscale;
+      min_y = (p->selection.coordinate[0] - p->surface[3]) * yscale;
+      max_x = (p->selection.coordinate[1] - p->surface[0]) * xscale;
+      max_y = (p->selection.coordinate[2] - p->surface[3]) * yscale;
+     break;
+
+    case 4: /* 0 degree, x mirror */
+      min_x = (p->selection.coordinate[2] - p->surface[2]) * xscale;
+      min_y = (p->selection.coordinate[1] - p->surface[1]) * yscale;
+      max_x = (p->selection.coordinate[0] - p->surface[2]) * xscale;
+      max_y = (p->selection.coordinate[3] - p->surface[1]) * yscale;
+     break;
+
+    case 5: /* 90 degree, x mirror */
+      min_x = (p->selection.coordinate[1] - p->surface[0]) * xscale;
+      min_y = (p->selection.coordinate[0] - p->surface[1]) * yscale;
+      max_x = (p->selection.coordinate[3] - p->surface[0]) * xscale;
+      max_y = (p->selection.coordinate[2] - p->surface[1]) * yscale;
+     break;
+
+    case 6: /* 180 degree, x mirror */
+      min_x = (p->selection.coordinate[0] - p->surface[0]) * xscale;
+      min_y = (p->selection.coordinate[3] - p->surface[3]) * yscale;
+      max_x = (p->selection.coordinate[2] - p->surface[0]) * xscale;
+      max_y = (p->selection.coordinate[1] - p->surface[3]) * yscale;
+     break;
+
+    case 7: /* 270 degree, x mirror */
+      min_x = (p->selection.coordinate[3] - p->surface[2]) * xscale;
+      min_y = (p->selection.coordinate[2] - p->surface[3]) * yscale;
+      max_x = (p->selection.coordinate[1] - p->surface[2]) * xscale;
+      max_y = (p->selection.coordinate[0] - p->surface[3]) * yscale;
      break;
   }
 
@@ -4657,7 +4901,7 @@ void preview_autoselect_scanarea(Preview *p, float *autoselect_coord)
 
   preview_get_scale_device_to_image(p, &xscale, &yscale);
 
-  if ((p->rotation == 0) || (p->rotation == 2)) /* 0 or 180 degree */
+  if (((p->rotation & 3) == 0) || ((p->rotation & 3) == 2)) /* 0 or 180 degree */
   {
     *(autoselect_coord+0) = p->image_surface[0] + left / xscale;
     *(autoselect_coord+2) = p->image_surface[0] + right / xscale;

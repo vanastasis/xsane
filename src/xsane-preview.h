@@ -119,7 +119,7 @@ typedef struct
   int image_y;
   int image_width;		/* width of preview image in pixels */
   int image_height;		/* height of preview image in pixel lines */
-  int rotation;
+  int rotation;			/* rotation: 0=0, 1=90, 2=180, 3=270 degree, 4-7= rotation + mirror in x direction */
   u_char *image_data_raw;	/* 3 * image_width * image_height bytes */
   u_char *image_data_enh;	/* 3 * image_width * image_height bytes */
 

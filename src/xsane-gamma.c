@@ -736,6 +736,8 @@ static void xsane_calculate_auto_enhancement(int negative,
       val += 10 * log(1 + count_raw[mid] + count_raw_red[mid] + count_raw_green[mid] + count_raw_blue[mid]);
     }
 
+    xsane_bound_int(&mid, min, max);
+
     /* ----- red ----- */
 
     min_red = -1;
@@ -763,6 +765,8 @@ static void xsane_calculate_auto_enhancement(int negative,
       mid_red++;
       val += 10 * log(1 + count_raw_red[mid_red]);
     }
+
+    xsane_bound_int(&mid_red, min_red, max_red);
 
     /* ----- green ----- */
 
@@ -792,6 +796,8 @@ static void xsane_calculate_auto_enhancement(int negative,
       val += 10 * log(1 + count_raw_green[mid_green]);
     }
 
+    xsane_bound_int(&mid_green, min_green, max_green);
+
     /* ----- blue ----- */
 
     min_blue = -1;
@@ -819,6 +825,8 @@ static void xsane_calculate_auto_enhancement(int negative,
       mid_blue++;
       val += 10 * log(1 + count_raw_blue[mid_blue]);
     }
+
+    xsane_bound_int(&mid_blue, min_blue, max_blue);
 
     if (negative)
     {

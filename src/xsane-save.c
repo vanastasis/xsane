@@ -497,6 +497,7 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, int color, int bits,
 
   switch (rotation)
   {
+    case 0: /* 0 degree */
     default:
      break;
 
@@ -509,6 +510,12 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, int color, int bits,
 
       for (x=0; x<pixel_width; x++)
       {
+        xsane_progress_update((float) x / pixel_width);
+        while (gtk_events_pending())
+        {
+          gtk_main_iteration();
+        }
+
         for (y=pixel_height-1; y>=0; y--)
         {
 #ifdef HAVE_MMAP
@@ -532,12 +539,6 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, int color, int bits,
           }
         }
 
-        xsane_progress_update((float) x / pixel_width);
-        while (gtk_events_pending())
-        {
-          gtk_main_iteration();
-        }
-
         if (cancel_save)
         {
           break;
@@ -552,6 +553,12 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, int color, int bits,
 
       for (y=pixel_height-1; y>=0; y--)
       {
+        xsane_progress_update((float) (pixel_height - y) / pixel_height);
+        while (gtk_events_pending())
+        {
+          gtk_main_iteration();
+        }
+
         for (x=pixel_width-1; x>=0; x--)
         {
 #ifdef HAVE_MMAP
@@ -575,12 +582,6 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, int color, int bits,
           }
         }
 
-        xsane_progress_update((float) (pixel_height - y) / pixel_height);
-        while (gtk_events_pending())
-        {
-          gtk_main_iteration();
-        }
-
         if (cancel_save)
         {
           break;
@@ -597,6 +598,12 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, int color, int bits,
 
       for (x=pixel_width-1; x>=0; x--)
       {
+        xsane_progress_update((float) (pixel_width - x) / pixel_width);
+        while (gtk_events_pending())
+        {
+          gtk_main_iteration();
+        }
+
         for (y=0; y<pixel_height; y++)
         {
 #ifdef HAVE_MMAP
@@ -620,10 +627,180 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, int color, int bits,
           }
         }
 
+        if (cancel_save)
+        {
+          break;
+        }
+      }
+     break;
+
+    case 4: /* 0 degree, x mirror */
+      xsane_write_pnm_header(outfile, *pixel_width_ptr, *pixel_height_ptr, bits);
+      xsane.header_size = ftell(outfile);
+
+      for (y=0; y<pixel_height; y++)
+      {
+        xsane_progress_update((float) y / pixel_height);
+        while (gtk_events_pending())
+        {
+          gtk_main_iteration();
+        }
+
+        for (x=pixel_width-1; x>=0; x--)
+        {
+#ifdef HAVE_MMAP
+          if (mmaped_imagefile)
+          {
+           char *p = mmaped_imagefile + pos0 + bytespp * (x + y * pixel_width);  /* calculate correct position */
+
+            for (i=0; i<bytespp; i++)
+            {
+              fputc(*p++, outfile);
+            }
+          }
+          else
+#endif
+          {
+            fseek(imagefile, pos0 + bytespp * (x + y * pixel_width), SEEK_SET); /* go to the correct position */
+            for (i=0; i<bytespp; i++)
+            {
+              fputc(fgetc(imagefile), outfile);
+            }
+          }
+        }
+
+        if (cancel_save)
+        {
+          break;
+        }
+      }
+     break;
+     break;
+
+    case 5: /* 90 degree, x mirror */
+      *pixel_width_ptr  = pixel_height;
+      *pixel_height_ptr = pixel_width;
+
+      xsane_write_pnm_header(outfile, *pixel_width_ptr, *pixel_height_ptr, bits);
+      xsane.header_size = ftell(outfile);
+
+      for (x=0; x<pixel_width; x++)
+      {
+        xsane_progress_update((float) x / pixel_width);
+        while (gtk_events_pending())
+        {
+          gtk_main_iteration();
+        }
+
+        for (y=0; y<pixel_height; y++)
+        {
+#ifdef HAVE_MMAP
+          if (mmaped_imagefile)
+          {
+           char *p = mmaped_imagefile + bytespp * (x + y * pixel_width); /* calculate correct position */
+
+            for (i=0; i<bytespp; i++)
+            {
+              fputc(*p++, outfile);
+            }
+          }
+          else
+#endif
+          {
+            fseek(imagefile, pos0 + bytespp * (x + y * pixel_width), SEEK_SET); /* go to the correct position */
+            for (i=0; i<bytespp; i++)
+            {
+              fputc(fgetc(imagefile), outfile);
+            }
+          }
+        }
+
+        if (cancel_save)
+        {
+          break;
+        }
+      }
+
+     break;
+
+    case 6: /* 180 degree, x mirror */
+      xsane_write_pnm_header(outfile, *pixel_width_ptr, *pixel_height_ptr, bits);
+      xsane.header_size = ftell(outfile);
+
+      for (y=pixel_height-1; y>=0; y--)
+      {
+        xsane_progress_update((float) (pixel_height - y) / pixel_height);
+        while (gtk_events_pending())
+        {
+          gtk_main_iteration();
+        }
+
+        for (x=0; x<pixel_width; x++)
+        {
+#ifdef HAVE_MMAP
+          if (mmaped_imagefile)
+          {
+           char *p = mmaped_imagefile + pos0 + bytespp * (x + y * pixel_width);  /* calculate correct position */
+
+            for (i=0; i<bytespp; i++)
+            {
+              fputc(*p++, outfile);
+            }
+          }
+          else
+#endif
+          {
+            fseek(imagefile, pos0 + bytespp * (x + y * pixel_width), SEEK_SET); /* go to the correct position */
+            for (i=0; i<bytespp; i++)
+            {
+              fputc(fgetc(imagefile), outfile);
+            }
+          }
+        }
+
+        if (cancel_save)
+        {
+          break;
+        }
+      }
+     break;
+
+    case 7: /* 270 degree, x mirror */
+      *pixel_width_ptr  = pixel_height;
+      *pixel_height_ptr = pixel_width;
+
+      xsane_write_pnm_header(outfile, *pixel_width_ptr, *pixel_height_ptr, bits);
+      xsane.header_size = ftell(outfile);
+
+      for (x=pixel_width-1; x>=0; x--)
+      {
         xsane_progress_update((float) (pixel_width - x) / pixel_width);
         while (gtk_events_pending())
         {
           gtk_main_iteration();
+        }
+
+        for (y=pixel_height-1; y>=0; y--)
+        {
+#ifdef HAVE_MMAP
+          if (mmaped_imagefile)
+          {
+           char *p = mmaped_imagefile + pos0 + bytespp * (x + y * pixel_width);  /* calculate correct position */
+
+            for (i=0; i<bytespp; i++)
+            {
+              fputc(*p++, outfile);
+            }
+          }
+          else
+#endif
+          {
+            fseek(imagefile, pos0 + bytespp * (x + y * pixel_width), SEEK_SET); /* go to the correct position */
+            for (i=0; i<bytespp; i++)
+            {
+              fputc(fgetc(imagefile), outfile);
+            }
+          }
         }
 
         if (cancel_save)
@@ -654,7 +831,7 @@ static void xsane_save_ps_create_header(FILE *outfile, int color, int bits, int 
 
   DBG(DBG_proc, "xsane_save_ps_create_header\n");
 
-  if (rotate) /* roatet with 90 degrees - eg for landscape mode */
+  if (rotate) /* rotate with 90 degrees - eg for landscape mode */
   {
     degree = 90;
     position_left   = left;
@@ -673,6 +850,11 @@ static void xsane_save_ps_create_header(FILE *outfile, int color, int bits, int 
     box_bottom      = bottom;
     box_right       = (int) (box_left   + width  * 72.0);
     box_top         = (int) (box_bottom + height * 72.0);
+  }
+
+  if (bits == 16)
+  {
+    bits = 8; /* 16 bits/color are already reduced to 8 bits/color */
   }
 
   fprintf(outfile, "%%!PS-Adobe-2.0 EPSF-2.0\n");
@@ -730,6 +912,12 @@ static void xsane_save_ps_bw(FILE *outfile, FILE *imagefile, int pixel_width, in
   count = 0;
   for (y = 0; y < pixel_height; y++)
   {
+    xsane_progress_update((float)y/pixel_height);
+    while (gtk_events_pending())
+    {
+      gtk_main_iteration();
+    }
+
     for (x = 0; x < bytes_per_line; x++)
     {
       fprintf(outfile, "%02x", (fgetc(imagefile) ^ 255));
@@ -739,13 +927,9 @@ static void xsane_save_ps_bw(FILE *outfile, FILE *imagefile, int pixel_width, in
 	count = 0;
       }
     }
+
     fprintf(outfile, "\n");
     count = 0;
-    xsane_progress_update((float)y/pixel_height);
-    while (gtk_events_pending())
-    {
-      gtk_main_iteration();
-    }
     if (cancel_save)
     {
       break;
@@ -802,6 +986,12 @@ static void xsane_save_ps_color(FILE *outfile, FILE *imagefile, int pixel_width,
   count = 0;
   for (y=0; y<pixel_height; y++)
   {
+    xsane_progress_update((float)y/pixel_height);
+    while (gtk_events_pending())
+    {
+      gtk_main_iteration();
+    }
+
     for (x=0; x<pixel_width; x++)
     {
       fprintf(outfile, "%02x", fgetc(imagefile));
@@ -816,11 +1006,6 @@ static void xsane_save_ps_color(FILE *outfile, FILE *imagefile, int pixel_width,
     fprintf(outfile, "\n");
     count = 0;
 
-    xsane_progress_update((float)y/pixel_height);
-    while (gtk_events_pending())
-    {
-      gtk_main_iteration();
-    }
     if (cancel_save)
     {
       break;
@@ -1423,6 +1608,12 @@ void xsane_save_pnm_16_color(FILE *outfile, FILE *imagefile, int bits, int pixel
 
   for (y=0; y<pixel_height; y++)
   {
+    xsane_progress_update((float)y/pixel_height);
+    while (gtk_events_pending())
+    {
+      gtk_main_iteration();
+    }
+
     for (x=0; x<pixel_width; x++)
     {
       fread(&val, 2, 1, imagefile); /* get data in machine order */
@@ -1443,11 +1634,6 @@ void xsane_save_pnm_16_color(FILE *outfile, FILE *imagefile, int bits, int pixel
     fprintf(outfile, "\n");
     count = 0;
 
-    xsane_progress_update((float)y/pixel_height);
-    while (gtk_events_pending())
-    {
-      gtk_main_iteration();
-    }
     if (cancel_save)
     {
       break;
@@ -1865,6 +2051,7 @@ void xsane_transfer_to_gimp(FILE *imagefile, int color, int bits, int pixel_widt
        break; /* leave switch depth 1 */
 
       case 8: /* 8 bit gray */
+      case 16: /* 16 bit gray already has been reduced to 8 bit */
         for (i = 0; i < pixel_width*pixel_height; ++i)
         {
           xsane.tile[xsane.tile_offset++] = fgetc(imagefile);
@@ -1906,6 +2093,7 @@ void xsane_transfer_to_gimp(FILE *imagefile, int color, int bits, int pixel_widt
     switch (bits)
     {
       case 8: /* 8 bit RGB */
+      case 16: /* 16 bit RGB already has been reduced to 8 bit */
         for (i = 0; i < pixel_width*pixel_height*3; ++i)
         {
           xsane.tile[xsane.tile_offset++] = fgetc(imagefile);
@@ -1953,6 +2141,7 @@ void xsane_transfer_to_gimp(FILE *imagefile, int color, int bits, int pixel_widt
     switch (bits)
     {
       case 8: /* 8 bit RGBA */
+      case 16: /* 16 bit RGBA already has been reduced to 8 bit */
         for (i = 0; i < pixel_width*pixel_height*4; ++i)
         {
           xsane.tile[xsane.tile_offset++] = fgetc(imagefile);

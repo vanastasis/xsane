@@ -2014,11 +2014,6 @@ static void xsane_quit(void)
 {
   DBG(DBG_proc, "xsane_quit\n");
 
-  if (preferences.save_devprefs_at_exit)
-  {
-    xsane_device_preferences_store();
-  }
-
   if (xsane.preview)
   {
     Preview *preview = xsane.preview;
@@ -2133,6 +2128,12 @@ static gint xsane_scan_win_delete(GtkWidget *w, gpointer data)
   }
 
   xsane_pref_save();
+
+  if (preferences.save_devprefs_at_exit)
+  {
+    xsane_device_preferences_store();
+  }
+
   xsane_quit();
   return FALSE;
 }
@@ -5215,7 +5216,7 @@ static void xsane_choose_dialog_ok_callback(void)
 {
   DBG(DBG_proc, "xsane_choose_dialog_ok_callback\n");
 
-  gtk_signal_disconnect_by_func(GTK_OBJECT(xsane.choose_device_dialog), GTK_SIGNAL_FUNC(xsane_quit), 0);
+  gtk_signal_disconnect_by_func(GTK_OBJECT(xsane.choose_device_dialog), GTK_SIGNAL_FUNC(xsane_exit), 0);
   gtk_widget_destroy(xsane.choose_device_dialog);
   xsane_device_dialog();
 }
@@ -5286,7 +5287,7 @@ static void xsane_choose_device(void)
   xsane.choose_device_dialog = gtk_window_new(GTK_WINDOW_DIALOG);
   gtk_window_set_position(GTK_WINDOW(xsane.choose_device_dialog), GTK_WIN_POS_CENTER);
   gtk_window_set_policy(GTK_WINDOW(xsane.choose_device_dialog), FALSE, FALSE, FALSE);
-  gtk_signal_connect(GTK_OBJECT(xsane.choose_device_dialog), "destroy", GTK_SIGNAL_FUNC(xsane_quit), NULL);
+  gtk_signal_connect(GTK_OBJECT(xsane.choose_device_dialog), "destroy", GTK_SIGNAL_FUNC(xsane_exit), NULL);
   snprintf(buf, sizeof(buf), "%s %s %s", xsane.prog_name, XSANE_VERSION, WINDOW_DEVICE_SELECTION);
   gtk_window_set_title(GTK_WINDOW(xsane.choose_device_dialog), buf);
 
@@ -5426,7 +5427,7 @@ static void xsane_choose_device(void)
   /* The Cancel button */
   button = gtk_button_new_with_label(BUTTON_CANCEL);
   gtk_widget_add_accelerator(button, "clicked", device_selection_accelerator_group, GDK_Escape, 0, GTK_ACCEL_LOCKED);
-  gtk_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_quit, NULL);
+  gtk_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_exit, NULL);
   gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
   gtk_widget_show(button);
 
