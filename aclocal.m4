@@ -9,11 +9,11 @@ AC_DEFUN(AM_PATH_GTK,
 [dnl 
 dnl Get the cflags and libraries from the gtk-config script
 dnl
-AC_ARG_WITH(gtk-prefix,[  --with-gtk-prefix=PFX   Prefix where GTK is installed (optional)],
-            gtk_config_prefix="$withval", gtk_config_prefix="")
-AC_ARG_WITH(gtk-exec-prefix,[  --with-gtk-exec-prefix=PFX Exec prefix where GTK is installed (optional)],
-            gtk_config_exec_prefix="$withval", gtk_config_exec_prefix="")
-AC_ARG_ENABLE(gtktest, [  --disable-gtktest       Do not try to compile and run a test GTK program], , enable_gtktest=yes)
+  AC_ARG_WITH(gtk-prefix,[  --with-gtk-prefix=PFX   Prefix where GTK is installed (optional)],
+              gtk_config_prefix="$withval", gtk_config_prefix="")
+  AC_ARG_WITH(gtk-exec-prefix,[  --with-gtk-exec-prefix=PFX Exec prefix where GTK is installed (optional)],
+              gtk_config_exec_prefix="$withval", gtk_config_exec_prefix="")
+  AC_ARG_ENABLE(gtktest, [  --disable-gtktest       Do not try to compile and run a test GTK program], , enable_gtktest=yes)
 
   if test x$gtk_config_exec_prefix != x ; then
      gtk_config_args="$gtk_config_args --exec-prefix=$gtk_config_exec_prefix"
@@ -181,11 +181,14 @@ AC_DEFUN(AM_PATH_GIMP,
 [dnl 
 dnl Get the cflags and libraries from the gimp-config script
 dnl
-AC_ARG_WITH(gimp-prefix,[  --with-gimp-prefix=PFX   Prefix where GIMP is installed (optional)],
-            gimp_config_prefix="$withval", gimp_config_prefix="")
-AC_ARG_WITH(gimp-exec-prefix,[  --with-gimp-exec-prefix=PFX Exec prefix where GIMP is installed (optional)],
-            gimp_config_exec_prefix="$withval", gimp_config_exec_prefix="")
-AC_ARG_ENABLE(gimptest, [  --disable-gimptest       Do not try to compile and run a test GIMP program], , enable_gimptest=yes)
+  AC_ARG_WITH(gimp-prefix,[  --with-gimp-prefix=PFX   Prefix where GIMP is installed (optional)],
+              gimp_config_prefix="$withval", gimp_config_prefix="")
+  AC_ARG_WITH(gimp-exec-prefix,[  --with-gimp-exec-prefix=PFX Exec prefix where GIMP is installed (optional)],
+              gimp_config_exec_prefix="$withval", gimp_config_exec_prefix="")
+  AC_ARG_ENABLE(gimptest, [  --disable-gimptest       Do not try to compile and run a test GIMP program], , enable_gimptest=yes)
+
+  ac_save_CFLAGS="$CFLAGS"
+  ac_save_LIBS="$LIBS"
 
   if test x$gimp_config_exec_prefix != x ; then
      gimp_config_args="$gimp_config_args --exec-prefix=$gimp_config_exec_prefix"
@@ -216,21 +219,25 @@ AC_ARG_ENABLE(gimptest, [  --disable-gimptest       Do not try to compile and ru
     gimp_config_micro_version=`$GIMP_CONFIG $gimp_config_args --version | \
            sed 's/\([[0-9]]*\).\([[0-9]]*\).\([[0-9]]*\)/\3/'`
     if test "x$enable_gimptest" = "xyes" ; then
-      ac_save_CFLAGS="$CFLAGS"
-      ac_save_LIBS="$LIBS"
-      CFLAGS="$CFLAGS $GIMP_CFLAGS"
-      LIBS="$LIBS $GIMP_LIBS"
 dnl
 dnl Now check if the installed GIMP is sufficiently new. (Also sanity
 dnl checks the results of gimp-config to some extent
 dnl
+      CFLAGS="$CFLAGS $GIMP_CFLAGS"
+      LIBS="$LIBS $GIMP_LIBS"
       rm -f conf.gimptest
       AC_TRY_RUN([
 #include <libgimp/gimp.h>
 #include <stdio.h>
 
-#if 0
-#define GimpPlugInInfo GPlugInInfo
+#define GIMP_TEST_CHECK_VERSION(major, minor, micro) \
+    ($gimp_config_major_version > (major) || \
+     ($gimp_config_major_version == (major) && $gimp_config_minor_version > (minor)) || \
+     ($gimp_config_major_version == (major) && $gimp_config_minor_version == (minor) && \
+      $gimp_config_micro_version >= (micro)))                                
+
+#if !GIMP_TEST_CHECK_VERSION(1,1,25)
+#  define GimpPlugInInfo GPlugInInfo /* do test with gimp interface version 1.0 */
 #endif
 
 GimpPlugInInfo PLUG_IN_INFO =
@@ -294,13 +301,13 @@ main ()
     }
   return 1;
 }
-],, no_gimp=yes,[echo $ac_n "cross compiling; assumed OK... $ac_c"])
-       CFLAGS="$ac_save_CFLAGS"
-       LIBS="$ac_save_LIBS"
+], , no_gimp=yes,[echo $ac_n "cross compiling; assumed OK... $ac_c"])
      fi
   fi
   if test "x$no_gimp" = x ; then
      AC_MSG_RESULT(yes)
+     AC_CHECK_HEADERS(libgimp/gimp.h)
+     AC_CHECK_HEADERS(libgimp/gimpfeatures.h)
      ifelse([$2], , :, [$2])     
   else
      AC_MSG_RESULT(no)
@@ -339,6 +346,8 @@ main ()
      GIMP_LIBS=""
      ifelse([$3], , :, [$3])
   fi
+  CFLAGS="$ac_save_CFLAGS"
+  LIBS="$ac_save_LIBS"
   AC_SUBST(GIMP_CFLAGS)
   AC_SUBST(GIMP_LIBS)
   rm -f conf.gimptest
@@ -356,11 +365,11 @@ AC_DEFUN(AM_PATH_SANE,
 [dnl 
 dnl Get the cflags and libraries from the sane-config script
 dnl
-AC_ARG_WITH(sane-prefix,[  --with-sane-prefix=PFX  Prefix where SANE is installed (optional)],
-            sane_config_prefix="$withval", sane_config_prefix="")
-AC_ARG_WITH(sane-exec-prefix,[  --with-sane-exec-prefix=PFX Exec prefix where SANE is installed (optional)],
-            sane_config_exec_prefix="$withval", sane_config_exec_prefix="")
-AC_ARG_ENABLE(sanetest, [  --disable-sanetest      Do not try to compile and run a test SANE program], , enable_sanetest=yes)
+  AC_ARG_WITH(sane-prefix,[  --with-sane-prefix=PFX  Prefix where SANE is installed (optional)],
+              sane_config_prefix="$withval", sane_config_prefix="")
+  AC_ARG_WITH(sane-exec-prefix,[  --with-sane-exec-prefix=PFX Exec prefix where SANE is installed (optional)],
+              sane_config_exec_prefix="$withval", sane_config_exec_prefix="")
+  AC_ARG_ENABLE(sanetest, [  --disable-sanetest      Do not try to compile and run a test SANE program], , enable_sanetest=yes)
 
   if test x$sane_config_exec_prefix != x ; then
      sane_config_args="$sane_config_args --exec-prefix=$sane_config_exec_prefix"
