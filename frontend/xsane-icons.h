@@ -436,6 +436,7 @@ static const char *contrast_blue_xpm[] =
 "#######.....########",
 };
 
+#if 0
 static const char *pipette_white_xpm[] =
 {
 /* width height num_colors chars_per_pixel */
@@ -532,7 +533,7 @@ static const char *pipette_black_xpm[] =
 "#.....##############",
 "##...###############",
 };
-
+#endif
 
 static const char *printer_xpm[] =
 {
