@@ -1,0 +1,7 @@
+# KDE Config File
+[General]
+WorkingDirectory=
+DebuggerCmdStr=
+TTYLevel=7
+FileVersion=1
+ProgramArgs=

@@ -172,7 +172,7 @@ main ()
 
 ######################################################################
 # Configure paths for The GIMP 
-# Oliver Rauch 2000-11-12
+# Oliver Rauch 2000-12-28
 
 dnl AM_PATH_GIMP([MINIMUM-VERSION, [ACTION-IF-FOUND [, ACTION-IF-NOT-FOUND]]])
 dnl Test for GIMP, and define GIMP_CFLAGS and GIMP_LIBS
@@ -207,27 +207,36 @@ dnl
   min_gimp_version=ifelse([$1], ,1.0.0,$1)
   no_gimp=""
   if test "$GIMP_CONFIG" = "no" ; then
+dnl we do not have gimp-config (gimp-1.0.x does not have gimp-config)
+dnl so we have to use the GTK_* things for testing for gimp.h and gimpfeatures.h
+    ac_save_CPPFLAGS="$CPPFLAGS"
+    CPPFLAGS="${CPPFLAGS} ${GTK_CFLAGS}"
     AC_CHECK_HEADERS(libgimp/gimp.h, GIMP_LIBS="-lgimp", no_gimp=yes)
     AC_CHECK_HEADERS(libgimp/gimpfeatures.h)
+    CPPFLAGS="$ac_save_CPPFLAGS"
+    CFLAGS="${CFLAGS} ${GTK_CFLAGS}"
+    LIBS="${LIBS} ${GTK_LIBS} ${GIMP_LIBS}"
     if test "x$no_gimp" = x ; then
-      CFLAGS="${CPPFLAGS} ${GTK_CFLAGS}"
-      LIBS="${LIBS} ${GTK_LIBS} ${GIMP_LIBS}"
       AC_MSG_CHECKING(GIMP compilation)
       gimp_config_major_version=-1
       gimp_config_minor_version=0
       gimp_config_micro_version=0
     fi
   else
-    GIMP_CFLAGS="-I"`$GIMP_CONFIG $gimp_config_args --includedir`
-    GIMP_LIBS="-L"`$GIMP_CONFIG $gimp_config_args --libdir`" -lgimp"
+dnl Ok, we have gimp-config and so we do not need the GTK_* things because they are
+dnl included in the output of gimp-config
+    GTK_CFLAGS=""
+    GTK_LIBS=""
+    GIMP_CFLAGS=`$GIMP_CONFIG $gimp_config_args --cflags`
+    GIMP_LIBS=`$GIMP_CONFIG $gimp_config_args --libs`" -lgimp"
     gimp_config_major_version=`$GIMP_CONFIG $gimp_config_args --version | \
            sed 's/\([[0-9]]*\).\([[0-9]]*\).\([[0-9]]*\)/\1/'`
     gimp_config_minor_version=`$GIMP_CONFIG $gimp_config_args --version | \
            sed 's/\([[0-9]]*\).\([[0-9]]*\).\([[0-9]]*\)/\2/'`
     gimp_config_micro_version=`$GIMP_CONFIG $gimp_config_args --version | \
            sed 's/\([[0-9]]*\).\([[0-9]]*\).\([[0-9]]*\)/\3/'`
-      CFLAGS="$CFLAGS $GIMP_CFLAGS"
-      LIBS="$LIBS $GIMP_LIBS"
+      CFLAGS="${CFLAGS} ${GIMP_CFLAGS}"
+      LIBS="${LIBS} ${GIMP_LIBS}"
       AC_MSG_CHECKING(for GIMP - version >= $min_gimp_version)
   fi
 
@@ -324,8 +333,11 @@ main ()
        AC_MSG_RESULT(not tested)
      fi
      if test "$GIMP_CONFIG" != "no" ; then
+       ac_save_CPPFLAGS="$CPPFLAGS"
+       CPPFLAGS="${CPPFLAGS} ${GIMP_CFLAGS}"
        AC_CHECK_HEADERS(libgimp/gimp.h)
        AC_CHECK_HEADERS(libgimp/gimpfeatures.h)
+       CPPFLAGS="$ac_save_CPPFLAGS"
      fi
      ifelse([$2], , :, [$2])     
   else
