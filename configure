@@ -567,7 +567,7 @@ fi
 
 # version code:
 V_MAJOR=0
-V_MINOR=82
+V_MINOR=83
 
 PACKAGE=xsane
 
@@ -4867,7 +4867,6 @@ fi
 
 
 CPPFLAGS="${CPPFLAGS} \
-	  -DPATH_SANE_DATA_DIR=\$(sanedatadir) \
 	  -DV_MAJOR=${V_MAJOR} -DV_MINOR=${V_MINOR} -DSANE_V_MAJOR=${SANE_V_MAJOR}"
 
 if test "x${HAVE_SANE}" = "x"; then
