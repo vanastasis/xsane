@@ -673,10 +673,6 @@ AC_DEFUN(AM_WITH_NLS,
 	   if test "$gt_cv_func_gettext_libc" = "yes" \
 	      || test "$gt_cv_func_gettext_libintl" = "yes"; then
 	      AC_DEFINE(HAVE_GETTEXT)
-# next 2 lines by Oliver Rauch
-              CATOBJEXT=UNKNOWN
-              XGETTEXT=":"
-#
 	      AM_PATH_PROG_WITH_TEST(MSGFMT, msgfmt,
 		[test -z "`$ac_dir/$ac_word -h 2>&1 | grep 'dv '`"], no)dnl
 	      if test "$MSGFMT" != "no"; then
