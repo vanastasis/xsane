@@ -326,6 +326,9 @@
 /* Define if you have libpng.  */
 #undef HAVE_LIBPNG
 
+/* Define if you have libtiff.  */
+#undef HAVE_LIBTIFF
+
 #ifndef HAVE_STRNCASECMP
   /* OS/2 needs this */
 # define strncasecmp(a, b, c) strnicmp(a, b, c)
