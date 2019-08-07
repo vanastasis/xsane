@@ -1960,11 +1960,11 @@ msgid "Additional gamma value for blue component for photocopy"
 msgstr "Supplerende gammaværdi for fotokopiering, blå farvedel"
 
 #. DESC_PRINTER_EMBED_CSA
-msgid "Creates a postsciptfile that contains the ICM profile of the scanner"
+msgid "Creates a postscript file that contains the ICM profile of the scanner"
 msgstr "Danner en postscriptfil der indeholder ICM-profilen for skanneren"
 
 #. DESC_PRINTER_EMBED_CRD
-msgid "Creates a postsciptfile that contains the ICM profile of the printer"
+msgid "Creates a postscript file that contains the ICM profile of the printer"
 msgstr "Danner en postscriptfil der indeholder ICM-profilen for printeren"
 
 #. DESC_PRINTER_CMS_BPC
