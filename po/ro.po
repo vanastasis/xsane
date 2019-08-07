@@ -2106,7 +2106,7 @@ msgid "Compression type if lineart image is saved as TIFF"
 msgstr "Tip compresie dacă o imagine alb/negru este salvată ca TIFF"
 
 #. DESC_SAVE_DEVPREFS_AT_EXIT
-msgid "Save device dependant preferences in default file at exit of xsane"
+msgid "Save device dependent preferences in default file at exit of xsane"
 msgstr ""
 "Salvează preferinţele dependente de dispozitiv în fişierul implicit la "
 "terminarea XSane"

@@ -67,7 +67,7 @@ struct option long_options[] =
 #endif
   {"no-mode-selection", no_argument, 0, 'n'},
   {"Fixed", no_argument, 0, 'F'},
-  {"Resizeable", no_argument, 0, 'R'},
+  {"Resizable", no_argument, 0, 'R'},
   {"print-filenames", no_argument, 0, 'p'},
   {"force-filename", required_argument, 0, 'N'},
   {0, }
@@ -2324,7 +2324,7 @@ static RETSIGTYPE xsane_sigchld_handler(int signal)
     pid = waitpid(childprocess->pid, &status, WNOHANG);
     if ( (WIFEXITED(status)) && (pid == childprocess->pid) )
     {
-      DBG(DBG_info, "deleteing pid %d from list\n", childprocess->pid);
+      DBG(DBG_info, "deleting pid %d from list\n", childprocess->pid);
 
       nextprocess = childprocess->next;
       free(childprocess); /* free memory of element */
@@ -5787,7 +5787,7 @@ static int xsane_init(int argc, char **argv)
            xsane.main_window_fixed = 1;
          break;
 
-        case 'R': /* --Resizeable */
+        case 'R': /* --Resizable */
            xsane.main_window_fixed = 0;
          break;
 

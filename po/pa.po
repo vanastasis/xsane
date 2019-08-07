@@ -2008,7 +2008,7 @@ msgid "Compression type if lineart image is saved as TIFF"
 msgstr "ਜੇ ਲੀਨੀਅਰਟ ਚਿੱਤਰ ਨੂੰ TIFF ਵਾਂਗ ਸੰਭਾਲਣ ਹੋਵੇ ਤਾਂ ਕੰਪਰੈੱਸਨ ਕਿਸਮ"
 
 #. DESC_SAVE_DEVPREFS_AT_EXIT
-msgid "Save device dependant preferences in default file at exit of xsane"
+msgid "Save device dependent preferences in default file at exit of xsane"
 msgstr "xsane ਬੰਦ ਕਰਨ ਸਮੇਂ ਡਿਫਾਲਟ ਫਾਇਲ ਵਿੱਚ ਜੰਤਰ ਨਿਰਭਰਤਾ ਪਸੰਦ ਸੰਭਾਲੋ"
 
 #. DESC_OVERWRITE_WARNING

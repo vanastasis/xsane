@@ -593,7 +593,7 @@
 #define DESC_TIFF_COMPRESSION_16	_("Compression type if 16 bit image is saved as TIFF")
 #define DESC_TIFF_COMPRESSION_8		_("Compression type if 8 bit image is saved as TIFF")
 #define DESC_TIFF_COMPRESSION_1		_("Compression type if lineart image is saved as TIFF")
-#define DESC_SAVE_DEVPREFS_AT_EXIT	_("Save device dependant preferences in default file at exit of xsane")
+#define DESC_SAVE_DEVPREFS_AT_EXIT	_("Save device dependent preferences in default file at exit of xsane")
 #define DESC_OVERWRITE_WARNING		_("Warn before overwriting an existing file")
 #define DESC_SKIP_EXISTING		_("If filename counter is automatically increased, used numbers are skipped")
 #define DESC_SAVE_PS_FLATEDECODED	_("compress postscript image with zlib algorithm (flatedecode). " \
@@ -854,7 +854,7 @@ The format of [DEVICE] is backendname:devicefile (e.g. umax:/dev/scanner).\n\
  -n, --no-mode-selection      disable menu for XSane mode selection\n\
 \n\
  -F, --Fixed                  fixed main window size (overwrite preferences value)\n\
- -R, --Resizeable             resizable, scrolled main window (overwrite preferences value)\n\
+ -R, --Resizable              resizable, scrolled main window (overwrite preferences value)\n\
 \n\
  -p, --print-filenames        print image filenames created by XSane\n\
  -N, --force-filename name    force filename and disable user filename selection\n\

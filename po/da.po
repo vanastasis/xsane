@@ -2019,7 +2019,7 @@ msgid "Compression type if lineart image is saved as TIFF"
 msgstr "Kompressionstype når stregtegningsbilleder gemmes som TIFF"
 
 #. DESC_SAVE_DEVPREFS_AT_EXIT
-msgid "Save device dependant preferences in default file at exit of xsane"
+msgid "Save device dependent preferences in default file at exit of xsane"
 msgstr "Gem enhedsafhængige værdier i standardfil, ved afslutning af XSane"
 
 #. DESC_OVERWRITE_WARNING

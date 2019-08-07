@@ -7575,7 +7575,7 @@ void preview_display_valid(Preview *p)
   }
   else if ((xsane.medium_changed) || (xsane.xsane_channels != p->preview_channels) || (p->invalid) ) /* preview is not valid */
   {
-    DBG(DBG_info, "preview not vaild\n");
+    DBG(DBG_info, "preview not valid\n");
 
     gtk_widget_show(p->invalid_pixmap);
     gtk_widget_hide(p->scanning_pixmap);
@@ -7593,7 +7593,7 @@ void preview_display_valid(Preview *p)
   }
   else /* preview is valid */
   {
-    DBG(DBG_info, "preview vaild\n");
+    DBG(DBG_info, "preview valid\n");
 
     gtk_widget_show(p->valid_pixmap);
     gtk_widget_hide(p->scanning_pixmap);

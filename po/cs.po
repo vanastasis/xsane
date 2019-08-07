@@ -2081,7 +2081,7 @@ msgid "Compression type if lineart image is saved as TIFF"
 msgstr "Typ komprese, je-li obrázek zapisován jako TIFF čárová grafika"
 
 #. DESC_SAVE_DEVPREFS_AT_EXIT
-msgid "Save device dependant preferences in default file at exit of xsane"
+msgid "Save device dependent preferences in default file at exit of xsane"
 msgstr ""
 "Při skončení zapsat do standardního souboru předvolby závislé na zařízení"
 

@@ -2078,7 +2078,7 @@ msgid "Compression type if lineart image is saved as TIFF"
 msgstr "A tömörítés módja vonalas tiff kép esetén"
 
 #. DESC_SAVE_DEVPREFS_AT_EXIT
-msgid "Save device dependant preferences in default file at exit of xsane"
+msgid "Save device dependent preferences in default file at exit of xsane"
 msgstr ""
 "Az eszközfüggő beállításokat kilépéskor mentsük el az alapértelmezett fájlba"
 

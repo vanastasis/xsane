@@ -2105,7 +2105,7 @@ msgid "Compression type if lineart image is saved as TIFF"
 msgstr "Type de compression si l'image trait est enregistrée en tiff"
 
 #. DESC_SAVE_DEVPREFS_AT_EXIT
-msgid "Save device dependant preferences in default file at exit of xsane"
+msgid "Save device dependent preferences in default file at exit of xsane"
 msgstr ""
 "Enregister les paramètres du scanner dans le fichier par défaut en quittant "
 "XSane"
