@@ -2234,7 +2234,7 @@ PACKAGE=xsane
 BINPROGS="xsane"
 
 # languages
-ALL_LINGUAS="ca cs da de es fi fr hu it ja nl pa pl pt pt_BR ro ru sk sl sr sv vi tr zh zh_CN"
+ALL_LINGUAS="ca cs da de es fi fr gl hu it ja nl pa pl pt pt_BR ro ru sk sl sr sv vi tr zh zh_CN"
 
 SANE_V_MAJOR=1
 VERSION=${V_MAJOR}.${V_MINOR}
