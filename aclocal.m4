@@ -51,4 +51,4 @@ m4_include([m4/gimp-orauch.m4])
 m4_include([m4/gtk-2.0.m4])
 m4_include([m4/gtk.m4])
 m4_include([m4/msnative-struct.m4])
-m4_include([m4/sane.m4])
+
