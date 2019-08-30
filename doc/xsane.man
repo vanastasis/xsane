@@ -202,9 +202,11 @@ When the flag
 .B --force-filename
 or
 .B -N
-is given then xsane reads the next option as default image filename. The name should be
-of the format "name-###.ext". The selection box for filenames is disabled. This
-option normally should be used with the option
+is given then xsane reads the next option as default image filename.
+If a numeric filename counter is enabled in preferences, then the filename
+should be of the format "name-###.ext", where ### represents the numeric counter.
+The length of the counter must match that configured in preferences.
+The selection box for filenames is disabled. This option normally should be used with the option
 .B --no-mode-selection
 and
 .B --save.
