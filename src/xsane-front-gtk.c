@@ -844,7 +844,7 @@ void xsane_progress_update(gfloat newval)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-/* add the scanner vendor´s logo if available */
+/* add the scanner vendor's logo if available */
 /* when the logo is not available use the xsane logo */
 GtkWidget *xsane_vendor_pixmap_new(GdkWindow *window, GtkWidget *parent)
 {
@@ -873,7 +873,7 @@ GtkWidget *xsane_vendor_pixmap_new(GdkWindow *window, GtkWidget *parent)
     pixmap = gdk_pixmap_create_from_xpm(window, &mask, bg_trans, filename);
   }
 
-  if (pixmap) /* ok, we have a pixmap, so let´s show it */
+  if (pixmap) /* ok, we have a pixmap, so let's show it */
   {
     vbox = gtk_vbox_new(FALSE, 0);
     gtk_box_pack_end(GTK_BOX(parent), vbox, FALSE, FALSE, 0);

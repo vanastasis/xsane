@@ -4840,7 +4840,7 @@ void preview_update_surface(Preview *p, int surface_changed)
     }
   }
 #if 0
-  else if ( (p->image_height) && (p->image_width) ) /* we have an image so let´s calculate the correct aspect ratio */
+  else if ( (p->image_height) && (p->image_width) ) /* we have an image so let's calculate the correct aspect ratio */
   {
     p->aspect = fabs(p->image_width/(float) p->image_height);
   }
