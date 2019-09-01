@@ -1271,7 +1271,7 @@ static void xsane_email_entry_rename_button_callback(GtkWidget *widget, gpointer
 {
   DBG(DBG_proc, "xsane_email_entry_rename\n");
 
-  xsane_email_entry_rename = (int) data;
+  xsane_email_entry_rename = GPOINTER_TO_INT(data);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -1322,7 +1322,7 @@ static void xsane_email_entry_rename_callback(GtkWidget *widget, gpointer list)
     gtk_window_set_resizable(GTK_WINDOW(rename_dialog), FALSE);
     snprintf(filename, sizeof(filename), "%s %s", xsane.prog_name, WINDOW_EMAIL_RENAME);
     gtk_window_set_title(GTK_WINDOW(rename_dialog), filename);
-    g_signal_connect(GTK_OBJECT(rename_dialog), "delete_event", (GtkSignalFunc) xsane_email_entry_rename_button_callback, (void *) -1);
+    g_signal_connect(GTK_OBJECT(rename_dialog), "delete_event", (GtkSignalFunc) xsane_email_entry_rename_button_callback, GINT_TO_POINTER(-1));
     gtk_widget_show(rename_dialog);
 
     text = gtk_entry_new();
@@ -1339,7 +1339,7 @@ static void xsane_email_entry_rename_callback(GtkWidget *widget, gpointer list)
 #else
   button = gtk_button_new_with_label(BUTTON_CANCEL);
 #endif
-    g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_email_entry_rename_button_callback,(void *) -1);
+    g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_email_entry_rename_button_callback, GINT_TO_POINTER(-1));
     gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
     gtk_widget_show(button);
 
@@ -1348,7 +1348,7 @@ static void xsane_email_entry_rename_callback(GtkWidget *widget, gpointer list)
 #else
     button = gtk_button_new_with_label(BUTTON_OK);
 #endif
-    g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_email_entry_rename_button_callback, (void *) 1);
+    g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_email_entry_rename_button_callback, GINT_TO_POINTER(1));
     gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
     gtk_widget_show(button);
 

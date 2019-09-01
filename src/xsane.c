@@ -578,7 +578,7 @@ static void xsane_show_batch_scan_callback(GtkWidget * widget)
 
 static void xsane_paper_orientation_callback(GtkWidget *widget, gpointer data)
 {
- int pos = (int) data;
+ int pos = GPOINTER_TO_INT(data);
 
   DBG(DBG_proc, "xsane_paper_orientation_callback\n");
 
@@ -594,7 +594,7 @@ static void xsane_printer_callback(GtkWidget *widget, gpointer data)
 
   DBG(DBG_proc, "xsane_printer_callback\n");
 
-  preferences.printernr = (int) data;
+  preferences.printernr = GPOINTER_TO_INT(data);
 
   switch (xsane.param.format)
   {
@@ -1158,7 +1158,7 @@ static void xsane_scanmode_menu_callback(GtkWidget *widget, gpointer data)
 
 static void xsane_cms_function_menu_callback(GtkWidget *widget, gpointer data)
 {
-  preferences.cms_function = (int) data;
+  preferences.cms_function = GPOINTER_TO_INT(data);
   DBG(DBG_proc, "xsane_cms_function_menu_callback(%d)\n", preferences.cms_function);
 }
 
@@ -1395,7 +1395,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
 
 
       gtk_container_add(GTK_CONTAINER(paper_orientation_menu), paper_orientation_item);
-      g_signal_connect(GTK_OBJECT(paper_orientation_item), "activate", (GtkSignalFunc) xsane_paper_orientation_callback, (void *) i);
+      g_signal_connect(GTK_OBJECT(paper_orientation_item), "activate", (GtkSignalFunc) xsane_paper_orientation_callback, GINT_TO_POINTER(i));
 
       gtk_widget_show(paper_orientation_item);
     }
@@ -1429,7 +1429,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
                                    GDK_F1+i, GDK_SHIFT_MASK,  DEF_GTK_MENU_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
       }
       gtk_container_add(GTK_CONTAINER(xsane_printer_menu), xsane_printer_item);
-      g_signal_connect(GTK_OBJECT(xsane_printer_item), "activate", (GtkSignalFunc) xsane_printer_callback, (void *) i);
+      g_signal_connect(GTK_OBJECT(xsane_printer_item), "activate", (GtkSignalFunc) xsane_printer_callback, GINT_TO_POINTER(i));
       gtk_widget_show(xsane_printer_item);
     }
 
@@ -1577,8 +1577,8 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
     {
       xsane_medium_item = gtk_menu_item_new_with_label(preferences.medium[i]->name);
       gtk_menu_append(GTK_MENU(xsane_medium_menu), xsane_medium_item);
-      g_signal_connect(GTK_OBJECT(xsane_medium_item), "button_press_event", (GtkSignalFunc) xsane_medium_context_menu_callback, (void *) i);
-      g_signal_connect(GTK_OBJECT(xsane_medium_item), "activate", (GtkSignalFunc) xsane_set_medium_callback, (void *) i);
+      g_signal_connect(GTK_OBJECT(xsane_medium_item), "button_press_event", (GtkSignalFunc) xsane_medium_context_menu_callback, GINT_TO_POINTER(i));
+      g_signal_connect(GTK_OBJECT(xsane_medium_item), "activate", (GtkSignalFunc) xsane_set_medium_callback, GINT_TO_POINTER(i));
       gtk_object_set_data(GTK_OBJECT(xsane_medium_item), "Selection", (void *) i);
 
       gtk_widget_show(xsane_medium_item);
@@ -2587,7 +2587,7 @@ static gint xsane_medium_move_up_callback(GtkWidget *widget, GtkWidget *medium_w
   
   DBG(DBG_proc, "xsane_medium_move_up_callback\n");
   
-  selection = (int) gtk_object_get_data(GTK_OBJECT(medium_widget), "Selection");
+  selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(medium_widget), "Selection"));
 
   if (selection > 1) /* make sure "full range" stays at top */
   {
@@ -2622,7 +2622,7 @@ static gint xsane_medium_move_down_callback(GtkWidget *widget, GtkWidget *medium
   
   DBG(DBG_proc, "xsane_medium_move_up_callback\n");
   
-  selection = (int) gtk_object_get_data(GTK_OBJECT(medium_widget), "Selection");
+  selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(medium_widget), "Selection"));
 
   if ((selection) && (selection < preferences.medium_definitions-1))
   {
@@ -2661,7 +2661,7 @@ static gint xsane_medium_rename_callback(GtkWidget *widget, GtkWidget *medium_wi
 
   DBG(DBG_proc, "xsane_medium_rename_callback\n");
 
-  selection = (int) gtk_object_get_data(GTK_OBJECT(medium_widget), "Selection");
+  selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(medium_widget), "Selection"));
 
   oldname = strdup(preferences.medium[selection]->name);
 
@@ -2669,7 +2669,7 @@ static gint xsane_medium_rename_callback(GtkWidget *widget, GtkWidget *medium_wi
 
   /* set menu in correct state, is a bit strange this way but I do not have a better idea */
   old_medium_menu = gtk_option_menu_get_menu(GTK_OPTION_MENU(xsane.medium_widget));
-  old_selection = (int) gtk_object_get_data(GTK_OBJECT(gtk_menu_get_active(GTK_MENU(old_medium_menu))), "Selection");
+  old_selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(gtk_menu_get_active(GTK_MENU(old_medium_menu))), "Selection"));
   gtk_menu_popdown(GTK_MENU(old_medium_menu));
   gtk_option_menu_set_history(GTK_OPTION_MENU(xsane.medium_widget), old_selection);
 
@@ -2704,13 +2704,13 @@ static gint xsane_medium_add_callback(GtkWidget *widget, GtkWidget *medium_widge
   DBG(DBG_proc, "xsane_medium_add_callback\n");
 
   /* add new item after selected item */
-  selection = 1 + (int) gtk_object_get_data(GTK_OBJECT(medium_widget), "Selection");
+  selection = 1 + GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(medium_widget), "Selection"));
 
   oldname = strdup(TEXT_NEW_MEDIA_NAME);
 
   /* set menu in correct state, is a bit strange this way but I do not have a better idea */
   old_medium_menu = gtk_option_menu_get_menu(GTK_OPTION_MENU(xsane.medium_widget));
-  old_selection = (int) gtk_object_get_data(GTK_OBJECT(gtk_menu_get_active(GTK_MENU(old_medium_menu))), "Selection");
+  old_selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(gtk_menu_get_active(GTK_MENU(old_medium_menu))), "Selection"));
   gtk_menu_popdown(GTK_MENU(old_medium_menu));
   gtk_option_menu_set_history(GTK_OPTION_MENU(xsane.medium_widget), old_selection);
 
@@ -2785,7 +2785,7 @@ static gint xsane_medium_delete_callback(GtkWidget *widget, GtkWidget *medium_wi
 
   DBG(DBG_proc, "xsane_medium_delete_callback\n");
 
-  selection = (int) gtk_object_get_data(GTK_OBJECT(medium_widget), "Selection");
+  selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(medium_widget), "Selection"));
 
   if (selection) /* full range can not be deleted */
   {
@@ -2841,7 +2841,7 @@ static gint xsane_medium_context_menu_callback(GtkWidget *widget, GdkEvent *even
                                                                                                 
   DBG(DBG_proc, "xsane_medium_context_menu_callback\n");
                                                                                                 
-  selection = (int) gtk_object_get_data(GTK_OBJECT(widget), "Selection");
+  selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(widget), "Selection"));
                                                                                                 
   if (event->type == GDK_BUTTON_PRESS)
   {
@@ -2912,7 +2912,7 @@ static gint xsane_medium_context_menu_callback(GtkWidget *widget, GdkEvent *even
 
 static void xsane_set_medium_callback(GtkWidget *widget, gpointer data)
 {
- int medium_nr = (int) data;
+ int medium_nr = GPOINTER_TO_INT(data);
 
   if (medium_nr != preferences.medium_nr)
   {
@@ -5365,7 +5365,7 @@ static void xsane_select_device_by_key_callback(GtkWidget * widget, gpointer dat
 {
   DBG(DBG_proc, "xsane_select_device_by_key_callback\n");
 
-  xsane.selected_dev = (int) data;
+  xsane.selected_dev = GPOINTER_TO_INT(data);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -5374,7 +5374,7 @@ static int xsane_select_device_by_mouse_callback(GtkWidget * widget, GdkEventBut
 {
   DBG(DBG_proc, "xsane_select_device_by_mouse_callback\n");
 
-  xsane.selected_dev = (int) data;
+  xsane.selected_dev = GPOINTER_TO_INT(data);
   if (event->type == GDK_2BUTTON_PRESS && event->button == 1)
   {
     xsane_choose_dialog_ok_callback();
@@ -5534,8 +5534,8 @@ static void xsane_choose_device(void)
       gtk_widget_add_accelerator(button, "clicked", device_selection_accelerator_group, GDK_F1+i, 0, DEF_GTK_ACCEL_LOCKED);
     }
 
-    g_signal_connect(GTK_OBJECT(button), "button_press_event", (GtkSignalFunc) xsane_select_device_by_mouse_callback, (void *) (long) i);
-    g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_select_device_by_key_callback, (void *) (long) i);
+    g_signal_connect(GTK_OBJECT(button), "button_press_event", (GtkSignalFunc) xsane_select_device_by_mouse_callback, GINT_TO_POINTER(i));
+    g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_select_device_by_key_callback, GINT_TO_POINTER(i));
     gtk_box_pack_start(GTK_BOX(device_vbox), button, TRUE, TRUE, 0);
     gtk_widget_show(button);
     owner = gtk_radio_button_group(GTK_RADIO_BUTTON(button));;
