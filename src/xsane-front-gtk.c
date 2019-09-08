@@ -1163,6 +1163,7 @@ void xsane_range_new(GtkBox *parent, char *labeltext, const char *desc,
   /* spinbutton */
   if (preferences.show_range_mode & 4)
   {
+    gtk_adjustment_set_page_size(GTK_ADJUSTMENT(*data), 0);
     spinbutton = gtk_spin_button_new(GTK_ADJUSTMENT(*data), 0, digits);
     if (preferences.show_range_mode & 3) /* slider also visible */
     {
@@ -1255,6 +1256,7 @@ void xsane_range_new_with_pixmap(GdkWindow *window, GtkBox *parent, const char *
   /* spinbutton */
   if (preferences.show_range_mode & 4)
   {
+    gtk_adjustment_set_page_size(GTK_ADJUSTMENT(*data), 0);
     spinbutton = gtk_spin_button_new(GTK_ADJUSTMENT(*data), 0, digits);
     gtk_widget_set_size_request(spinbutton, 60, -1);
     xsane_back_gtk_set_tooltip(xsane.tooltips, spinbutton, desc);
