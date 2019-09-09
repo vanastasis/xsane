@@ -2101,7 +2101,6 @@ static GtkWidget *xsane_viewer_color_management_build_menu(Viewer *v)
 
 static int xsane_viewer_read_image_header(Viewer *v)
 {
- int pos0;
  FILE *infile;
  Image_info image_info;
 
@@ -2115,8 +2114,6 @@ static int xsane_viewer_read_image_header(Viewer *v)
   }
 
   xsane_read_pnm_header(infile, &image_info);
-
-  pos0 = ftell(infile);
 
   if (!image_info.channels) /* == 0 (grayscale) ? */
   {
