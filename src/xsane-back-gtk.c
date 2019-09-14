@@ -1833,12 +1833,10 @@ static void xsane_back_gtk_autobutton_new(GtkWidget *parent, DialogElement *elem
 static gint xsane_back_gtk_button_update(GtkWidget * widget, DialogElement * elem)
 {
  int opt_num = elem - xsane.element;
- const SANE_Option_Descriptor *opt;
  SANE_Word val = SANE_FALSE;
 
   DBG(DBG_proc, "xsane_back_gtk_button_update\n");
 
-  opt = xsane_get_option_descriptor(xsane.dev, opt_num);
   if (GTK_TOGGLE_BUTTON(widget)->active)
   {
     val = SANE_TRUE;
