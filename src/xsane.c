@@ -4914,7 +4914,7 @@ static void xsane_device_dialog(void)
  char buf[TEXTBUFSIZE];
  char windowname[TEXTBUFSIZE];
  char devicetext[TEXTBUFSIZE];
- char *textptr;
+ char *cp, *textptr;
  GtkWidget *xsane_window;
  GtkWidget *xsane_vbox_main;
  GtkWidget *xsane_vbox_standard;
@@ -5015,8 +5015,8 @@ static void xsane_device_dialog(void)
     textptr = devicetext + strlen(devicetext);
   }
 
-  snprintf(buf, sizeof(buf), ":%s", devname);
-  snprintf(buf, sizeof(buf), "/%s", (strrchr(buf, ':')+1));
+  cp = strrchr(devname, ':');
+  snprintf(buf, sizeof(buf), "/%s", cp ? cp + 1 : devname);
   sprintf(textptr, "%s", (strrchr(buf, '/')+1));
 
   xsane.device_text = strdup(devicetext);
