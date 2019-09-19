@@ -1969,11 +1969,11 @@ msgid "Additional gamma value for blue component for photocopy"
 msgstr "Valor gamma addicional de la component blava per a les fotocòpies"
 
 #. DESC_PRINTER_EMBED_CSA
-msgid "Creates a postsciptfile that contains the ICM profile of the scanner"
+msgid "Creates a postscript file that contains the ICM profile of the scanner"
 msgstr "Crea un fitxer PostScript que conté el perfil ICM de l'escàner"
 
 #. DESC_PRINTER_EMBED_CRD
-msgid "Creates a postsciptfile that contains the ICM profile of the printer"
+msgid "Creates a postscript file that contains the ICM profile of the printer"
 msgstr "Crea un fitxer PostScript que conté el perfil ICM de la impressora"
 
 #. DESC_PRINTER_CMS_BPC
@@ -2032,7 +2032,7 @@ msgstr ""
 "(mode línia)"
 
 #. DESC_SAVE_DEVPREFS_AT_EXIT
-msgid "Save device dependant preferences in default file at exit of xsane"
+msgid "Save device dependent preferences in default file at exit of xsane"
 msgstr ""
 "En sortir de l'XSane, desa les preferències que depenen del dispositiu en el "
 "fitxer per defecte"

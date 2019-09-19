@@ -2043,11 +2043,11 @@ msgid "Additional gamma value for blue component for photocopy"
 msgstr "Extra gammavärde för den blåa komponeneten vid fotokopiering"
 
 #. DESC_PRINTER_EMBED_CSA
-msgid "Creates a postsciptfile that contains the ICM profile of the scanner"
+msgid "Creates a postscript file that contains the ICM profile of the scanner"
 msgstr ""
 
 #. DESC_PRINTER_EMBED_CRD
-msgid "Creates a postsciptfile that contains the ICM profile of the printer"
+msgid "Creates a postscript file that contains the ICM profile of the printer"
 msgstr ""
 
 #. DESC_PRINTER_CMS_BPC
@@ -2105,7 +2105,7 @@ msgid "Compression type if lineart image is saved as TIFF"
 msgstr "Kompressionstyp om grafisk bild sparas som tiff"
 
 #. DESC_SAVE_DEVPREFS_AT_EXIT
-msgid "Save device dependant preferences in default file at exit of xsane"
+msgid "Save device dependent preferences in default file at exit of xsane"
 msgstr "Spara enhetsberoende inställningar i standardfilen när xsane avslutas"
 
 #. DESC_OVERWRITE_WARNING

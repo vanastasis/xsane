@@ -1958,12 +1958,12 @@ msgid "Additional gamma value for blue component for photocopy"
 msgstr "Додатна вредност гама за плаву компоненту при фотокопирању"
 
 #. DESC_PRINTER_EMBED_CSA
-msgid "Creates a postsciptfile that contains the ICM profile of the scanner"
-msgstr "Направи postscipt фајлу која садржи ICM профил скенера"
+msgid "Creates a postscript file that contains the ICM profile of the scanner"
+msgstr "Направи postscript фајлу која садржи ICM профил скенера"
 
 #. DESC_PRINTER_EMBED_CRD
-msgid "Creates a postsciptfile that contains the ICM profile of the printer"
-msgstr "Направи postscipt фајлу која садржи ICM профил штампача"
+msgid "Creates a postscript file that contains the ICM profile of the printer"
+msgstr "Направи postscript фајлу која садржи ICM профил штампача"
 
 #. DESC_PRINTER_CMS_BPC
 msgid "Applies black point compensation"
@@ -2017,7 +2017,7 @@ msgid "Compression type if lineart image is saved as TIFF"
 msgstr "Врста компресије ако се lineart слика памти као TIFF"
 
 #. DESC_SAVE_DEVPREFS_AT_EXIT
-msgid "Save device dependant preferences in default file at exit of xsane"
+msgid "Save device dependent preferences in default file at exit of xsane"
 msgstr ""
 "Памти одговарајуће конфигурације уређаја у подразумеваној фајли при "
 "напуштању XSane"
