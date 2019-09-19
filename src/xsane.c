@@ -1156,11 +1156,13 @@ static void xsane_scanmode_menu_callback(GtkWidget *widget, gpointer data)
 
 /* ----------------------------------------------------------------------------------------------------------------- */
 
+#ifdef HAVE_LIBLCMS
 static void xsane_cms_function_menu_callback(GtkWidget *widget, gpointer data)
 {
   preferences.cms_function = GPOINTER_TO_INT(data);
   DBG(DBG_proc, "xsane_cms_function_menu_callback(%d)\n", preferences.cms_function);
 }
+#endif
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
