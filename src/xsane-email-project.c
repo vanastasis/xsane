@@ -1944,10 +1944,16 @@ static void xsane_email_send()
 
     DBG(DBG_info, "trying to change user id for new subprocess:\n");
     DBG(DBG_info, "old effective uid = %d\n", (int) geteuid());
-    setuid(getuid());
-    DBG(DBG_info, "new effective uid = %d\n", (int) geteuid());
+    if (!setuid(getuid()))
+    {
+	  DBG(DBG_info, "new effective uid = %d\n", (int) geteuid());
 
-    xsane_email_send_process();
+	  xsane_email_send_process();
+    }
+	else
+	{
+	  DBG(DBG_error, "%s\n", ERR_FAILED_PRIV_EMAIL);
+	}
 
     _exit(0); /* do not use exit() here! otherwise gtk gets in trouble */
   }

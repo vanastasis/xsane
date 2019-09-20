@@ -1066,11 +1066,17 @@ static void xsane_fax_show_callback(GtkWidget *widget, gpointer list)
 
         DBG(DBG_info, "trying to change user id fo new subprocess:\n");
         DBG(DBG_info, "old effective uid = %d\n", (int) geteuid());
-        setuid(getuid());
-        DBG(DBG_info, "new effective uid = %d\n", (int) geteuid());
+        if (!setuid(getuid()))
+        {
+		  DBG(DBG_info, "new effective uid = %d\n", (int) geteuid());
 
-        execvp(arg[0], arg); /* does not return if successfully */
-        DBG(DBG_error, "%s %s\n", ERR_FAILED_EXEC_FAX_VIEWER, preferences.fax_viewer);
+		  execvp(arg[0], arg); /* does not return if successfully */
+		  DBG(DBG_error, "%s %s\n", ERR_FAILED_EXEC_FAX_VIEWER, preferences.fax_viewer);
+        }
+		else
+		{
+		  DBG(DBG_error, "%s %s\n", ERR_FAILED_PRIV_FAX_VIEWER, preferences.fax_viewer);
+		}
 
         /* send error message via IPC pipe to parent process */
         if (ipc_file)
@@ -1290,13 +1296,19 @@ static void xsane_fax_send()
         ipc_file = fdopen(xsane.ipc_pipefd[1], "w");
       }
 
-      DBG(DBG_info, "trying to change user id for new subprocess:\n");
-      DBG(DBG_info, "old effective uid = %d\n", (int) geteuid());
-      setuid(getuid());
-      DBG(DBG_info, "new effective uid = %d\n", (int) geteuid());
+	  DBG(DBG_info, "trying to change user id for new subprocess:\n");
+	  DBG(DBG_info, "old effective uid = %d\n", (int ) geteuid());
+	  if (!setuid(getuid()))
+	  {
+		DBG(DBG_info, "new effective uid = %d\n", (int) geteuid());
 
-      execvp(arg[0], arg); /* does not return if successfully */
-      DBG(DBG_error, "%s %s\n", ERR_FAILED_EXEC_FAX_CMD, preferences.fax_command);
+		execvp(arg[0], arg); /* does not return if successfully */
+		DBG(DBG_error, "%s %s\n", ERR_FAILED_EXEC_FAX_CMD, preferences.fax_command);
+	  }
+	  else
+	  {
+		DBG(DBG_error, "%s %s\n", ERR_FAILED_PRIV_FAX_CMD, preferences.fax_command);
+	  }
 
       /* send error message via IPC pipe to parent process */
       if (ipc_file)
