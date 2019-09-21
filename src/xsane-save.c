@@ -2486,7 +2486,6 @@ static int xsane_write_flatedecode(FILE *outfile, unsigned char *line, int len, 
   static z_stream s;
   int ret;
   int flush;
-  static int count = 0;
 
   DBG(DBG_proc, "xsane_write_flatedecode\n");
 
@@ -2559,7 +2558,6 @@ static int xsane_write_flatedecode(FILE *outfile, unsigned char *line, int len, 
     init = 0;
     cbuflen = 0;
     linelen = 0;
-    count = 0;
   }
 
  return 0;
@@ -2761,8 +2759,6 @@ static int xsane_write_compressed_a85_flatedecode(FILE *outfile, unsigned char *
 static int xsane_write_compressed_a85(FILE *outfile, unsigned char *line, int len, int finish)
 {
   static unsigned char *cbuf = NULL;
-  static int cbuflen = 0;
-  static int linelen = 0;
   int i, j;
   int outlen;
   static int a85count = 0;
@@ -2871,8 +2867,6 @@ static int xsane_write_compressed_a85(FILE *outfile, unsigned char *line, int le
     fprintf(outfile, "~>\n");
     a85tuple = 0;
     a85count = 0;
-    cbuflen = 0;
-    linelen = 0;
     count = 0;
   }
 
