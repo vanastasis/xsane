@@ -636,9 +636,8 @@ static gint xsane_slider_callback(GtkWidget *widget, GdkEvent *event, XsaneSlide
      break;
 
     case GDK_MOTION_NOTIFY:
-
       motion_event = (GdkEventMotion *) event;
-      gdk_window_get_pointer(widget->window, &x, 0, 0);
+      x = (int)motion_event->x;
       update = TRUE;
      break;
 
