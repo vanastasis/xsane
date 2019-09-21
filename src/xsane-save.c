@@ -6905,7 +6905,7 @@ int xsane_transfer_to_gimp(char *input_filename, int apply_ICM_profile, int cms_
 #endif
  
   layer_ID = gimp_layer_new(image_ID, "Background", image_info.image_width, image_info.image_height, drawable_type, 100.0, GIMP_NORMAL_MODE);
-  gimp_image_add_layer(image_ID, layer_ID, 0);
+  gimp_image_insert_layer(image_ID, layer_ID, 0, 0);
   drawable = gimp_drawable_get(layer_ID);
   gimp_pixel_rgn_init(&region, drawable, 0, 0, drawable->width, drawable->height, TRUE, FALSE);
   tile = g_new(guchar, tile_size);
