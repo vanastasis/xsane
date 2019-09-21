@@ -3740,11 +3740,17 @@ static void xsane_show_doc_via_nsr(GtkWidget *widget, gpointer data) /* show via
 
       DBG(DBG_info, "trying to change user id for new subprocess:\n");
       DBG(DBG_info, "old effective uid = %d\n", (int) geteuid());
-      setuid(getuid());
-      DBG(DBG_info, "new effective uid = %d\n", (int) geteuid());
+      if (!setuid(getuid()))
+      {
+		DBG(DBG_info, "new effective uid = %d\n", (int) geteuid());
 
-      execvp(arg[0], arg); /* does not return if successfully */
-      DBG(DBG_error, "%s %s\n", ERR_FAILED_EXEC_DOC_VIEWER, preferences.browser);
+		execvp(arg[0], arg); /* does not return if successfully */
+		DBG(DBG_error, "%s %s\n", ERR_FAILED_EXEC_DOC_VIEWER, preferences.browser);
+      }
+      else
+      {
+    	DBG(DBG_error, "%s %s\n", ERR_FAILED_PRIV_DOC_VIEWER, preferences.browser);
+      }
 
       /* send error message via IPC pipe to parent process */
       if (ipc_file)
@@ -3782,12 +3788,17 @@ static void xsane_show_doc_via_nsr(GtkWidget *widget, gpointer data) /* show via
 
       DBG(DBG_info, "trying to change user id for new subprocess:\n");
       DBG(DBG_info, "old effective uid = %d\n", (int) geteuid());
-      setuid(getuid());
-      DBG(DBG_info, "new effective uid = %d\n", (int) geteuid());
+      if (!setuid(getuid()))
+      {
+		DBG(DBG_info, "new effective uid = %d\n", (int) geteuid());
 
-      execvp(arg[0], arg); /* does not return if successfully */
-      DBG(DBG_error, "%s %s\n", ERR_FAILED_EXEC_DOC_VIEWER, preferences.browser);
-
+		execvp(arg[0], arg); /* does not return if successfully */
+		DBG(DBG_error, "%s %s\n", ERR_FAILED_EXEC_DOC_VIEWER, preferences.browser);
+      }
+      else
+      {
+    	DBG(DBG_error, "%s %s\n", ERR_FAILED_PRIV_DOC_VIEWER, preferences.browser);
+      }
       /* send error message via IPC pipe to parent process */
       if (ipc_file)
       {
@@ -3903,12 +3914,18 @@ static void xsane_show_doc(GtkWidget *widget, gpointer data)
 
       DBG(DBG_info, "trying to change user id for new subprocess:\n");
       DBG(DBG_info, "old effective uid = %d\n", (int) geteuid());
-      setuid(getuid());
-      DBG(DBG_info, "new effective uid = %d\n", (int) geteuid());
+      if (!setuid(getuid()))
+      {
+		DBG(DBG_info, "new effective uid = %d\n", (int) geteuid());
 
-      DBG(DBG_info, "executing %s %s\n", arg[0], arg[1]);
-      execvp(arg[0], arg); /* does not return if successfully */
-      DBG(DBG_error, "%s %s\n", ERR_FAILED_EXEC_DOC_VIEWER, preferences.browser);
+		DBG(DBG_info, "executing %s %s\n", arg[0], arg[1]);
+		execvp(arg[0], arg); /* does not return if successfully */
+		DBG(DBG_error, "%s %s\n", ERR_FAILED_EXEC_DOC_VIEWER, preferences.browser);
+      }
+      else
+      {
+		DBG(DBG_error, "%s %s\n", ERR_FAILED_PRIV_DOC_VIEWER, preferences.browser);
+      }
 
       /* send error message via IPC pipe to parent process */
       if (ipc_file)

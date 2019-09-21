@@ -6046,13 +6046,17 @@ int xsane_save_image_as_text(char *output_filename, char *input_filename, GtkPro
  
     DBG(DBG_info, "trying to change user id for new subprocess:\n");
     DBG(DBG_info, "old effective uid = %d\n", (int) geteuid());
-    setuid(getuid());
-    DBG(DBG_info, "new effective uid = %d\n", (int) geteuid());
- 
- 
-    execvp(arg[0], arg); /* does not return if successfully */
-    DBG(DBG_error, "%s %s\n", ERR_FAILED_EXEC_OCR_CMD, preferences.ocr_command);
- 
+    if (!setuid(getuid()))
+    {
+      DBG(DBG_info, "new effective uid = %d\n", (int) geteuid());
+	  execvp(arg[0], arg); /* does not return if successfully */
+	  DBG(DBG_error, "%s %s\n", ERR_FAILED_EXEC_OCR_CMD, preferences.ocr_command);
+    }
+    else
+    {
+      DBG(DBG_error, "%s %s\n", ERR_FAILED_PRIV_OCR_CMD, preferences.ocr_command);
+    }
+
     /* send error message via IPC pipe to parent process */
     if (ipc_file)
     {
