@@ -1990,7 +1990,7 @@ static int xsane_pref_restore(void)
     }
   }
 
-  if (!preferences.working_directory)
+  if (!preferences.working_directory || (chdir(preferences.working_directory) != 0))
   {
    char filename[PATH_MAX];
 
@@ -1998,10 +1998,6 @@ static int xsane_pref_restore(void)
     {
       preferences.working_directory = strdup(filename); /* set current working directory */
     }
-  }
-  else
-  {
-    chdir(preferences.working_directory); /* set working directory */
   }
 
   if (!preferences.filename)
