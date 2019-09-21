@@ -1581,7 +1581,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
       gtk_menu_append(GTK_MENU(xsane_medium_menu), xsane_medium_item);
       g_signal_connect(GTK_OBJECT(xsane_medium_item), "button_press_event", (GtkSignalFunc) xsane_medium_context_menu_callback, GINT_TO_POINTER(i));
       g_signal_connect(GTK_OBJECT(xsane_medium_item), "activate", (GtkSignalFunc) xsane_set_medium_callback, GINT_TO_POINTER(i));
-      gtk_object_set_data(GTK_OBJECT(xsane_medium_item), "Selection", (void *) i);
+      gtk_object_set_data(GTK_OBJECT(xsane_medium_item), "Selection", GINT_TO_POINTER(i));
 
       gtk_widget_show(xsane_medium_item);
     }
