@@ -891,7 +891,9 @@ static void xsane_fax_entry_insert_callback(GtkWidget *widget, gpointer list)
 
   umask((mode_t) preferences.directory_umask); /* define new file permissions */    
 
-  if (!xsane_back_gtk_get_filename(windowname, filename, sizeof(filename), filename, NULL, NULL, XSANE_FILE_CHOOSER_ACTION_OPEN, FALSE, XSANE_FILE_FILTER_ALL | XSANE_FILE_FILTER_IMAGES, XSANE_FILE_FILTER_IMAGES)) /* filename is selected */
+  if (!xsane_back_gtk_get_filename(windowname, filename, sizeof(filename), filename, NULL, NULL,
+								   XSANE_FILE_CHOOSER_ACTION_OPEN, FALSE,
+								   XSANE_FILE_FILTER_ALL | XSANE_FILE_FILTER_IMAGES, XSANE_FILE_FILTER_IMAGES)) /* filename is selected */
   {
    FILE *sourcefile;
  
@@ -900,75 +902,96 @@ static void xsane_fax_entry_insert_callback(GtkWidget *widget, gpointer list)
     {
      char buf[1024];
 
-      fgets(buf, sizeof(buf), sourcefile);
-
-      if (!strncmp("%!PS", buf, 4))
+      if (fgets(buf, sizeof(buf), sourcefile))
       {
-       FILE *destfile;
-       char destpath[PATH_MAX];
-       char *destfilename;
-       char *destfiletype;
-       char *extension;
+		if (!strncmp("%!PS", buf, 4))
+		{
+		 FILE *destfile;
+		 char destpath[PATH_MAX];
+		 char *destfilename;
+		 const char *destfiletype;
+		 char *extension;
 
-        destfilename = strdup(strrchr(filename, '/')+1);
-        extension = strrchr(destfilename, '.');
-        if (extension)
-        {
-          destfiletype = strdup(extension);
-          *extension = 0;
-        }
-        else
-        {
-          destfiletype = strdup("");
-        }
-        
-        snprintf(destpath, sizeof(destpath), "%s/%s%s", preferences.fax_project, destfilename, destfiletype);
-        /* copy file to project directory */
-        if (xsane_create_secure_file(destpath)) /* remove possibly existing symbolic links for security
-*/
-        {
-          fclose(sourcefile);
-          snprintf(buf, sizeof(buf), "%s %s %s\n", ERR_DURING_SAVE, ERR_CREATE_SECURE_FILE, destpath);
-          xsane_back_gtk_error(buf, TRUE);
-         return; /* error */
-        }
+		  destfilename = strdup(strrchr(filename, '/')+1);
+		  extension = strrchr(destfilename, '.');
+		  if (extension)
+		  {
+			destfiletype = extension;
+			*extension = 0;
+		  }
+		  else
+		  {
+			destfiletype = "";
+		  }
 
-        destfile = fopen(destpath, "wb"); /* write binary (b for win32) */
+		  snprintf(destpath, sizeof(destpath), "%s/%s%s", preferences.fax_project, destfilename, destfiletype);
+		  /* copy file to project directory */
+		  if (xsane_create_secure_file(destpath)) /* remove possibly existing symbolic links for security  */
+		  {
+			fclose(sourcefile);
+			free(destfilename);
 
-        if (destfile) /* file is created */
-        {
-          fprintf(destfile, "%s\n", buf);
+			snprintf(buf, sizeof(buf), "%s %s %s\n", ERR_DURING_SAVE, ERR_CREATE_SECURE_FILE, destpath);
+			xsane_back_gtk_error(buf, TRUE);
+		    return; /* error */
+		  }
 
-          while (!feof(sourcefile))
-          {
-            fgets(buf, sizeof(buf), sourcefile);
-            fprintf(destfile, "%s", buf);
-          }
+		  destfile = fopen(destpath, "wb"); /* write binary (b for win32) */
 
-          fclose(destfile);
+		  if (destfile) /* file is created */
+		  {
+			int copyOK = TRUE;
 
+			fprintf(destfile, "%s\n", buf);
 
-          /* add filename to fax page list */
-          list_item = gtk_list_item_new_with_label(destfilename);
-          gtk_object_set_data(GTK_OBJECT(list_item), "list_item_data", strdup(destfilename));
-          gtk_object_set_data(GTK_OBJECT(list_item), "list_item_type", strdup(destfiletype));
-          gtk_container_add(GTK_CONTAINER(xsane.project_list), list_item);
-          gtk_widget_show(list_item);
+			while (!feof(sourcefile))
+			{
+			  if (!fgets(buf, sizeof(buf), sourcefile))
+			  {
+				copyOK = FALSE;
+				break;
+			  }
+			  fprintf(destfile, "%s", buf);
+			}
 
-          xsane_update_counter_in_filename(&xsane.fax_filename, TRUE, 1, preferences.filename_counter_len);
-          xsane_fax_project_save();
-          free(destfilename);
-        }
-        else /* file could not be created */
-        {
-          snprintf(buf, sizeof(buf), "%s %s", ERR_OPEN_FAILED, filename);
-          xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
-        }
+			fclose(destfile);
+
+			if (copyOK)
+			{
+			  /* add filename to fax page list */
+			  list_item = gtk_list_item_new_with_label(destfilename);
+			  gtk_object_set_data(GTK_OBJECT(list_item), "list_item_data", strdup(destfilename));
+			  gtk_object_set_data(GTK_OBJECT(list_item), "list_item_type", strdup(destfiletype));
+			  gtk_container_add(GTK_CONTAINER(xsane.project_list), list_item);
+			  gtk_widget_show(list_item);
+
+			  xsane_update_counter_in_filename(&xsane.fax_filename, TRUE, 1, preferences.filename_counter_len);
+			  xsane_fax_project_save();
+			}
+			else
+			{
+				snprintf(buf, sizeof(buf), "%s %s", ERR_FILE_READ_FAIL, filename);
+				xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+			}
+		  }
+		  else /* file could not be created */
+		  {
+			snprintf(buf, sizeof(buf), "%s %s", ERR_OPEN_FAILED, filename);
+			xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+		  }
+
+		  free(destfilename);
+		}
+		else
+		{
+		  snprintf(buf, sizeof(buf), ERR_FILE_NOT_POSTSCRIPT, filename);
+		  xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+		}
       }
       else
       {
-        snprintf(buf, sizeof(buf), ERR_FILE_NOT_POSTSCRIPT, filename);
-        xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+		  snprintf(buf, sizeof(buf), ERR_FILE_READ_FAIL, filename);
+		  xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
       }
 
       fclose(sourcefile);

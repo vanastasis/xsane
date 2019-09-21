@@ -818,6 +818,7 @@ YOU ARE ALONE!\
 #define WARN_UNSAVED_IMAGES		_("There are %d unsaved images")
 #define WARN_FILE_EXISTS		_("File %s already exists")
 #define ERR_FILE_NOT_EXISTS		_("File %s does not exist")
+#define ERR_FILE_READ_FAIL		_("Failed to read file %s")
 #define ERR_FILE_NOT_POSTSCRIPT		_("File %s is not a postscript file")
 #define ERR_UNSUPPORTED_OUTPUT_FORMAT	_("Unsupported %d-bit output format: %s")
 
