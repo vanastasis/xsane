@@ -1934,14 +1934,6 @@ static void xsane_email_send()
  
   if (pid == 0) /* new process */
   {
-   FILE *ipc_file = NULL;
-
-    if (xsane.ipc_pipefd[0])
-    {
-      close(xsane.ipc_pipefd[0]); /* close reading end of pipe */
-      ipc_file = fdopen(xsane.ipc_pipefd[1], "w");
-    }
-
     DBG(DBG_info, "trying to change user id for new subprocess:\n");
     DBG(DBG_info, "old effective uid = %d\n", (int) geteuid());
     if (!setuid(getuid()))
