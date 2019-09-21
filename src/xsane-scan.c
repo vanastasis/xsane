@@ -1283,8 +1283,8 @@ void xsane_scan_done(SANE_Status status)
         if (xsane.output_filename[0] != '/') /* relative path */
         {
          char pathname[512];
-          getcwd(pathname, sizeof(pathname));
-          printf("XSANE_IMAGE_FILENAME: %s/%s\n", pathname, xsane.output_filename);
+          const char *cwd = getcwd(pathname, sizeof(pathname));
+          printf("XSANE_IMAGE_FILENAME: %s/%s\n", cwd? cwd: "(path unknown)", xsane.output_filename);
           fflush(stdout);
         }
         else /* absolute path */
