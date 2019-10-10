@@ -727,9 +727,22 @@ void xsane_batch_scan_add()
     xsane_batch_scan_get_parameters(parameters);
 
     parameters->name = strdup(TEXT_BATCH_AREA_DEFAULT_NAME);
+    if (!parameters->name)
+    {
+      free(parameters);
+      DBG(DBG_error, "xsane_batch_scan_add: failed to allocate name.\n");
+      return;
+    }
   }
 
   list_item = xsane_batch_scan_create_list_entry(parameters);
+  if (!list_item)
+  {
+    free(parameters->name);
+    free(parameters);
+    DBG(DBG_error, "xsane_batch_scan_add: failed to create list entry.\n");
+    return;
+  }
 
   /* scroll list to end */
   gtk_adjustment_set_value(xsane.batch_scan_vadjustment, xsane.batch_scan_vadjustment->upper);
