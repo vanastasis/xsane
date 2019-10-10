@@ -2094,13 +2094,11 @@ int preview_create_batch_icon_from_file(Preview *p, FILE *in, Batch_Scan_Paramet
  int rotate16 = 16 - preview_gamma_input_bits;
  int rotate8 = preview_gamma_input_bits - 8;
  guint16 r,g,b;
- int c;
  int maximum_size;
  int quality = 0;
  int xx, yy;
  int offset = 0;
  guchar *data;
- size_t bytes_read;
 
   DBG(DBG_proc, "preview_create_batch_icon_from_file\n");
 
@@ -2121,10 +2119,14 @@ int preview_create_batch_icon_from_file(Preview *p, FILE *in, Batch_Scan_Paramet
               &max_val) != 10)
   {
     DBG(DBG_info, "no preview image\n");
-   return min_quality;
+    return min_quality;
   }
 
-  fgets(buf, sizeof(buf), in); /* skip newline character. this made a lot of problems in the past, so I skip it this way */
+  if (!fgets(buf, sizeof(buf), in)) /* skip newline character. this made a lot of problems in the past, so I skip it this way */
+  {
+    DBG(DBG_info, "preview image corrupt\n");
+    return min_quality;
+  }
 
   header = ftell(in);
 
@@ -2246,16 +2248,17 @@ int preview_create_batch_icon_from_file(Preview *p, FILE *in, Batch_Scan_Paramet
       {
         fseek(in, header + (xoffset + (int)(x * scale) + (yoffset + (int)(y * scale)) * image_width) * 6, SEEK_SET);
 
-        bytes_read = fread(&r, 2, 1, in); /* read 16 bit value in machines byte order */
+        /* read 16 bit value in machine's byte order */
+        if (!fread(&r, 2, 1, in) || !fread(&g, 2, 1, in) || !fread(&b, 2, 1, in))
+        {
+          free(data);
+          DBG(DBG_info, "preview image truncated\n");
+          return min_quality;
+        }
+
         r = preview_gamma_data_red[r >> rotate16];
-
-        bytes_read = fread(&g, 2, 1, in);
         g = preview_gamma_data_green[g >> rotate16];
-
-        bytes_read = fread(&b, 2, 1, in);
         b = preview_gamma_data_blue[b >> rotate16];
-
-        c = r * 65536 + g * 256 + b;
 
         switch (parameters->rotation)
         {
@@ -2453,7 +2456,6 @@ static int preview_restore_image_from_file(Preview *p, FILE *in, int min_quality
  int time;
  float psurface[4];
  float dsurface[4];
- size_t nread;
  guint16 *imagep;
  guint16 *imagepx;
  char buf[TEXTBUFSIZE];
@@ -2480,8 +2482,12 @@ static int preview_restore_image_from_file(Preview *p, FILE *in, int min_quality
     return min_quality;
   }
 
-  fgets(buf, sizeof(buf), in); /* skip newline character. this made a lot of problems in the past, so I skip it this way */
-
+  /* skip newline character. this made a lot of problems in the past, so I skip it this way */
+  if (!fgets(buf, sizeof(buf), in))
+  {
+    DBG(DBG_info, "preview image corrupt\n");
+    return min_quality;
+  }
 
   if (min_quality >= 0) /* read real preview */
   {
@@ -2573,7 +2579,12 @@ static int preview_restore_image_from_file(Preview *p, FILE *in, int min_quality
     {
       fseek(in, xoffset * 6, SEEK_CUR); /* skip unused pixel left of area */
 
-      nread = fread(imagep, 6, width, in);
+      if (!fread(imagep, 6, width, in))
+      {
+        DBG(DBG_error, "preview image truncated\n");
+        return min_quality;
+      }
+
       imagep += width * 3; /* imagep is a pointer to a 2 byte value, so we use 3 instead 6 here */
 
       fseek(in, (image_width - width - xoffset) * 6, SEEK_CUR); /* skip unused pixel right of area */
