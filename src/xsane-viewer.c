@@ -374,8 +374,10 @@ static void xsane_viewer_save_callback(GtkWidget *window, gpointer data)
     if (v->output_filename[0] != '/') /* relative path */
     {
      char pathname[512];
-      getcwd(pathname, sizeof(pathname));
-      printf("XSANE_IMAGE_FILENAME: %s/%s\n", pathname, v->output_filename);
+     const char *cwd = getcwd(pathname, sizeof(pathname));
+      printf("XSANE_IMAGE_FILENAME: %s/%s\n",
+             cwd? cwd: "(unknown_dir)",
+             v->output_filename);
       fflush(stdout);
     }
     else /* absolute path */
@@ -2153,7 +2155,6 @@ static int xsane_viewer_read_image(Viewer *v)
  unsigned char *cms_row, *row, *src_row;
  int x, y;
  int last_y;
- int nread;
  int pos0;
  FILE *infile;
  Image_info image_info;
@@ -2180,7 +2181,7 @@ static int xsane_viewer_read_image(Viewer *v)
   if (!infile)
   {
     DBG(DBG_error, "could not load file %s\n", v->filename);
-   return -1;
+    return -1;
   }
 
   xsane_read_pnm_header(infile, &image_info);
@@ -2348,8 +2349,6 @@ static int xsane_viewer_read_image(Viewer *v)
   gtk_container_add(GTK_CONTAINER(v->viewport), v->window);
   gtk_widget_show(v->window);
 
-
-
   /* get memory for one row of the image */
   src_row = malloc(image_info.image_width * image_info.channels * image_info.depth / 8);
 
@@ -2386,7 +2385,8 @@ static int xsane_viewer_read_image(Viewer *v)
     }
 
 #ifdef HAVE_LIBLCMS
-    if ((cms_row) && (v->enable_color_management) && (v->cms_enable))
+    /* cms_row is either allocated or the same as row. */
+    if (cms_row != row)
     {
       free(cms_row);
     }
@@ -2394,7 +2394,7 @@ static int xsane_viewer_read_image(Viewer *v)
 
     fclose(infile);
     DBG(DBG_error, "could not allocate memory\n");
-   return -1;
+    return -1;
   }
 
 
@@ -2409,8 +2409,12 @@ static int xsane_viewer_read_image(Viewer *v)
 
       if (image_info.depth == 8) /* 8 bits/pixel */
       {
-        fseek(infile, pos0 + (((int) (y / v->zoom)) * image_info.image_width) * image_info.channels, SEEK_SET);
-        nread = fread(src_row, image_info.channels, image_info.image_width, infile);
+        if ((fseek(infile, pos0 + (((int) (y / v->zoom)) * image_info.image_width) * image_info.channels, SEEK_SET) != 0) ||
+            (fread(src_row, image_info.channels, image_info.image_width, infile) != image_info.image_width))
+        {
+          DBG(DBG_warning, "preview image truncated. partially displayed");
+          break;
+        }
 
         if (image_info.channels > 1)
         {
@@ -2435,8 +2439,12 @@ static int xsane_viewer_read_image(Viewer *v)
       {
        guint16 *src_row16 = (guint16 *) src_row;
 
-        fseek(infile, pos0 + (((int) (y / v->zoom)) * image_info.image_width) * image_info.channels * 2, SEEK_SET);
-        nread = fread(src_row, 2 * image_info.channels, image_info.image_width, infile);
+        if ((fseek(infile, pos0 + (((int) (y / v->zoom)) * image_info.image_width) * image_info.channels * 2, SEEK_SET) != 0) ||
+            (fread(src_row, 2 * image_info.channels, image_info.image_width, infile) != image_info.image_width))
+        {
+          DBG(DBG_warning, "preview image truncated. partially displayed");
+          break;
+        }
 
         if (image_info.channels > 1)
         {
@@ -2462,8 +2470,12 @@ static int xsane_viewer_read_image(Viewer *v)
        guint16 *src_row16 = (guint16 *) src_row;
        guint16 *dst_row16 = (guint16 *) row;
 
-        fseek(infile, pos0 + (((int) (y / v->zoom)) * image_info.image_width) * image_info.channels * 2, SEEK_SET);
-        nread = fread(src_row, 2 * image_info.channels, image_info.image_width, infile);
+        if ((fseek(infile, pos0 + (((int) (y / v->zoom)) * image_info.image_width) * image_info.channels * 2, SEEK_SET) != 0) ||
+            (fread(src_row, 2 * image_info.channels, image_info.image_width, infile) != image_info.image_width))
+        {
+          DBG(DBG_warning, "preview image truncated. partially displayed");
+          break;
+        }
 
         if (image_info.channels > 1)
         {
@@ -2560,6 +2572,13 @@ static int xsane_viewer_read_image(Viewer *v)
 
   free(row);
   free(src_row);
+#ifdef HAVE_LIBLCMS
+    /* cms_row is either allocated or the same as row. */
+    if (cms_row != row)
+    {
+      free(cms_row);
+    }
+#endif
   fclose(infile);
 
 #ifdef HAVE_LIBLCMS
