@@ -491,9 +491,8 @@ static void xsane_email_project_display_status()
  FILE *lockfile;
  char buf[TEXTBUFSIZE];
  char filename[PATH_MAX];
- int val;
+ int val = 0;
  int i, c;
- int items_done;
 
   DBG(DBG_proc, "xsane_email_project_display_status\n");
 
@@ -511,7 +510,11 @@ static void xsane_email_project_display_status()
     }
     buf[i-1] = 0;
 
-    items_done = fscanf(lockfile, "%d\n", &val);
+    if (fscanf(lockfile, "%d\n", &val) != 1)
+    {
+      DBG(DBG_warning, "xsane_email_project_display_status failed to read items done\n");
+      // but continue.
+    }
 
     fclose(lockfile);
 
