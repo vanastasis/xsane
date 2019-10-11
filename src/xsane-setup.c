@@ -3362,27 +3362,36 @@ static void xsane_enhance_notebook(GtkWidget *notebook)
       {
         case SANE_CONSTRAINT_STRING_LIST:
         {
-         char *set;
-         SANE_Status status;
-
           /* use a "list-selection" widget */
-          set = malloc(opt->size);
-          status = xsane_control_option(xsane.dev, xsane.well_known.scanmode, SANE_ACTION_GET_VALUE, set, 0);
-
-          for (i=0; opt->constraint.string_list[i]; i++)
+          char *set = malloc(opt->size);
+          if (set)
           {
-            gray_item = gtk_menu_item_new_with_label(_BGT(opt->constraint.string_list[i]));
-            gtk_container_add(GTK_CONTAINER(gray_menu), gray_item);
-            g_signal_connect(GTK_OBJECT(gray_item), "activate", (GtkSignalFunc) xsane_setup_grayscale_mode_callback, (void *) opt->constraint.string_list[i]);
-            gtk_widget_show(gray_item);
-
-            if (xsane.grayscale_scanmode)
+            if (xsane_control_option(xsane.dev, xsane.well_known.scanmode, SANE_ACTION_GET_VALUE, set, 0) == SANE_STATUS_GOOD)
             {
-              if (!strcmp(opt->constraint.string_list[i], xsane.grayscale_scanmode))
+              for (i=0; opt->constraint.string_list[i]; i++)
               {
-                select = i;
+                gray_item = gtk_menu_item_new_with_label(_BGT(opt->constraint.string_list[i]));
+                gtk_container_add(GTK_CONTAINER(gray_menu), gray_item);
+                g_signal_connect(GTK_OBJECT(gray_item), "activate", (GtkSignalFunc) xsane_setup_grayscale_mode_callback, (void *) opt->constraint.string_list[i]);
+                gtk_widget_show(gray_item);
+
+                if (xsane.grayscale_scanmode)
+                {
+                  if (!strcmp(opt->constraint.string_list[i], xsane.grayscale_scanmode))
+                  {
+                    select = i;
+                  }
+                }
               }
             }
+            else
+            {
+              DBG(DBG_error, "failed to get well-known scanmode option.");
+            }
+          }
+          else
+          {
+            DBG(DBG_error, "failed to allocate list-selection widget data.");
           }
         }
         break;
