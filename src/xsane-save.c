@@ -6441,8 +6441,8 @@ int xsane_save_image_as_text(char *output_filename, char *input_filename, GtkPro
     if (!setuid(getuid()))
     {
       DBG(DBG_info, "new effective uid = %d\n", (int) geteuid());
-	  execvp(arg[0], arg); /* does not return if successfully */
-	  DBG(DBG_error, "%s %s\n", ERR_FAILED_EXEC_OCR_CMD, preferences.ocr_command);
+	    execvp(arg[0], arg); /* does not return if successfully */
+	    DBG(DBG_error, "%s %s\n", ERR_FAILED_EXEC_OCR_CMD, preferences.ocr_command);
     }
     else
     {
@@ -6488,7 +6488,10 @@ int xsane_save_image_as_text(char *output_filename, char *input_filename, GtkPro
      int progress, subprogress;
      float fprogress;
  
-      fgets(buf, sizeof(buf), ocr_progress);
+      if (!fgets(buf, sizeof(buf), ocr_progress))
+      {
+        break;
+      }
  
       if (!strncmp(preferences.ocr_progress_keyword, buf, strlen(preferences.ocr_progress_keyword)))
       {
@@ -7516,11 +7519,11 @@ int xsane_transfer_to_gimp(char *input_filename, int apply_ICM_profile, int cms_
           }
 
           for (x = 0; x < image_info.image_width; x++)
-	  {
+          {
             tile[tile_offset++] = data16[3*x+0]/256;
             tile[tile_offset++] = data16[3*x+1]/256;
             tile[tile_offset++] = data16[3*x+2]/256;
-	  }
+          }
 
           if (y % tile_height == 0)
           {
