@@ -1374,7 +1374,6 @@ int xsane_save_despeckle_image(FILE *outfile, FILE *imagefile, Image_info *image
  int bytespp = 1;
  int color_radius;
  int color_width  = image_info->image_width * image_info->channels;
- size_t bytes_read;
 
   radius--; /* correct radius : 1 means nothing happens */
 
@@ -1399,7 +1398,13 @@ int xsane_save_despeckle_image(FILE *outfile, FILE *imagefile, Image_info *image
    return -1;
   }
 
-  bytes_read = fread(line_cache, color_width * bytespp, (2 * radius + 1), imagefile);
+  if (fread(line_cache, color_width * bytespp, (2 * radius + 1), imagefile) != (2 * radius + 1))
+  {
+    free(line_cache);
+
+    DBG(DBG_error, "xsane_despeckle_image: input file truncated\n");
+   return -1;
+  }
 
   color_cache = malloc((size_t) sizeof(guint16) * (2*radius+1)*(2*radius+1));
 
@@ -1473,7 +1478,9 @@ int xsane_save_despeckle_image(FILE *outfile, FILE *imagefile, Image_info *image
           {
             for (i = d; i < count; i++)
             {
-              for (j = i - d, color_cache_ptr = color_cache + j; j >= 0 && color_cache_ptr[0] > color_cache_ptr[d]; j -= d, color_cache_ptr -= d)
+              for (j = i - d, color_cache_ptr = color_cache + j;
+                   j >= 0 && color_cache_ptr[0] > color_cache_ptr[d];
+                   j -= d, color_cache_ptr -= d)
               {
                 val                = color_cache_ptr[0];
                 color_cache_ptr[0] = color_cache_ptr[d];
@@ -1516,7 +1523,9 @@ int xsane_save_despeckle_image(FILE *outfile, FILE *imagefile, Image_info *image
           {
             for (i = d; i < count; i++)
             {
-              for (j = i - d, color_cache_ptr = color_cache + j; j >= 0 && color_cache_ptr[0] > color_cache_ptr[d]; j -= d, color_cache_ptr -= d)
+              for (j = i - d, color_cache_ptr = color_cache + j;
+                   j >= 0 && color_cache_ptr[0] > color_cache_ptr[d];
+                   j -= d, color_cache_ptr -= d)
               {
                 val                = color_cache_ptr[0];
                 color_cache_ptr[0] = color_cache_ptr[d];
@@ -1527,8 +1536,15 @@ int xsane_save_despeckle_image(FILE *outfile, FILE *imagefile, Image_info *image
         }
 
         val16 = color_cache[count/2];
-        fputc(bytes16[0], outfile); /* write bytes in machine byte order */
-        fputc(bytes16[1], outfile);
+        /* write bytes in machine byte order */
+        if ((fputc(bytes16[0], outfile) == EOF) || (fputc(bytes16[1], outfile) == EOF))
+        {
+          free(line_cache);
+          free(color_cache);
+
+          DBG(DBG_error, "xsane_despeckle_image: failed to write to output file\n");
+          return -1;
+        }
       }
     }
 
@@ -1547,8 +1563,15 @@ int xsane_save_despeckle_image(FILE *outfile, FILE *imagefile, Image_info *image
     {
       memcpy(line_cache, line_cache + color_width * bytespp, 
              color_width * bytespp * 2 * radius);
-      bytes_read = fread(line_cache + color_width * bytespp * 2 * radius,
-            color_width * bytespp, 1, imagefile);
+      if (fread(line_cache + color_width * bytespp * 2 * radius,
+            color_width * bytespp, 1, imagefile) != 1)
+      {
+        free(line_cache);
+        free(color_cache);
+
+        DBG(DBG_error, "xsane_despeckle_image: input file truncated\n");
+        return -1;
+      }
     }
   }
 
@@ -1575,7 +1598,6 @@ int xsane_save_blur_image(FILE *outfile, FILE *imagefile, Image_info *image_info
  int xmax_flag;
  int ymin_flag;
  int ymax_flag;
- size_t bytes_read;
 
   *cancel_save = 0;
 
@@ -1597,7 +1619,14 @@ int xsane_save_blur_image(FILE *outfile, FILE *imagefile, Image_info *image_info
    return -1;
   }
 
-  bytes_read = fread(line_cache, image_info->image_width * image_info->channels * bytespp, (2 * intradius + 1), imagefile);
+  if (fread(line_cache, image_info->image_width * image_info->channels * bytespp,
+      (2 * intradius + 1), imagefile) != (2 * intradius + 1))
+  {
+    free(line_cache);
+
+    DBG(DBG_error, "xsane_blur_image: input file truncated\n");
+   return -1;
+  }
 
   for (y = 0; y < image_info->image_height; y++)
   {
@@ -1740,8 +1769,13 @@ int xsane_save_blur_image(FILE *outfile, FILE *imagefile, Image_info *image_info
         }
 
         val16 = val / norm;
-        fputc(bytes16[0], outfile); /* write bytes in machine byte order */
-        fputc(bytes16[1], outfile);
+
+        /* write bytes in machine byte order */
+        if ((fputc(bytes16[0], outfile) == EOF) || (fputc(bytes16[1], outfile) == EOF))
+        {
+          DBG(DBG_error, "xsane_save_blur_image: failed to write bytes\n");
+          break;
+        }
       }
     }
 
@@ -1762,8 +1796,14 @@ int xsane_save_blur_image(FILE *outfile, FILE *imagefile, Image_info *image_info
     {
       memcpy(line_cache, line_cache + image_info->image_width * image_info->channels * bytespp, 
              image_info->image_width * image_info->channels * bytespp * 2 * intradius);
-      bytes_read = fread(line_cache + image_info->image_width * image_info->channels * bytespp * 2 * intradius,
-            image_info->image_width * image_info->channels * bytespp, 1, imagefile);
+      if (fread(line_cache + image_info->image_width * image_info->channels * bytespp * 2 * intradius,
+            image_info->image_width * image_info->channels * bytespp, 1, imagefile) != 1)
+      {
+        free(line_cache);
+
+        DBG(DBG_error, "xsane_blur_image: input file truncated\n");
+       return -1;
+      }
     }
   }
 
@@ -3207,12 +3247,35 @@ static int xsane_save_ps_pdf_gray(FILE *outfile, FILE *imagefile, Image_info *im
       if (do_transform && (hTransform != NULL))
       {
         bytes_read = fread(line_raw, 2, image_info->image_width, imagefile);
-        cmsDoTransform(hTransform, line_raw, line16, image_info->image_width);
+        if (bytes_read == image_info->image_width)
+        {
+          cmsDoTransform(hTransform, line_raw, line16, image_info->image_width);
+        }
       }
       else
 #endif
       {
         bytes_read = fread(line16, 2, image_info->image_width, imagefile);
+      }
+
+      /* check for short read. */
+      if (bytes_read != image_info->image_width)
+      {
+        char buf[TEXTBUFSIZE];
+
+         snprintf(buf, sizeof(buf), "%s: %s", ERR_DURING_SAVE, ERR_INPUT_TRUNCATED);
+         DBG(DBG_error, "%s\n", buf);
+         xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+
+         free(line);
+
+         if (line16)
+         {
+           free(line16);
+         }
+
+         *cancel_save = 1;
+        return (*cancel_save);
       }
 
       linep = line;
@@ -3260,7 +3323,10 @@ static int xsane_save_ps_pdf_gray(FILE *outfile, FILE *imagefile, Image_info *im
       if (do_transform && (hTransform != NULL))
       {
         bytes_read = fread(line_raw, 1, image_info->image_width, imagefile);
-        cmsDoTransform(hTransform, line_raw, line, image_info->image_width);
+        if (bytes_read == image_info->image_width)
+        {
+          cmsDoTransform(hTransform, line_raw, line, image_info->image_width);
+        }
       }
       else
 #endif
@@ -3268,6 +3334,27 @@ static int xsane_save_ps_pdf_gray(FILE *outfile, FILE *imagefile, Image_info *im
         bytes_read = fread(line, 1, image_info->image_width, imagefile);
       }
     }
+
+    /* check again for short read. */
+    if (bytes_read != image_info->image_width)
+    {
+      char buf[TEXTBUFSIZE];
+
+       snprintf(buf, sizeof(buf), "%s: %s", ERR_DURING_SAVE, ERR_INPUT_TRUNCATED);
+       DBG(DBG_error, "%s\n", buf);
+       xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+
+       free(line);
+
+       if (line16)
+       {
+         free(line16);
+       }
+
+       *cancel_save = 1;
+      return (*cancel_save);
+    }
+
 
     if (ascii85decode)
     {
@@ -3455,12 +3542,33 @@ static int xsane_save_ps_pdf_color(FILE *outfile, FILE *imagefile, Image_info *i
       if (do_transform && (hTransform != NULL))
       {
         bytes_read = fread(line_raw, 6, image_info->image_width, imagefile);
-        cmsDoTransform(hTransform, line_raw, line16, image_info->image_width);
+        if (bytes_read == image_info->image_width)
+        {
+          cmsDoTransform(hTransform, line_raw, line16, image_info->image_width);
+        }
       }
       else
 #endif
       {
         bytes_read = fread(line16, 6, image_info->image_width, imagefile);
+      }
+
+      /* check for short read */
+      if (bytes_read != image_info->image_width)
+      {
+       char buf[TEXTBUFSIZE];
+
+        snprintf(buf, sizeof(buf), "%s: %s", ERR_DURING_SAVE, ERR_INPUT_TRUNCATED);
+        DBG(DBG_error, "%s\n", buf);
+        xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+
+        if (line16)
+        {
+          free(line16);
+        }
+
+        *cancel_save = 1;
+       return (*cancel_save);
       }
 
 #if __BYTE_ORDER == __LITTLE_ENDIAN
@@ -3515,12 +3623,33 @@ static int xsane_save_ps_pdf_color(FILE *outfile, FILE *imagefile, Image_info *i
       if (do_transform && (hTransform != NULL))
       {
         bytes_read = fread(line_raw, 3, image_info->image_width, imagefile);
-        cmsDoTransform(hTransform, line_raw, line, image_info->image_width);
+        if (bytes_read == image_info->image_width)
+        {
+          cmsDoTransform(hTransform, line_raw, line, image_info->image_width);
+        }
       }
       else
 #endif
       {
         bytes_read = fread(line, 3, image_info->image_width, imagefile);
+      }
+
+      /* check for short read again */
+      if (bytes_read != image_info->image_width)
+      {
+       char buf[TEXTBUFSIZE];
+
+        snprintf(buf, sizeof(buf), "%s: %s", ERR_DURING_SAVE, ERR_INPUT_TRUNCATED);
+        DBG(DBG_error, "%s\n", buf);
+        xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+
+        if (line16)
+        {
+          free(line16);
+        }
+
+        *cancel_save = 1;
+       return (*cancel_save);
       }
     }
 
@@ -4517,10 +4646,10 @@ int xsane_save_jpeg(FILE *outfile, int quality, FILE *imagefile, Image_info *ima
       {
 
         if ( (x % 8) == 0)
-	{
+        {
           byte = fgetc(imagefile);
           mask = 128;
-	}
+        }
 
         if (byte & mask)
         {
@@ -4540,7 +4669,10 @@ int xsane_save_jpeg(FILE *outfile, int quality, FILE *imagefile, Image_info *ima
       if (apply_ICM_profile && (cms_function != XSANE_CMS_FUNCTION_EMBED_SCANNER_ICM_PROFILE) && (hTransform != NULL))
       {
         bytes_read = fread(data_raw, components * 2, image_info->image_width, imagefile);
-        cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+        if (bytes_read == image_info->image_width)
+        {
+          cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+        }
       }
       else
 #endif
@@ -4548,11 +4680,26 @@ int xsane_save_jpeg(FILE *outfile, int quality, FILE *imagefile, Image_info *ima
         bytes_read = fread(data, components * 2, image_info->image_width, imagefile);
       }
 
+      /* check for short read. */
+      if (bytes_read != image_info->image_width)
+      {
+#ifdef HAVE_LIBLCMS
+        if (data_raw)
+        {
+          free(data_raw);
+        }
+#endif
+        free(data);
+
+        snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, ERR_INPUT_TRUNCATED);
+        xsane_back_gtk_error(buf, TRUE);
+       return -1; /* error */
+      }
+
       for (x = 0; x < image_info->image_width * components; x++)
       {
         data[x] = data16[x] / 256;
       }
-
     }
     else /* 8 bits/sample */
     {
@@ -4560,12 +4707,31 @@ int xsane_save_jpeg(FILE *outfile, int quality, FILE *imagefile, Image_info *ima
       if (apply_ICM_profile && (cms_function != XSANE_CMS_FUNCTION_EMBED_SCANNER_ICM_PROFILE) && (hTransform != NULL))
       {
         bytes_read = fread(data_raw, components, image_info->image_width, imagefile);
-        cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+        if (bytes_read == image_info->image_width)
+        {
+          cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+        }
       }
       else
 #endif
       {
         bytes_read = fread(data, components, image_info->image_width, imagefile);
+      }
+
+      /* check for short read again. */
+      if (bytes_read != image_info->image_width)
+      {
+#ifdef HAVE_LIBLCMS
+        if (data_raw)
+        {
+          free(data_raw);
+        }
+#endif
+        free(data);
+
+        snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, ERR_INPUT_TRUNCATED);
+        xsane_back_gtk_error(buf, TRUE);
+       return -1; /* error */
       }
     }
 
@@ -4814,12 +4980,33 @@ int xsane_save_tiff_page(TIFF *tiffile, int page, int pages, int quality, FILE *
     if ((cms_function != XSANE_CMS_FUNCTION_EMBED_SCANNER_ICM_PROFILE) && (hTransform != NULL))
     {
       bytes_read = fread(data_raw, 1, w, imagefile);
-      cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+      if (bytes_read == w)
+      {
+        cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+      }
     }
     else
 #endif
     {
       bytes_read = fread(data, 1, w, imagefile);
+    }
+
+    /* check for short read */
+    if (bytes_read != w)
+    {
+      snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, ERR_INPUT_TRUNCATED);
+      DBG(DBG_error, "%s\n", buf);
+      xsane_back_gtk_error(buf, TRUE);
+
+#ifdef HAVE_LIBLCMS
+      if (data_raw)
+      {
+        free(data_raw);
+      }
+#endif
+
+      _TIFFfree(data);
+     return -1; /* error */
     }
 
     if (TIFFWriteScanline(tiffile, data, y, 0) != 1)
@@ -5066,12 +5253,31 @@ int xsane_save_png(FILE *outfile, int compression, FILE *imagefile, Image_info *
     if ((cms_function != XSANE_CMS_FUNCTION_EMBED_SCANNER_ICM_PROFILE) && (hTransform != NULL))
     {
       bytes_read = fread(data_raw, components, byte_width, imagefile);
-      cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+      if (bytes_read == byte_width)
+      {
+        cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+      }
     }
     else
 #endif
     {
       bytes_read = fread(data, components, byte_width, imagefile);
+    }
+
+    /* check for short read. */
+    if (bytes_read != byte_width)
+    {
+      free(data);
+#ifdef HAVE_LIBLCMS
+      if (data_raw)
+      {
+        free(data_raw);
+      }
+#endif
+      snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, ERR_NO_MEM);
+      xsane_back_gtk_error(buf, TRUE);
+      png_destroy_write_struct(&png_ptr, (png_infopp) 0);
+     return -1; /* error */
     }
 
     row_ptr = data;
@@ -5243,13 +5449,32 @@ int xsane_save_png_16(FILE *outfile, int compression, FILE *imagefile, Image_inf
     if ((cms_function != XSANE_CMS_FUNCTION_EMBED_SCANNER_ICM_PROFILE) && (hTransform != NULL))
     {
       bytes_read = fread(data_raw, components * 2, image_info->image_width, imagefile);
-      cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+      if (bytes_read == image_info->image_width)
+      {
+        cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+      }
     }
     else
 #endif
     {
       bytes_read = fread(data, components * 2, image_info->image_width, imagefile);
     }
+
+    /* check for short read. */
+    if (bytes_read != image_info->image_width)
+    {
+      free(data);
+#ifdef HAVE_LIBLCMS
+      if (data_raw)
+      {
+        free(data_raw);
+      }
+#endif
+
+      snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, ERR_INPUT_TRUNCATED);
+      xsane_back_gtk_error(buf, TRUE);
+      png_destroy_write_struct(&png_ptr, (png_infopp) 0);
+     return -1; /* error */    }
 
 #if __BYTE_ORDER == __LITTLE_ENDIAN
     /* we have to write data in network order (MSB first), so when we run on a low endian machine then we have to swap bytes */
@@ -5345,12 +5570,32 @@ static int xsane_save_pnm_16_ascii_gray(FILE *outfile, FILE *imagefile, Image_in
     if ((apply_ICM_profile) && (hTransform != NULL))
     {
       bytes_read = fread(data_raw, 2, image_info->image_width, imagefile);
-      cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+      if (bytes_read == image_info->image_width)
+      {
+        cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+      }
     }
     else
 #endif
     {
       bytes_read = fread(data, 2, image_info->image_width, imagefile);
+    }
+
+    /* check for short read. */
+    if (bytes_read != image_info->image_width)
+    {
+      char buf[TEXTBUFSIZE];
+
+      free(data);
+#ifdef HAVE_LIBLCMS
+      if (data_raw)
+      {
+        free(data_raw);
+      }
+#endif
+       snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, ERR_INPUT_TRUNCATED);
+       xsane_back_gtk_error(buf, TRUE);
+      return -1; /* error */
     }
 
     for (x = 0; x < image_info->image_width; x++)
@@ -5360,7 +5605,7 @@ static int xsane_save_pnm_16_ascii_gray(FILE *outfile, FILE *imagefile, Image_in
       if (++count >= 10)
       {
         fprintf(outfile, "\n");
-	count = 0;
+        count = 0;
       }
     }
 
@@ -5454,12 +5699,32 @@ static int xsane_save_pnm_16_ascii_color(FILE *outfile, FILE *imagefile, Image_i
     if ((apply_ICM_profile) && (hTransform != NULL))
     {
       bytes_read = fread(data_raw, 6, image_info->image_width, imagefile);
-      cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+      if (bytes_read == image_info->image_width)
+      {
+        cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+      }
     }
     else
 #endif
     {
       bytes_read = fread(data, 6, image_info->image_width, imagefile);
+    }
+
+    /* check for short read. */
+    if (bytes_read != image_info->image_width)
+    {
+      char buf[TEXTBUFSIZE];
+
+      free(data);
+#ifdef HAVE_LIBLCMS
+      if (data_raw)
+      {
+        free(data_raw);
+      }
+#endif
+      snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, ERR_INPUT_TRUNCATED);
+      xsane_back_gtk_error(buf, TRUE);
+      return -1; /* error */
     }
 
     for (x = 0; x < image_info->image_width; x++)
@@ -5471,7 +5736,7 @@ static int xsane_save_pnm_16_ascii_color(FILE *outfile, FILE *imagefile, Image_i
       if (++count >= 3)
       {
         fprintf(outfile, "\n");
-	count = 0;
+        count = 0;
       }
     }
     fprintf(outfile, "\n");
@@ -5562,12 +5827,32 @@ static int xsane_save_pnm_16_binary_gray(FILE *outfile, FILE *imagefile, Image_i
     if (hTransform != NULL)
     {
       bytes_read = fread(data_raw, 2, image_info->image_width, imagefile);
-      cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+      if (bytes_read == image_info->image_width)
+      {
+        cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+      }
     }
     else
 #endif
     {
       bytes_read = fread(data, 2, image_info->image_width, imagefile);
+    }
+
+    /* check for short read. */
+    if (bytes_read == image_info->image_width)
+    {
+      char buf[TEXTBUFSIZE];
+
+      free(data);
+#ifdef HAVE_LIBLCMS
+      if (data_raw)
+      {
+        free(data_raw);
+      }
+#endif
+      snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, ERR_INPUT_TRUNCATED);
+      xsane_back_gtk_error(buf, TRUE);
+      return -1; /* error */
     }
 
     for (x = 0; x < image_info->image_width; x++)
@@ -5660,12 +5945,32 @@ static int xsane_save_pnm_16_binary_color(FILE *outfile, FILE *imagefile, Image_
     if (hTransform != NULL)
     {
       bytes_read = fread(data_raw, 6, image_info->image_width, imagefile);
-      cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+      if (bytes_read == image_info->image_width)
+      {
+        cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+      }
     }
     else
 #endif
     {
       bytes_read = fread(data, 6, image_info->image_width, imagefile);
+    }
+
+    /* check for short read. */
+    if (bytes_read != image_info->image_width)
+    {
+      char buf[TEXTBUFSIZE];
+
+      free(data);
+#ifdef HAVE_LIBLCMS
+      if (data_raw)
+      {
+        free(data_raw);
+      }
+#endif
+      snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, ERR_INPUT_TRUNCATED);
+      xsane_back_gtk_error(buf, TRUE);
+      return -1; /* error */
     }
 
     for (x = 0; x < image_info->image_width; x++)
@@ -5762,12 +6067,32 @@ static int xsane_save_pnm_8_gray(FILE *outfile, FILE *imagefile, Image_info *ima
     if (hTransform != NULL)
     {
       bytes_read = fread(data_raw, 1, image_info->image_width, imagefile);
-      cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+      if (bytes_read == image_info->image_width)
+      {
+        cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+      }
     }
     else
 #endif
     {
       bytes_read = fread(data, 1, image_info->image_width, imagefile);
+    }
+
+    /* check for short read. */
+    if (bytes_read != image_info->image_width)
+    {
+      char buf[TEXTBUFSIZE];
+
+      free(data);
+#ifdef HAVE_LIBLCMS
+      if (data_raw)
+      {
+        free(data_raw);
+      }
+#endif
+      snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, ERR_INPUT_TRUNCATED);
+      xsane_back_gtk_error(buf, TRUE);
+      return -1; /* error */
     }
 
     for (x = 0; x < image_info->image_width; x++)
@@ -5858,12 +6183,32 @@ static int xsane_save_pnm_8_color(FILE *outfile, FILE *imagefile, Image_info *im
     if (hTransform != NULL)
     {
       bytes_read = fread(data_raw, 3, image_info->image_width, imagefile);
-      cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+      if (bytes_read == image_info->image_width)
+      {
+        cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+      }
     }
     else
 #endif
     {
       bytes_read = fread(data, 3, image_info->image_width, imagefile);
+    }
+
+    /* check for short read. */
+    if (bytes_read != image_info->image_width)
+    {
+      char buf[TEXTBUFSIZE];
+
+       free(data);
+#ifdef HAVE_LIBLCMS
+      if (data_raw)
+      {
+        free(data_raw);
+      }
+#endif
+       snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, ERR_INPUT_TRUNCATED);
+       xsane_back_gtk_error(buf, TRUE);
+       return -1; /* error */
     }
 
     for (x = 0; x < image_info->image_width; x++)
