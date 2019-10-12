@@ -1135,62 +1135,72 @@ void xsane_scan_done(SANE_Status status)
       infile = fopen(xsane.dummy_filename, "rb"); /* read binary (b for win32) */
       if (infile != 0)
       {
-        xsane_read_pnm_header(infile, &image_info);
-
-        /* open progressbar */
-        xsane_progress_new(PROGRESS_ROTATING_DATA, PROGRESS_TRANSFERRING_DATA, (GtkSignalFunc) xsane_cancel_save, &xsane.cancel_save);
-        while (gtk_events_pending())
+        if (xsane_read_pnm_header(infile, &image_info) == 0)
         {
-          gtk_main_iteration();
-        }
 
-        /* on some filesystems it is not allowed to erase an opened file and access the
-           file after that, so we must wait until the file is closed */
-        old_dummy_filename = strdup(xsane.dummy_filename);
-
-        /* temporary file is created with permission 0600 in xsane_generate_dummy_filename */
-        if (!xsane_generate_dummy_filename(1)) /* create filename for rotation */
-        {
-          /* no temporary file */
-          if (xsane_create_secure_file(xsane.dummy_filename)) /* remove possibly existing symbolic links for security */
+          /* open progressbar */
+          xsane_progress_new(PROGRESS_ROTATING_DATA, PROGRESS_TRANSFERRING_DATA, (GtkSignalFunc) xsane_cancel_save, &xsane.cancel_save);
+          while (gtk_events_pending())
           {
-           char buf[TEXTBUFSIZE];
-
-            snprintf(buf, sizeof(buf), "%s %s %s\n", ERR_DURING_SAVE, ERR_CREATE_SECURE_FILE, xsane.dummy_filename);
-            xsane_back_gtk_error(buf, TRUE);
-            abort = 1; /* abort scanning */
+            gtk_main_iteration();
           }
-        }
 
-        if (!abort)
-        {
-          /* rotate image */
-          outfile = fopen(xsane.dummy_filename, "wb"); /* read binary (b for win32) */
+          /* on some filesystems it is not allowed to erase an opened file and access the
+             file after that, so we must wait until the file is closed */
+          old_dummy_filename = strdup(xsane.dummy_filename);
 
-          if (outfile)
+          /* temporary file is created with permission 0600 in xsane_generate_dummy_filename */
+          if (!xsane_generate_dummy_filename(1)) /* create filename for rotation */
           {
-            if (xsane_save_rotate_image(outfile, infile, &image_info, xsane.scan_rotation, xsane.progress_bar, &xsane.cancel_save))
+            /* no temporary file */
+            if (xsane_create_secure_file(xsane.dummy_filename)) /* remove possibly existing symbolic links for security */
             {
-              abort = 1;
+             char buf[TEXTBUFSIZE];
+
+              snprintf(buf, sizeof(buf), "%s %s %s\n", ERR_DURING_SAVE, ERR_CREATE_SECURE_FILE, xsane.dummy_filename);
+              xsane_back_gtk_error(buf, TRUE);
+              abort = 1; /* abort scanning */
             }
           }
-          else
+
+          if (!abort)
           {
-           char buf[TEXTBUFSIZE];
-            DBG(DBG_info, "open of file `%s'failed : %s\n", xsane.dummy_filename, strerror(errno));
-            snprintf(buf, sizeof(buf), "%s `%s': %s", ERR_OPEN_FAILED, xsane.dummy_filename, strerror(errno));
-            xsane_back_gtk_error(buf, TRUE);
-            abort = 1;
+            /* rotate image */
+            outfile = fopen(xsane.dummy_filename, "wb"); /* read binary (b for win32) */
+
+            if (outfile)
+            {
+              if (xsane_save_rotate_image(outfile, infile, &image_info, xsane.scan_rotation, xsane.progress_bar, &xsane.cancel_save))
+              {
+                abort = 1;
+              }
+            }
+            else
+            {
+             char buf[TEXTBUFSIZE];
+              DBG(DBG_info, "open of file `%s'failed : %s\n", xsane.dummy_filename, strerror(errno));
+              snprintf(buf, sizeof(buf), "%s `%s': %s", ERR_OPEN_FAILED, xsane.dummy_filename, strerror(errno));
+              xsane_back_gtk_error(buf, TRUE);
+              abort = 1;
+            }
+
+            fclose(outfile);
           }
 
-          fclose(outfile);
+          fclose(infile);
+          remove(old_dummy_filename); /* remove the unrotated image file */
+
+          free(old_dummy_filename); /* release memory */
+          xsane_progress_clear();
         }
-
-        fclose(infile);
-        remove(old_dummy_filename); /* remove the unrotated image file */
-
-        free(old_dummy_filename); /* release memory */
-        xsane_progress_clear();
+        else
+        {
+          char buf[TEXTBUFSIZE];
+           DBG(DBG_info, "reading pnm header of `%s'failed\n", xsane.dummy_filename);
+           snprintf(buf, sizeof(buf), "%s `%s'", ERR_OPEN_FAILED, xsane.dummy_filename);
+           xsane_back_gtk_error(buf, TRUE);
+           abort = 1;
+        }
       }
       else
       {
@@ -1351,34 +1361,42 @@ void xsane_scan_done(SANE_Status status)
           break; /* switch format == SANE_FRAME_{color} */
         }        
 
-        xsane_read_pnm_header(infile, &image_info);
+        if (xsane_read_pnm_header(infile, &image_info) == 0)
+        {
+          imagewidth  = 72.0 * image_info.image_width /image_info.resolution_x * xsane.zoom; /* desired width in 1/72 inch */
+          imageheight = 72.0 * image_info.image_height/image_info.resolution_y * xsane.zoom; /* desired height in 1/72 inch */
 
-        imagewidth  = 72.0 * image_info.image_width /image_info.resolution_x * xsane.zoom; /* desired width in 1/72 inch */
-        imageheight = 72.0 * image_info.image_height/image_info.resolution_y * xsane.zoom; /* desired height in 1/72 inch */
+          memset (&act, 0, sizeof (act)); /* define broken pipe handler */
+          act.sa_handler = xsane_sigpipe_handler;
+          sigaction (SIGPIPE, &act, 0);
 
-        memset (&act, 0, sizeof (act)); /* define broken pipe handler */
-        act.sa_handler = xsane_sigpipe_handler;
-        sigaction (SIGPIPE, &act, 0);
+          DBG(DBG_info, "imagewidth  = %f 1/72 inch\n", imagewidth);
+          DBG(DBG_info, "imageheight = %f 1/72 inch\n", imageheight);
+          DBG(DBG_info, "zoom        = %f\n", xsane.zoom);
 
-        DBG(DBG_info, "imagewidth  = %f 1/72 inch\n", imagewidth);
-        DBG(DBG_info, "imageheight = %f 1/72 inch\n", imageheight);
-        DBG(DBG_info, "zoom        = %f\n", xsane.zoom);
+          xsane_save_ps(outfile, infile,
+                        &image_info,
+                        imagewidth, imageheight,
+                        preferences.printer[preferences.printernr]->leftoffset   * 72.0/MM_PER_INCH, /* paper_left_margin */
+                        preferences.printer[preferences.printernr]->bottomoffset * 72.0/MM_PER_INCH, /* paper_bottom_margin */
+                        preferences.printer[preferences.printernr]->width  * 72.0/MM_PER_INCH, /* usable paper_width */
+                        preferences.printer[preferences.printernr]->height * 72.0/MM_PER_INCH, /* usable paper_height */
+                        preferences.paper_orientation,
+                        preferences.printer[preferences.printernr]->ps_flatedecoded, /* ps level 3 */
+                        NULL /* hTransform */, xsane.enable_color_management,
+                        preferences.printer[preferences.printernr]->embed_csa, xsane.scanner_default_color_icm_profile,
+                        preferences.printer[preferences.printernr]->embed_crd, preferences.printer[preferences.printernr]->icm_profile, preferences.printer[preferences.printernr]->cms_bpc,
+                        0 /* intent */,
+                        xsane.progress_bar,
+                        &xsane.cancel_save);
+        }
+        else
+        {
+          char buf[TEXTBUFSIZE];
 
-        xsane_save_ps(outfile, infile,
-                      &image_info,
-                      imagewidth, imageheight,
-                      preferences.printer[preferences.printernr]->leftoffset   * 72.0/MM_PER_INCH, /* paper_left_margin */
-                      preferences.printer[preferences.printernr]->bottomoffset * 72.0/MM_PER_INCH, /* paper_bottom_margin */
-                      preferences.printer[preferences.printernr]->width  * 72.0/MM_PER_INCH, /* usable paper_width */
-                      preferences.printer[preferences.printernr]->height * 72.0/MM_PER_INCH, /* usable paper_height */
-                      preferences.paper_orientation,
-                      preferences.printer[preferences.printernr]->ps_flatedecoded, /* ps level 3 */
-                      NULL /* hTransform */, xsane.enable_color_management,
-                      preferences.printer[preferences.printernr]->embed_csa, xsane.scanner_default_color_icm_profile,
-                      preferences.printer[preferences.printernr]->embed_crd, preferences.printer[preferences.printernr]->icm_profile, preferences.printer[preferences.printernr]->cms_bpc,
-                      0 /* intent */,
-                      xsane.progress_bar,
-                      &xsane.cancel_save);
+           snprintf(buf, sizeof(buf), "%s `%s'", ERR_OPEN_FAILED, xsane.output_filename);
+           xsane_back_gtk_error(buf, TRUE);
+        }
       }
       else
       {

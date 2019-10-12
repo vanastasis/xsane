@@ -612,7 +612,14 @@ static void xsane_viewer_scale_callback(GtkWidget *window, gpointer data)
    return;
   }
 
-  xsane_read_pnm_header(infile, &image_info);
+  if (xsane_read_pnm_header(infile, &image_info) != 0)
+  {
+    fclose(infile);
+
+    DBG(DBG_error, "could not read pnm header of %s\n", v->filename);
+    xsane_viewer_set_sensitivity(v, TRUE);
+   return;
+  }
 
   fclose(infile);
 
@@ -1085,7 +1092,14 @@ static void xsane_viewer_scale_image(GtkWidget *window, gpointer data)
    return;
   }
 
-  xsane_read_pnm_header(infile, &image_info);
+  if (xsane_read_pnm_header(infile, &image_info) != 0)
+  {
+    fclose(infile);
+
+    DBG(DBG_error, "could not read pnm header of file %s\n", v->filename);
+    xsane_viewer_set_sensitivity(v, TRUE);
+   return;
+  }
 
   DBG(DBG_info, "scaling image %s with geometry: %d x %d x %d, %d channels\n", v->filename, image_info.image_width, image_info.image_height, image_info.depth, image_info.channels);
 
@@ -1167,7 +1181,12 @@ static void xsane_viewer_despeckle_image(GtkWidget *window, gpointer data)
    return;
   }
 
-  xsane_read_pnm_header(infile, &image_info);
+  if (xsane_read_pnm_header(infile, &image_info) != 0)
+  {
+    DBG(DBG_error, "could not read pnm header of file %s\n", v->filename);
+    xsane_viewer_set_sensitivity(v, TRUE);
+   return;
+  }
 
   DBG(DBG_info, "despeckling image %s with geometry: %d x %d x %d, %d channels\n", v->filename, image_info.image_width, image_info.image_height, image_info.depth, image_info.channels);
 
@@ -1244,7 +1263,12 @@ static void xsane_viewer_blur_image(GtkWidget *window, gpointer data)
    return;
   }
 
-  xsane_read_pnm_header(infile, &image_info);
+  if (xsane_read_pnm_header(infile, &image_info) != 0)
+  {
+    DBG(DBG_error, "could not read pnm header of file %s\n", v->filename);
+    xsane_viewer_set_sensitivity(v, TRUE);
+   return;
+  }
 
   DBG(DBG_info, "bluring image %s with geometry: %d x %d x %d, %d channels\n", v->filename, image_info.image_width, image_info.image_height, image_info.depth, image_info.channels);
 
@@ -1326,7 +1350,12 @@ static void xsane_viewer_rotate(Viewer *v, int rotation)
    return;
   }
 
-  xsane_read_pnm_header(infile, &image_info);
+  if (xsane_read_pnm_header(infile, &image_info) != 0)
+  {
+    DBG(DBG_error, "could not read pnm header of file %s\n", v->filename);
+    xsane_viewer_set_sensitivity(v, TRUE);
+   return;
+  }
 
   DBG(DBG_info, "rotating image %s with geometry: %d x %d x %d, %d channels\n", v->filename, image_info.image_width, image_info.image_height, image_info.depth, image_info.channels);
 
@@ -2115,7 +2144,11 @@ static int xsane_viewer_read_image_header(Viewer *v)
    return -1;
   }
 
-  xsane_read_pnm_header(infile, &image_info);
+  if (xsane_read_pnm_header(infile, &image_info) != 0)
+  {
+    DBG(DBG_error, "could not read image header of file %s\n", v->filename);
+   return -1;
+  }
 
   if (!image_info.channels) /* == 0 (grayscale) ? */
   {
@@ -2184,7 +2217,11 @@ static int xsane_viewer_read_image(Viewer *v)
     return -1;
   }
 
-  xsane_read_pnm_header(infile, &image_info);
+  if (xsane_read_pnm_header(infile, &image_info) != 0)
+  {
+    DBG(DBG_error, "could not read pnm header of file %s\n", v->filename);
+    return -1;
+  }
 
   pos0 = ftell(infile);
 

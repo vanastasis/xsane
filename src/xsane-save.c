@@ -418,14 +418,20 @@ void xsane_update_counter_in_filename(char **filename, int skip, int step, int m
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
-
-void xsane_read_pnm_header(FILE *file, Image_info *image_info)
+/*
+ * Return 0 on success, other on failure.
+ */
+int xsane_read_pnm_header(FILE *file, Image_info *image_info)
 {
  int max_val, filetype_nr;
  char buf[TEXTBUFSIZE];
- int items_done;
 
-  fgets(buf, sizeof(buf)-1, file);
+  if (!fgets(buf, sizeof(buf)-1, file))
+  {
+    DBG(DBG_error, "failed to read pnm header\n");
+    return 1;
+  }
+
   DBG(DBG_info, "filetype header :%s", buf);
  
   if (buf[0] == 'P')
@@ -439,7 +445,11 @@ void xsane_read_pnm_header(FILE *file, Image_info *image_info)
 
     while (strcmp(buf, "# XSANE data follows\n"))
     {
-      fgets(buf, sizeof(buf)-1, file);
+      if (!fgets(buf, sizeof(buf)-1, file))
+      {
+        DBG(DBG_error, "failed to read pnm header, file truncated\n");
+        return 1;
+      }
 
       if (!strncmp(buf, "#  resolution_x    =", 20))
       {
@@ -515,13 +525,21 @@ void xsane_read_pnm_header(FILE *file, Image_info *image_info)
       }
     }
 
-    items_done = fscanf(file, "%d %d", &image_info->image_width, &image_info->image_height);
+    if (fscanf(file, "%d %d", &image_info->image_width, &image_info->image_height) != 2)
+    {
+      DBG(DBG_error, "failed to read pnm header width/height\n");
+      return 1;
+    }
 
     image_info->depth = 1;
 
     if (filetype_nr != 4) /* P4 = lineart */
     {
-      items_done = fscanf(file, "%d", &max_val);
+      if (fscanf(file, "%d", &max_val) != 1)
+      {
+        DBG(DBG_error, "failed to read pnm header max val\n");
+        return 1;
+      }
 
       if (max_val == 255)
       {
@@ -533,8 +551,12 @@ void xsane_read_pnm_header(FILE *file, Image_info *image_info)
       }
     }
 
-    fgetc(file); /* read exactly one newline character */
-    
+    /* read exactly one newline character */
+    if (fgetc(file) == EOF)
+    {
+      DBG(DBG_error, "failed to read pnm newline\n");
+      return 1;
+    }
 
     image_info->channels = 1;
  
@@ -546,7 +568,11 @@ void xsane_read_pnm_header(FILE *file, Image_info *image_info)
 #ifdef SUPPORT_RGBA
   else if (buf[0] == 'S') /* RGBA format */
   {
-    items_done = fscanf(file, "%d %d\n%d", &image_info->image_width, &image_info->image_height, &max_val);
+    if (fscanf(file, "%d %d\n%d", &image_info->image_width, &image_info->image_height, &max_val) != 3)
+    {
+      DBG(DBG_error, "failed to read pnm RGBA width/height/max val\n");
+      return 1;
+    }
     fgetc(file); /* read exactly one newline character */
 
     image_info->depth = 1;
@@ -563,10 +589,17 @@ void xsane_read_pnm_header(FILE *file, Image_info *image_info)
     image_info->channels = 4;
   }
 #endif
+  else
+  {
+    DBG(DBG_error, "failed to read pnm header: initial char invalid\n");
+    return 1;
+  }
 
   DBG(DBG_info, "xsane_read_pnm_header: width=%d, height=%d, depth=%d, colors=%d, resolution_x=%f, resolution_y=%f\n",
       image_info->image_width, image_info->image_height, image_info->depth, image_info->channels,
       image_info->resolution_x, image_info->resolution_y);
+
+  return 0;
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -5956,7 +5989,18 @@ int xsane_save_image_as_lineart(char *output_filename, char *input_filename, Gtk
    return -1;
   }
 
-  xsane_read_pnm_header(infile, &image_info);
+  if (xsane_read_pnm_header(infile, &image_info) != 0)
+  {
+    char buf[TEXTBUFSIZE];
+
+    fclose(infile);
+    fclose(outfile);
+
+    snprintf(buf, sizeof(buf), "%s `%s': failed to read pnm header", ERR_OPEN_FAILED, input_filename);
+    xsane_back_gtk_error(buf, TRUE);
+    DBG(DBG_error, "xsane_save_image_as_lineart: could not read imagefile pnm header %s\n", input_filename);
+   return -1;
+  }
 
   xsane_save_grayscale_image_as_lineart(outfile, infile, &image_info, progress_bar, cancel_save);
 
@@ -6178,7 +6222,17 @@ int xsane_save_image_as(char *output_filename, char *input_filename, int output_
    return -1;
   }
 
-  xsane_read_pnm_header(infile, &image_info);
+  if (xsane_read_pnm_header(infile, &image_info) != 0)
+  {
+    char buf[TEXTBUFSIZE];
+
+    fclose(infile);
+    snprintf(buf, sizeof(buf), "%s `%s': failed to read image pnm header", ERR_OPEN_FAILED, input_filename);
+    xsane_back_gtk_error(buf, TRUE);
+
+    DBG(DBG_error, "xsane_save_image_as: could not read imagefile pnm header %s\n", input_filename);
+   return -1;
+  }
 
   if ((image_info.reduce_to_lineart) && (output_format != XSANE_PNM))
   {
@@ -6206,7 +6260,16 @@ int xsane_save_image_as(char *output_filename, char *input_filename, int output_
      return -1;
     }
 
-    xsane_read_pnm_header(infile, &image_info);
+    if (xsane_read_pnm_header(infile, &image_info) != 0)
+    {
+      char buf[TEXTBUFSIZE];
+
+      fclose(infile);
+      snprintf(buf, sizeof(buf), "%s `%s': failed to read image pnm header", ERR_OPEN_FAILED, input_filename);
+      xsane_back_gtk_error(buf, TRUE);
+      DBG(DBG_error, "xsane_save_image_as: could not read imagefile pnm header %s\n", input_filename);
+     return -1;
+    }
   }
 
 #ifdef HAVE_LIBLCMS
@@ -6771,7 +6834,14 @@ int xsane_transfer_to_gimp(char *input_filename, int apply_ICM_profile, int cms_
    return -1;
   }
 
-  xsane_read_pnm_header(imagefile, &image_info);
+  if (xsane_read_pnm_header(imagefile, &image_info) != 0)
+  {
+    char buf[TEXTBUFSIZE];
+     snprintf(buf, sizeof(buf), "%s `%s': failed to read image pnm header", ERR_OPEN_FAILED, input_filename);
+     xsane_back_gtk_error(buf, TRUE);
+     DBG(DBG_error, "xsane_transfer_to_gimp: could not read imagefile pnm header %s\n", input_filename);
+    return -1;
+  }
 
   if (image_info.depth == 16)
   {

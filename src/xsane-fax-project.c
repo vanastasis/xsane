@@ -1146,7 +1146,11 @@ static int xsane_fax_convert_pnm_to_ps(char *source_filename, char *fax_filename
   infile = fopen(source_filename, "rb"); /* read binary (b for win32) */
   if (infile != 0)
   {
-    xsane_read_pnm_header(infile, &image_info);
+    if (xsane_read_pnm_header(infile, &image_info) != 0)
+    {
+      DBG(DBG_error, "failed to reader pnm header of %s\n", source_filename);
+      return 1;
+    }
 
     umask((mode_t) preferences.image_umask); /* define image file permissions */   
     outfile = fopen(fax_filename, "wb"); /* b = binary mode for win32 */
