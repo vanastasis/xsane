@@ -1498,27 +1498,196 @@ static void xsane_email_edit_callback(GtkWidget *widget, gpointer list)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
+/* HTML email helper. 0 = success, -1 = error. */
+/*
+ * NOTE for future: we are using write() here and in the ASCII helper and we might expect the
+ * OK possibility of a short write. The original code did not, and I have modified this to
+ * detect it and report an error rather than silently failing and having the compiler
+ * generate a warning. [RL]
+ */
+static int xsane_create_email_html(int fd, char *email_text, int attachments,
+                                   char **attachment_filename, int display_images_inline,
+                                   char *mime_type)
+{
+  char buf[TEXTBUFSIZE];
+  int use_attachment = 0;
+  char *image_filename;
+  char content_id[TEXTBUFSIZE];
+  FILE *attachment_file;
+  char *boundary = "-----partseparator";
+  int i;
+  char filename[PATH_MAX];
+
+  DBG(DBG_info, "sending email in html format\n");
+
+  write_email_header(fd, preferences.email_from, preferences.email_reply_to,
+                     xsane.email_receiver, xsane.email_subject, boundary, 1 /* related */);
+  write_email_mime_html(fd, boundary);
+
+  DBG(DBG_info, "sending email text\n");
+  while (*email_text != 0)
+  {
+    if (!strncasecmp("<image>", email_text, 7)) /* insert image */
+    {
+      email_text += 6; /* <image> is 7 characters, 6 additional ones */
+
+      if (use_attachment < attachments)
+      {
+        image_filename = attachment_filename[use_attachment++];
+        DBG(DBG_info, "inserting image cid for %s\n", image_filename);
+        snprintf(content_id, sizeof(content_id), "%s", image_filename); /* content_id */
+
+        /* doc files like ps and pdf can not be displayed inline in html email */
+        if (display_images_inline)
+        {
+          snprintf(buf, sizeof(buf), "<p><img SRC=\"cid:%s\">\r\n", content_id);
+        }
+        if (write(fd, buf, strlen(buf)) != strlen(buf))
+        {
+          DBG(DBG_error, "failed to write email text for HTML email\n");
+          return -1;
+        }
+      }
+      else /* more images selected than available */
+      {
+      }
+    }
+    else if (*email_text == 10) /* new line */
+    {
+      snprintf(buf, sizeof(buf), "<br>\r\n");
+      if (write(fd, buf, strlen(buf)) != strlen(buf))
+      {
+        DBG(DBG_error, "failed to write email text for HTML email\n");
+        return -1;
+      }
+    }
+    else
+    {
+      if (write(fd, email_text, 1) != 1)
+      {
+        DBG(DBG_error, "failed to write email text for HTML email\n");
+        return -1;
+     }
+    }
+    email_text++;
+  }
+
+  while (use_attachment < attachments) /* append not already referenced images */
+  {
+    image_filename = attachment_filename[use_attachment++];
+    DBG(DBG_info, "appending image cid for %s\n", image_filename);
+    snprintf(content_id, sizeof(content_id), "%s", image_filename); /* content_id */
+
+    /* doc files like ps and pdf can not be displayed inline in html email */
+    if (display_images_inline)
+    {
+      snprintf(buf, sizeof(buf), "<p><img SRC=\"cid:%s\">\r\n", content_id);
+    }
+    if (write(fd, buf, strlen(buf)) != strlen(buf))
+    {
+      DBG(DBG_error, "failed to write email text for HTML email\n");
+      return -1;
+    }
+  }
+
+  snprintf(buf, sizeof(buf), "</html>\r\n");
+  if (write(fd, buf, strlen(buf)) != strlen(buf))
+  {
+    DBG(DBG_error, "failed to write email text for HTML email\n");
+    return -1;
+  }
+
+  for (i=0; i<attachments; i++)
+  {
+    image_filename = attachment_filename[i];
+    snprintf(content_id, sizeof(content_id), "%s", image_filename); /* content_id */
+    snprintf(filename, sizeof(filename), "%s/mail-%s", preferences.email_project, image_filename);
+    attachment_file = fopen(filename, "rb"); /* read, b=binary for win32 */
+
+    if (attachment_file)
+    {
+      DBG(DBG_info, "attaching file \"%s\" as \"%s\" with type %s\n",
+          filename, image_filename, preferences.email_filetype);
+      write_email_attach_image(fd, boundary, content_id, mime_type, attachment_file, image_filename);
+
+      remove(filename);
+    }
+    else /* could not open attachment file */
+    {
+      DBG(DBG_error, "could not open attachment file \"%s\"\n", filename);
+      return -1;
+    }
+  }
+
+  write_email_footer(fd, boundary);
+
+  return 0;
+}
+
+/* ASCII email helper. 0 = success, -1 = error. */
+static int xsane_create_email_ascii(int fd, char *email_text, int attachments,
+                                    char **attachment_filename, char *mime_type)
+{
+  char filename[PATH_MAX];
+  char *image_filename;
+  FILE *attachment_file;
+  int i;
+  char content_id[TEXTBUFSIZE];
+  char *boundary = "-----partseparator";
+
+  DBG(DBG_info, "sending email in ascii format\n");
+
+  write_email_header(fd, preferences.email_from, preferences.email_reply_to,
+                     xsane.email_receiver, xsane.email_subject, boundary, 0 /* not related */);
+  write_email_mime_ascii(fd, boundary);
+
+  if ((write(fd, email_text, strlen(email_text)) != strlen(email_text)) ||
+      (write(fd, "\r\n\r\n", 4) != 4))
+  {
+    DBG(DBG_error, "failed to write email text for HTML email\n");
+    return -1;
+  }
+
+  for (i=0; i<attachments; i++)
+  {
+    image_filename = strdup(attachment_filename[i]);
+    snprintf(content_id, sizeof(content_id), "%s", image_filename); /* content_id */
+    snprintf(filename, sizeof(filename), "%s/mail-%s", preferences.email_project, image_filename);
+    attachment_file = fopen(filename, "rb"); /* read, b=binary for win32 */
+
+    if (attachment_file)
+    {
+      DBG(DBG_info, "attaching file \"%s\" as \"%s\" with type %s\n", filename, image_filename, preferences.email_filetype);
+      write_email_attach_image(fd, boundary, content_id, mime_type, attachment_file, image_filename);
+
+      remove(filename);
+    }
+    else /* could not open attachment file */
+    {
+      DBG(DBG_error, "could not open attachment png file \"%s\"\n", filename);
+    }
+
+    free(image_filename);
+  }
+
+  write_email_footer(fd, boundary);
+  return 0;
+}
+
 static void xsane_create_email(int fd)
 {
- FILE *attachment_file;
  FILE *projectfile;
- char *boundary="-----partseparator";
- char *image_filename;
  char *email_text = NULL;
- char *email_text_pos = NULL;
  char **attachment_filename = NULL;
  char *mime_type = NULL;
- char buf[TEXTBUFSIZE];
  char filename[PATH_MAX];
- char content_id[TEXTBUFSIZE];
  char image[TEXTBUFSIZE];
  int i, j;
  int c;
  int attachments = 0;
- int use_attachment = 0;
  int email_text_size = 0;
  int display_images_inline = FALSE;
- size_t bytes_written;
+ int helper_ret;
 
   DBG(DBG_proc, "xsane_create_email\n");
 
@@ -1632,132 +1801,44 @@ static void xsane_create_email(int fd)
   DBG(DBG_info, "%d bytes emailtext read\n", email_text_size);
 
   *(email_text + email_text_size) = 0; /* set end of text marker */
-  email_text_pos = email_text;
 
-  if (xsane.email_html_mode) /* create html email */
+  /* create email of correct format HTML or ASCII */
+  if (xsane.email_html_mode)
   {
-    DBG(DBG_info, "sending email in html format\n");
-
-    write_email_header(fd, preferences.email_from, preferences.email_reply_to, xsane.email_receiver, xsane.email_subject, boundary, 1 /* related */);
-    write_email_mime_html(fd, boundary);
-
-    DBG(DBG_info, "sending email text\n");
-    while (*email_text_pos != 0)
-    {
-      if (!strncasecmp("<image>", email_text_pos, 7)) /* insert image */
-      {
-        email_text_pos += 6; /* <image> is 7 characters, 6 additional ones */
-
-        if (use_attachment < attachments)
-        {
-          image_filename = attachment_filename[use_attachment++];
-          DBG(DBG_info, "inserting image cid for %s\n", image_filename);
-          snprintf(content_id, sizeof(content_id), "%s", image_filename); /* content_id */
-
-          /* doc files like ps and pdf can not be displayed inline in html email */
-          if (display_images_inline)
-          {
-            snprintf(buf, sizeof(buf), "<p><img SRC=\"cid:%s\">\r\n", content_id);
-          }
-          bytes_written = write(fd, buf, strlen(buf));
-        }
-        else /* more images selected than available */
-        {
-        }
-      }
-      else if (*email_text_pos == 10) /* new line */
-      {
-        snprintf(buf, sizeof(buf), "<br>\r\n");
-        bytes_written = write(fd, buf, strlen(buf));
-      }
-      else
-      {
-        bytes_written = write(fd, email_text_pos, 1);
-      }
-      email_text_pos++;
-    }
-
-    while (use_attachment < attachments) /* append not already referenced images */
-    {
-      image_filename = attachment_filename[use_attachment++];
-      DBG(DBG_info, "appending image cid for %s\n", image_filename);
-      snprintf(content_id, sizeof(content_id), "%s", image_filename); /* content_id */
-
-      /* doc files like ps and pdf can not be displayed inline in html email */
-      if (display_images_inline)
-      {
-        snprintf(buf, sizeof(buf), "<p><img SRC=\"cid:%s\">\r\n", content_id);
-      }
-      bytes_written = write(fd, buf, strlen(buf));
-    }
-
-    snprintf(buf, sizeof(buf), "</html>\r\n");
-    bytes_written = write(fd, buf, strlen(buf));
-
-
-    for (i=0; i<attachments; i++)
-    {
-      image_filename = attachment_filename[i];
-      snprintf(content_id, sizeof(content_id), "%s", image_filename); /* content_id */
-      snprintf(filename, sizeof(filename), "%s/mail-%s", preferences.email_project, image_filename);
-      attachment_file = fopen(filename, "rb"); /* read, b=binary for win32 */
-
-      if (attachment_file)
-      {
-        DBG(DBG_info, "attaching file \"%s\" as \"%s\" with type %s\n", filename, image_filename, preferences.email_filetype);
-        write_email_attach_image(fd, boundary, content_id, mime_type, attachment_file, image_filename);
-
-        remove(filename);
-      }
-      else /* could not open attachment file */
-      {
-        DBG(DBG_error, "could not open attachment file \"%s\"\n", filename);
-      }
-
-      free(attachment_filename[i]);
-    }
-    free(attachment_filename);
-
-    write_email_footer(fd, boundary);
+    helper_ret = xsane_create_email_html(fd, email_text, attachments, attachment_filename,
+                                         display_images_inline, mime_type);
   }
-  else /* ascii email */
+  else
   {
-    DBG(DBG_info, "sending email in ascii format\n");
-
-    write_email_header(fd, preferences.email_from, preferences.email_reply_to, xsane.email_receiver, xsane.email_subject, boundary, 0 /* not related */);
-    write_email_mime_ascii(fd, boundary);
-
-    bytes_written = write(fd, email_text, strlen(email_text));
-    bytes_written = write(fd, "\r\n\r\n", 4);
-
-    for (i=0; i<attachments; i++)
-    {
-      image_filename = strdup(attachment_filename[i]);
-      snprintf(content_id, sizeof(content_id), "%s", image_filename); /* content_id */
-      snprintf(filename, sizeof(filename), "%s/mail-%s", preferences.email_project, image_filename);
-      attachment_file = fopen(filename, "rb"); /* read, b=binary for win32 */
-
-      if (attachment_file)
-      {
-        DBG(DBG_info, "attaching file \"%s\" as \"%s\" with type %s\n", filename, image_filename, preferences.email_filetype);
-        write_email_attach_image(fd, boundary, content_id, mime_type, attachment_file, image_filename);
-
-        remove(filename);
-      }
-      else /* could not open attachment file */
-      {
-        DBG(DBG_error, "could not oppen attachment png file \"%s\"\n", filename);
-      }
-
-      free(image_filename);
-      free(attachment_filename[i]);
-    }
-    free(attachment_filename);
-
-    write_email_footer(fd, boundary);
+    helper_ret = xsane_create_email_ascii(fd, email_text, attachments, attachment_filename,
+                                          mime_type);
   }
 
+  if (helper_ret != 0)
+  {
+    DBG(DBG_error, "could not generate email\n");
+
+    if (xsane.email_status)
+    {
+      free(xsane.email_status);
+    }
+    xsane.email_status = strdup(TEXT_PROJECT_STATUS_ERR_WRITE_EMAIL);
+    xsane.email_progress_val = 0.0;
+    xsane_front_gtk_email_project_update_lockfile_status();
+
+   return;
+  }
+
+  /* free up resources. */
   free(email_text);
+  if (attachments)
+  {
+    for (i = 0; i < attachments; i++)
+    {
+      free(attachment_filename[i]);
+    }
+    free(attachment_filename);
+  }
 
   if (projectfile)
   {

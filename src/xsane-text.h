@@ -926,7 +926,8 @@ The format of [DEVICE] is backendname:devicefile (e.g. umax:/dev/scanner).\n\
 #define TEXT_PROJECT_STATUS_NOT_CREATED		N_("Project not created")
 #define TEXT_PROJECT_STATUS_CREATED		N_("Project created")
 #define TEXT_PROJECT_STATUS_CHANGED		N_("Project changed")
-#define TEXT_PROJECT_STATUS_ERR_READ_PROJECT	N_("Error reading project")
+#define TEXT_PROJECT_STATUS_ERR_READ_PROJECT  N_("Error reading project")
+#define TEXT_PROJECT_STATUS_ERR_WRITE_EMAIL  N_("Error writing email")
 
 #define TEXT_PROJECT_STATUS_FILE_SAVING_ERROR	N_("Error saving file")
 #define TEXT_PROJECT_STATUS_FILE_SAVING		N_("Saving file")
