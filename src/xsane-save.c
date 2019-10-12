@@ -1066,7 +1066,6 @@ int xsane_save_scaled_image(FILE *outfile, FILE *imagefile, Image_info *image_in
  float factor, x_factor, y_factor;
  guint16 color;
  int read_line;
- size_t bytes_read;
 
   DBG(DBG_proc, "xsane_save_scaled_image\n");
 
@@ -1137,7 +1136,17 @@ int xsane_save_scaled_image(FILE *outfile, FILE *imagefile, Image_info *image_in
     if (read_line)
     {
       DBG(DBG_info, "xsane_save_scaled_image: reading original line %d\n", (int) y);
-      bytes_read = fread(original_line, original_image_width, image_info->channels * bytespp, imagefile); /* read one line */
+      /* read one line */
+      if (fread(original_line, original_image_width, image_info->channels * bytespp, imagefile) != image_info->channels * bytespp)
+      {
+        char buf[TEXTBUFSIZE];
+
+         snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, strerror(errno));
+         DBG(DBG_error, "xsane_save_scaled_image: short read (%s)\n", buf);
+         xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+         *cancel_save = 1;
+        break;
+      }
       original_line16 = (guint16 *) original_line;
     }
 
