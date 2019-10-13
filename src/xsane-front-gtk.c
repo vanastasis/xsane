@@ -348,7 +348,7 @@ double xsane_set_resolution(int well_known_option, double resolution)
 
 void xsane_set_all_resolutions(void)
 {
- int printer_resolution;
+// int printer_resolution;
  double new_resolution;
 
   DBG(DBG_proc, "xsane_set_all_resolutions\n");
@@ -377,27 +377,31 @@ void xsane_set_all_resolutions(void)
     xsane.resolution_x = new_resolution;
   }
 
-  switch (xsane.param.format)
-  {
-    case SANE_FRAME_GRAY:
-      if (xsane.param.depth == 1)
-      {
-        printer_resolution = preferences.printer[preferences.printernr]->lineart_resolution;
-      }
-      else
-      {
-        printer_resolution = preferences.printer[preferences.printernr]->grayscale_resolution;
-      }
-     break;
-
-    case SANE_FRAME_RGB:
-    case SANE_FRAME_RED:
-    case SANE_FRAME_GREEN:
-    case SANE_FRAME_BLUE:
-    default:
-      printer_resolution = preferences.printer[preferences.printernr]->color_resolution;
-     break;
-  }
+  /*
+   * TODO: This code has no effect. Will revisit later but this allows us to
+   * silence a compiler warning. [RL]
+   */
+//  switch (xsane.param.format)
+//  {
+//    case SANE_FRAME_GRAY:
+//      if (xsane.param.depth == 1)
+//      {
+//        printer_resolution = preferences.printer[preferences.printernr]->lineart_resolution;
+//      }
+//      else
+//      {
+//        printer_resolution = preferences.printer[preferences.printernr]->grayscale_resolution;
+//      }
+//     break;
+//
+//    case SANE_FRAME_RGB:
+//    case SANE_FRAME_RED:
+//    case SANE_FRAME_GREEN:
+//    case SANE_FRAME_BLUE:
+//    default:
+//      printer_resolution = preferences.printer[preferences.printernr]->color_resolution;
+//     break;
+//  }
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
