@@ -141,7 +141,6 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
  SANE_Int len;
  int i, j;
  char buf[TEXTBUFSIZE];
- size_t bytes_read;
 
   DBG(DBG_proc, "xsane_read_image_data\n");
 
@@ -395,7 +394,12 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
                long fpos = ftell(xsane.out);
 
                 fseek(xsane.out, 0, SEEK_CUR); /* sync between write and read */
-                bytes_read = fread(rgbbuf, 1, bytes - 1, xsane.out);
+                if (fread(rgbbuf, 1, bytes - 1, xsane.out) != bytes - 1)
+                {
+                  xsane_scan_done(-1); /* -1 = error */
+                  DBG(DBG_error, "xsane_read_image_data: input truncated\n");
+                  return;
+                }
                 fseek(xsane.out, fpos, SEEK_SET);
               }
 
