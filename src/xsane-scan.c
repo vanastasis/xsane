@@ -1341,29 +1341,36 @@ void xsane_scan_done(SANE_Status status)
       {
        struct SIGACTION act;
        float imagewidth, imageheight;
-       int printer_resolution;
 
-        switch (xsane.param.format)
-        {
-          case SANE_FRAME_GRAY:
-            if (xsane.depth == 1)
-            {
-              printer_resolution = preferences.printer[preferences.printernr]->lineart_resolution;
-            }
-            else
-            {
-              printer_resolution = preferences.printer[preferences.printernr]->grayscale_resolution;
-            }
-          break; /* switch format == SANE_FRAME_GRAY */
-
-          case SANE_FRAME_RGB:
-          case SANE_FRAME_RED:
-          case SANE_FRAME_GREEN:
-          case SANE_FRAME_BLUE:
-          default:
-            printer_resolution = preferences.printer[preferences.printernr]->color_resolution;
-          break; /* switch format == SANE_FRAME_{color} */
-        }        
+       /*
+        * TODO: This code is pointless so commented out to avoid a compiler
+        * warning. I will revisit this because it is unlikely that this was
+        * intended. [RL]
+        *
+        */
+//       int printer_resolution;
+//
+//        switch (xsane.param.format)
+//        {
+//          case SANE_FRAME_GRAY:
+//            if (xsane.depth == 1)
+//            {
+//              printer_resolution = preferences.printer[preferences.printernr]->lineart_resolution;
+//            }
+//            else
+//            {
+//              printer_resolution = preferences.printer[preferences.printernr]->grayscale_resolution;
+//            }
+//          break; /* switch format == SANE_FRAME_GRAY */
+//
+//          case SANE_FRAME_RGB:
+//          case SANE_FRAME_RED:
+//          case SANE_FRAME_GREEN:
+//          case SANE_FRAME_BLUE:
+//          default:
+//            printer_resolution = preferences.printer[preferences.printernr]->color_resolution;
+//          break; /* switch format == SANE_FRAME_{color} */
+//        }
 
         if (xsane_read_pnm_header(infile, &image_info) == 0)
         {
