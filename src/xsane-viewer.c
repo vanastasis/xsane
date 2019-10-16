@@ -529,14 +529,13 @@ static void xsane_viewer_scale_set_scale_value_and_adjustments(GtkAdjustment *ad
 static void xsane_viewer_scale_set_size_x_value_and_adjustments(GtkAdjustment *adj_data, double *scale_val)
 {
  GtkAdjustment *adj;
- int image_width, image_height;
+ int image_width;
 
   image_width  = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(adj_data), "image_width"));
-  image_height = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(adj_data), "image_height"));
 
   if (!image_width)
   {
-    return; /* we are not able to calulate the scale value */
+    return; /* we are not able to calculate the scale value */
   }
 
   *scale_val = adj_data->value / image_width;
@@ -553,14 +552,13 @@ static void xsane_viewer_scale_set_size_x_value_and_adjustments(GtkAdjustment *a
 static void xsane_viewer_scale_set_size_y_value_and_adjustments(GtkAdjustment *adj_data, double *scale_val)
 {
  GtkAdjustment *adj;
- int image_width, image_height;
+ int image_height;
 
-  image_width  = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(adj_data), "image_width"));
   image_height = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(adj_data), "image_height"));
 
   if (!image_height)
   {
-    return; /* we are not able to calulate the scale value */
+    return; /* we are not able to calculate the scale value */
   }
 
   *scale_val = adj_data->value / image_height;
