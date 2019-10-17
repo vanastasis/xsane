@@ -7385,7 +7385,10 @@ int xsane_transfer_to_gimp(char *input_filename, int apply_ICM_profile, int cms_
           if ((cms_function != XSANE_CMS_FUNCTION_EMBED_SCANNER_ICM_PROFILE) && apply_ICM_profile && (hTransform != NULL))
           {
             bytes_read = fread(data_raw, 1, image_info.image_width, imagefile);
-            cmsDoTransform(hTransform, data_raw, data, image_info.image_width);
+            if (bytes_read == image_info.image_width)
+            {
+              cmsDoTransform(hTransform, data_raw, data, image_info.image_width);
+            }
           }
           else
 #endif
@@ -7393,10 +7396,20 @@ int xsane_transfer_to_gimp(char *input_filename, int apply_ICM_profile, int cms_
             bytes_read = fread(data, 1, image_info.image_width, imagefile);
           }
 
+          /* Check for short read. */
+          if (bytes_read != image_info.image_width)
+          {
+            char buf[TEXTBUFSIZE];
+
+            snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, ERR_INPUT_TRUNCATED);
+            xsane_back_gtk_error(buf, TRUE);
+            return -1; /* error */
+          }
+
           for (x = 0; x < image_info.image_width; x++)
-	  {
+          {
             tile[tile_offset++] = data[x];
-	  }
+          }
 
           if (y % tile_height == 0)
           {
