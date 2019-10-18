@@ -1596,12 +1596,26 @@ GtkWidget *xsane_info_table_text_new(GtkWidget *table, gchar *text, int row, int
   DBG(DBG_proc, "xsane_info_table_text_new\n");
 
   hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
-  gtk_table_attach_defaults(GTK_TABLE(table), hbox, row, row+1, colomn, colomn+1);
-  gtk_widget_show(hbox);
+  if (hbox)
+  {
+    gtk_table_attach_defaults(GTK_TABLE(table), hbox, row, row+1, colomn, colomn+1);
+    gtk_widget_show(hbox);
+  }
+  else
+  {
+    DBG(DBG_proc, "xsane_info_table_text_new: failed to create hbox\n");
+  }
 
   label = gtk_label_new(text);
-  gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 10);
-  gtk_widget_show(label);
+  if (label)
+  {
+    gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 10);
+    gtk_widget_show(label);
+  }
+  else
+  {
+    DBG(DBG_proc, "xsane_info_table_text_new: failed to create label\n");
+  }
 
  return label;
 }

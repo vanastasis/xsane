@@ -3162,7 +3162,7 @@ static gint xsane_close_info_callback(GtkWidget *widget, gpointer data)
 
 static void xsane_info_dialog(GtkWidget *widget, gpointer data)
 {
- GtkWidget *info_dialog, *vbox, *button, *label, *frame, *framebox, *hbox, *table;
+ GtkWidget *info_dialog, *vbox, *button, *frame, *framebox, *hbox, *table;
  char buf[TEXTBUFSIZE];
  char *bufptr;
  GtkAccelGroup *accelerator_group;
@@ -3206,22 +3206,22 @@ static void xsane_info_dialog(GtkWidget *widget, gpointer data)
   gtk_widget_show(table);
 
   snprintf(buf, sizeof(buf), TEXT_VENDOR);
-  label = xsane_info_table_text_new(table, buf, 0, 0);
+  (void)xsane_info_table_text_new(table, buf, 0, 0);
   snprintf(buf, sizeof(buf), "%s", xsane.devlist[xsane.selected_dev]->vendor);
-  label = xsane_info_table_text_new(table, buf, 1, 0);
+  (void)xsane_info_table_text_new(table, buf, 1, 0);
 
   snprintf(buf, sizeof(buf), TEXT_MODEL);
-  label = xsane_info_table_text_new(table, buf, 0, 1);
+  (void)xsane_info_table_text_new(table, buf, 0, 1);
   snprintf(buf, sizeof(buf), "%s", xsane.devlist[xsane.selected_dev]->model);
-  label = xsane_info_table_text_new(table, buf, 1, 1);
+  (void)xsane_info_table_text_new(table, buf, 1, 1);
 
   snprintf(buf, sizeof(buf), TEXT_TYPE);
-  label = xsane_info_table_text_new(table, buf, 0, 2);
+  (void)xsane_info_table_text_new(table, buf, 0, 2);
   snprintf(buf, sizeof(buf), "%s", _(xsane.devlist[xsane.selected_dev]->type));
-  label = xsane_info_table_text_new(table, buf, 1, 2);
+  (void)xsane_info_table_text_new(table, buf, 1, 2);
 
   snprintf(buf, sizeof(buf), TEXT_DEVICE);
-  label = xsane_info_table_text_new(table, buf, 0, 3);
+  (void)xsane_info_table_text_new(table, buf, 0, 3);
   bufptr = strrchr(xsane.devlist[xsane.selected_dev]->name, ':');
   if (bufptr)
   {
@@ -3231,24 +3231,24 @@ static void xsane_info_dialog(GtkWidget *widget, gpointer data)
   {
     snprintf(buf, sizeof(buf), "%s", xsane.devlist[xsane.selected_dev]->name);
   }
-  label = xsane_info_table_text_new(table, buf, 1, 3);
+  (void)xsane_info_table_text_new(table, buf, 1, 3);
 
   snprintf(buf, sizeof(buf), "%s", xsane.devlist[xsane.selected_dev]->name);
   bufptr = strrchr(buf, ':');
   if (bufptr)
   {
     *bufptr = 0; 
-    label = xsane_info_table_text_new(table, buf, 1, 4);
+    (void)xsane_info_table_text_new(table, buf, 1, 4);
     snprintf(buf, sizeof(buf), TEXT_LOADED_BACKEND);
-    label = xsane_info_table_text_new(table, buf, 0, 4);
+    (void)xsane_info_table_text_new(table, buf, 0, 4);
   }
 
   snprintf(buf, sizeof(buf), TEXT_SANE_VERSION);
-  label = xsane_info_table_text_new(table, buf, 0, 5);
+  (void)xsane_info_table_text_new(table, buf, 0, 5);
   snprintf(buf, sizeof(buf), "%d.%d.%d",SANE_VERSION_MAJOR(xsane.sane_backend_versioncode),
                                 SANE_VERSION_MINOR(xsane.sane_backend_versioncode),
                                 SANE_VERSION_BUILD(xsane.sane_backend_versioncode));
-  label = xsane_info_table_text_new(table, buf, 1, 5);
+  (void)xsane_info_table_text_new(table, buf, 1, 5);
 
 
   frame = gtk_frame_new(TEXT_RECENT_VALUES);
@@ -3273,83 +3273,83 @@ static void xsane_info_dialog(GtkWidget *widget, gpointer data)
    const SANE_Option_Descriptor *opt;
 
     snprintf(buf, sizeof(buf), TEXT_GAMMA_CORR_BY);
-    label = xsane_info_table_text_new(table, buf, 0, 0);
+    (void)xsane_info_table_text_new(table, buf, 0, 0);
     snprintf(buf, sizeof(buf), TEXT_SCANNER);
-    label = xsane_info_table_text_new(table, buf, 1, 0);
+    (void)xsane_info_table_text_new(table, buf, 1, 0);
 
     opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.gamma_vector_r);
 
     snprintf(buf, sizeof(buf), TEXT_GAMMA_INPUT_DEPTH);
-    label = xsane_info_table_text_new(table, buf, 0, 1);
+    (void)xsane_info_table_text_new(table, buf, 0, 1);
     snprintf(buf, sizeof(buf), "%d bit", (int) (0.5 + log((double)opt->size / sizeof(opt->type)) / log(2.0)));
-    label = xsane_info_table_text_new(table, buf, 1, 1);
+    (void)xsane_info_table_text_new(table, buf, 1, 1);
 
     snprintf(buf, sizeof(buf), TEXT_GAMMA_OUTPUT_DEPTH);
-    label = xsane_info_table_text_new(table, buf, 0, 2);
+    (void)xsane_info_table_text_new(table, buf, 0, 2);
     snprintf(buf, sizeof(buf), "%d bit", (int) (0.5 + log(opt->constraint.range->max+1.0) / log(2.0)));
-    label = xsane_info_table_text_new(table, buf, 1, 2);
+    (void)xsane_info_table_text_new(table, buf, 1, 2);
   }
   else if ((!xsane.xsane_channels > 1) && (xsane.scanner_gamma_gray)) /* gray gamma correction by scanner */
   {
    const SANE_Option_Descriptor *opt;
 
     snprintf(buf, sizeof(buf), TEXT_GAMMA_CORR_BY);
-    label = xsane_info_table_text_new(table, buf, 0, 0);
+    (void)xsane_info_table_text_new(table, buf, 0, 0);
     snprintf(buf, sizeof(buf), TEXT_SCANNER);
-    label = xsane_info_table_text_new(table, buf, 1, 0);
+    (void)xsane_info_table_text_new(table, buf, 1, 0);
     
     opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.gamma_vector);
 
     snprintf(buf, sizeof(buf), TEXT_GAMMA_INPUT_DEPTH);
-    label = xsane_info_table_text_new(table, buf, 0, 1);
+    (void)xsane_info_table_text_new(table, buf, 0, 1);
     snprintf(buf, sizeof(buf), "%d bit", (int) (0.5 + log((double)opt->size / sizeof(opt->type)) / log(2.0)));
-    label = xsane_info_table_text_new(table, buf, 1, 1);
+    (void)xsane_info_table_text_new(table, buf, 1, 1);
 
     snprintf(buf, sizeof(buf), TEXT_GAMMA_OUTPUT_DEPTH);
-    label = xsane_info_table_text_new(table, buf, 0, 2);
+    (void)xsane_info_table_text_new(table, buf, 0, 2);
     snprintf(buf, sizeof(buf), "%d bit", (int) (0.5 + log(opt->constraint.range->max+1.0) / log(2.0)));
-    label = xsane_info_table_text_new(table, buf, 1, 2);
+    (void)xsane_info_table_text_new(table, buf, 1, 2);
   }
   else if (xsane.param.depth != 1) /* gamma correction by xsane */
   {
     snprintf(buf, sizeof(buf), TEXT_GAMMA_CORR_BY);
-    label = xsane_info_table_text_new(table, buf, 0, 0);
+    (void)xsane_info_table_text_new(table, buf, 0, 0);
     snprintf(buf, sizeof(buf), TEXT_SOFTWARE_XSANE);
-    label = xsane_info_table_text_new(table, buf, 1, 0);
+    (void)xsane_info_table_text_new(table, buf, 1, 0);
 
     snprintf(buf, sizeof(buf), TEXT_GAMMA_INPUT_DEPTH);
-    label = xsane_info_table_text_new(table, buf, 0, 1);
+    (void)xsane_info_table_text_new(table, buf, 0, 1);
     snprintf(buf, sizeof(buf), "%d bit", xsane.param.depth);
-    label = xsane_info_table_text_new(table, buf, 1, 1);
+    (void)xsane_info_table_text_new(table, buf, 1, 1);
 
     snprintf(buf, sizeof(buf), TEXT_GAMMA_OUTPUT_DEPTH);
-    label = xsane_info_table_text_new(table, buf, 0, 2);
+    (void)xsane_info_table_text_new(table, buf, 0, 2);
 /*    snprintf(buf, sizeof(buf), "%d bit", 8); */
     snprintf(buf, sizeof(buf), "%d bit", xsane.param.depth); 
-    label = xsane_info_table_text_new(table, buf, 1, 2);
+    (void)xsane_info_table_text_new(table, buf, 1, 2);
   }
   else /* no gamma enhancement */
   {
     snprintf(buf, sizeof(buf), TEXT_GAMMA_CORR_BY);
-    label = xsane_info_table_text_new(table, buf, 0, 0);
+    (void)xsane_info_table_text_new(table, buf, 0, 0);
     snprintf(buf, sizeof(buf), TEXT_NONE);
-    label = xsane_info_table_text_new(table, buf, 1, 0);
+    (void)xsane_info_table_text_new(table, buf, 1, 0);
 
     snprintf(buf, sizeof(buf), TEXT_GAMMA_INPUT_DEPTH);
-    label = xsane_info_table_text_new(table, buf, 0, 1);
+    (void)xsane_info_table_text_new(table, buf, 0, 1);
     snprintf(buf, sizeof(buf), TEXT_NONE);
-    label = xsane_info_table_text_new(table, buf, 1, 1);
+    (void)xsane_info_table_text_new(table, buf, 1, 1);
 
     snprintf(buf, sizeof(buf), TEXT_GAMMA_OUTPUT_DEPTH);
-    label = xsane_info_table_text_new(table, buf, 0, 2);
+    (void)xsane_info_table_text_new(table, buf, 0, 2);
     snprintf(buf, sizeof(buf), TEXT_NONE);
-    label = xsane_info_table_text_new(table, buf, 1, 2);
+    (void)xsane_info_table_text_new(table, buf, 1, 2);
   }
 
   snprintf(buf, sizeof(buf), TEXT_SCANNER_OUTPUT_DEPTH);
-  label = xsane_info_table_text_new(table, buf, 0, 3);
+  (void)xsane_info_table_text_new(table, buf, 0, 3);
   snprintf(buf, sizeof(buf), "%d bit", xsane.param.depth);
-  label = xsane_info_table_text_new(table, buf, 1, 3);
+  (void)xsane_info_table_text_new(table, buf, 1, 3);
 
   frame = gtk_frame_new(TEXT_OUTPUT_FORMATS);
   gtk_frame_set_shadow_type(GTK_FRAME(frame), GTK_SHADOW_ETCHED_IN);
@@ -3369,7 +3369,7 @@ static void xsane_info_dialog(GtkWidget *widget, gpointer data)
   gtk_widget_show(table);
 
   snprintf(buf, sizeof(buf), TEXT_8BIT_FORMATS);
-  label = xsane_info_table_text_new(table, buf, 0, 0);
+  (void)xsane_info_table_text_new(table, buf, 0, 0);
 
   bufptr=buf;
 
@@ -3411,10 +3411,10 @@ static void xsane_info_dialog(GtkWidget *widget, gpointer data)
   bufptr--;
   *bufptr = 0; /* erase last comma */
 
-  label = xsane_info_table_text_new(table, buf, 1, 0);
+  (void)xsane_info_table_text_new(table, buf, 1, 0);
 
   snprintf(buf, sizeof(buf), TEXT_16BIT_FORMATS);
-  label = xsane_info_table_text_new(table, buf, 0, 1);
+  (void)xsane_info_table_text_new(table, buf, 0, 1);
 
   bufptr=buf;
 
@@ -3442,7 +3442,7 @@ static void xsane_info_dialog(GtkWidget *widget, gpointer data)
   bufptr--;
   *bufptr = 0; /* erase last comma */
 
-  label = xsane_info_table_text_new(table, buf, 1, 1);
+  (void)xsane_info_table_text_new(table, buf, 1, 1);
 
 /*  gtk_label_set((GtkLabel *)label, "HALLO"); */
 
