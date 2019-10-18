@@ -7653,12 +7653,12 @@ static const char base64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwx
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void write_3chars_as_base64(unsigned char c1, unsigned char c2, unsigned char c3, int pads, int fd_socket)
+/* Return 0=success, -1 on error. */
+static int write_3chars_as_base64(unsigned char c1, unsigned char c2, unsigned char c3, int pads, int fd_socket)
 {
  char buf[4];
- ssize_t bytes_written;
 
-  buf[0] = base64[c1>>2]; /* wirte bits 7-2 of first char */
+  buf[0] = base64[c1>>2]; /* write bits 7-2 of first char */
   buf[1] = base64[((c1 & 0x3)<< 4) | ((c2 & 0xF0) >> 4)]; /* write bits 1,0 of first and bits 7-4 of second char */
 
   if (pads == 2) /* only one byte used */
@@ -7677,17 +7677,21 @@ static void write_3chars_as_base64(unsigned char c1, unsigned char c2, unsigned 
     buf[3] = base64[c3 & 0x3F]; /* write bits 5-0 of third char as lsb */
   }
 
-  bytes_written = write(fd_socket, buf, 4);
+  if (write(fd_socket, buf, 4) != 4)
+  {
+    return -1;
+  }
+
+  return 0;
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void write_string_base64(int fd_socket, char *string, int len)
+int write_string_base64(int fd_socket, char *string, int len)
 {
  int i;
  int pad;
  unsigned char c1, c2, c3;
- ssize_t bytes_written;
 
   for (i = 0; i < len; i+=3)
   {
@@ -7711,18 +7715,25 @@ void write_string_base64(int fd_socket, char *string, int len)
       }
     }
 
-    write_3chars_as_base64(c1, c2, c3, pad, fd_socket);
+    if (write_3chars_as_base64(c1, c2, c3, pad, fd_socket) != 0)
+    {
+      return -1;
+    }
   }
-  bytes_written = write(fd_socket, "\r\n", 2);
+  if (write(fd_socket, "\r\n", 2) != 2)
+  {
+    return -1;
+  }
+
+  return 0;
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void write_base64(int fd_socket, FILE *infile) 
+int write_base64(int fd_socket, FILE *infile)
 {
  int c1, c2, c3;
  int pos = 0;
- ssize_t bytes_written;
 
   while ((c1 = getc(infile)) != EOF)
   {
@@ -7747,7 +7758,10 @@ void write_base64(int fd_socket, FILE *infile)
     pos += 4;
     if (pos > 71)
     {
-      bytes_written = write(fd_socket, "\r\n", 2);
+      if (write(fd_socket, "\r\n", 2) != 2)
+      {
+        return -1;
+      }
       
       pos = 0;
     }
@@ -7762,175 +7776,297 @@ void write_base64(int fd_socket, FILE *infile)
 
   if (pos)
   {
-    bytes_written = write(fd_socket, "\r\n", 2);
+    if (write(fd_socket, "\r\n", 2) != 2)
+    {
+      return -1;
+    }
   }
 
   xsane.email_progress_val = 1.0;
   xsane_front_gtk_email_project_update_lockfile_status();
+
+  return 0;
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void write_email_header(int fd_socket, char *from, char *reply_to, char *to, char *subject, char *boundary, int related)
+/* Return 0=success, -1=error */
+int write_email_header(int fd_socket, char *from, char *reply_to, char *to, char *subject, char *boundary, int related)
 {
  char buf[1024];
- ssize_t bytes_written;
+// ssize_t bytes_written;
 
   snprintf(buf, sizeof(buf), "From: %s\r\n", from);
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
 
   snprintf(buf, sizeof(buf), "Reply-To: %s\r\n", reply_to);
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
 
   snprintf(buf, sizeof(buf), "To: %s\r\n", to);
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
 
   snprintf(buf, sizeof(buf), "Subject: %s\r\n", subject);
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
 
   snprintf(buf, sizeof(buf), "MIME-Version: 1.0\r\n");
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
 
   if (related) /* related means that we need a special link in the html part to display the image */
   {
     snprintf(buf, sizeof(buf), "Content-Type: multipart/related;\r\n");
-    bytes_written = write(fd_socket, buf, strlen(buf));
+    if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+    {
+      return -1;
+    }
   }
   else
   {
     snprintf(buf, sizeof(buf), "Content-Type: multipart/mixed;\r\n");
-    bytes_written = write(fd_socket, buf, strlen(buf));
+    if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+    {
+      return -1;
+    }
   }
 
   snprintf(buf, sizeof(buf), " boundary=\"%s\"\r\n\r\n", boundary);
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
+
+  return 0;
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void write_email_footer(int fd_socket, char *boundary)
+int write_email_footer(int fd_socket, char *boundary)
 {
  char buf[1024];
- ssize_t bytes_written;
 
   snprintf(buf, sizeof(buf), "--%s--\r\n", boundary);
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
+
+  return 0;
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void write_email_mime_ascii(int fd_socket, char *boundary)
+int write_email_mime_ascii(int fd_socket, char *boundary)
 {
  char buf[1024];
- ssize_t bytes_written;
+// ssize_t bytes_written;
 
   snprintf(buf, sizeof(buf), "--%s\r\n", boundary);
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
 
   snprintf(buf, sizeof(buf), "Content-Type: text/plain;\r\n");
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
 
   snprintf(buf, sizeof(buf), "        charset=\"iso-8859-1\"\r\n");
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
 
   snprintf(buf, sizeof(buf), "Content-Transfer-Encoding: 8bit\r\n\r\n");
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
+
+  return 0;
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void write_email_mime_html(int fd_socket, char *boundary)
+int write_email_mime_html(int fd_socket, char *boundary)
 {
  char buf[1024];
- ssize_t bytes_written;
+// ssize_t bytes_written;
 
   snprintf(buf, sizeof(buf), "--%s\r\n", boundary);
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
 
   snprintf(buf, sizeof(buf), "Content-Type: text/html;\r\n");
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
 
   snprintf(buf, sizeof(buf), "        charset=\"us-ascii\"\r\n");
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
 
   snprintf(buf, sizeof(buf), "Content-Transfer-Encoding: 7bit\r\n\r\n");
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
 
   snprintf(buf, sizeof(buf), "<!doctype html public \"-//w3c//dtd html 4.0 transitional//en\">\r\n");
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
 
   snprintf(buf, sizeof(buf), "<html>\r\n");
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
+
+  return 0;
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void write_email_attach_image(int fd_socket, char *boundary, char *content_id, char *content_type, FILE *infile, char *filename)
+/* Return 0=success, -1=error */
+int write_email_attach_image(int fd_socket, char *boundary, char *content_id, char *content_type, FILE *infile, char *filename)
 {
  char buf[1024];
- ssize_t bytes_written;
+// ssize_t bytes_written;
 
   snprintf(buf, sizeof(buf), "--%s\r\n", boundary);
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
 
   snprintf(buf, sizeof(buf), "Content-Type: %s\r\n", content_type);
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
 
   if (content_id)
   {
     snprintf(buf, sizeof(buf), "Content-ID: <%s>\r\n", content_id);
-    bytes_written = write(fd_socket, buf, strlen(buf));
+    if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+    {
+      return -1;
+    }
   }
 
   snprintf(buf, sizeof(buf), "Content-Transfer-Encoding: base64\r\n");
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
 
   snprintf(buf, sizeof(buf), "Content-Disposition: inline;\r\n");
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
 
   snprintf(buf, sizeof(buf), "        filename=\"%s\"\r\n", filename);
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
 
   snprintf(buf, sizeof(buf), "\r\n");
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
 
-  write_base64(fd_socket, infile);
+  if (write_base64(fd_socket, infile) != 0)
+  {
+    return -1;
+  }
+
+  return 0;
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
-
-void write_email_attach_file(int fd_socket, char *boundary, FILE *infile, char *filename)
-{
- char buf[1024];
- ssize_t bytes_written;
-
-  snprintf(buf, sizeof(buf), "--%s\r\n", boundary);
-  bytes_written = write(fd_socket, buf, strlen(buf));
-
-  snprintf(buf, sizeof(buf), "Content-Type: application/octet-stream\r\n");
-  bytes_written = write(fd_socket, buf, strlen(buf));
-
-  snprintf(buf, sizeof(buf), "        name=\"%s\"\r\n", filename);
-  bytes_written = write(fd_socket, buf, strlen(buf));
-
-  snprintf(buf, sizeof(buf), "Content-Transfer-Encoding: base64\r\n");
-  bytes_written = write(fd_socket, buf, strlen(buf));
-
-  snprintf(buf, sizeof(buf), "Content-Disposition: attachment;\r\n");
-  bytes_written = write(fd_socket, buf, strlen(buf));
-
-  snprintf(buf, sizeof(buf), "        filename=\"%s\"\r\n", filename);
-  bytes_written = write(fd_socket, buf, strlen(buf));
-
-  snprintf(buf, sizeof(buf), "\r\n");
-  bytes_written = write(fd_socket, buf, strlen(buf));
-
-  write_base64(fd_socket, infile);
-}
+// TODO: This function doesn't appear to be used. [RL]
+//int write_email_attach_file(int fd_socket, char *boundary, FILE *infile, char *filename)
+//{
+// char buf[1024];
+//
+//  snprintf(buf, sizeof(buf), "--%s\r\n", boundary);
+//  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+//  {
+//    return -1;
+//  }
+//
+//  snprintf(buf, sizeof(buf), "Content-Type: application/octet-stream\r\n");
+//  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+//  {
+//    return -1;
+//  }
+//
+//  snprintf(buf, sizeof(buf), "        name=\"%s\"\r\n", filename);
+//  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+//  {
+//    return -1;
+//  }
+//
+//  snprintf(buf, sizeof(buf), "Content-Transfer-Encoding: base64\r\n");
+//  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+//  {
+//    return -1;
+//  }
+//
+//  snprintf(buf, sizeof(buf), "Content-Disposition: attachment;\r\n");
+//  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+//  {
+//    return -1;
+//  }
+//
+//  snprintf(buf, sizeof(buf), "        filename=\"%s\"\r\n", filename);
+//  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+//  {
+//    return -1;
+//  }
+//
+//  snprintf(buf, sizeof(buf), "\r\n");
+//  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+//  {
+//    return -1;
+//  }
+//
+//  if (write_base64(fd_socket, infile) != 0)
+//  {
+//    return -1;
+//  }
+//
+//  return 0;
+//}
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-/* returns fd_socket if sucessfull, < 0 when error occured */
+/* returns fd_socket if successful, < 0 when error occurred */
 int open_socket(char *server, int port)
 {
  int fd_socket;
@@ -7992,7 +8128,6 @@ int pop3_login(int fd_socket, char *user, char *passwd)
 {
  char buf[1024];
  int len;
- ssize_t bytes_written;
 
   len = read(fd_socket, buf, sizeof(buf));
   if (len >= 0)
@@ -8003,7 +8138,10 @@ int pop3_login(int fd_socket, char *user, char *passwd)
 
   snprintf(buf, sizeof(buf), "USER %s\r\n", user);
   DBG(DBG_info2, "> USER xxx\n");
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
   len = read(fd_socket, buf, sizeof(buf));
   if (len >= 0)
   {
@@ -8017,7 +8155,10 @@ int pop3_login(int fd_socket, char *user, char *passwd)
 
   snprintf(buf, sizeof(buf), "PASS %s\r\n", passwd);
   DBG(DBG_info2, "> PASS xxx\n");
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
   len = read(fd_socket, buf, sizeof(buf));
   if (len >= 0)
   {
@@ -8031,7 +8172,10 @@ int pop3_login(int fd_socket, char *user, char *passwd)
 
   snprintf(buf, sizeof(buf), "QUIT\r\n");
   DBG(DBG_info2, "> QUIT\n");
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)))
+  {
+    return -1;
+  }
   len = read(fd_socket, buf, sizeof(buf));
   if (len >= 0)
   {
@@ -8048,7 +8192,7 @@ int asmtp_authentication(int fd_socket, int auth_type, char *user, char *passwd)
 {
  int len;
  char buf[1024];
- ssize_t bytes_written;
+// ssize_t bytes_written;
 
   DBG(DBG_proc, "asmtp_authentication\n");
 
@@ -8057,9 +8201,16 @@ int asmtp_authentication(int fd_socket, int auth_type, char *user, char *passwd)
     case EMAIL_AUTH_ASMTP_PLAIN:
       snprintf(buf, sizeof(buf), "AUTH PLAIN ");
       DBG(DBG_info2, "> %s\\0(USER)\\0(PASSWORD)\n", buf);
-      bytes_written = write(fd_socket, buf, strlen(buf));
+      if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+      {
+        return -1;
+      }
       snprintf(buf, sizeof(buf), "%c%s%c%s", 0, user, 0, passwd);
-      write_string_base64(fd_socket, buf, strlen(user)+strlen(passwd)+2);
+      if (write_string_base64(fd_socket, buf, strlen(user)+strlen(passwd)+2) != 0)
+      {
+        DBG(DBG_info, "=> error\n");
+       return (-1);
+      }
       len = read(fd_socket, buf, sizeof(buf));
       if (len >= 0)
       {
@@ -8071,7 +8222,10 @@ int asmtp_authentication(int fd_socket, int auth_type, char *user, char *passwd)
     case EMAIL_AUTH_ASMTP_LOGIN:
       snprintf(buf, sizeof(buf), "AUTH LOGIN\r\n");
       DBG(DBG_info2, "> %s", buf);
-      bytes_written = write(fd_socket, buf, strlen(buf));
+      if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+      {
+        return -1;
+      }
       len = read(fd_socket, buf, sizeof(buf));
       if (len >= 0)
       {
@@ -8085,7 +8239,11 @@ int asmtp_authentication(int fd_socket, int auth_type, char *user, char *passwd)
       }
 
       DBG(DBG_info2, "> (USERNAME)\n");
-      write_string_base64(fd_socket, user, strlen(user));
+      if (write_string_base64(fd_socket, user, strlen(user)) != 0)
+      {
+        DBG(DBG_info, "=> error\n");
+       return (-1);
+      }
 
       len = read(fd_socket, buf, sizeof(buf));
       if (len >= 0)
@@ -8100,7 +8258,11 @@ int asmtp_authentication(int fd_socket, int auth_type, char *user, char *passwd)
       }
 
       DBG(DBG_info2, "> (PASSWORD)\n");
-      write_string_base64(fd_socket, passwd, strlen(passwd));
+      if (write_string_base64(fd_socket, passwd, strlen(passwd)) != 0)
+      {
+        DBG(DBG_info, "=> error\n");
+       return (-1);
+      }
 
       len = read(fd_socket, buf, sizeof(buf));
       if (len >= 0)
@@ -8119,7 +8281,10 @@ int asmtp_authentication(int fd_socket, int auth_type, char *user, char *passwd)
     case EMAIL_AUTH_ASMTP_CRAM_MD5:
       snprintf(buf, sizeof(buf), "AUTH CRAM-MD5\r\n");
       DBG(DBG_info2, "> %s", buf);
-      bytes_written = write(fd_socket, buf, strlen(buf));
+      if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+      {
+        return -1;
+      }
       len = read(fd_socket, buf, sizeof(buf));
       if (len >= 0)
       {
@@ -8148,7 +8313,6 @@ int write_smtp_header(int fd_socket, char *from, char *to, int auth_type, char *
  char to_line[1024];
  char *to_pos = NULL;
  char *pos = NULL;
- ssize_t bytes_written;
 
   len = read(fd_socket, buf, sizeof(buf));
   if (len >= 0)
@@ -8166,7 +8330,10 @@ int write_smtp_header(int fd_socket, char *from, char *to, int auth_type, char *
     snprintf(buf, sizeof(buf), "EHLO localhost\r\n");
   }
   DBG(DBG_info2, "> %s", buf);
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
   len = read(fd_socket, buf, sizeof(buf));
   if (len >= 0)
   {
@@ -8200,7 +8367,10 @@ int write_smtp_header(int fd_socket, char *from, char *to, int auth_type, char *
   }
   snprintf(buf, sizeof(buf), "MAIL FROM: <%s>\r\n", from);
   DBG(DBG_info2, "> %s", buf);
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
   len = read(fd_socket, buf, sizeof(buf));
   if (len >= 0)
   {
@@ -8240,7 +8410,10 @@ int write_smtp_header(int fd_socket, char *from, char *to, int auth_type, char *
     snprintf(buf, sizeof(buf), "RCPT TO: <%s>\r\n", to_pos);
 
     DBG(DBG_info2, "> %s", buf);
-    bytes_written = write(fd_socket, buf, strlen(buf));
+    if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+    {
+      return -1;
+    }
     len = read(fd_socket, buf, sizeof(buf));
     if (len >= 0)
     {
@@ -8273,7 +8446,10 @@ int write_smtp_header(int fd_socket, char *from, char *to, int auth_type, char *
 
   snprintf(buf, sizeof(buf), "DATA\r\n");
   DBG(DBG_info2, "> %s", buf);
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
   len = read(fd_socket, buf, sizeof(buf));
   if (len >= 0)
   {
@@ -8304,11 +8480,14 @@ int write_smtp_footer(int fd_socket)
 {
  char buf[1024];
  int len;
- ssize_t bytes_written;
+// ssize_t bytes_written;
 
   snprintf(buf, sizeof(buf), "\r\n.\r\n");
   DBG(DBG_info2, "> %s", buf);
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
   len = read(fd_socket, buf, sizeof(buf));
   if (len >= 0)
   {
@@ -8318,7 +8497,10 @@ int write_smtp_footer(int fd_socket)
 
   snprintf(buf, sizeof(buf), "QUIT\r\n");
   DBG(DBG_info2, "> %s", buf);
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != 0)
+  {
+    return -1;
+  }
   len = read(fd_socket, buf, sizeof(buf));
   if (len >= 0)
   {

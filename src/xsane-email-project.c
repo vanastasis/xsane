@@ -1520,9 +1520,19 @@ static int xsane_create_email_html(int fd, char *email_text, int attachments,
 
   DBG(DBG_info, "sending email in html format\n");
 
-  write_email_header(fd, preferences.email_from, preferences.email_reply_to,
-                     xsane.email_receiver, xsane.email_subject, boundary, 1 /* related */);
-  write_email_mime_html(fd, boundary);
+  if (write_email_header(fd, preferences.email_from, preferences.email_reply_to,
+                         xsane.email_receiver, xsane.email_subject,
+                         boundary, 1 /* related */) != 0)
+  {
+    DBG(DBG_error, "failed to write email header for HTML email\n");
+    return -1;
+  }
+
+  if (write_email_mime_html(fd, boundary) != 0)
+  {
+    DBG(DBG_error, "failed to write email mime for HTML email\n");
+    return -1;
+  }
 
   DBG(DBG_info, "sending email text\n");
   while (*email_text != 0)
@@ -1606,11 +1616,20 @@ static int xsane_create_email_html(int fd, char *email_text, int attachments,
 
     if (attachment_file)
     {
+      int write_ret;
+
       DBG(DBG_info, "attaching file \"%s\" as \"%s\" with type %s\n",
           filename, image_filename, preferences.email_filetype);
-      write_email_attach_image(fd, boundary, content_id, mime_type, attachment_file, image_filename);
+      write_ret = write_email_attach_image(fd, boundary, content_id, mime_type, attachment_file, image_filename);
 
+      fclose(attachment_file);
       remove(filename);
+
+      if (write_ret != 0)
+      {
+        DBG(DBG_error, "could not add attachment file \"%s\"\n", filename);
+        return -1;
+      }
     }
     else /* could not open attachment file */
     {
@@ -1619,7 +1638,11 @@ static int xsane_create_email_html(int fd, char *email_text, int attachments,
     }
   }
 
-  write_email_footer(fd, boundary);
+  if (write_email_footer(fd, boundary) != 0)
+  {
+    DBG(DBG_error, "could not write email footer for HTML email \"%s\"\n", filename);
+    return -1;
+  }
 
   return 0;
 }
@@ -1637,40 +1660,69 @@ static int xsane_create_email_ascii(int fd, char *email_text, int attachments,
 
   DBG(DBG_info, "sending email in ascii format\n");
 
-  write_email_header(fd, preferences.email_from, preferences.email_reply_to,
-                     xsane.email_receiver, xsane.email_subject, boundary, 0 /* not related */);
-  write_email_mime_ascii(fd, boundary);
+  if (write_email_header(fd, preferences.email_from, preferences.email_reply_to,
+                         xsane.email_receiver, xsane.email_subject,
+                         boundary, 0 /* not related */) != 0)
+  {
+    DBG(DBG_error, "failed to write email header for ASCII email\n");
+    return -1;
+  }
+
+  if (write_email_mime_ascii(fd, boundary) != 0)
+  {
+    DBG(DBG_error, "failed to write email mime for ASCII email\n");
+    return -1;
+  }
 
   if ((write(fd, email_text, strlen(email_text)) != strlen(email_text)) ||
       (write(fd, "\r\n\r\n", 4) != 4))
   {
-    DBG(DBG_error, "failed to write email text for HTML email\n");
+    DBG(DBG_error, "failed to write email text for ASCII email\n");
     return -1;
   }
 
   for (i=0; i<attachments; i++)
   {
-    image_filename = strdup(attachment_filename[i]);
+    image_filename = strdup(attachment_filename[i]);  // TODO: is this strdup() really necessary? [RL]
     snprintf(content_id, sizeof(content_id), "%s", image_filename); /* content_id */
     snprintf(filename, sizeof(filename), "%s/mail-%s", preferences.email_project, image_filename);
     attachment_file = fopen(filename, "rb"); /* read, b=binary for win32 */
 
     if (attachment_file)
     {
-      DBG(DBG_info, "attaching file \"%s\" as \"%s\" with type %s\n", filename, image_filename, preferences.email_filetype);
-      write_email_attach_image(fd, boundary, content_id, mime_type, attachment_file, image_filename);
+      int write_ret;
 
+      DBG(DBG_info, "attaching file \"%s\" as \"%s\" with type %s\n", filename, image_filename, preferences.email_filetype);
+      write_ret = write_email_attach_image(fd, boundary, content_id, mime_type, attachment_file, image_filename);
+
+      fclose(attachment_file);
       remove(filename);
+
+      if (write_ret != 0)
+      {
+        free(image_filename);
+
+        DBG(DBG_error, "could not open attachment png file \"%s\"\n", filename);
+        return -1;
+      }
     }
     else /* could not open attachment file */
     {
+      free(image_filename);
+
       DBG(DBG_error, "could not open attachment png file \"%s\"\n", filename);
+      return -1;
     }
 
     free(image_filename);
   }
 
-  write_email_footer(fd, boundary);
+  if (write_email_footer(fd, boundary) != 0)
+  {
+    DBG(DBG_error, "could not write email footer for ASCII email \"%s\"\n", filename);
+    return -1;
+  }
+
   return 0;
 }
 
