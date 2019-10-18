@@ -1110,14 +1110,12 @@ static void xsane_scanmode_menu_callback(GtkWidget *widget, gpointer data)
 {
  MenuItem *menu_item = data;
  DialogElement *elem = menu_item->elem;
- const SANE_Option_Descriptor *opt;
  int opt_num;
  int printer_resolution;
 
   DBG(DBG_proc, "xsane_scanmode_menu_callback\n");
 
   opt_num = elem - xsane.element;
-  opt = xsane_get_option_descriptor(xsane.dev, opt_num);
   xsane_back_gtk_set_option(opt_num, menu_item->label, SANE_ACTION_SET_VALUE);
 
   if (xsane.xsane_mode == XSANE_COPY)
@@ -1497,9 +1495,16 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
           /* use a "list-selection" widget */
           set = malloc(opt->size);
           status = xsane_control_option(xsane.dev, xsane.well_known.scansource, SANE_ACTION_GET_VALUE, set, 0);
-
-          xsane_option_menu_new(hbox, (char **) opt->constraint.string_list, set, opt->constraint_type, xsane.well_known.scansource,
-                                _BGT(opt->desc), 0, SANE_OPTION_IS_SETTABLE(opt->cap), 0);
+          if (status == SANE_STATUS_GOOD)
+          {
+            xsane_option_menu_new(hbox, (char **) opt->constraint.string_list, set, opt->constraint_type,
+                                  xsane.well_known.scansource, _BGT(opt->desc), 0,
+                                  SANE_OPTION_IS_SETTABLE(opt->cap), 0);
+          }
+          else
+          {
+            DBG(DBG_error, "scansource_selection: %s %d\n", ERR_FAILED_CONTROL_QUERY, opt->constraint_type);
+          }
          }
          break;
 
@@ -1537,9 +1542,16 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
           /* use a "list-selection" widget */
           set = malloc(opt->size);
           status = xsane_control_option(xsane.dev, xsane.well_known.scanmode, SANE_ACTION_GET_VALUE, set, 0);
-
-          xsane_option_menu_new(hbox, (char **) opt->constraint.string_list, set, opt->constraint_type, xsane.well_known.scanmode,
-                                _BGT(opt->desc), xsane_scanmode_menu_callback, SANE_OPTION_IS_SETTABLE(opt->cap), 0);
+          if (status == SANE_STATUS_GOOD)
+          {
+            xsane_option_menu_new(hbox, (char **) opt->constraint.string_list, set, opt->constraint_type,
+                                  xsane.well_known.scanmode, _BGT(opt->desc), xsane_scanmode_menu_callback,
+                                  SANE_OPTION_IS_SETTABLE(opt->cap), 0);
+          }
+          else
+          {
+            DBG(DBG_error, "scanmode_selection: %s %d\n", ERR_FAILED_CONTROL_QUERY, opt->type);
+          }
         }
          break;
 
