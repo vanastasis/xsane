@@ -75,6 +75,14 @@
 #define getpid() GetCurrentProcessId()
 #endif
 
+#if defined(__unix__) || (defined(__APPLE__) && defined(__MACH__))
+# include <sys/param.h>
+# if defined(BSD)
+#  include <unistd.h>
+#  include <string.h>
+# endif
+#endif
+
 #ifndef _
 /* This is for other GNU distributions with internationalized messages.
    When compiling libc, the _ macro is predefined.  */
@@ -597,20 +605,28 @@ _getopt_internal (argc, argv, optstring, longopts, longind, long_only)
 	      /* Don't test has_arg with >, because some C compilers don't
 		 allow it to be used on enums.  */
 	      if (pfound->has_arg)
+	      {
 		optarg = nameend + 1;
+	      }
 	      else
 		{
 		  if (opterr)
+		  {
 		    if (argv[optind - 1][1] == '-')
+		    {
 		      /* --option */
 		      fprintf (stderr,
 			_("%s: option `--%s' doesn't allow an argument\n"),
 			       argv[0], pfound->name);
+		    }
 		    else
+		    {
 		      /* +option or -option */
 		      fprintf (stderr,
 			_("%s: option `%c%s' doesn't allow an argument\n"),
 			       argv[0], argv[optind - 1][0], pfound->name);
+		    }
+		  }
 
 		  nextchar += strlen (nextchar);
 
@@ -621,7 +637,9 @@ _getopt_internal (argc, argv, optstring, longopts, longind, long_only)
 	  else if (pfound->has_arg == 1)
 	    {
 	      if (optind < argc)
+	      {
 		optarg = argv[optind++];
+	      }
 	      else
 		{
 		  if (opterr)
