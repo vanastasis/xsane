@@ -7157,7 +7157,7 @@ int xsane_transfer_to_gimp(char *input_filename, int apply_ICM_profile, int cms_
 {
  int remaining;
  size_t tile_size;
- GimpImageType image_type    = GIMP_GRAY;
+ GimpImageBaseType image_type    = GIMP_GRAY;
  GimpImageType drawable_type = GIMP_GRAY_IMAGE;
  gint32 layer_ID;
  gint32 image_ID;

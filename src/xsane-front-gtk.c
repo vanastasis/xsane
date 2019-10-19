@@ -266,7 +266,7 @@ double xsane_find_best_resolution(int well_known_option, double dpi)
       bestdpi = SANE_UNFIX(bestdpi);
     }
 
-    diff = abs(bestdpi - dpi);
+    diff = (int)fabs(bestdpi - dpi);
 
     for (i=1; i<=items; i++)
     {
@@ -276,10 +276,10 @@ double xsane_find_best_resolution(int well_known_option, double dpi)
         val = SANE_UNFIX(val);
       }
 
-      if (abs(val - dpi) < diff)
+      if (abs(val - (int)dpi) < diff)
       {
-        diff = abs(val - dpi);
-        bestdpi = val;
+        diff = abs(val - (int)dpi);
+        bestdpi = (double)val;
       }
     }
   }

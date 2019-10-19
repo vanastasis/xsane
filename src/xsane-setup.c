@@ -61,7 +61,12 @@ void xsane_new_printer(void);
 void xsane_update_int(GtkWidget *widget, int *val);
 
 static void xsane_update_bool(GtkWidget *widget, int *val);
+
+#if defined(HAVE_LIBJPEG) || defined(HAVE_LIBTIFF) || \
+	(defined(HAVE_LIBPNG) && defined(HAVE_LIBZ))
 static void xsane_update_scale(GtkWidget *widget, double *val);
+#endif
+
 static int xsane_update_double(GtkWidget *widget, double *val);
 static void xsane_setup_printer_update(void);
 static void xsane_setup_printer_callback(GtkWidget *widget, gpointer data);
@@ -88,7 +93,11 @@ static void xsane_email_notebook(GtkWidget *notebook);
 #endif
 static void xsane_display_notebook(GtkWidget *notebook);
 static void xsane_enhance_notebook_sensitivity(int lineart_mode);
+
+#ifdef XSANE_ACTIVATE_EMAIL
 static void xsane_setup_authentication_type_callback(GtkWidget *widget, gpointer data);
+#endif
+
 static void xsane_setup_show_range_mode_callback(GtkWidget *widget, gpointer data);
 static void xsane_setup_lineart_mode_callback(GtkWidget *widget, gpointer data);
 static void xsane_enhance_notebook(GtkWidget *notebook);
@@ -186,13 +195,15 @@ static void xsane_update_bool(GtkWidget *widget, int *val)
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
-
+#if defined(HAVE_LIBJPEG) || defined(HAVE_LIBTIFF) || \
+	(defined(HAVE_LIBPNG) && defined(HAVE_LIBZ))
 static void xsane_update_scale(GtkWidget *widget, double *val)
 {
   DBG(DBG_proc, "xsane_update_scale\n");
 
   *val = GTK_ADJUSTMENT(widget)->value;
 }
+#endif
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
@@ -3129,12 +3140,14 @@ static void xsane_enhance_notebook_sensitivity(int lineart_mode)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
+#ifdef XSANE_ACTIVATE_EMAIL
 static void xsane_setup_authentication_type_callback(GtkWidget *widget, gpointer data)
 {
   xsane_setup.email_authentication = GPOINTER_TO_INT(data);
 
   gtk_widget_set_sensitive(xsane_setup.pop3_vbox, (xsane_setup.email_authentication == EMAIL_AUTH_POP3));
 }
+#endif
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
