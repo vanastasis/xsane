@@ -5068,7 +5068,8 @@ static void xsane_png_embed_scanner_icm_profile(png_structp png_ptr, png_infop p
     {
       if (fread(profile_buffer, 1, size, icm_profile) == size)
       {
-        png_set_iCCP(png_ptr, png_info_ptr, "ICC profile", 0, profile_buffer, size);
+        png_set_iCCP(png_ptr, png_info_ptr, "ICC profile", 0,
+                     (png_const_bytep)profile_buffer, size);
       }
       else
       {
@@ -8109,7 +8110,7 @@ int open_socket(char *server, int port)
   sin.sin_family = AF_INET;
   memcpy(&sin.sin_addr, he->h_addr_list[0], he->h_length);
 
-  if (connect(fd_socket, &sin, sizeof(sin)))
+  if (connect(fd_socket, (struct sockaddr *)&sin, sizeof(sin)))
   {
     DBG(DBG_error, "open_socket: Could not connect with port %d of socket: %s\n", ntohs(sin.sin_port), strerror(errno));
    return -1;
