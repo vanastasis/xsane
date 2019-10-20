@@ -2342,7 +2342,10 @@ static int xsane_viewer_read_image(Viewer *v)
     {
      char buf[TEXTBUFSIZE];
 
-      snprintf(buf, sizeof(buf), "%s\n%s %s: %s\n", ERR_CMS_CONVERSION, ERR_CMS_OPEN_ICM_FILE, CMS_SCANNER_ICM, image_info.icm_profile);
+      /* Length restriction of icm_profile to silence copiler warning. */
+      snprintf(buf, sizeof(buf), "%s\n%s %s: %.*s\n", ERR_CMS_CONVERSION,
+               ERR_CMS_OPEN_ICM_FILE, CMS_SCANNER_ICM, (int)(sizeof(buf) - 6),
+               image_info.icm_profile);
       xsane_back_gtk_error(buf, TRUE);
      return -1;
     }
