@@ -141,7 +141,6 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
  SANE_Int len;
  int i, j;
  char buf[TEXTBUFSIZE];
- size_t bytes_read;
 
   DBG(DBG_proc, "xsane_read_image_data\n");
 
@@ -395,7 +394,12 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
                long fpos = ftell(xsane.out);
 
                 fseek(xsane.out, 0, SEEK_CUR); /* sync between write and read */
-                bytes_read = fread(rgbbuf, 1, bytes - 1, xsane.out);
+                if (fread(rgbbuf, 1, bytes - 1, xsane.out) != bytes - 1)
+                {
+                  xsane_scan_done(-1); /* -1 = error */
+                  DBG(DBG_error, "xsane_read_image_data: input truncated\n");
+                  return;
+                }
                 fseek(xsane.out, fpos, SEEK_SET);
               }
 
@@ -1135,62 +1139,72 @@ void xsane_scan_done(SANE_Status status)
       infile = fopen(xsane.dummy_filename, "rb"); /* read binary (b for win32) */
       if (infile != 0)
       {
-        xsane_read_pnm_header(infile, &image_info);
-
-        /* open progressbar */
-        xsane_progress_new(PROGRESS_ROTATING_DATA, PROGRESS_TRANSFERRING_DATA, (GtkSignalFunc) xsane_cancel_save, &xsane.cancel_save);
-        while (gtk_events_pending())
+        if (xsane_read_pnm_header(infile, &image_info) == 0)
         {
-          gtk_main_iteration();
-        }
 
-        /* on some filesystems it is not allowed to erase an opened file and access the
-           file after that, so we must wait until the file is closed */
-        old_dummy_filename = strdup(xsane.dummy_filename);
-
-        /* temporary file is created with permission 0600 in xsane_generate_dummy_filename */
-        if (!xsane_generate_dummy_filename(1)) /* create filename for rotation */
-        {
-          /* no temporary file */
-          if (xsane_create_secure_file(xsane.dummy_filename)) /* remove possibly existing symbolic links for security */
+          /* open progressbar */
+          xsane_progress_new(PROGRESS_ROTATING_DATA, PROGRESS_TRANSFERRING_DATA, (GtkSignalFunc) xsane_cancel_save, &xsane.cancel_save);
+          while (gtk_events_pending())
           {
-           char buf[TEXTBUFSIZE];
-
-            snprintf(buf, sizeof(buf), "%s %s %s\n", ERR_DURING_SAVE, ERR_CREATE_SECURE_FILE, xsane.dummy_filename);
-            xsane_back_gtk_error(buf, TRUE);
-            abort = 1; /* abort scanning */
+            gtk_main_iteration();
           }
-        }
 
-        if (!abort)
-        {
-          /* rotate image */
-          outfile = fopen(xsane.dummy_filename, "wb"); /* read binary (b for win32) */
+          /* on some filesystems it is not allowed to erase an opened file and access the
+             file after that, so we must wait until the file is closed */
+          old_dummy_filename = strdup(xsane.dummy_filename);
 
-          if (outfile)
+          /* temporary file is created with permission 0600 in xsane_generate_dummy_filename */
+          if (!xsane_generate_dummy_filename(1)) /* create filename for rotation */
           {
-            if (xsane_save_rotate_image(outfile, infile, &image_info, xsane.scan_rotation, xsane.progress_bar, &xsane.cancel_save))
+            /* no temporary file */
+            if (xsane_create_secure_file(xsane.dummy_filename)) /* remove possibly existing symbolic links for security */
             {
-              abort = 1;
+             char buf[TEXTBUFSIZE];
+
+              snprintf(buf, sizeof(buf), "%s %s %s\n", ERR_DURING_SAVE, ERR_CREATE_SECURE_FILE, xsane.dummy_filename);
+              xsane_back_gtk_error(buf, TRUE);
+              abort = 1; /* abort scanning */
             }
           }
-          else
+
+          if (!abort)
           {
-           char buf[TEXTBUFSIZE];
-            DBG(DBG_info, "open of file `%s'failed : %s\n", xsane.dummy_filename, strerror(errno));
-            snprintf(buf, sizeof(buf), "%s `%s': %s", ERR_OPEN_FAILED, xsane.dummy_filename, strerror(errno));
-            xsane_back_gtk_error(buf, TRUE);
-            abort = 1;
+            /* rotate image */
+            outfile = fopen(xsane.dummy_filename, "wb"); /* read binary (b for win32) */
+
+            if (outfile)
+            {
+              if (xsane_save_rotate_image(outfile, infile, &image_info, xsane.scan_rotation, xsane.progress_bar, &xsane.cancel_save))
+              {
+                abort = 1;
+              }
+            }
+            else
+            {
+             char buf[TEXTBUFSIZE];
+              DBG(DBG_info, "open of file `%s'failed : %s\n", xsane.dummy_filename, strerror(errno));
+              snprintf(buf, sizeof(buf), "%s `%s': %s", ERR_OPEN_FAILED, xsane.dummy_filename, strerror(errno));
+              xsane_back_gtk_error(buf, TRUE);
+              abort = 1;
+            }
+
+            fclose(outfile);
           }
 
-          fclose(outfile);
+          fclose(infile);
+          remove(old_dummy_filename); /* remove the unrotated image file */
+
+          free(old_dummy_filename); /* release memory */
+          xsane_progress_clear();
         }
-
-        fclose(infile);
-        remove(old_dummy_filename); /* remove the unrotated image file */
-
-        free(old_dummy_filename); /* release memory */
-        xsane_progress_clear();
+        else
+        {
+          char buf[TEXTBUFSIZE];
+           DBG(DBG_info, "reading pnm header of `%s'failed\n", xsane.dummy_filename);
+           snprintf(buf, sizeof(buf), "%s `%s'", ERR_OPEN_FAILED, xsane.dummy_filename);
+           xsane_back_gtk_error(buf, TRUE);
+           abort = 1;
+        }
       }
       else
       {
@@ -1283,8 +1297,8 @@ void xsane_scan_done(SANE_Status status)
         if (xsane.output_filename[0] != '/') /* relative path */
         {
          char pathname[512];
-          getcwd(pathname, sizeof(pathname));
-          printf("XSANE_IMAGE_FILENAME: %s/%s\n", pathname, xsane.output_filename);
+          const char *cwd = getcwd(pathname, sizeof(pathname));
+          printf("XSANE_IMAGE_FILENAME: %s/%s\n", cwd? cwd: "(path unknown)", xsane.output_filename);
           fflush(stdout);
         }
         else /* absolute path */
@@ -1327,58 +1341,73 @@ void xsane_scan_done(SANE_Status status)
       {
        struct SIGACTION act;
        float imagewidth, imageheight;
-       int printer_resolution;
 
-        switch (xsane.param.format)
+       /*
+        * TODO: This code is pointless so commented out to avoid a compiler
+        * warning. I will revisit this because it is unlikely that this was
+        * intended. [RL]
+        *
+        */
+//       int printer_resolution;
+//
+//        switch (xsane.param.format)
+//        {
+//          case SANE_FRAME_GRAY:
+//            if (xsane.depth == 1)
+//            {
+//              printer_resolution = preferences.printer[preferences.printernr]->lineart_resolution;
+//            }
+//            else
+//            {
+//              printer_resolution = preferences.printer[preferences.printernr]->grayscale_resolution;
+//            }
+//          break; /* switch format == SANE_FRAME_GRAY */
+//
+//          case SANE_FRAME_RGB:
+//          case SANE_FRAME_RED:
+//          case SANE_FRAME_GREEN:
+//          case SANE_FRAME_BLUE:
+//          default:
+//            printer_resolution = preferences.printer[preferences.printernr]->color_resolution;
+//          break; /* switch format == SANE_FRAME_{color} */
+//        }
+
+        if (xsane_read_pnm_header(infile, &image_info) == 0)
         {
-          case SANE_FRAME_GRAY:
-            if (xsane.depth == 1)
-            {
-              printer_resolution = preferences.printer[preferences.printernr]->lineart_resolution;
-            }
-            else
-            {
-              printer_resolution = preferences.printer[preferences.printernr]->grayscale_resolution;
-            }
-          break; /* switch format == SANE_FRAME_GRAY */
+          imagewidth  = 72.0 * image_info.image_width /image_info.resolution_x * xsane.zoom; /* desired width in 1/72 inch */
+          imageheight = 72.0 * image_info.image_height/image_info.resolution_y * xsane.zoom; /* desired height in 1/72 inch */
 
-          case SANE_FRAME_RGB:
-          case SANE_FRAME_RED:
-          case SANE_FRAME_GREEN:
-          case SANE_FRAME_BLUE:
-          default:
-            printer_resolution = preferences.printer[preferences.printernr]->color_resolution;
-          break; /* switch format == SANE_FRAME_{color} */
-        }        
+          memset (&act, 0, sizeof (act)); /* define broken pipe handler */
+          act.sa_handler = xsane_sigpipe_handler;
+          sigaction (SIGPIPE, &act, 0);
 
-        xsane_read_pnm_header(infile, &image_info);
+          DBG(DBG_info, "imagewidth  = %f 1/72 inch\n", imagewidth);
+          DBG(DBG_info, "imageheight = %f 1/72 inch\n", imageheight);
+          DBG(DBG_info, "zoom        = %f\n", xsane.zoom);
 
-        imagewidth  = 72.0 * image_info.image_width /image_info.resolution_x * xsane.zoom; /* desired width in 1/72 inch */
-        imageheight = 72.0 * image_info.image_height/image_info.resolution_y * xsane.zoom; /* desired height in 1/72 inch */
+          xsane_save_ps(outfile, infile,
+                        &image_info,
+                        imagewidth, imageheight,
+                        preferences.printer[preferences.printernr]->leftoffset   * 72.0/MM_PER_INCH, /* paper_left_margin */
+                        preferences.printer[preferences.printernr]->bottomoffset * 72.0/MM_PER_INCH, /* paper_bottom_margin */
+                        preferences.printer[preferences.printernr]->width  * 72.0/MM_PER_INCH, /* usable paper_width */
+                        preferences.printer[preferences.printernr]->height * 72.0/MM_PER_INCH, /* usable paper_height */
+                        preferences.paper_orientation,
+                        preferences.printer[preferences.printernr]->ps_flatedecoded, /* ps level 3 */
+                        NULL /* hTransform */, xsane.enable_color_management,
+                        preferences.printer[preferences.printernr]->embed_csa, xsane.scanner_default_color_icm_profile,
+                        preferences.printer[preferences.printernr]->embed_crd, preferences.printer[preferences.printernr]->icm_profile, preferences.printer[preferences.printernr]->cms_bpc,
+                        0 /* intent */,
+                        xsane.progress_bar,
+                        &xsane.cancel_save);
+        }
+        else
+        {
+          char buf[TEXTBUFSIZE];
 
-        memset (&act, 0, sizeof (act)); /* define broken pipe handler */
-        act.sa_handler = xsane_sigpipe_handler;
-        sigaction (SIGPIPE, &act, 0);
-
-        DBG(DBG_info, "imagewidth  = %f 1/72 inch\n", imagewidth);
-        DBG(DBG_info, "imageheight = %f 1/72 inch\n", imageheight);
-        DBG(DBG_info, "zoom        = %f\n", xsane.zoom);
-
-        xsane_save_ps(outfile, infile,
-                      &image_info,
-                      imagewidth, imageheight,
-                      preferences.printer[preferences.printernr]->leftoffset   * 72.0/MM_PER_INCH, /* paper_left_margin */
-                      preferences.printer[preferences.printernr]->bottomoffset * 72.0/MM_PER_INCH, /* paper_bottom_margin */
-                      preferences.printer[preferences.printernr]->width  * 72.0/MM_PER_INCH, /* usable paper_width */
-                      preferences.printer[preferences.printernr]->height * 72.0/MM_PER_INCH, /* usable paper_height */
-                      preferences.paper_orientation,
-                      preferences.printer[preferences.printernr]->ps_flatedecoded, /* ps level 3 */
-                      NULL /* hTransform */, xsane.enable_color_management,
-                      preferences.printer[preferences.printernr]->embed_csa, xsane.scanner_default_color_icm_profile,
-                      preferences.printer[preferences.printernr]->embed_crd, preferences.printer[preferences.printernr]->icm_profile, preferences.printer[preferences.printernr]->cms_bpc,
-                      0 /* intent */,
-                      xsane.progress_bar,
-                      &xsane.cancel_save);
+           snprintf(buf, sizeof(buf), "%s `%s'", ERR_OPEN_FAILED, xsane.output_filename);
+           xsane_back_gtk_error(buf, TRUE);
+        }
       }
       else
       {

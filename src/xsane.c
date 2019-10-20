@@ -580,7 +580,7 @@ static void xsane_show_batch_scan_callback(GtkWidget * widget)
 
 static void xsane_paper_orientation_callback(GtkWidget *widget, gpointer data)
 {
- int pos = (int) data;
+ int pos = GPOINTER_TO_INT(data);
 
   DBG(DBG_proc, "xsane_paper_orientation_callback\n");
 
@@ -596,7 +596,7 @@ static void xsane_printer_callback(GtkWidget *widget, gpointer data)
 
   DBG(DBG_proc, "xsane_printer_callback\n");
 
-  preferences.printernr = (int) data;
+  preferences.printernr = GPOINTER_TO_INT(data);
 
   switch (xsane.param.format)
   {
@@ -1112,14 +1112,12 @@ static void xsane_scanmode_menu_callback(GtkWidget *widget, gpointer data)
 {
  MenuItem *menu_item = data;
  DialogElement *elem = menu_item->elem;
- const SANE_Option_Descriptor *opt;
  int opt_num;
  int printer_resolution;
 
   DBG(DBG_proc, "xsane_scanmode_menu_callback\n");
 
   opt_num = elem - xsane.element;
-  opt = xsane_get_option_descriptor(xsane.dev, opt_num);
   xsane_back_gtk_set_option(opt_num, menu_item->label, SANE_ACTION_SET_VALUE);
 
   if (xsane.xsane_mode == XSANE_COPY)
@@ -1158,11 +1156,13 @@ static void xsane_scanmode_menu_callback(GtkWidget *widget, gpointer data)
 
 /* ----------------------------------------------------------------------------------------------------------------- */
 
+#ifdef HAVE_LIBLCMS
 static void xsane_cms_function_menu_callback(GtkWidget *widget, gpointer data)
 {
-  preferences.cms_function = (int) data;
+  preferences.cms_function = GPOINTER_TO_INT(data);
   DBG(DBG_proc, "xsane_cms_function_menu_callback(%d)\n", preferences.cms_function);
 }
+#endif
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
@@ -1397,7 +1397,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
 
 
       gtk_container_add(GTK_CONTAINER(paper_orientation_menu), paper_orientation_item);
-      g_signal_connect(GTK_OBJECT(paper_orientation_item), "activate", (GtkSignalFunc) xsane_paper_orientation_callback, (void *) i);
+      g_signal_connect(GTK_OBJECT(paper_orientation_item), "activate", (GtkSignalFunc) xsane_paper_orientation_callback, GINT_TO_POINTER(i));
 
       gtk_widget_show(paper_orientation_item);
     }
@@ -1431,7 +1431,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
                                    GDK_F1+i, GDK_SHIFT_MASK,  DEF_GTK_MENU_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
       }
       gtk_container_add(GTK_CONTAINER(xsane_printer_menu), xsane_printer_item);
-      g_signal_connect(GTK_OBJECT(xsane_printer_item), "activate", (GtkSignalFunc) xsane_printer_callback, (void *) i);
+      g_signal_connect(GTK_OBJECT(xsane_printer_item), "activate", (GtkSignalFunc) xsane_printer_callback, GINT_TO_POINTER(i));
       gtk_widget_show(xsane_printer_item);
     }
 
@@ -1497,9 +1497,16 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
           /* use a "list-selection" widget */
           set = malloc(opt->size);
           status = xsane_control_option(xsane.dev, xsane.well_known.scansource, SANE_ACTION_GET_VALUE, set, 0);
-
-          xsane_option_menu_new(hbox, (char **) opt->constraint.string_list, set, opt->constraint_type, xsane.well_known.scansource,
-                                _BGT(opt->desc), 0, SANE_OPTION_IS_SETTABLE(opt->cap), 0);
+          if (status == SANE_STATUS_GOOD)
+          {
+            xsane_option_menu_new(hbox, (char **) opt->constraint.string_list, set, opt->constraint_type,
+                                  xsane.well_known.scansource, _BGT(opt->desc), 0,
+                                  SANE_OPTION_IS_SETTABLE(opt->cap), 0);
+          }
+          else
+          {
+            DBG(DBG_error, "scansource_selection: %s %d\n", ERR_FAILED_CONTROL_QUERY, opt->constraint_type);
+          }
          }
          break;
 
@@ -1537,9 +1544,16 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
           /* use a "list-selection" widget */
           set = malloc(opt->size);
           status = xsane_control_option(xsane.dev, xsane.well_known.scanmode, SANE_ACTION_GET_VALUE, set, 0);
-
-          xsane_option_menu_new(hbox, (char **) opt->constraint.string_list, set, opt->constraint_type, xsane.well_known.scanmode,
-                                _BGT(opt->desc), xsane_scanmode_menu_callback, SANE_OPTION_IS_SETTABLE(opt->cap), 0);
+          if (status == SANE_STATUS_GOOD)
+          {
+            xsane_option_menu_new(hbox, (char **) opt->constraint.string_list, set, opt->constraint_type,
+                                  xsane.well_known.scanmode, _BGT(opt->desc), xsane_scanmode_menu_callback,
+                                  SANE_OPTION_IS_SETTABLE(opt->cap), 0);
+          }
+          else
+          {
+            DBG(DBG_error, "scanmode_selection: %s %d\n", ERR_FAILED_CONTROL_QUERY, opt->type);
+          }
         }
          break;
 
@@ -1579,9 +1593,9 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
     {
       xsane_medium_item = gtk_menu_item_new_with_label(preferences.medium[i]->name);
       gtk_menu_append(GTK_MENU(xsane_medium_menu), xsane_medium_item);
-      g_signal_connect(GTK_OBJECT(xsane_medium_item), "button_press_event", (GtkSignalFunc) xsane_medium_context_menu_callback, (void *) i);
-      g_signal_connect(GTK_OBJECT(xsane_medium_item), "activate", (GtkSignalFunc) xsane_set_medium_callback, (void *) i);
-      gtk_object_set_data(GTK_OBJECT(xsane_medium_item), "Selection", (void *) i);
+      g_signal_connect(GTK_OBJECT(xsane_medium_item), "button_press_event", (GtkSignalFunc) xsane_medium_context_menu_callback, GINT_TO_POINTER(i));
+      g_signal_connect(GTK_OBJECT(xsane_medium_item), "activate", (GtkSignalFunc) xsane_set_medium_callback, GINT_TO_POINTER(i));
+      gtk_object_set_data(GTK_OBJECT(xsane_medium_item), "Selection", GINT_TO_POINTER(i));
 
       gtk_widget_show(xsane_medium_item);
     }
@@ -1990,7 +2004,7 @@ static int xsane_pref_restore(void)
     }
   }
 
-  if (!preferences.working_directory)
+  if (!preferences.working_directory || (chdir(preferences.working_directory) != 0))
   {
    char filename[PATH_MAX];
 
@@ -1998,10 +2012,6 @@ static int xsane_pref_restore(void)
     {
       preferences.working_directory = strdup(filename); /* set current working directory */
     }
-  }
-  else
-  {
-    chdir(preferences.working_directory); /* set working directory */
   }
 
   if (!preferences.filename)
@@ -2502,7 +2512,7 @@ static gint xsane_scan_win_delete(GtkWidget *w, gpointer data)
    char buf[TEXTBUFSIZE];
 
     snprintf(buf, sizeof(buf), WARN_UNSAVED_IMAGES, unsaved_images);
-    if (!xsane_back_gtk_decision(ERR_HEADER_WARNING, (gchar **) warning_xpm, buf, BUTTON_DO_NOT_CLOSE, BUTTON_DISCARD_ALL_IMAGES, TRUE /* wait */) == FALSE)
+    if (xsane_back_gtk_decision(ERR_HEADER_WARNING, (gchar **) warning_xpm, buf, BUTTON_DO_NOT_CLOSE, BUTTON_DISCARD_ALL_IMAGES, TRUE /* wait */))
     {
       return TRUE;
     }
@@ -2589,7 +2599,7 @@ static gint xsane_medium_move_up_callback(GtkWidget *widget, GtkWidget *medium_w
   
   DBG(DBG_proc, "xsane_medium_move_up_callback\n");
   
-  selection = (int) gtk_object_get_data(GTK_OBJECT(medium_widget), "Selection");
+  selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(medium_widget), "Selection"));
 
   if (selection > 1) /* make sure "full range" stays at top */
   {
@@ -2624,7 +2634,7 @@ static gint xsane_medium_move_down_callback(GtkWidget *widget, GtkWidget *medium
   
   DBG(DBG_proc, "xsane_medium_move_up_callback\n");
   
-  selection = (int) gtk_object_get_data(GTK_OBJECT(medium_widget), "Selection");
+  selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(medium_widget), "Selection"));
 
   if ((selection) && (selection < preferences.medium_definitions-1))
   {
@@ -2663,7 +2673,7 @@ static gint xsane_medium_rename_callback(GtkWidget *widget, GtkWidget *medium_wi
 
   DBG(DBG_proc, "xsane_medium_rename_callback\n");
 
-  selection = (int) gtk_object_get_data(GTK_OBJECT(medium_widget), "Selection");
+  selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(medium_widget), "Selection"));
 
   oldname = strdup(preferences.medium[selection]->name);
 
@@ -2671,7 +2681,7 @@ static gint xsane_medium_rename_callback(GtkWidget *widget, GtkWidget *medium_wi
 
   /* set menu in correct state, is a bit strange this way but I do not have a better idea */
   old_medium_menu = gtk_option_menu_get_menu(GTK_OPTION_MENU(xsane.medium_widget));
-  old_selection = (int) gtk_object_get_data(GTK_OBJECT(gtk_menu_get_active(GTK_MENU(old_medium_menu))), "Selection");
+  old_selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(gtk_menu_get_active(GTK_MENU(old_medium_menu))), "Selection"));
   gtk_menu_popdown(GTK_MENU(old_medium_menu));
   gtk_option_menu_set_history(GTK_OPTION_MENU(xsane.medium_widget), old_selection);
 
@@ -2706,13 +2716,13 @@ static gint xsane_medium_add_callback(GtkWidget *widget, GtkWidget *medium_widge
   DBG(DBG_proc, "xsane_medium_add_callback\n");
 
   /* add new item after selected item */
-  selection = 1 + (int) gtk_object_get_data(GTK_OBJECT(medium_widget), "Selection");
+  selection = 1 + GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(medium_widget), "Selection"));
 
   oldname = strdup(TEXT_NEW_MEDIA_NAME);
 
   /* set menu in correct state, is a bit strange this way but I do not have a better idea */
   old_medium_menu = gtk_option_menu_get_menu(GTK_OPTION_MENU(xsane.medium_widget));
-  old_selection = (int) gtk_object_get_data(GTK_OBJECT(gtk_menu_get_active(GTK_MENU(old_medium_menu))), "Selection");
+  old_selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(gtk_menu_get_active(GTK_MENU(old_medium_menu))), "Selection"));
   gtk_menu_popdown(GTK_MENU(old_medium_menu));
   gtk_option_menu_set_history(GTK_OPTION_MENU(xsane.medium_widget), old_selection);
 
@@ -2787,7 +2797,7 @@ static gint xsane_medium_delete_callback(GtkWidget *widget, GtkWidget *medium_wi
 
   DBG(DBG_proc, "xsane_medium_delete_callback\n");
 
-  selection = (int) gtk_object_get_data(GTK_OBJECT(medium_widget), "Selection");
+  selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(medium_widget), "Selection"));
 
   if (selection) /* full range can not be deleted */
   {
@@ -2843,7 +2853,7 @@ static gint xsane_medium_context_menu_callback(GtkWidget *widget, GdkEvent *even
                                                                                                 
   DBG(DBG_proc, "xsane_medium_context_menu_callback\n");
                                                                                                 
-  selection = (int) gtk_object_get_data(GTK_OBJECT(widget), "Selection");
+  selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(widget), "Selection"));
                                                                                                 
   if (event->type == GDK_BUTTON_PRESS)
   {
@@ -2914,7 +2924,7 @@ static gint xsane_medium_context_menu_callback(GtkWidget *widget, GdkEvent *even
 
 static void xsane_set_medium_callback(GtkWidget *widget, gpointer data)
 {
- int medium_nr = (int) data;
+ int medium_nr = GPOINTER_TO_INT(data);
 
   if (medium_nr != preferences.medium_nr)
   {
@@ -3154,7 +3164,7 @@ static gint xsane_close_info_callback(GtkWidget *widget, gpointer data)
 
 static void xsane_info_dialog(GtkWidget *widget, gpointer data)
 {
- GtkWidget *info_dialog, *vbox, *button, *label, *frame, *framebox, *hbox, *table;
+ GtkWidget *info_dialog, *vbox, *button, *frame, *framebox, *hbox, *table;
  char buf[TEXTBUFSIZE];
  char *bufptr;
  GtkAccelGroup *accelerator_group;
@@ -3198,22 +3208,22 @@ static void xsane_info_dialog(GtkWidget *widget, gpointer data)
   gtk_widget_show(table);
 
   snprintf(buf, sizeof(buf), TEXT_VENDOR);
-  label = xsane_info_table_text_new(table, buf, 0, 0);
+  (void)xsane_info_table_text_new(table, buf, 0, 0);
   snprintf(buf, sizeof(buf), "%s", xsane.devlist[xsane.selected_dev]->vendor);
-  label = xsane_info_table_text_new(table, buf, 1, 0);
+  (void)xsane_info_table_text_new(table, buf, 1, 0);
 
   snprintf(buf, sizeof(buf), TEXT_MODEL);
-  label = xsane_info_table_text_new(table, buf, 0, 1);
+  (void)xsane_info_table_text_new(table, buf, 0, 1);
   snprintf(buf, sizeof(buf), "%s", xsane.devlist[xsane.selected_dev]->model);
-  label = xsane_info_table_text_new(table, buf, 1, 1);
+  (void)xsane_info_table_text_new(table, buf, 1, 1);
 
   snprintf(buf, sizeof(buf), TEXT_TYPE);
-  label = xsane_info_table_text_new(table, buf, 0, 2);
+  (void)xsane_info_table_text_new(table, buf, 0, 2);
   snprintf(buf, sizeof(buf), "%s", _(xsane.devlist[xsane.selected_dev]->type));
-  label = xsane_info_table_text_new(table, buf, 1, 2);
+  (void)xsane_info_table_text_new(table, buf, 1, 2);
 
   snprintf(buf, sizeof(buf), TEXT_DEVICE);
-  label = xsane_info_table_text_new(table, buf, 0, 3);
+  (void)xsane_info_table_text_new(table, buf, 0, 3);
   bufptr = strrchr(xsane.devlist[xsane.selected_dev]->name, ':');
   if (bufptr)
   {
@@ -3223,24 +3233,24 @@ static void xsane_info_dialog(GtkWidget *widget, gpointer data)
   {
     snprintf(buf, sizeof(buf), "%s", xsane.devlist[xsane.selected_dev]->name);
   }
-  label = xsane_info_table_text_new(table, buf, 1, 3);
+  (void)xsane_info_table_text_new(table, buf, 1, 3);
 
   snprintf(buf, sizeof(buf), "%s", xsane.devlist[xsane.selected_dev]->name);
   bufptr = strrchr(buf, ':');
   if (bufptr)
   {
     *bufptr = 0; 
-    label = xsane_info_table_text_new(table, buf, 1, 4);
+    (void)xsane_info_table_text_new(table, buf, 1, 4);
     snprintf(buf, sizeof(buf), TEXT_LOADED_BACKEND);
-    label = xsane_info_table_text_new(table, buf, 0, 4);
+    (void)xsane_info_table_text_new(table, buf, 0, 4);
   }
 
   snprintf(buf, sizeof(buf), TEXT_SANE_VERSION);
-  label = xsane_info_table_text_new(table, buf, 0, 5);
+  (void)xsane_info_table_text_new(table, buf, 0, 5);
   snprintf(buf, sizeof(buf), "%d.%d.%d",SANE_VERSION_MAJOR(xsane.sane_backend_versioncode),
                                 SANE_VERSION_MINOR(xsane.sane_backend_versioncode),
                                 SANE_VERSION_BUILD(xsane.sane_backend_versioncode));
-  label = xsane_info_table_text_new(table, buf, 1, 5);
+  (void)xsane_info_table_text_new(table, buf, 1, 5);
 
 
   frame = gtk_frame_new(TEXT_RECENT_VALUES);
@@ -3265,83 +3275,83 @@ static void xsane_info_dialog(GtkWidget *widget, gpointer data)
    const SANE_Option_Descriptor *opt;
 
     snprintf(buf, sizeof(buf), TEXT_GAMMA_CORR_BY);
-    label = xsane_info_table_text_new(table, buf, 0, 0);
+    (void)xsane_info_table_text_new(table, buf, 0, 0);
     snprintf(buf, sizeof(buf), TEXT_SCANNER);
-    label = xsane_info_table_text_new(table, buf, 1, 0);
+    (void)xsane_info_table_text_new(table, buf, 1, 0);
 
     opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.gamma_vector_r);
 
     snprintf(buf, sizeof(buf), TEXT_GAMMA_INPUT_DEPTH);
-    label = xsane_info_table_text_new(table, buf, 0, 1);
+    (void)xsane_info_table_text_new(table, buf, 0, 1);
     snprintf(buf, sizeof(buf), "%d bit", (int) (0.5 + log((double)opt->size / sizeof(opt->type)) / log(2.0)));
-    label = xsane_info_table_text_new(table, buf, 1, 1);
+    (void)xsane_info_table_text_new(table, buf, 1, 1);
 
     snprintf(buf, sizeof(buf), TEXT_GAMMA_OUTPUT_DEPTH);
-    label = xsane_info_table_text_new(table, buf, 0, 2);
+    (void)xsane_info_table_text_new(table, buf, 0, 2);
     snprintf(buf, sizeof(buf), "%d bit", (int) (0.5 + log(opt->constraint.range->max+1.0) / log(2.0)));
-    label = xsane_info_table_text_new(table, buf, 1, 2);
+    (void)xsane_info_table_text_new(table, buf, 1, 2);
   }
-  else if ((!xsane.xsane_channels > 1) && (xsane.scanner_gamma_gray)) /* gray gamma correction by scanner */
+  else if ((xsane.xsane_channels == 1) && (xsane.scanner_gamma_gray)) /* gray gamma correction by scanner */
   {
    const SANE_Option_Descriptor *opt;
 
     snprintf(buf, sizeof(buf), TEXT_GAMMA_CORR_BY);
-    label = xsane_info_table_text_new(table, buf, 0, 0);
+    (void)xsane_info_table_text_new(table, buf, 0, 0);
     snprintf(buf, sizeof(buf), TEXT_SCANNER);
-    label = xsane_info_table_text_new(table, buf, 1, 0);
+    (void)xsane_info_table_text_new(table, buf, 1, 0);
     
     opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.gamma_vector);
 
     snprintf(buf, sizeof(buf), TEXT_GAMMA_INPUT_DEPTH);
-    label = xsane_info_table_text_new(table, buf, 0, 1);
+    (void)xsane_info_table_text_new(table, buf, 0, 1);
     snprintf(buf, sizeof(buf), "%d bit", (int) (0.5 + log((double)opt->size / sizeof(opt->type)) / log(2.0)));
-    label = xsane_info_table_text_new(table, buf, 1, 1);
+    (void)xsane_info_table_text_new(table, buf, 1, 1);
 
     snprintf(buf, sizeof(buf), TEXT_GAMMA_OUTPUT_DEPTH);
-    label = xsane_info_table_text_new(table, buf, 0, 2);
+    (void)xsane_info_table_text_new(table, buf, 0, 2);
     snprintf(buf, sizeof(buf), "%d bit", (int) (0.5 + log(opt->constraint.range->max+1.0) / log(2.0)));
-    label = xsane_info_table_text_new(table, buf, 1, 2);
+    (void)xsane_info_table_text_new(table, buf, 1, 2);
   }
   else if (xsane.param.depth != 1) /* gamma correction by xsane */
   {
     snprintf(buf, sizeof(buf), TEXT_GAMMA_CORR_BY);
-    label = xsane_info_table_text_new(table, buf, 0, 0);
+    (void)xsane_info_table_text_new(table, buf, 0, 0);
     snprintf(buf, sizeof(buf), TEXT_SOFTWARE_XSANE);
-    label = xsane_info_table_text_new(table, buf, 1, 0);
+    (void)xsane_info_table_text_new(table, buf, 1, 0);
 
     snprintf(buf, sizeof(buf), TEXT_GAMMA_INPUT_DEPTH);
-    label = xsane_info_table_text_new(table, buf, 0, 1);
+    (void)xsane_info_table_text_new(table, buf, 0, 1);
     snprintf(buf, sizeof(buf), "%d bit", xsane.param.depth);
-    label = xsane_info_table_text_new(table, buf, 1, 1);
+    (void)xsane_info_table_text_new(table, buf, 1, 1);
 
     snprintf(buf, sizeof(buf), TEXT_GAMMA_OUTPUT_DEPTH);
-    label = xsane_info_table_text_new(table, buf, 0, 2);
+    (void)xsane_info_table_text_new(table, buf, 0, 2);
 /*    snprintf(buf, sizeof(buf), "%d bit", 8); */
     snprintf(buf, sizeof(buf), "%d bit", xsane.param.depth); 
-    label = xsane_info_table_text_new(table, buf, 1, 2);
+    (void)xsane_info_table_text_new(table, buf, 1, 2);
   }
   else /* no gamma enhancement */
   {
     snprintf(buf, sizeof(buf), TEXT_GAMMA_CORR_BY);
-    label = xsane_info_table_text_new(table, buf, 0, 0);
+    (void)xsane_info_table_text_new(table, buf, 0, 0);
     snprintf(buf, sizeof(buf), TEXT_NONE);
-    label = xsane_info_table_text_new(table, buf, 1, 0);
+    (void)xsane_info_table_text_new(table, buf, 1, 0);
 
     snprintf(buf, sizeof(buf), TEXT_GAMMA_INPUT_DEPTH);
-    label = xsane_info_table_text_new(table, buf, 0, 1);
+    (void)xsane_info_table_text_new(table, buf, 0, 1);
     snprintf(buf, sizeof(buf), TEXT_NONE);
-    label = xsane_info_table_text_new(table, buf, 1, 1);
+    (void)xsane_info_table_text_new(table, buf, 1, 1);
 
     snprintf(buf, sizeof(buf), TEXT_GAMMA_OUTPUT_DEPTH);
-    label = xsane_info_table_text_new(table, buf, 0, 2);
+    (void)xsane_info_table_text_new(table, buf, 0, 2);
     snprintf(buf, sizeof(buf), TEXT_NONE);
-    label = xsane_info_table_text_new(table, buf, 1, 2);
+    (void)xsane_info_table_text_new(table, buf, 1, 2);
   }
 
   snprintf(buf, sizeof(buf), TEXT_SCANNER_OUTPUT_DEPTH);
-  label = xsane_info_table_text_new(table, buf, 0, 3);
+  (void)xsane_info_table_text_new(table, buf, 0, 3);
   snprintf(buf, sizeof(buf), "%d bit", xsane.param.depth);
-  label = xsane_info_table_text_new(table, buf, 1, 3);
+  (void)xsane_info_table_text_new(table, buf, 1, 3);
 
   frame = gtk_frame_new(TEXT_OUTPUT_FORMATS);
   gtk_frame_set_shadow_type(GTK_FRAME(frame), GTK_SHADOW_ETCHED_IN);
@@ -3361,7 +3371,7 @@ static void xsane_info_dialog(GtkWidget *widget, gpointer data)
   gtk_widget_show(table);
 
   snprintf(buf, sizeof(buf), TEXT_8BIT_FORMATS);
-  label = xsane_info_table_text_new(table, buf, 0, 0);
+  (void)xsane_info_table_text_new(table, buf, 0, 0);
 
   bufptr=buf;
 
@@ -3403,10 +3413,10 @@ static void xsane_info_dialog(GtkWidget *widget, gpointer data)
   bufptr--;
   *bufptr = 0; /* erase last comma */
 
-  label = xsane_info_table_text_new(table, buf, 1, 0);
+  (void)xsane_info_table_text_new(table, buf, 1, 0);
 
   snprintf(buf, sizeof(buf), TEXT_16BIT_FORMATS);
-  label = xsane_info_table_text_new(table, buf, 0, 1);
+  (void)xsane_info_table_text_new(table, buf, 0, 1);
 
   bufptr=buf;
 
@@ -3434,7 +3444,7 @@ static void xsane_info_dialog(GtkWidget *widget, gpointer data)
   bufptr--;
   *bufptr = 0; /* erase last comma */
 
-  label = xsane_info_table_text_new(table, buf, 1, 1);
+  (void)xsane_info_table_text_new(table, buf, 1, 1);
 
 /*  gtk_label_set((GtkLabel *)label, "HALLO"); */
 
@@ -3777,11 +3787,17 @@ static void xsane_show_doc_via_nsr(GtkWidget *widget, gpointer data) /* show via
 
       DBG(DBG_info, "trying to change user id for new subprocess:\n");
       DBG(DBG_info, "old effective uid = %d\n", (int) geteuid());
-      setuid(getuid());
-      DBG(DBG_info, "new effective uid = %d\n", (int) geteuid());
+      if (!setuid(getuid()))
+      {
+		DBG(DBG_info, "new effective uid = %d\n", (int) geteuid());
 
-      execvp(arg[0], arg); /* does not return if successfully */
-      DBG(DBG_error, "%s %s\n", ERR_FAILED_EXEC_DOC_VIEWER, preferences.browser);
+		execvp(arg[0], arg); /* does not return if successfully */
+		DBG(DBG_error, "%s %s\n", ERR_FAILED_EXEC_DOC_VIEWER, preferences.browser);
+      }
+      else
+      {
+    	DBG(DBG_error, "%s %s\n", ERR_FAILED_PRIV_DOC_VIEWER, preferences.browser);
+      }
 
       /* send error message via IPC pipe to parent process */
       if (ipc_file)
@@ -3821,12 +3837,17 @@ static void xsane_show_doc_via_nsr(GtkWidget *widget, gpointer data) /* show via
 
       DBG(DBG_info, "trying to change user id for new subprocess:\n");
       DBG(DBG_info, "old effective uid = %d\n", (int) geteuid());
-      setuid(getuid());
-      DBG(DBG_info, "new effective uid = %d\n", (int) geteuid());
+      if (!setuid(getuid()))
+      {
+		DBG(DBG_info, "new effective uid = %d\n", (int) geteuid());
 
-      execvp(arg[0], arg); /* does not return if successfully */
-      DBG(DBG_error, "%s %s\n", ERR_FAILED_EXEC_DOC_VIEWER, preferences.browser);
-
+		execvp(arg[0], arg); /* does not return if successfully */
+		DBG(DBG_error, "%s %s\n", ERR_FAILED_EXEC_DOC_VIEWER, preferences.browser);
+      }
+      else
+      {
+    	DBG(DBG_error, "%s %s\n", ERR_FAILED_PRIV_DOC_VIEWER, preferences.browser);
+      }
       /* send error message via IPC pipe to parent process */
       if (ipc_file)
       {
@@ -3944,12 +3965,18 @@ static void xsane_show_doc(GtkWidget *widget, gpointer data)
 
       DBG(DBG_info, "trying to change user id for new subprocess:\n");
       DBG(DBG_info, "old effective uid = %d\n", (int) geteuid());
-      setuid(getuid());
-      DBG(DBG_info, "new effective uid = %d\n", (int) geteuid());
+      if (!setuid(getuid()))
+      {
+		DBG(DBG_info, "new effective uid = %d\n", (int) geteuid());
 
-      DBG(DBG_info, "executing %s %s\n", arg[0], arg[1]);
-      execvp(arg[0], arg); /* does not return if successfully */
-      DBG(DBG_error, "%s %s\n", ERR_FAILED_EXEC_DOC_VIEWER, preferences.browser);
+		DBG(DBG_info, "executing %s %s\n", arg[0], arg[1]);
+		execvp(arg[0], arg); /* does not return if successfully */
+		DBG(DBG_error, "%s %s\n", ERR_FAILED_EXEC_DOC_VIEWER, preferences.browser);
+      }
+      else
+      {
+		DBG(DBG_error, "%s %s\n", ERR_FAILED_PRIV_DOC_VIEWER, preferences.browser);
+      }
 
       /* send error message via IPC pipe to parent process */
       if (ipc_file)
@@ -5408,7 +5435,7 @@ static void xsane_select_device_by_key_callback(GtkWidget * widget, gpointer dat
 {
   DBG(DBG_proc, "xsane_select_device_by_key_callback\n");
 
-  xsane.selected_dev = (int) data;
+  xsane.selected_dev = GPOINTER_TO_INT(data);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -5417,7 +5444,7 @@ static int xsane_select_device_by_mouse_callback(GtkWidget * widget, GdkEventBut
 {
   DBG(DBG_proc, "xsane_select_device_by_mouse_callback\n");
 
-  xsane.selected_dev = (int) data;
+  xsane.selected_dev = GPOINTER_TO_INT(data);
   if (event->type == GDK_2BUTTON_PRESS && event->button == 1)
   {
     xsane_choose_dialog_ok_callback();
@@ -5577,8 +5604,8 @@ static void xsane_choose_device(void)
       gtk_widget_add_accelerator(button, "clicked", device_selection_accelerator_group, GDK_F1+i, 0, DEF_GTK_ACCEL_LOCKED);
     }
 
-    g_signal_connect(GTK_OBJECT(button), "button_press_event", (GtkSignalFunc) xsane_select_device_by_mouse_callback, (void *) (long) i);
-    g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_select_device_by_key_callback, (void *) (long) i);
+    g_signal_connect(GTK_OBJECT(button), "button_press_event", (GtkSignalFunc) xsane_select_device_by_mouse_callback, GINT_TO_POINTER(i));
+    g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_select_device_by_key_callback, GINT_TO_POINTER(i));
     gtk_box_pack_start(GTK_BOX(device_vbox), button, TRUE, TRUE, 0);
     gtk_widget_show(button);
     owner = gtk_radio_button_group(GTK_RADIO_BUTTON(button));;

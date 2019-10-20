@@ -266,7 +266,7 @@ double xsane_find_best_resolution(int well_known_option, double dpi)
       bestdpi = SANE_UNFIX(bestdpi);
     }
 
-    diff = abs(bestdpi - dpi);
+    diff = (int)fabs(bestdpi - dpi);
 
     for (i=1; i<=items; i++)
     {
@@ -276,10 +276,10 @@ double xsane_find_best_resolution(int well_known_option, double dpi)
         val = SANE_UNFIX(val);
       }
 
-      if (abs(val - dpi) < diff)
+      if (abs(val - (int)dpi) < diff)
       {
-        diff = abs(val - dpi);
-        bestdpi = val;
+        diff = abs(val - (int)dpi);
+        bestdpi = (double)val;
       }
     }
   }
@@ -348,7 +348,7 @@ double xsane_set_resolution(int well_known_option, double resolution)
 
 void xsane_set_all_resolutions(void)
 {
- int printer_resolution;
+// int printer_resolution;
  double new_resolution;
 
   DBG(DBG_proc, "xsane_set_all_resolutions\n");
@@ -377,27 +377,31 @@ void xsane_set_all_resolutions(void)
     xsane.resolution_x = new_resolution;
   }
 
-  switch (xsane.param.format)
-  {
-    case SANE_FRAME_GRAY:
-      if (xsane.param.depth == 1)
-      {
-        printer_resolution = preferences.printer[preferences.printernr]->lineart_resolution;
-      }
-      else
-      {
-        printer_resolution = preferences.printer[preferences.printernr]->grayscale_resolution;
-      }
-     break;
-
-    case SANE_FRAME_RGB:
-    case SANE_FRAME_RED:
-    case SANE_FRAME_GREEN:
-    case SANE_FRAME_BLUE:
-    default:
-      printer_resolution = preferences.printer[preferences.printernr]->color_resolution;
-     break;
-  }
+  /*
+   * TODO: This code has no effect. Will revisit later but this allows us to
+   * silence a compiler warning. [RL]
+   */
+//  switch (xsane.param.format)
+//  {
+//    case SANE_FRAME_GRAY:
+//      if (xsane.param.depth == 1)
+//      {
+//        printer_resolution = preferences.printer[preferences.printernr]->lineart_resolution;
+//      }
+//      else
+//      {
+//        printer_resolution = preferences.printer[preferences.printernr]->grayscale_resolution;
+//      }
+//     break;
+//
+//    case SANE_FRAME_RGB:
+//    case SANE_FRAME_RED:
+//    case SANE_FRAME_GREEN:
+//    case SANE_FRAME_BLUE:
+//    default:
+//      printer_resolution = preferences.printer[preferences.printernr]->color_resolution;
+//     break;
+//  }
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -844,7 +848,7 @@ void xsane_progress_update(gfloat newval)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-/* add the scanner vendor´s logo if available */
+/* add the scanner vendor's logo if available */
 /* when the logo is not available use the xsane logo */
 GtkWidget *xsane_vendor_pixmap_new(GdkWindow *window, GtkWidget *parent)
 {
@@ -873,7 +877,7 @@ GtkWidget *xsane_vendor_pixmap_new(GdkWindow *window, GtkWidget *parent)
     pixmap = gdk_pixmap_create_from_xpm(window, &mask, bg_trans, filename);
   }
 
-  if (pixmap) /* ok, we have a pixmap, so let´s show it */
+  if (pixmap) /* ok, we have a pixmap, so let's show it */
   {
     vbox = gtk_vbox_new(FALSE, 0);
     gtk_box_pack_end(GTK_BOX(parent), vbox, FALSE, FALSE, 0);
@@ -1116,7 +1120,7 @@ void xsane_option_menu_new_with_pixmap(GdkWindow *window, GtkBox *parent, const 
 static void xsane_range_display_value_right_callback(GtkAdjustment *adjust, gpointer data)
 {
  gchar buf[TEXTBUFSIZE];
- int digits = (int) data;
+ int digits = GPOINTER_TO_INT(data);
  GtkLabel *label;
 
   snprintf(buf, sizeof(buf), "%1.*f", digits, adjust->value);
@@ -1153,7 +1157,7 @@ void xsane_range_new(GtkBox *parent, char *labeltext, const char *desc,
     gtk_widget_set_size_request(value_label, 35, -1);
     gtk_box_pack_end(GTK_BOX(hbox), value_label, FALSE, FALSE, 1);
     
-    g_signal_connect(*data, "value_changed", (GtkSignalFunc) xsane_range_display_value_right_callback, (void *) digits);
+    g_signal_connect(*data, "value_changed", (GtkSignalFunc) xsane_range_display_value_right_callback, GINT_TO_POINTER(digits));
     gtk_object_set_data(GTK_OBJECT(*data), "value-label", value_label); 
     g_signal_emit_by_name(GTK_OBJECT(*data), "value_changed"); /* update value */
     gtk_widget_show(value_label);
@@ -1246,7 +1250,7 @@ void xsane_range_new_with_pixmap(GdkWindow *window, GtkBox *parent, const char *
     gtk_widget_set_size_request(value_label, 35, -1);
     gtk_box_pack_end(GTK_BOX(hbox), value_label, FALSE, FALSE, 1);
     
-    g_signal_connect(*data, "value_changed", (GtkSignalFunc) xsane_range_display_value_right_callback, (void *) digits);
+    g_signal_connect(*data, "value_changed", (GtkSignalFunc) xsane_range_display_value_right_callback, GINT_TO_POINTER(digits));
     gtk_object_set_data(GTK_OBJECT(*data), "value-label", value_label); 
     g_signal_emit_by_name(GTK_OBJECT(*data), "value_changed"); /* update value */
     gtk_widget_show(value_label);
@@ -1394,7 +1398,7 @@ static void xsane_filename_counter_step_callback(GtkWidget *widget, gpointer dat
 {
   DBG(DBG_proc, "xsane_filename_counter_step_callback\n");
  
-  preferences.filename_counter_step = (int) data;
+  preferences.filename_counter_step = GPOINTER_TO_INT(data);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -1539,7 +1543,7 @@ void xsane_outputfilename_new(GtkWidget *vbox)
     snprintf(buf, sizeof(buf), "%+d", j);
     xsane_filename_counter_step_item = gtk_menu_item_new_with_label(buf);
     gtk_container_add(GTK_CONTAINER(xsane_filename_counter_step_menu), xsane_filename_counter_step_item);
-    g_signal_connect(GTK_OBJECT(xsane_filename_counter_step_item), "activate", (GtkSignalFunc) xsane_filename_counter_step_callback, (void *) j);
+    g_signal_connect(GTK_OBJECT(xsane_filename_counter_step_item), "activate", (GtkSignalFunc) xsane_filename_counter_step_callback, GINT_TO_POINTER(j));
     gtk_widget_show(xsane_filename_counter_step_item);
     if (preferences.filename_counter_step == j++)
     {
@@ -1598,12 +1602,26 @@ GtkWidget *xsane_info_table_text_new(GtkWidget *table, gchar *text, int row, int
   DBG(DBG_proc, "xsane_info_table_text_new\n");
 
   hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
-  gtk_table_attach_defaults(GTK_TABLE(table), hbox, row, row+1, colomn, colomn+1);
-  gtk_widget_show(hbox);
+  if (hbox)
+  {
+    gtk_table_attach_defaults(GTK_TABLE(table), hbox, row, row+1, colomn, colomn+1);
+    gtk_widget_show(hbox);
+  }
+  else
+  {
+    DBG(DBG_proc, "xsane_info_table_text_new: failed to create hbox\n");
+  }
 
   label = gtk_label_new(text);
-  gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 10);
-  gtk_widget_show(label);
+  if (label)
+  {
+    gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 10);
+    gtk_widget_show(label);
+  }
+  else
+  {
+    DBG(DBG_proc, "xsane_info_table_text_new: failed to create label\n");
+  }
 
  return label;
 }
@@ -1906,7 +1924,7 @@ static GtkWidget *eula_dialog = NULL;
 
 static gboolean xsane_eula_delete_event(GtkWidget *widget, GdkEvent *event, gpointer data)
 {
-  eula_accept_flag = (int) data;
+  eula_accept_flag = GPOINTER_TO_INT(data);
 
   DBG(DBG_proc ,"xsane_eula_delete_event(%d)\n", eula_accept_flag);
   eula_dialog = NULL;
@@ -1918,7 +1936,7 @@ static gboolean xsane_eula_delete_event(GtkWidget *widget, GdkEvent *event, gpoi
 
 static void xsane_eula_button_callback(GtkWidget *widget, gpointer data)
 {
-  eula_accept_flag = (int) data;
+  eula_accept_flag = GPOINTER_TO_INT(data);
 
   DBG(DBG_proc ,"xsane_eula_button_callback(%d)\n", eula_accept_flag);
 
@@ -1948,7 +1966,7 @@ int xsane_display_eula(int ask_for_accept)
   gtk_widget_set_size_request(eula_dialog, 550, 580);
   gtk_window_set_position(GTK_WINDOW(eula_dialog), GTK_WIN_POS_CENTER);
   gtk_window_set_resizable(GTK_WINDOW(eula_dialog), TRUE);
-  g_signal_connect(GTK_OBJECT(eula_dialog), "delete_event", GTK_SIGNAL_FUNC(xsane_eula_delete_event), (void *) -1); /* -1 = cancel */
+  g_signal_connect(GTK_OBJECT(eula_dialog), "delete_event", GTK_SIGNAL_FUNC(xsane_eula_delete_event), GINT_TO_POINTER(-1)); /* -1 = cancel */
   snprintf(buf, sizeof(buf), "%s %s", xsane.prog_name, WINDOW_EULA);
   gtk_window_set_title(GTK_WINDOW(eula_dialog), buf);
   accelerator_group = gtk_accel_group_new();
@@ -2101,13 +2119,13 @@ int xsane_display_eula(int ask_for_accept)
     button = gtk_button_new_with_label(BUTTON_NOT_ACCEPT);
     gtk_widget_add_accelerator(button, "clicked", accelerator_group, GDK_Escape, 0, DEF_GTK_ACCEL_LOCKED);
     GTK_WIDGET_SET_FLAGS(button, GTK_CAN_DEFAULT);
-    g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_eula_button_callback, (void *) 1 /* not accept */);
+    g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_eula_button_callback, GINT_TO_POINTER(1) /* not accept */);
     gtk_container_add(GTK_CONTAINER(hbox), button);
     gtk_widget_grab_default(button);
     gtk_widget_show(button);
 
     button = gtk_button_new_with_label(BUTTON_ACCEPT);
-    g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_eula_button_callback, (void *) 0 /* accept */);
+    g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_eula_button_callback, GINT_TO_POINTER(0) /* accept */);
     gtk_container_add(GTK_CONTAINER(hbox), button);
     gtk_widget_show(button);
   }
@@ -2120,7 +2138,7 @@ int xsane_display_eula(int ask_for_accept)
 #endif
     gtk_widget_add_accelerator(button, "clicked", accelerator_group, GDK_Escape, 0, DEF_GTK_ACCEL_LOCKED);
     GTK_WIDGET_SET_FLAGS(button, GTK_CAN_DEFAULT);
-    g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_eula_button_callback, (void *) 0 /* ok = accept */);
+    g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_eula_button_callback, GINT_TO_POINTER(0) /* ok = accept */);
     gtk_container_add(GTK_CONTAINER(hbox), button);
     gtk_widget_grab_default(button);
     gtk_widget_show(button);
@@ -2425,7 +2443,7 @@ static void xsane_front_gtk_getname_button_callback(GtkWidget *widget, gpointer 
 {
   DBG(DBG_proc, "xsane_front_gtk_getname_button_callback\n");
                                                                                                                                  
-  xsane_front_gtk_getname_button = (int) data;
+  xsane_front_gtk_getname_button = GPOINTER_TO_INT(data);
 }
                                                                                                                                  
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -2449,7 +2467,7 @@ int xsane_front_gtk_getname_dialog(const char *dialog_title, const char *desc_te
   gtk_window_set_resizable(GTK_WINDOW(getname_dialog), FALSE);
   snprintf(buf, sizeof(buf), "%s %s", xsane.prog_name, dialog_title);
   gtk_window_set_title(GTK_WINDOW(getname_dialog), buf);
-  g_signal_connect(GTK_OBJECT(getname_dialog), "delete_event", (GtkSignalFunc) xsane_front_gtk_getname_button_callback, (void *) -1);
+  g_signal_connect(GTK_OBJECT(getname_dialog), "delete_event", (GtkSignalFunc) xsane_front_gtk_getname_button_callback, GINT_TO_POINTER(-1));
   gtk_widget_show(getname_dialog);
                                                                                                                                  
   /* set the main vbox */
@@ -2480,7 +2498,7 @@ int xsane_front_gtk_getname_dialog(const char *dialog_title, const char *desc_te
 #else
   button = gtk_button_new_with_label(BUTTON_CANCEL);
 #endif
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_front_gtk_getname_button_callback, (void *) -1);
+  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_front_gtk_getname_button_callback, GINT_TO_POINTER(-1));
   gtk_widget_add_accelerator(button, "clicked", accelerator_group, GDK_Escape, 0, DEF_GTK_ACCEL_LOCKED); /* ESC */
   gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
   gtk_widget_show(button);
@@ -2490,7 +2508,7 @@ int xsane_front_gtk_getname_dialog(const char *dialog_title, const char *desc_te
 #else
   button = gtk_button_new_with_label(BUTTON_OK);
 #endif
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_front_gtk_getname_button_callback, (void *) 1);
+  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_front_gtk_getname_button_callback, GINT_TO_POINTER(1));
   GTK_WIDGET_SET_FLAGS(button, GTK_CAN_DEFAULT);
   gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
   gtk_widget_show(button);

@@ -422,14 +422,20 @@ void xsane_update_counter_in_filename(char **filename, int skip, int step, int m
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
-
-void xsane_read_pnm_header(FILE *file, Image_info *image_info)
+/*
+ * Return 0 on success, other on failure.
+ */
+int xsane_read_pnm_header(FILE *file, Image_info *image_info)
 {
  int max_val, filetype_nr;
  char buf[TEXTBUFSIZE];
- int items_done;
 
-  fgets(buf, sizeof(buf)-1, file);
+  if (!fgets(buf, sizeof(buf)-1, file))
+  {
+    DBG(DBG_error, "failed to read pnm header\n");
+    return 1;
+  }
+
   DBG(DBG_info, "filetype header :%s", buf);
  
   if (buf[0] == 'P')
@@ -443,7 +449,11 @@ void xsane_read_pnm_header(FILE *file, Image_info *image_info)
 
     while (strcmp(buf, "# XSANE data follows\n"))
     {
-      fgets(buf, sizeof(buf)-1, file);
+      if (!fgets(buf, sizeof(buf)-1, file))
+      {
+        DBG(DBG_error, "failed to read pnm header, file truncated\n");
+        return 1;
+      }
 
       if (!strncmp(buf, "#  resolution_x    =", 20))
       {
@@ -519,13 +529,21 @@ void xsane_read_pnm_header(FILE *file, Image_info *image_info)
       }
     }
 
-    items_done = fscanf(file, "%d %d", &image_info->image_width, &image_info->image_height);
+    if (fscanf(file, "%d %d", &image_info->image_width, &image_info->image_height) != 2)
+    {
+      DBG(DBG_error, "failed to read pnm header width/height\n");
+      return 1;
+    }
 
     image_info->depth = 1;
 
     if (filetype_nr != 4) /* P4 = lineart */
     {
-      items_done = fscanf(file, "%d", &max_val);
+      if (fscanf(file, "%d", &max_val) != 1)
+      {
+        DBG(DBG_error, "failed to read pnm header max val\n");
+        return 1;
+      }
 
       if (max_val == 255)
       {
@@ -537,8 +555,12 @@ void xsane_read_pnm_header(FILE *file, Image_info *image_info)
       }
     }
 
-    fgetc(file); /* read exactly one newline character */
-    
+    /* read exactly one newline character */
+    if (fgetc(file) == EOF)
+    {
+      DBG(DBG_error, "failed to read pnm newline\n");
+      return 1;
+    }
 
     image_info->channels = 1;
  
@@ -550,7 +572,11 @@ void xsane_read_pnm_header(FILE *file, Image_info *image_info)
 #ifdef SUPPORT_RGBA
   else if (buf[0] == 'S') /* RGBA format */
   {
-    items_done = fscanf(file, "%d %d\n%d", &image_info->image_width, &image_info->image_height, &max_val);
+    if (fscanf(file, "%d %d\n%d", &image_info->image_width, &image_info->image_height, &max_val) != 3)
+    {
+      DBG(DBG_error, "failed to read pnm RGBA width/height/max val\n");
+      return 1;
+    }
     fgetc(file); /* read exactly one newline character */
 
     image_info->depth = 1;
@@ -567,10 +593,17 @@ void xsane_read_pnm_header(FILE *file, Image_info *image_info)
     image_info->channels = 4;
   }
 #endif
+  else
+  {
+    DBG(DBG_error, "failed to read pnm header: initial char invalid\n");
+    return 1;
+  }
 
   DBG(DBG_info, "xsane_read_pnm_header: width=%d, height=%d, depth=%d, colors=%d, resolution_x=%f, resolution_y=%f\n",
       image_info->image_width, image_info->image_height, image_info->depth, image_info->channels,
       image_info->resolution_x, image_info->resolution_y);
+
+  return 0;
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -1047,7 +1080,6 @@ int xsane_save_scaled_image(FILE *outfile, FILE *imagefile, Image_info *image_in
  float factor, x_factor, y_factor;
  guint16 color;
  int read_line;
- size_t bytes_read;
 
   DBG(DBG_proc, "xsane_save_scaled_image\n");
 
@@ -1118,7 +1150,17 @@ int xsane_save_scaled_image(FILE *outfile, FILE *imagefile, Image_info *image_in
     if (read_line)
     {
       DBG(DBG_info, "xsane_save_scaled_image: reading original line %d\n", (int) y);
-      bytes_read = fread(original_line, original_image_width, image_info->channels * bytespp, imagefile); /* read one line */
+      /* read one line */
+      if (fread(original_line, original_image_width, image_info->channels * bytespp, imagefile) != image_info->channels * bytespp)
+      {
+        char buf[TEXTBUFSIZE];
+
+         snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, strerror(errno));
+         DBG(DBG_error, "xsane_save_scaled_image: short read (%s)\n", buf);
+         xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+         *cancel_save = 1;
+        break;
+      }
       original_line16 = (guint16 *) original_line;
     }
 
@@ -1346,7 +1388,6 @@ int xsane_save_despeckle_image(FILE *outfile, FILE *imagefile, Image_info *image
  int bytespp = 1;
  int color_radius;
  int color_width  = image_info->image_width * image_info->channels;
- size_t bytes_read;
 
   radius--; /* correct radius : 1 means nothing happens */
 
@@ -1371,7 +1412,13 @@ int xsane_save_despeckle_image(FILE *outfile, FILE *imagefile, Image_info *image
    return -1;
   }
 
-  bytes_read = fread(line_cache, color_width * bytespp, (2 * radius + 1), imagefile);
+  if (fread(line_cache, color_width * bytespp, (2 * radius + 1), imagefile) != (2 * radius + 1))
+  {
+    free(line_cache);
+
+    DBG(DBG_error, "xsane_despeckle_image: input file truncated\n");
+   return -1;
+  }
 
   color_cache = malloc((size_t) sizeof(guint16) * (2*radius+1)*(2*radius+1));
 
@@ -1445,7 +1492,9 @@ int xsane_save_despeckle_image(FILE *outfile, FILE *imagefile, Image_info *image
           {
             for (i = d; i < count; i++)
             {
-              for (j = i - d, color_cache_ptr = color_cache + j; j >= 0 && color_cache_ptr[0] > color_cache_ptr[d]; j -= d, color_cache_ptr -= d)
+              for (j = i - d, color_cache_ptr = color_cache + j;
+                   j >= 0 && color_cache_ptr[0] > color_cache_ptr[d];
+                   j -= d, color_cache_ptr -= d)
               {
                 val                = color_cache_ptr[0];
                 color_cache_ptr[0] = color_cache_ptr[d];
@@ -1488,7 +1537,9 @@ int xsane_save_despeckle_image(FILE *outfile, FILE *imagefile, Image_info *image
           {
             for (i = d; i < count; i++)
             {
-              for (j = i - d, color_cache_ptr = color_cache + j; j >= 0 && color_cache_ptr[0] > color_cache_ptr[d]; j -= d, color_cache_ptr -= d)
+              for (j = i - d, color_cache_ptr = color_cache + j;
+                   j >= 0 && color_cache_ptr[0] > color_cache_ptr[d];
+                   j -= d, color_cache_ptr -= d)
               {
                 val                = color_cache_ptr[0];
                 color_cache_ptr[0] = color_cache_ptr[d];
@@ -1499,8 +1550,15 @@ int xsane_save_despeckle_image(FILE *outfile, FILE *imagefile, Image_info *image
         }
 
         val16 = color_cache[count/2];
-        fputc(bytes16[0], outfile); /* write bytes in machine byte order */
-        fputc(bytes16[1], outfile);
+        /* write bytes in machine byte order */
+        if ((fputc(bytes16[0], outfile) == EOF) || (fputc(bytes16[1], outfile) == EOF))
+        {
+          free(line_cache);
+          free(color_cache);
+
+          DBG(DBG_error, "xsane_despeckle_image: failed to write to output file\n");
+          return -1;
+        }
       }
     }
 
@@ -1519,8 +1577,15 @@ int xsane_save_despeckle_image(FILE *outfile, FILE *imagefile, Image_info *image
     {
       memcpy(line_cache, line_cache + color_width * bytespp, 
              color_width * bytespp * 2 * radius);
-      bytes_read = fread(line_cache + color_width * bytespp * 2 * radius,
-            color_width * bytespp, 1, imagefile);
+      if (fread(line_cache + color_width * bytespp * 2 * radius,
+            color_width * bytespp, 1, imagefile) != 1)
+      {
+        free(line_cache);
+        free(color_cache);
+
+        DBG(DBG_error, "xsane_despeckle_image: input file truncated\n");
+        return -1;
+      }
     }
   }
 
@@ -1547,7 +1612,6 @@ int xsane_save_blur_image(FILE *outfile, FILE *imagefile, Image_info *image_info
  int xmax_flag;
  int ymin_flag;
  int ymax_flag;
- size_t bytes_read;
 
   *cancel_save = 0;
 
@@ -1569,7 +1633,14 @@ int xsane_save_blur_image(FILE *outfile, FILE *imagefile, Image_info *image_info
    return -1;
   }
 
-  bytes_read = fread(line_cache, image_info->image_width * image_info->channels * bytespp, (2 * intradius + 1), imagefile);
+  if (fread(line_cache, image_info->image_width * image_info->channels * bytespp,
+      (2 * intradius + 1), imagefile) != (2 * intradius + 1))
+  {
+    free(line_cache);
+
+    DBG(DBG_error, "xsane_blur_image: input file truncated\n");
+   return -1;
+  }
 
   for (y = 0; y < image_info->image_height; y++)
   {
@@ -1712,8 +1783,13 @@ int xsane_save_blur_image(FILE *outfile, FILE *imagefile, Image_info *image_info
         }
 
         val16 = val / norm;
-        fputc(bytes16[0], outfile); /* write bytes in machine byte order */
-        fputc(bytes16[1], outfile);
+
+        /* write bytes in machine byte order */
+        if ((fputc(bytes16[0], outfile) == EOF) || (fputc(bytes16[1], outfile) == EOF))
+        {
+          DBG(DBG_error, "xsane_save_blur_image: failed to write bytes\n");
+          break;
+        }
       }
     }
 
@@ -1734,8 +1810,14 @@ int xsane_save_blur_image(FILE *outfile, FILE *imagefile, Image_info *image_info
     {
       memcpy(line_cache, line_cache + image_info->image_width * image_info->channels * bytespp, 
              image_info->image_width * image_info->channels * bytespp * 2 * intradius);
-      bytes_read = fread(line_cache + image_info->image_width * image_info->channels * bytespp * 2 * intradius,
-            image_info->image_width * image_info->channels * bytespp, 1, imagefile);
+      if (fread(line_cache + image_info->image_width * image_info->channels * bytespp * 2 * intradius,
+            image_info->image_width * image_info->channels * bytespp, 1, imagefile) != 1)
+      {
+        free(line_cache);
+
+        DBG(DBG_error, "xsane_blur_image: input file truncated\n");
+       return -1;
+      }
     }
   }
 
@@ -2508,7 +2590,6 @@ static int xsane_write_flatedecode(FILE *outfile, unsigned char *line, int len, 
   static z_stream s;
   int ret;
   int flush;
-  static int count = 0;
 
   DBG(DBG_proc, "xsane_write_flatedecode\n");
 
@@ -2581,7 +2662,6 @@ static int xsane_write_flatedecode(FILE *outfile, unsigned char *line, int len, 
     init = 0;
     cbuflen = 0;
     linelen = 0;
-    count = 0;
   }
 
  return 0;
@@ -2783,8 +2863,6 @@ static int xsane_write_compressed_a85_flatedecode(FILE *outfile, unsigned char *
 static int xsane_write_compressed_a85(FILE *outfile, unsigned char *line, int len, int finish)
 {
   static unsigned char *cbuf = NULL;
-  static int cbuflen = 0;
-  static int linelen = 0;
   int i, j;
   int outlen;
   static int a85count = 0;
@@ -2893,8 +2971,6 @@ static int xsane_write_compressed_a85(FILE *outfile, unsigned char *line, int le
     fprintf(outfile, "~>\n");
     a85tuple = 0;
     a85count = 0;
-    cbuflen = 0;
-    linelen = 0;
     count = 0;
   }
 
@@ -3209,12 +3285,35 @@ static int xsane_save_ps_pdf_gray(FILE *outfile, FILE *imagefile, Image_info *im
       if (do_transform && (hTransform != NULL))
       {
         bytes_read = fread(line_raw, 2, image_info->image_width, imagefile);
-        cmsDoTransform(hTransform, line_raw, line16, image_info->image_width);
+        if (bytes_read == image_info->image_width)
+        {
+          cmsDoTransform(hTransform, line_raw, line16, image_info->image_width);
+        }
       }
       else
 #endif
       {
         bytes_read = fread(line16, 2, image_info->image_width, imagefile);
+      }
+
+      /* check for short read. */
+      if (bytes_read != image_info->image_width)
+      {
+        char buf[TEXTBUFSIZE];
+
+         snprintf(buf, sizeof(buf), "%s: %s", ERR_DURING_SAVE, ERR_INPUT_TRUNCATED);
+         DBG(DBG_error, "%s\n", buf);
+         xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+
+         free(line);
+
+         if (line16)
+         {
+           free(line16);
+         }
+
+         *cancel_save = 1;
+        return (*cancel_save);
       }
 
       linep = line;
@@ -3262,7 +3361,10 @@ static int xsane_save_ps_pdf_gray(FILE *outfile, FILE *imagefile, Image_info *im
       if (do_transform && (hTransform != NULL))
       {
         bytes_read = fread(line_raw, 1, image_info->image_width, imagefile);
-        cmsDoTransform(hTransform, line_raw, line, image_info->image_width);
+        if (bytes_read == image_info->image_width)
+        {
+          cmsDoTransform(hTransform, line_raw, line, image_info->image_width);
+        }
       }
       else
 #endif
@@ -3270,6 +3372,27 @@ static int xsane_save_ps_pdf_gray(FILE *outfile, FILE *imagefile, Image_info *im
         bytes_read = fread(line, 1, image_info->image_width, imagefile);
       }
     }
+
+    /* check again for short read. */
+    if (bytes_read != image_info->image_width)
+    {
+      char buf[TEXTBUFSIZE];
+
+       snprintf(buf, sizeof(buf), "%s: %s", ERR_DURING_SAVE, ERR_INPUT_TRUNCATED);
+       DBG(DBG_error, "%s\n", buf);
+       xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+
+       free(line);
+
+       if (line16)
+       {
+         free(line16);
+       }
+
+       *cancel_save = 1;
+      return (*cancel_save);
+    }
+
 
     if (ascii85decode)
     {
@@ -3457,12 +3580,33 @@ static int xsane_save_ps_pdf_color(FILE *outfile, FILE *imagefile, Image_info *i
       if (do_transform && (hTransform != NULL))
       {
         bytes_read = fread(line_raw, 6, image_info->image_width, imagefile);
-        cmsDoTransform(hTransform, line_raw, line16, image_info->image_width);
+        if (bytes_read == image_info->image_width)
+        {
+          cmsDoTransform(hTransform, line_raw, line16, image_info->image_width);
+        }
       }
       else
 #endif
       {
         bytes_read = fread(line16, 6, image_info->image_width, imagefile);
+      }
+
+      /* check for short read */
+      if (bytes_read != image_info->image_width)
+      {
+       char buf[TEXTBUFSIZE];
+
+        snprintf(buf, sizeof(buf), "%s: %s", ERR_DURING_SAVE, ERR_INPUT_TRUNCATED);
+        DBG(DBG_error, "%s\n", buf);
+        xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+
+        if (line16)
+        {
+          free(line16);
+        }
+
+        *cancel_save = 1;
+       return (*cancel_save);
       }
 
 #if __BYTE_ORDER == __LITTLE_ENDIAN
@@ -3517,12 +3661,33 @@ static int xsane_save_ps_pdf_color(FILE *outfile, FILE *imagefile, Image_info *i
       if (do_transform && (hTransform != NULL))
       {
         bytes_read = fread(line_raw, 3, image_info->image_width, imagefile);
-        cmsDoTransform(hTransform, line_raw, line, image_info->image_width);
+        if (bytes_read == image_info->image_width)
+        {
+          cmsDoTransform(hTransform, line_raw, line, image_info->image_width);
+        }
       }
       else
 #endif
       {
         bytes_read = fread(line, 3, image_info->image_width, imagefile);
+      }
+
+      /* check for short read again */
+      if (bytes_read != image_info->image_width)
+      {
+       char buf[TEXTBUFSIZE];
+
+        snprintf(buf, sizeof(buf), "%s: %s", ERR_DURING_SAVE, ERR_INPUT_TRUNCATED);
+        DBG(DBG_error, "%s\n", buf);
+        xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+
+        if (line16)
+        {
+          free(line16);
+        }
+
+        *cancel_save = 1;
+       return (*cancel_save);
       }
     }
 
@@ -4528,10 +4693,10 @@ int xsane_save_jpeg(FILE *outfile, int quality, FILE *imagefile, Image_info *ima
       {
 
         if ( (x % 8) == 0)
-	{
+        {
           byte = fgetc(imagefile);
           mask = 128;
-	}
+        }
 
         if (byte & mask)
         {
@@ -4551,7 +4716,10 @@ int xsane_save_jpeg(FILE *outfile, int quality, FILE *imagefile, Image_info *ima
       if (apply_ICM_profile && (cms_function != XSANE_CMS_FUNCTION_EMBED_SCANNER_ICM_PROFILE) && (hTransform != NULL))
       {
         bytes_read = fread(data_raw, components * 2, image_info->image_width, imagefile);
-        cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+        if (bytes_read == image_info->image_width)
+        {
+          cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+        }
       }
       else
 #endif
@@ -4559,11 +4727,26 @@ int xsane_save_jpeg(FILE *outfile, int quality, FILE *imagefile, Image_info *ima
         bytes_read = fread(data, components * 2, image_info->image_width, imagefile);
       }
 
+      /* check for short read. */
+      if (bytes_read != image_info->image_width)
+      {
+#ifdef HAVE_LIBLCMS
+        if (data_raw)
+        {
+          free(data_raw);
+        }
+#endif
+        free(data);
+
+        snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, ERR_INPUT_TRUNCATED);
+        xsane_back_gtk_error(buf, TRUE);
+       return -1; /* error */
+      }
+
       for (x = 0; x < image_info->image_width * components; x++)
       {
         data[x] = data16[x] / 256;
       }
-
     }
     else /* 8 bits/sample */
     {
@@ -4571,12 +4754,31 @@ int xsane_save_jpeg(FILE *outfile, int quality, FILE *imagefile, Image_info *ima
       if (apply_ICM_profile && (cms_function != XSANE_CMS_FUNCTION_EMBED_SCANNER_ICM_PROFILE) && (hTransform != NULL))
       {
         bytes_read = fread(data_raw, components, image_info->image_width, imagefile);
-        cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+        if (bytes_read == image_info->image_width)
+        {
+          cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+        }
       }
       else
 #endif
       {
         bytes_read = fread(data, components, image_info->image_width, imagefile);
+      }
+
+      /* check for short read again. */
+      if (bytes_read != image_info->image_width)
+      {
+#ifdef HAVE_LIBLCMS
+        if (data_raw)
+        {
+          free(data_raw);
+        }
+#endif
+        free(data);
+
+        snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, ERR_INPUT_TRUNCATED);
+        xsane_back_gtk_error(buf, TRUE);
+       return -1; /* error */
       }
     }
 
@@ -4825,12 +5027,33 @@ int xsane_save_tiff_page(TIFF *tiffile, int page, int pages, int quality, FILE *
     if ((cms_function != XSANE_CMS_FUNCTION_EMBED_SCANNER_ICM_PROFILE) && (hTransform != NULL))
     {
       bytes_read = fread(data_raw, 1, w, imagefile);
-      cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+      if (bytes_read == w)
+      {
+        cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+      }
     }
     else
 #endif
     {
       bytes_read = fread(data, 1, w, imagefile);
+    }
+
+    /* check for short read */
+    if (bytes_read != w)
+    {
+      snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, ERR_INPUT_TRUNCATED);
+      DBG(DBG_error, "%s\n", buf);
+      xsane_back_gtk_error(buf, TRUE);
+
+#ifdef HAVE_LIBLCMS
+      if (data_raw)
+      {
+        free(data_raw);
+      }
+#endif
+
+      _TIFFfree(data);
+     return -1; /* error */
     }
 
     if (TIFFWriteScanline(tiffile, data, y, 0) != 1)
@@ -4892,7 +5115,8 @@ static void xsane_png_embed_scanner_icm_profile(png_structp png_ptr, png_infop p
     {
       if (fread(profile_buffer, 1, size, icm_profile) == size)
       {
-        png_set_iCCP(png_ptr, png_info_ptr, "ICC profile", 0, profile_buffer, size);
+        png_set_iCCP(png_ptr, png_info_ptr, "ICC profile", 0,
+                     (png_const_bytep)profile_buffer, size);
       }
       else
       {
@@ -5077,12 +5301,31 @@ int xsane_save_png(FILE *outfile, int compression, FILE *imagefile, Image_info *
     if ((cms_function != XSANE_CMS_FUNCTION_EMBED_SCANNER_ICM_PROFILE) && (hTransform != NULL))
     {
       bytes_read = fread(data_raw, components, byte_width, imagefile);
-      cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+      if (bytes_read == byte_width)
+      {
+        cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+      }
     }
     else
 #endif
     {
       bytes_read = fread(data, components, byte_width, imagefile);
+    }
+
+    /* check for short read. */
+    if (bytes_read != byte_width)
+    {
+      free(data);
+#ifdef HAVE_LIBLCMS
+      if (data_raw)
+      {
+        free(data_raw);
+      }
+#endif
+      snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, ERR_NO_MEM);
+      xsane_back_gtk_error(buf, TRUE);
+      png_destroy_write_struct(&png_ptr, (png_infopp) 0);
+     return -1; /* error */
     }
 
     row_ptr = data;
@@ -5254,13 +5497,32 @@ int xsane_save_png_16(FILE *outfile, int compression, FILE *imagefile, Image_inf
     if ((cms_function != XSANE_CMS_FUNCTION_EMBED_SCANNER_ICM_PROFILE) && (hTransform != NULL))
     {
       bytes_read = fread(data_raw, components * 2, image_info->image_width, imagefile);
-      cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+      if (bytes_read == image_info->image_width)
+      {
+        cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+      }
     }
     else
 #endif
     {
       bytes_read = fread(data, components * 2, image_info->image_width, imagefile);
     }
+
+    /* check for short read. */
+    if (bytes_read != image_info->image_width)
+    {
+      free(data);
+#ifdef HAVE_LIBLCMS
+      if (data_raw)
+      {
+        free(data_raw);
+      }
+#endif
+
+      snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, ERR_INPUT_TRUNCATED);
+      xsane_back_gtk_error(buf, TRUE);
+      png_destroy_write_struct(&png_ptr, (png_infopp) 0);
+     return -1; /* error */    }
 
 #if __BYTE_ORDER == __LITTLE_ENDIAN
     /* we have to write data in network order (MSB first), so when we run on a low endian machine then we have to swap bytes */
@@ -5356,12 +5618,32 @@ static int xsane_save_pnm_16_ascii_gray(FILE *outfile, FILE *imagefile, Image_in
     if ((apply_ICM_profile) && (hTransform != NULL))
     {
       bytes_read = fread(data_raw, 2, image_info->image_width, imagefile);
-      cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+      if (bytes_read == image_info->image_width)
+      {
+        cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+      }
     }
     else
 #endif
     {
       bytes_read = fread(data, 2, image_info->image_width, imagefile);
+    }
+
+    /* check for short read. */
+    if (bytes_read != image_info->image_width)
+    {
+      char buf[TEXTBUFSIZE];
+
+      free(data);
+#ifdef HAVE_LIBLCMS
+      if (data_raw)
+      {
+        free(data_raw);
+      }
+#endif
+       snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, ERR_INPUT_TRUNCATED);
+       xsane_back_gtk_error(buf, TRUE);
+      return -1; /* error */
     }
 
     for (x = 0; x < image_info->image_width; x++)
@@ -5371,7 +5653,7 @@ static int xsane_save_pnm_16_ascii_gray(FILE *outfile, FILE *imagefile, Image_in
       if (++count >= 10)
       {
         fprintf(outfile, "\n");
-	count = 0;
+        count = 0;
       }
     }
 
@@ -5465,12 +5747,32 @@ static int xsane_save_pnm_16_ascii_color(FILE *outfile, FILE *imagefile, Image_i
     if ((apply_ICM_profile) && (hTransform != NULL))
     {
       bytes_read = fread(data_raw, 6, image_info->image_width, imagefile);
-      cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+      if (bytes_read == image_info->image_width)
+      {
+        cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+      }
     }
     else
 #endif
     {
       bytes_read = fread(data, 6, image_info->image_width, imagefile);
+    }
+
+    /* check for short read. */
+    if (bytes_read != image_info->image_width)
+    {
+      char buf[TEXTBUFSIZE];
+
+      free(data);
+#ifdef HAVE_LIBLCMS
+      if (data_raw)
+      {
+        free(data_raw);
+      }
+#endif
+      snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, ERR_INPUT_TRUNCATED);
+      xsane_back_gtk_error(buf, TRUE);
+      return -1; /* error */
     }
 
     for (x = 0; x < image_info->image_width; x++)
@@ -5482,7 +5784,7 @@ static int xsane_save_pnm_16_ascii_color(FILE *outfile, FILE *imagefile, Image_i
       if (++count >= 3)
       {
         fprintf(outfile, "\n");
-	count = 0;
+        count = 0;
       }
     }
     fprintf(outfile, "\n");
@@ -5573,12 +5875,32 @@ static int xsane_save_pnm_16_binary_gray(FILE *outfile, FILE *imagefile, Image_i
     if (hTransform != NULL)
     {
       bytes_read = fread(data_raw, 2, image_info->image_width, imagefile);
-      cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+      if (bytes_read == image_info->image_width)
+      {
+        cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+      }
     }
     else
 #endif
     {
       bytes_read = fread(data, 2, image_info->image_width, imagefile);
+    }
+
+    /* check for short read. */
+    if (bytes_read == image_info->image_width)
+    {
+      char buf[TEXTBUFSIZE];
+
+      free(data);
+#ifdef HAVE_LIBLCMS
+      if (data_raw)
+      {
+        free(data_raw);
+      }
+#endif
+      snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, ERR_INPUT_TRUNCATED);
+      xsane_back_gtk_error(buf, TRUE);
+      return -1; /* error */
     }
 
     for (x = 0; x < image_info->image_width; x++)
@@ -5671,12 +5993,32 @@ static int xsane_save_pnm_16_binary_color(FILE *outfile, FILE *imagefile, Image_
     if (hTransform != NULL)
     {
       bytes_read = fread(data_raw, 6, image_info->image_width, imagefile);
-      cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+      if (bytes_read == image_info->image_width)
+      {
+        cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+      }
     }
     else
 #endif
     {
       bytes_read = fread(data, 6, image_info->image_width, imagefile);
+    }
+
+    /* check for short read. */
+    if (bytes_read != image_info->image_width)
+    {
+      char buf[TEXTBUFSIZE];
+
+      free(data);
+#ifdef HAVE_LIBLCMS
+      if (data_raw)
+      {
+        free(data_raw);
+      }
+#endif
+      snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, ERR_INPUT_TRUNCATED);
+      xsane_back_gtk_error(buf, TRUE);
+      return -1; /* error */
     }
 
     for (x = 0; x < image_info->image_width; x++)
@@ -5773,12 +6115,32 @@ static int xsane_save_pnm_8_gray(FILE *outfile, FILE *imagefile, Image_info *ima
     if (hTransform != NULL)
     {
       bytes_read = fread(data_raw, 1, image_info->image_width, imagefile);
-      cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+      if (bytes_read == image_info->image_width)
+      {
+        cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+      }
     }
     else
 #endif
     {
       bytes_read = fread(data, 1, image_info->image_width, imagefile);
+    }
+
+    /* check for short read. */
+    if (bytes_read != image_info->image_width)
+    {
+      char buf[TEXTBUFSIZE];
+
+      free(data);
+#ifdef HAVE_LIBLCMS
+      if (data_raw)
+      {
+        free(data_raw);
+      }
+#endif
+      snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, ERR_INPUT_TRUNCATED);
+      xsane_back_gtk_error(buf, TRUE);
+      return -1; /* error */
     }
 
     for (x = 0; x < image_info->image_width; x++)
@@ -5869,12 +6231,32 @@ static int xsane_save_pnm_8_color(FILE *outfile, FILE *imagefile, Image_info *im
     if (hTransform != NULL)
     {
       bytes_read = fread(data_raw, 3, image_info->image_width, imagefile);
-      cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+      if (bytes_read == image_info->image_width)
+      {
+        cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+      }
     }
     else
 #endif
     {
       bytes_read = fread(data, 3, image_info->image_width, imagefile);
+    }
+
+    /* check for short read. */
+    if (bytes_read != image_info->image_width)
+    {
+      char buf[TEXTBUFSIZE];
+
+       free(data);
+#ifdef HAVE_LIBLCMS
+      if (data_raw)
+      {
+        free(data_raw);
+      }
+#endif
+       snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, ERR_INPUT_TRUNCATED);
+       xsane_back_gtk_error(buf, TRUE);
+       return -1; /* error */
     }
 
     for (x = 0; x < image_info->image_width; x++)
@@ -6009,7 +6391,18 @@ int xsane_save_image_as_lineart(char *output_filename, char *input_filename, Gtk
    return -1;
   }
 
-  xsane_read_pnm_header(infile, &image_info);
+  if (xsane_read_pnm_header(infile, &image_info) != 0)
+  {
+    char buf[TEXTBUFSIZE];
+
+    fclose(infile);
+    fclose(outfile);
+
+    snprintf(buf, sizeof(buf), "%s `%s': failed to read pnm header", ERR_OPEN_FAILED, input_filename);
+    xsane_back_gtk_error(buf, TRUE);
+    DBG(DBG_error, "xsane_save_image_as_lineart: could not read imagefile pnm header %s\n", input_filename);
+   return -1;
+  }
 
   xsane_save_grayscale_image_as_lineart(outfile, infile, &image_info, progress_bar, cancel_save);
 
@@ -6093,13 +6486,17 @@ int xsane_save_image_as_text(char *output_filename, char *input_filename, GtkPro
  
     DBG(DBG_info, "trying to change user id for new subprocess:\n");
     DBG(DBG_info, "old effective uid = %d\n", (int) geteuid());
-    setuid(getuid());
-    DBG(DBG_info, "new effective uid = %d\n", (int) geteuid());
- 
- 
-    execvp(arg[0], arg); /* does not return if successfully */
-    DBG(DBG_error, "%s %s\n", ERR_FAILED_EXEC_OCR_CMD, preferences.ocr_command);
- 
+    if (!setuid(getuid()))
+    {
+      DBG(DBG_info, "new effective uid = %d\n", (int) geteuid());
+	    execvp(arg[0], arg); /* does not return if successfully */
+	    DBG(DBG_error, "%s %s\n", ERR_FAILED_EXEC_OCR_CMD, preferences.ocr_command);
+    }
+    else
+    {
+      DBG(DBG_error, "%s %s\n", ERR_FAILED_PRIV_OCR_CMD, preferences.ocr_command);
+    }
+
     /* send error message via IPC pipe to parent process */
     if (ipc_file)
     {
@@ -6139,7 +6536,10 @@ int xsane_save_image_as_text(char *output_filename, char *input_filename, GtkPro
      int progress, subprogress;
      float fprogress;
  
-      fgets(buf, sizeof(buf), ocr_progress);
+      if (!fgets(buf, sizeof(buf), ocr_progress))
+      {
+        break;
+      }
  
       if (!strncmp(preferences.ocr_progress_keyword, buf, strlen(preferences.ocr_progress_keyword)))
       {
@@ -6227,7 +6627,17 @@ int xsane_save_image_as(char *output_filename, char *input_filename, int output_
    return -1;
   }
 
-  xsane_read_pnm_header(infile, &image_info);
+  if (xsane_read_pnm_header(infile, &image_info) != 0)
+  {
+    char buf[TEXTBUFSIZE];
+
+    fclose(infile);
+    snprintf(buf, sizeof(buf), "%s `%s': failed to read image pnm header", ERR_OPEN_FAILED, input_filename);
+    xsane_back_gtk_error(buf, TRUE);
+
+    DBG(DBG_error, "xsane_save_image_as: could not read imagefile pnm header %s\n", input_filename);
+   return -1;
+  }
 
   if ((image_info.reduce_to_lineart) && (output_format != XSANE_PNM))
   {
@@ -6255,7 +6665,16 @@ int xsane_save_image_as(char *output_filename, char *input_filename, int output_
      return -1;
     }
 
-    xsane_read_pnm_header(infile, &image_info);
+    if (xsane_read_pnm_header(infile, &image_info) != 0)
+    {
+      char buf[TEXTBUFSIZE];
+
+      fclose(infile);
+      snprintf(buf, sizeof(buf), "%s `%s': failed to read image pnm header", ERR_OPEN_FAILED, input_filename);
+      xsane_back_gtk_error(buf, TRUE);
+      DBG(DBG_error, "xsane_save_image_as: could not read imagefile pnm header %s\n", input_filename);
+     return -1;
+    }
   }
 
 #ifdef HAVE_LIBLCMS
@@ -6786,7 +7205,7 @@ int xsane_transfer_to_gimp(char *input_filename, int apply_ICM_profile, int cms_
 {
  int remaining;
  size_t tile_size;
- GimpImageType image_type    = GIMP_GRAY;
+ GimpImageBaseType image_type    = GIMP_GRAY;
  GimpImageType drawable_type = GIMP_GRAY_IMAGE;
  gint32 layer_ID;
  gint32 image_ID;
@@ -6820,7 +7239,14 @@ int xsane_transfer_to_gimp(char *input_filename, int apply_ICM_profile, int cms_
    return -1;
   }
 
-  xsane_read_pnm_header(imagefile, &image_info);
+  if (xsane_read_pnm_header(imagefile, &image_info) != 0)
+  {
+    char buf[TEXTBUFSIZE];
+     snprintf(buf, sizeof(buf), "%s `%s': failed to read image pnm header", ERR_OPEN_FAILED, input_filename);
+     xsane_back_gtk_error(buf, TRUE);
+     DBG(DBG_error, "xsane_transfer_to_gimp: could not read imagefile pnm header %s\n", input_filename);
+    return -1;
+  }
 
   if (image_info.depth == 16)
   {
@@ -6948,7 +7374,7 @@ int xsane_transfer_to_gimp(char *input_filename, int apply_ICM_profile, int cms_
 #endif
  
   layer_ID = gimp_layer_new(image_ID, "Background", image_info.image_width, image_info.image_height, drawable_type, 100.0, GIMP_NORMAL_MODE);
-  gimp_image_add_layer(image_ID, layer_ID, 0);
+  gimp_image_insert_layer(image_ID, layer_ID, 0, 0);
   drawable = gimp_drawable_get(layer_ID);
   gimp_pixel_rgn_init(&region, drawable, 0, 0, drawable->width, drawable->height, TRUE, FALSE);
   tile = g_new(guchar, tile_size);
@@ -7007,7 +7433,10 @@ int xsane_transfer_to_gimp(char *input_filename, int apply_ICM_profile, int cms_
           if ((cms_function != XSANE_CMS_FUNCTION_EMBED_SCANNER_ICM_PROFILE) && apply_ICM_profile && (hTransform != NULL))
           {
             bytes_read = fread(data_raw, 1, image_info.image_width, imagefile);
-            cmsDoTransform(hTransform, data_raw, data, image_info.image_width);
+            if (bytes_read == image_info.image_width)
+            {
+              cmsDoTransform(hTransform, data_raw, data, image_info.image_width);
+            }
           }
           else
 #endif
@@ -7015,10 +7444,20 @@ int xsane_transfer_to_gimp(char *input_filename, int apply_ICM_profile, int cms_
             bytes_read = fread(data, 1, image_info.image_width, imagefile);
           }
 
+          /* Check for short read. */
+          if (bytes_read != image_info.image_width)
+          {
+            char buf[TEXTBUFSIZE];
+
+            snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, ERR_INPUT_TRUNCATED);
+            xsane_back_gtk_error(buf, TRUE);
+            return -1; /* error */
+          }
+
           for (x = 0; x < image_info.image_width; x++)
-	  {
+          {
             tile[tile_offset++] = data[x];
-	  }
+          }
 
           if (y % tile_height == 0)
           {
@@ -7141,11 +7580,11 @@ int xsane_transfer_to_gimp(char *input_filename, int apply_ICM_profile, int cms_
           }
 
           for (x = 0; x < image_info.image_width; x++)
-	  {
+          {
             tile[tile_offset++] = data16[3*x+0]/256;
             tile[tile_offset++] = data16[3*x+1]/256;
             tile[tile_offset++] = data16[3*x+2]/256;
-	  }
+          }
 
           if (y % tile_height == 0)
           {
@@ -7262,12 +7701,12 @@ static const char base64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwx
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void write_3chars_as_base64(unsigned char c1, unsigned char c2, unsigned char c3, int pads, int fd_socket)
+/* Return 0=success, -1 on error. */
+static int write_3chars_as_base64(unsigned char c1, unsigned char c2, unsigned char c3, int pads, int fd_socket)
 {
  char buf[4];
- ssize_t bytes_written;
 
-  buf[0] = base64[c1>>2]; /* wirte bits 7-2 of first char */
+  buf[0] = base64[c1>>2]; /* write bits 7-2 of first char */
   buf[1] = base64[((c1 & 0x3)<< 4) | ((c2 & 0xF0) >> 4)]; /* write bits 1,0 of first and bits 7-4 of second char */
 
   if (pads == 2) /* only one byte used */
@@ -7286,17 +7725,21 @@ static void write_3chars_as_base64(unsigned char c1, unsigned char c2, unsigned 
     buf[3] = base64[c3 & 0x3F]; /* write bits 5-0 of third char as lsb */
   }
 
-  bytes_written = write(fd_socket, buf, 4);
+  if (write(fd_socket, buf, 4) != 4)
+  {
+    return -1;
+  }
+
+  return 0;
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void write_string_base64(int fd_socket, char *string, int len)
+int write_string_base64(int fd_socket, char *string, int len)
 {
  int i;
  int pad;
  unsigned char c1, c2, c3;
- ssize_t bytes_written;
 
   for (i = 0; i < len; i+=3)
   {
@@ -7320,18 +7763,25 @@ void write_string_base64(int fd_socket, char *string, int len)
       }
     }
 
-    write_3chars_as_base64(c1, c2, c3, pad, fd_socket);
+    if (write_3chars_as_base64(c1, c2, c3, pad, fd_socket) != 0)
+    {
+      return -1;
+    }
   }
-  bytes_written = write(fd_socket, "\r\n", 2);
+  if (write(fd_socket, "\r\n", 2) != 2)
+  {
+    return -1;
+  }
+
+  return 0;
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void write_base64(int fd_socket, FILE *infile) 
+int write_base64(int fd_socket, FILE *infile)
 {
  int c1, c2, c3;
  int pos = 0;
- ssize_t bytes_written;
 
   while ((c1 = getc(infile)) != EOF)
   {
@@ -7356,7 +7806,10 @@ void write_base64(int fd_socket, FILE *infile)
     pos += 4;
     if (pos > 71)
     {
-      bytes_written = write(fd_socket, "\r\n", 2);
+      if (write(fd_socket, "\r\n", 2) != 2)
+      {
+        return -1;
+      }
       
       pos = 0;
     }
@@ -7371,175 +7824,297 @@ void write_base64(int fd_socket, FILE *infile)
 
   if (pos)
   {
-    bytes_written = write(fd_socket, "\r\n", 2);
+    if (write(fd_socket, "\r\n", 2) != 2)
+    {
+      return -1;
+    }
   }
 
   xsane.email_progress_val = 1.0;
   xsane_front_gtk_email_project_update_lockfile_status();
+
+  return 0;
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void write_email_header(int fd_socket, char *from, char *reply_to, char *to, char *subject, char *boundary, int related)
+/* Return 0=success, -1=error */
+int write_email_header(int fd_socket, char *from, char *reply_to, char *to, char *subject, char *boundary, int related)
 {
  char buf[1024];
- ssize_t bytes_written;
+// ssize_t bytes_written;
 
   snprintf(buf, sizeof(buf), "From: %s\r\n", from);
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
 
   snprintf(buf, sizeof(buf), "Reply-To: %s\r\n", reply_to);
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
 
   snprintf(buf, sizeof(buf), "To: %s\r\n", to);
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
 
   snprintf(buf, sizeof(buf), "Subject: %s\r\n", subject);
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
 
   snprintf(buf, sizeof(buf), "MIME-Version: 1.0\r\n");
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
 
   if (related) /* related means that we need a special link in the html part to display the image */
   {
     snprintf(buf, sizeof(buf), "Content-Type: multipart/related;\r\n");
-    bytes_written = write(fd_socket, buf, strlen(buf));
+    if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+    {
+      return -1;
+    }
   }
   else
   {
     snprintf(buf, sizeof(buf), "Content-Type: multipart/mixed;\r\n");
-    bytes_written = write(fd_socket, buf, strlen(buf));
+    if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+    {
+      return -1;
+    }
   }
 
   snprintf(buf, sizeof(buf), " boundary=\"%s\"\r\n\r\n", boundary);
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
+
+  return 0;
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void write_email_footer(int fd_socket, char *boundary)
+int write_email_footer(int fd_socket, char *boundary)
 {
  char buf[1024];
- ssize_t bytes_written;
 
   snprintf(buf, sizeof(buf), "--%s--\r\n", boundary);
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
+
+  return 0;
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void write_email_mime_ascii(int fd_socket, char *boundary)
+int write_email_mime_ascii(int fd_socket, char *boundary)
 {
  char buf[1024];
- ssize_t bytes_written;
+// ssize_t bytes_written;
 
   snprintf(buf, sizeof(buf), "--%s\r\n", boundary);
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
 
   snprintf(buf, sizeof(buf), "Content-Type: text/plain;\r\n");
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
 
   snprintf(buf, sizeof(buf), "        charset=\"iso-8859-1\"\r\n");
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
 
   snprintf(buf, sizeof(buf), "Content-Transfer-Encoding: 8bit\r\n\r\n");
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
+
+  return 0;
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void write_email_mime_html(int fd_socket, char *boundary)
+int write_email_mime_html(int fd_socket, char *boundary)
 {
  char buf[1024];
- ssize_t bytes_written;
+// ssize_t bytes_written;
 
   snprintf(buf, sizeof(buf), "--%s\r\n", boundary);
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
 
   snprintf(buf, sizeof(buf), "Content-Type: text/html;\r\n");
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
 
   snprintf(buf, sizeof(buf), "        charset=\"us-ascii\"\r\n");
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
 
   snprintf(buf, sizeof(buf), "Content-Transfer-Encoding: 7bit\r\n\r\n");
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
 
   snprintf(buf, sizeof(buf), "<!doctype html public \"-//w3c//dtd html 4.0 transitional//en\">\r\n");
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
 
   snprintf(buf, sizeof(buf), "<html>\r\n");
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
+
+  return 0;
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void write_email_attach_image(int fd_socket, char *boundary, char *content_id, char *content_type, FILE *infile, char *filename)
+/* Return 0=success, -1=error */
+int write_email_attach_image(int fd_socket, char *boundary, char *content_id, char *content_type, FILE *infile, char *filename)
 {
  char buf[1024];
- ssize_t bytes_written;
+// ssize_t bytes_written;
 
   snprintf(buf, sizeof(buf), "--%s\r\n", boundary);
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
 
   snprintf(buf, sizeof(buf), "Content-Type: %s\r\n", content_type);
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
 
   if (content_id)
   {
     snprintf(buf, sizeof(buf), "Content-ID: <%s>\r\n", content_id);
-    bytes_written = write(fd_socket, buf, strlen(buf));
+    if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+    {
+      return -1;
+    }
   }
 
   snprintf(buf, sizeof(buf), "Content-Transfer-Encoding: base64\r\n");
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
 
   snprintf(buf, sizeof(buf), "Content-Disposition: inline;\r\n");
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
 
   snprintf(buf, sizeof(buf), "        filename=\"%s\"\r\n", filename);
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
 
   snprintf(buf, sizeof(buf), "\r\n");
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
 
-  write_base64(fd_socket, infile);
+  if (write_base64(fd_socket, infile) != 0)
+  {
+    return -1;
+  }
+
+  return 0;
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
-
-void write_email_attach_file(int fd_socket, char *boundary, FILE *infile, char *filename)
-{
- char buf[1024];
- ssize_t bytes_written;
-
-  snprintf(buf, sizeof(buf), "--%s\r\n", boundary);
-  bytes_written = write(fd_socket, buf, strlen(buf));
-
-  snprintf(buf, sizeof(buf), "Content-Type: application/octet-stream\r\n");
-  bytes_written = write(fd_socket, buf, strlen(buf));
-
-  snprintf(buf, sizeof(buf), "        name=\"%s\"\r\n", filename);
-  bytes_written = write(fd_socket, buf, strlen(buf));
-
-  snprintf(buf, sizeof(buf), "Content-Transfer-Encoding: base64\r\n");
-  bytes_written = write(fd_socket, buf, strlen(buf));
-
-  snprintf(buf, sizeof(buf), "Content-Disposition: attachment;\r\n");
-  bytes_written = write(fd_socket, buf, strlen(buf));
-
-  snprintf(buf, sizeof(buf), "        filename=\"%s\"\r\n", filename);
-  bytes_written = write(fd_socket, buf, strlen(buf));
-
-  snprintf(buf, sizeof(buf), "\r\n");
-  bytes_written = write(fd_socket, buf, strlen(buf));
-
-  write_base64(fd_socket, infile);
-}
+// TODO: This function doesn't appear to be used. [RL]
+//int write_email_attach_file(int fd_socket, char *boundary, FILE *infile, char *filename)
+//{
+// char buf[1024];
+//
+//  snprintf(buf, sizeof(buf), "--%s\r\n", boundary);
+//  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+//  {
+//    return -1;
+//  }
+//
+//  snprintf(buf, sizeof(buf), "Content-Type: application/octet-stream\r\n");
+//  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+//  {
+//    return -1;
+//  }
+//
+//  snprintf(buf, sizeof(buf), "        name=\"%s\"\r\n", filename);
+//  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+//  {
+//    return -1;
+//  }
+//
+//  snprintf(buf, sizeof(buf), "Content-Transfer-Encoding: base64\r\n");
+//  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+//  {
+//    return -1;
+//  }
+//
+//  snprintf(buf, sizeof(buf), "Content-Disposition: attachment;\r\n");
+//  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+//  {
+//    return -1;
+//  }
+//
+//  snprintf(buf, sizeof(buf), "        filename=\"%s\"\r\n", filename);
+//  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+//  {
+//    return -1;
+//  }
+//
+//  snprintf(buf, sizeof(buf), "\r\n");
+//  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+//  {
+//    return -1;
+//  }
+//
+//  if (write_base64(fd_socket, infile) != 0)
+//  {
+//    return -1;
+//  }
+//
+//  return 0;
+//}
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-/* returns fd_socket if sucessfull, < 0 when error occured */
+/* returns fd_socket if successful, < 0 when error occurred */
 int open_socket(char *server, int port)
 {
  int fd_socket, e;
@@ -7627,7 +8202,6 @@ int pop3_login(int fd_socket, char *user, char *passwd)
 {
  char buf[1024];
  int len;
- ssize_t bytes_written;
 
   len = read(fd_socket, buf, sizeof(buf));
   if (len >= 0)
@@ -7638,7 +8212,10 @@ int pop3_login(int fd_socket, char *user, char *passwd)
 
   snprintf(buf, sizeof(buf), "USER %s\r\n", user);
   DBG(DBG_info2, "> USER xxx\n");
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
   len = read(fd_socket, buf, sizeof(buf));
   if (len >= 0)
   {
@@ -7652,7 +8229,10 @@ int pop3_login(int fd_socket, char *user, char *passwd)
 
   snprintf(buf, sizeof(buf), "PASS %s\r\n", passwd);
   DBG(DBG_info2, "> PASS xxx\n");
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
   len = read(fd_socket, buf, sizeof(buf));
   if (len >= 0)
   {
@@ -7666,7 +8246,10 @@ int pop3_login(int fd_socket, char *user, char *passwd)
 
   snprintf(buf, sizeof(buf), "QUIT\r\n");
   DBG(DBG_info2, "> QUIT\n");
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)))
+  {
+    return -1;
+  }
   len = read(fd_socket, buf, sizeof(buf));
   if (len >= 0)
   {
@@ -7683,7 +8266,7 @@ int asmtp_authentication(int fd_socket, int auth_type, char *user, char *passwd)
 {
  int len;
  char buf[1024];
- ssize_t bytes_written;
+// ssize_t bytes_written;
 
   DBG(DBG_proc, "asmtp_authentication\n");
 
@@ -7692,9 +8275,16 @@ int asmtp_authentication(int fd_socket, int auth_type, char *user, char *passwd)
     case EMAIL_AUTH_ASMTP_PLAIN:
       snprintf(buf, sizeof(buf), "AUTH PLAIN ");
       DBG(DBG_info2, "> %s\\0(USER)\\0(PASSWORD)\n", buf);
-      bytes_written = write(fd_socket, buf, strlen(buf));
+      if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+      {
+        return -1;
+      }
       snprintf(buf, sizeof(buf), "%c%s%c%s", 0, user, 0, passwd);
-      write_string_base64(fd_socket, buf, strlen(user)+strlen(passwd)+2);
+      if (write_string_base64(fd_socket, buf, strlen(user)+strlen(passwd)+2) != 0)
+      {
+        DBG(DBG_info, "=> error\n");
+       return (-1);
+      }
       len = read(fd_socket, buf, sizeof(buf));
       if (len >= 0)
       {
@@ -7706,7 +8296,10 @@ int asmtp_authentication(int fd_socket, int auth_type, char *user, char *passwd)
     case EMAIL_AUTH_ASMTP_LOGIN:
       snprintf(buf, sizeof(buf), "AUTH LOGIN\r\n");
       DBG(DBG_info2, "> %s", buf);
-      bytes_written = write(fd_socket, buf, strlen(buf));
+      if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+      {
+        return -1;
+      }
       len = read(fd_socket, buf, sizeof(buf));
       if (len >= 0)
       {
@@ -7720,7 +8313,11 @@ int asmtp_authentication(int fd_socket, int auth_type, char *user, char *passwd)
       }
 
       DBG(DBG_info2, "> (USERNAME)\n");
-      write_string_base64(fd_socket, user, strlen(user));
+      if (write_string_base64(fd_socket, user, strlen(user)) != 0)
+      {
+        DBG(DBG_info, "=> error\n");
+       return (-1);
+      }
 
       len = read(fd_socket, buf, sizeof(buf));
       if (len >= 0)
@@ -7735,7 +8332,11 @@ int asmtp_authentication(int fd_socket, int auth_type, char *user, char *passwd)
       }
 
       DBG(DBG_info2, "> (PASSWORD)\n");
-      write_string_base64(fd_socket, passwd, strlen(passwd));
+      if (write_string_base64(fd_socket, passwd, strlen(passwd)) != 0)
+      {
+        DBG(DBG_info, "=> error\n");
+       return (-1);
+      }
 
       len = read(fd_socket, buf, sizeof(buf));
       if (len >= 0)
@@ -7754,7 +8355,10 @@ int asmtp_authentication(int fd_socket, int auth_type, char *user, char *passwd)
     case EMAIL_AUTH_ASMTP_CRAM_MD5:
       snprintf(buf, sizeof(buf), "AUTH CRAM-MD5\r\n");
       DBG(DBG_info2, "> %s", buf);
-      bytes_written = write(fd_socket, buf, strlen(buf));
+      if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+      {
+        return -1;
+      }
       len = read(fd_socket, buf, sizeof(buf));
       if (len >= 0)
       {
@@ -7783,7 +8387,6 @@ int write_smtp_header(int fd_socket, char *from, char *to, int auth_type, char *
  char to_line[1024];
  char *to_pos = NULL;
  char *pos = NULL;
- ssize_t bytes_written;
 
   len = read(fd_socket, buf, sizeof(buf));
   if (len >= 0)
@@ -7801,7 +8404,10 @@ int write_smtp_header(int fd_socket, char *from, char *to, int auth_type, char *
     snprintf(buf, sizeof(buf), "EHLO localhost\r\n");
   }
   DBG(DBG_info2, "> %s", buf);
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
   len = read(fd_socket, buf, sizeof(buf));
   if (len >= 0)
   {
@@ -7835,7 +8441,10 @@ int write_smtp_header(int fd_socket, char *from, char *to, int auth_type, char *
   }
   snprintf(buf, sizeof(buf), "MAIL FROM: <%s>\r\n", from);
   DBG(DBG_info2, "> %s", buf);
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
   len = read(fd_socket, buf, sizeof(buf));
   if (len >= 0)
   {
@@ -7875,7 +8484,10 @@ int write_smtp_header(int fd_socket, char *from, char *to, int auth_type, char *
     snprintf(buf, sizeof(buf), "RCPT TO: <%s>\r\n", to_pos);
 
     DBG(DBG_info2, "> %s", buf);
-    bytes_written = write(fd_socket, buf, strlen(buf));
+    if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+    {
+      return -1;
+    }
     len = read(fd_socket, buf, sizeof(buf));
     if (len >= 0)
     {
@@ -7908,7 +8520,10 @@ int write_smtp_header(int fd_socket, char *from, char *to, int auth_type, char *
 
   snprintf(buf, sizeof(buf), "DATA\r\n");
   DBG(DBG_info2, "> %s", buf);
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
   len = read(fd_socket, buf, sizeof(buf));
   if (len >= 0)
   {
@@ -7939,11 +8554,14 @@ int write_smtp_footer(int fd_socket)
 {
  char buf[1024];
  int len;
- ssize_t bytes_written;
+// ssize_t bytes_written;
 
   snprintf(buf, sizeof(buf), "\r\n.\r\n");
   DBG(DBG_info2, "> %s", buf);
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
+  {
+    return -1;
+  }
   len = read(fd_socket, buf, sizeof(buf));
   if (len >= 0)
   {
@@ -7953,7 +8571,10 @@ int write_smtp_footer(int fd_socket)
 
   snprintf(buf, sizeof(buf), "QUIT\r\n");
   DBG(DBG_info2, "> %s", buf);
-  bytes_written = write(fd_socket, buf, strlen(buf));
+  if (write(fd_socket, buf, strlen(buf)) != 0)
+  {
+    return -1;
+  }
   len = read(fd_socket, buf, sizeof(buf));
   if (len >= 0)
   {

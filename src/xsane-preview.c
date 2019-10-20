@@ -2093,13 +2093,11 @@ int preview_create_batch_icon_from_file(Preview *p, FILE *in, Batch_Scan_Paramet
  int rotate16 = 16 - preview_gamma_input_bits;
  int rotate8 = preview_gamma_input_bits - 8;
  guint16 r,g,b;
- int c;
  int maximum_size;
  int quality = 0;
  int xx, yy;
  int offset = 0;
  guchar *data;
- size_t bytes_read;
 
   DBG(DBG_proc, "preview_create_batch_icon_from_file\n");
 
@@ -2120,10 +2118,14 @@ int preview_create_batch_icon_from_file(Preview *p, FILE *in, Batch_Scan_Paramet
               &max_val) != 10)
   {
     DBG(DBG_info, "no preview image\n");
-   return min_quality;
+    return min_quality;
   }
 
-  fgets(buf, sizeof(buf), in); /* skip newline character. this made a lot of problems in the past, so I skip it this way */
+  if (!fgets(buf, sizeof(buf), in)) /* skip newline character. this made a lot of problems in the past, so I skip it this way */
+  {
+    DBG(DBG_info, "preview image corrupt\n");
+    return min_quality;
+  }
 
   header = ftell(in);
 
@@ -2245,16 +2247,17 @@ int preview_create_batch_icon_from_file(Preview *p, FILE *in, Batch_Scan_Paramet
       {
         fseek(in, header + (xoffset + (int)(x * scale) + (yoffset + (int)(y * scale)) * image_width) * 6, SEEK_SET);
 
-        bytes_read = fread(&r, 2, 1, in); /* read 16 bit value in machines byte order */
+        /* read 16 bit value in machine's byte order */
+        if (!fread(&r, 2, 1, in) || !fread(&g, 2, 1, in) || !fread(&b, 2, 1, in))
+        {
+          free(data);
+          DBG(DBG_info, "preview image truncated\n");
+          return min_quality;
+        }
+
         r = preview_gamma_data_red[r >> rotate16];
-
-        bytes_read = fread(&g, 2, 1, in);
         g = preview_gamma_data_green[g >> rotate16];
-
-        bytes_read = fread(&b, 2, 1, in);
         b = preview_gamma_data_blue[b >> rotate16];
-
-        c = r * 65536 + g * 256 + b;
 
         switch (parameters->rotation)
         {
@@ -2452,7 +2455,6 @@ static int preview_restore_image_from_file(Preview *p, FILE *in, int min_quality
  int time;
  float psurface[4];
  float dsurface[4];
- size_t nread;
  guint16 *imagep;
  guint16 *imagepx;
  char buf[TEXTBUFSIZE];
@@ -2479,8 +2481,12 @@ static int preview_restore_image_from_file(Preview *p, FILE *in, int min_quality
     return min_quality;
   }
 
-  fgets(buf, sizeof(buf), in); /* skip newline character. this made a lot of problems in the past, so I skip it this way */
-
+  /* skip newline character. this made a lot of problems in the past, so I skip it this way */
+  if (!fgets(buf, sizeof(buf), in))
+  {
+    DBG(DBG_info, "preview image corrupt\n");
+    return min_quality;
+  }
 
   if (min_quality >= 0) /* read real preview */
   {
@@ -2572,7 +2578,12 @@ static int preview_restore_image_from_file(Preview *p, FILE *in, int min_quality
     {
       fseek(in, xoffset * 6, SEEK_CUR); /* skip unused pixel left of area */
 
-      nread = fread(imagep, 6, width, in);
+      if (!fread(imagep, 6, width, in))
+      {
+        DBG(DBG_error, "preview image truncated\n");
+        return min_quality;
+      }
+
       imagep += width * 3; /* imagep is a pointer to a 2 byte value, so we use 3 instead 6 here */
 
       fseek(in, (image_width - width - xoffset) * 6, SEEK_CUR); /* skip unused pixel right of area */
@@ -4112,7 +4123,7 @@ static void preview_create_preset_area_menu(Preview *p, int selection)
     gtk_container_add(GTK_CONTAINER(preset_area_menu), preset_area_item);
     g_signal_connect(GTK_OBJECT(preset_area_item), "button_press_event", (GtkSignalFunc) preview_preset_area_context_menu_callback, p);
     g_signal_connect(GTK_OBJECT(preset_area_item), "activate", (GtkSignalFunc) preview_preset_area_callback, p);
-    gtk_object_set_data(GTK_OBJECT(preset_area_item), "Selection", (void *) i);  
+    gtk_object_set_data(GTK_OBJECT(preset_area_item), "Selection", GINT_TO_POINTER(i));
     gtk_object_set_data(GTK_OBJECT(preset_area_item), "Preview", (void *) p);  
 
     gtk_widget_show(preset_area_item);
@@ -4468,7 +4479,7 @@ Preview *preview_new(void)
     rotation_item = gtk_menu_item_new_with_label(buf);
     gtk_container_add(GTK_CONTAINER(rotation_menu), rotation_item);
     g_signal_connect(GTK_OBJECT(rotation_item), "activate", (GtkSignalFunc) preview_rotation_callback, p);
-    gtk_object_set_data(GTK_OBJECT(rotation_item), "Selection", (void *) rot);  
+    gtk_object_set_data(GTK_OBJECT(rotation_item), "Selection", GINT_TO_POINTER(rot));
 
     gtk_widget_show(rotation_item);
   }                  
@@ -4839,7 +4850,7 @@ void preview_update_surface(Preview *p, int surface_changed)
     }
   }
 #if 0
-  else if ( (p->image_height) && (p->image_width) ) /* we have an image so let´s calculate the correct aspect ratio */
+  else if ( (p->image_height) && (p->image_width) ) /* we have an image so let's calculate the correct aspect ratio */
   {
     p->aspect = fabs(p->image_width/(float) p->image_height);
   }
@@ -5711,14 +5722,14 @@ static gint preview_preset_area_rename_callback(GtkWidget *widget, GtkWidget *pr
 
   DBG(DBG_proc, "preview_preset_area_rename_callback\n");
 
-  selection = (int) gtk_object_get_data(GTK_OBJECT(preset_area_widget), "Selection");
+  selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(preset_area_widget), "Selection"));
   p = (Preview *) gtk_object_get_data(GTK_OBJECT(preset_area_widget), "Preview"); 
 
   DBG(DBG_info ,"rename %s\n", preferences.preset_area[selection]->name);
 
   /* set menu in correct state, is a bit strange this way but I do not have a better idea */
   old_preset_area_menu = gtk_option_menu_get_menu(GTK_OPTION_MENU(p->preset_area_option_menu));
-  old_selection = (int) gtk_object_get_data(GTK_OBJECT(gtk_menu_get_active(GTK_MENU(old_preset_area_menu))), "Selection");  
+  old_selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(gtk_menu_get_active(GTK_MENU(old_preset_area_menu))), "Selection"));
   gtk_menu_popdown(GTK_MENU(old_preset_area_menu));
   gtk_option_menu_set_history(GTK_OPTION_MENU(p->preset_area_option_menu), old_selection);
 
@@ -5761,12 +5772,12 @@ static gint preview_preset_area_add_callback(GtkWidget *widget, GtkWidget *prese
 
   DBG(DBG_proc, "preview_preset_area_add_callback\n");
 
-  selection = (int) gtk_object_get_data(GTK_OBJECT(preset_area_widget), "Selection");
+  selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(preset_area_widget), "Selection"));
   p = (Preview *) gtk_object_get_data(GTK_OBJECT(preset_area_widget), "Preview"); 
 
   /* set menu in correct state, is a bit strange this way but I do not have a better idea */
   old_preset_area_menu = gtk_option_menu_get_menu(GTK_OPTION_MENU(p->preset_area_option_menu));
-  old_selection = (int) gtk_object_get_data(GTK_OBJECT(gtk_menu_get_active(GTK_MENU(old_preset_area_menu))), "Selection");  
+  old_selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(gtk_menu_get_active(GTK_MENU(old_preset_area_menu))), "Selection"));
   gtk_menu_popdown(GTK_MENU(old_preset_area_menu));
   gtk_option_menu_set_history(GTK_OPTION_MENU(p->preset_area_option_menu), old_selection);
 
@@ -5812,7 +5823,7 @@ static gint preview_preset_area_delete_callback(GtkWidget *widget, GtkWidget *pr
 
   DBG(DBG_proc, "preview_preset_area_delete_callback\n");
 
-  selection = (int) gtk_object_get_data(GTK_OBJECT(preset_area_widget), "Selection");
+  selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(preset_area_widget), "Selection"));
   p = (Preview *) gtk_object_get_data(GTK_OBJECT(preset_area_widget), "Preview"); 
 
 
@@ -5832,7 +5843,7 @@ static gint preview_preset_area_delete_callback(GtkWidget *widget, GtkWidget *pr
     old_preset_area_menu = gtk_option_menu_get_menu(GTK_OPTION_MENU(p->preset_area_option_menu));
 
     gtk_option_menu_remove_menu(GTK_OPTION_MENU(p->preset_area_option_menu));
-    old_selection = (int) gtk_object_get_data(GTK_OBJECT(gtk_menu_get_active(GTK_MENU(old_preset_area_menu))), "Selection");  
+    old_selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(gtk_menu_get_active(GTK_MENU(old_preset_area_menu))), "Selection"));
 
     if (old_selection == selection) /* we are deleting the selected surface */
     {
@@ -5861,7 +5872,7 @@ static gint preview_preset_area_move_up_callback(GtkWidget *widget, GtkWidget *p
 
   DBG(DBG_proc, "preview_preset_area_move_up_callback\n");
 
-  selection = (int) gtk_object_get_data(GTK_OBJECT(preset_area_widget), "Selection");
+  selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(preset_area_widget), "Selection"));
   p = (Preview *) gtk_object_get_data(GTK_OBJECT(preset_area_widget), "Preview"); 
 
   if (selection > 1) /* make sure "full area" stays at top */
@@ -5877,7 +5888,7 @@ static gint preview_preset_area_move_up_callback(GtkWidget *widget, GtkWidget *p
     old_preset_area_menu = gtk_option_menu_get_menu(GTK_OPTION_MENU(p->preset_area_option_menu));
 
     gtk_option_menu_remove_menu(GTK_OPTION_MENU(p->preset_area_option_menu));
-    old_selection = (int) gtk_object_get_data(GTK_OBJECT(gtk_menu_get_active(GTK_MENU(old_preset_area_menu))), "Selection");  
+    old_selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(gtk_menu_get_active(GTK_MENU(old_preset_area_menu))), "Selection"));
 
     if (old_selection == selection)
     {
@@ -5906,7 +5917,7 @@ static gint preview_preset_area_move_down_callback(GtkWidget *widget, GtkWidget 
 
   DBG(DBG_proc, "preview_preset_area_move_down_callback\n");
 
-  selection = (int) gtk_object_get_data(GTK_OBJECT(preset_area_widget), "Selection");
+  selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(preset_area_widget), "Selection"));
   p = (Preview *) gtk_object_get_data(GTK_OBJECT(preset_area_widget), "Preview"); 
 
   /* full size can not moved down */
@@ -5923,7 +5934,7 @@ static gint preview_preset_area_move_down_callback(GtkWidget *widget, GtkWidget 
     old_preset_area_menu = gtk_option_menu_get_menu(GTK_OPTION_MENU(p->preset_area_option_menu));
 
     gtk_option_menu_remove_menu(GTK_OPTION_MENU(p->preset_area_option_menu));
-    old_selection = (int) gtk_object_get_data(GTK_OBJECT(gtk_menu_get_active(GTK_MENU(old_preset_area_menu))), "Selection");  
+    old_selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(gtk_menu_get_active(GTK_MENU(old_preset_area_menu))), "Selection"));
 
     if (old_selection == selection)
     {
@@ -5954,7 +5965,7 @@ static gint preview_preset_area_context_menu_callback(GtkWidget *widget, GdkEven
 
   DBG(DBG_proc, "preview_preset_area_context_menu_callback\n");
 
-  selection = (int) gtk_object_get_data(GTK_OBJECT(widget), "Selection");
+  selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(widget), "Selection"));
 
   if (event->type == GDK_BUTTON_PRESS)
   {
@@ -6031,7 +6042,7 @@ static void preview_preset_area_callback(GtkWidget *widget, gpointer data)
 
   DBG(DBG_proc, "preview_preset_area_callback\n");
 
-  selection = (int) gtk_object_get_data(GTK_OBJECT(widget), "Selection");
+  selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(widget), "Selection"));
 
   p->preset_surface[0] = preferences.preset_area[selection]->xoffset;
   p->preset_surface[1] = preferences.preset_area[selection]->yoffset;
@@ -6055,7 +6066,7 @@ static void preview_rotation_callback(GtkWidget *widget, gpointer data)
 
   DBG(DBG_proc, "preview_rotation_callback\n");
 
-  rot = (int) gtk_object_get_data(GTK_OBJECT(widget), "Selection");
+  rot = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(widget), "Selection"));
 
   switch (rot)
   {

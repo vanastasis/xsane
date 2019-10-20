@@ -522,7 +522,7 @@ void xsane_multipage_project_save()
   {
    char buf[TEXTBUFSIZE];
 
-    snprintf(buf, 32, "%s@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@", xsane.multipage_status); /* fill 32 characters status line */
+    snprintf(buf, 33, "%s@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@", xsane.multipage_status); /* fill 32 characters status line */
     fprintf(projectfile, "%s\n", buf); /* first line is status of multipage */
     gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), _(xsane.multipage_status));
     xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), 0.0);
@@ -1035,7 +1035,11 @@ static void xsane_multipage_save_file()
      return;
     }
 
-    xsane_read_pnm_header(imagefile, &image_info);
+    if (xsane_read_pnm_header(imagefile, &image_info) != 0)
+    {
+      DBG(DBG_error, "could not read imagefile pnm header %s\n", source_filename);
+     return;
+    }
 
     /* reduce lineart images to lineart before conversion */
     if (image_info.reduce_to_lineart)
@@ -1071,9 +1075,12 @@ static void xsane_multipage_save_file()
        return;
       }
                                                                                                                          
-      xsane_read_pnm_header(imagefile, &image_info);
+      if (xsane_read_pnm_header(imagefile, &image_info) != 0)
+      {
+        DBG(DBG_error, "could not read imagefile pnm header %s\n", source_filename);
+       return;
+      }
     }
-
 
     snprintf(buf, sizeof(buf), "%s %s %d/%d", _(xsane.multipage_status), PROGRESS_PAGE, page, pages);
     gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), buf);

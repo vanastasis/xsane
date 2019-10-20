@@ -452,7 +452,7 @@ static void xsane_fax_project_update_project_status()
   snprintf(filename, sizeof(filename), "%s/xsane-fax-list", preferences.fax_project);
   projectfile = fopen(filename, "r+b"); /* r+ = read and write, position = start of file */
 
-  snprintf(buf, 32, "%s@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@", xsane.fax_status); /* fill 32 characters status line */
+  snprintf(buf, 33, "%s@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@", xsane.fax_status); /* fill 32 characters status line */
   fprintf(projectfile, "%s\n", buf); /* first line is status of mail */
 
   fclose(projectfile);
@@ -498,7 +498,7 @@ void xsane_fax_project_save()
   {
    char buf[TEXTBUFSIZE];
 
-    snprintf(buf, 32, "%s@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@", xsane.fax_status); /* fill 32 characters status line */
+    snprintf(buf, 33, "%s@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@", xsane.fax_status); /* fill 32 characters status line */
     fprintf(projectfile, "%s\n", buf); /* first line is status of mail */
     gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), _(xsane.fax_status));
     xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), 0.0);
@@ -754,7 +754,7 @@ static void xsane_fax_entry_rename_button_callback(GtkWidget *widget, gpointer d
 {
   DBG(DBG_proc, "xsane_fax_entry_rename\n");
 
-  xsane_fax_entry_rename = (int) data;
+  xsane_fax_entry_rename = GPOINTER_TO_INT(data);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -805,7 +805,7 @@ static void xsane_fax_entry_rename_callback(GtkWidget *widget, gpointer list)
     gtk_window_set_resizable(GTK_WINDOW(rename_dialog), FALSE);
     snprintf(filename, sizeof(filename), "%s %s", xsane.prog_name, WINDOW_FAX_RENAME);
     gtk_window_set_title(GTK_WINDOW(rename_dialog), filename);
-    g_signal_connect(GTK_OBJECT(rename_dialog), "delete_event", (GtkSignalFunc) xsane_fax_entry_rename_button_callback,(void *) -1);
+    g_signal_connect(GTK_OBJECT(rename_dialog), "delete_event", (GtkSignalFunc) xsane_fax_entry_rename_button_callback, GINT_TO_POINTER(-1));
     gtk_widget_show(rename_dialog);
 
     text = gtk_entry_new();
@@ -822,7 +822,7 @@ static void xsane_fax_entry_rename_callback(GtkWidget *widget, gpointer list)
 #else
   button = gtk_button_new_with_label(BUTTON_CANCEL);
 #endif
-    g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_fax_entry_rename_button_callback, (void *) -1);
+    g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_fax_entry_rename_button_callback, GINT_TO_POINTER(-1));
     gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
     gtk_widget_show(button);
 
@@ -832,7 +832,7 @@ static void xsane_fax_entry_rename_callback(GtkWidget *widget, gpointer list)
 #else
     button = gtk_button_new_with_label(BUTTON_OK);
 #endif
-    g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_fax_entry_rename_button_callback, (void *) 1);
+    g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_fax_entry_rename_button_callback, GINT_TO_POINTER(1));
     gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
     gtk_widget_show(button);
 
@@ -891,7 +891,9 @@ static void xsane_fax_entry_insert_callback(GtkWidget *widget, gpointer list)
 
   umask((mode_t) preferences.directory_umask); /* define new file permissions */    
 
-  if (!xsane_back_gtk_get_filename(windowname, filename, sizeof(filename), filename, NULL, NULL, XSANE_FILE_CHOOSER_ACTION_OPEN, FALSE, XSANE_FILE_FILTER_ALL | XSANE_FILE_FILTER_IMAGES, XSANE_FILE_FILTER_IMAGES)) /* filename is selected */
+  if (!xsane_back_gtk_get_filename(windowname, filename, sizeof(filename), filename, NULL, NULL,
+								   XSANE_FILE_CHOOSER_ACTION_OPEN, FALSE,
+								   XSANE_FILE_FILTER_ALL | XSANE_FILE_FILTER_IMAGES, XSANE_FILE_FILTER_IMAGES)) /* filename is selected */
   {
    FILE *sourcefile;
  
@@ -900,75 +902,96 @@ static void xsane_fax_entry_insert_callback(GtkWidget *widget, gpointer list)
     {
      char buf[1024];
 
-      fgets(buf, sizeof(buf), sourcefile);
-
-      if (!strncmp("%!PS", buf, 4))
+      if (fgets(buf, sizeof(buf), sourcefile))
       {
-       FILE *destfile;
-       char destpath[PATH_MAX];
-       char *destfilename;
-       char *destfiletype;
-       char *extension;
+		if (!strncmp("%!PS", buf, 4))
+		{
+		 FILE *destfile;
+		 char destpath[PATH_MAX];
+		 char *destfilename;
+		 const char *destfiletype;
+		 char *extension;
 
-        destfilename = strdup(strrchr(filename, '/')+1);
-        extension = strrchr(destfilename, '.');
-        if (extension)
-        {
-          destfiletype = strdup(extension);
-          *extension = 0;
-        }
-        else
-        {
-          destfiletype = strdup("");
-        }
-        
-        snprintf(destpath, sizeof(destpath), "%s/%s%s", preferences.fax_project, destfilename, destfiletype);
-        /* copy file to project directory */
-        if (xsane_create_secure_file(destpath)) /* remove possibly existing symbolic links for security
-*/
-        {
-          fclose(sourcefile);
-          snprintf(buf, sizeof(buf), "%s %s %s\n", ERR_DURING_SAVE, ERR_CREATE_SECURE_FILE, destpath);
-          xsane_back_gtk_error(buf, TRUE);
-         return; /* error */
-        }
+		  destfilename = strdup(strrchr(filename, '/')+1);
+		  extension = strrchr(destfilename, '.');
+		  if (extension)
+		  {
+			destfiletype = extension;
+			*extension = 0;
+		  }
+		  else
+		  {
+			destfiletype = "";
+		  }
 
-        destfile = fopen(destpath, "wb"); /* write binary (b for win32) */
+		  snprintf(destpath, sizeof(destpath), "%s/%s%s", preferences.fax_project, destfilename, destfiletype);
+		  /* copy file to project directory */
+		  if (xsane_create_secure_file(destpath)) /* remove possibly existing symbolic links for security  */
+		  {
+			fclose(sourcefile);
+			free(destfilename);
 
-        if (destfile) /* file is created */
-        {
-          fprintf(destfile, "%s\n", buf);
+			snprintf(buf, sizeof(buf), "%s %s %s\n", ERR_DURING_SAVE, ERR_CREATE_SECURE_FILE, destpath);
+			xsane_back_gtk_error(buf, TRUE);
+		    return; /* error */
+		  }
 
-          while (!feof(sourcefile))
-          {
-            fgets(buf, sizeof(buf), sourcefile);
-            fprintf(destfile, "%s", buf);
-          }
+		  destfile = fopen(destpath, "wb"); /* write binary (b for win32) */
 
-          fclose(destfile);
+		  if (destfile) /* file is created */
+		  {
+			int copyOK = TRUE;
 
+			fprintf(destfile, "%s\n", buf);
 
-          /* add filename to fax page list */
-          list_item = gtk_list_item_new_with_label(destfilename);
-          gtk_object_set_data(GTK_OBJECT(list_item), "list_item_data", strdup(destfilename));
-          gtk_object_set_data(GTK_OBJECT(list_item), "list_item_type", strdup(destfiletype));
-          gtk_container_add(GTK_CONTAINER(xsane.project_list), list_item);
-          gtk_widget_show(list_item);
+			while (!feof(sourcefile))
+			{
+			  if (!fgets(buf, sizeof(buf), sourcefile))
+			  {
+				copyOK = FALSE;
+				break;
+			  }
+			  fprintf(destfile, "%s", buf);
+			}
 
-          xsane_update_counter_in_filename(&xsane.fax_filename, TRUE, 1, preferences.filename_counter_len);
-          xsane_fax_project_save();
-          free(destfilename);
-        }
-        else /* file could not be created */
-        {
-          snprintf(buf, sizeof(buf), "%s %s", ERR_OPEN_FAILED, filename);
-          xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
-        }
+			fclose(destfile);
+
+			if (copyOK)
+			{
+			  /* add filename to fax page list */
+			  list_item = gtk_list_item_new_with_label(destfilename);
+			  gtk_object_set_data(GTK_OBJECT(list_item), "list_item_data", strdup(destfilename));
+			  gtk_object_set_data(GTK_OBJECT(list_item), "list_item_type", strdup(destfiletype));
+			  gtk_container_add(GTK_CONTAINER(xsane.project_list), list_item);
+			  gtk_widget_show(list_item);
+
+			  xsane_update_counter_in_filename(&xsane.fax_filename, TRUE, 1, preferences.filename_counter_len);
+			  xsane_fax_project_save();
+			}
+			else
+			{
+				snprintf(buf, sizeof(buf), "%s %s", ERR_FILE_READ_FAIL, filename);
+				xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+			}
+		  }
+		  else /* file could not be created */
+		  {
+			snprintf(buf, sizeof(buf), "%s %s", ERR_OPEN_FAILED, filename);
+			xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+		  }
+
+		  free(destfilename);
+		}
+		else
+		{
+		  snprintf(buf, sizeof(buf), ERR_FILE_NOT_POSTSCRIPT, filename);
+		  xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+		}
       }
       else
       {
-        snprintf(buf, sizeof(buf), ERR_FILE_NOT_POSTSCRIPT, filename);
-        xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+		  snprintf(buf, sizeof(buf), ERR_FILE_READ_FAIL, filename);
+		  xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
       }
 
       fclose(sourcefile);
@@ -1066,11 +1089,17 @@ static void xsane_fax_show_callback(GtkWidget *widget, gpointer list)
 
         DBG(DBG_info, "trying to change user id fo new subprocess:\n");
         DBG(DBG_info, "old effective uid = %d\n", (int) geteuid());
-        setuid(getuid());
-        DBG(DBG_info, "new effective uid = %d\n", (int) geteuid());
+        if (!setuid(getuid()))
+        {
+		  DBG(DBG_info, "new effective uid = %d\n", (int) geteuid());
 
-        execvp(arg[0], arg); /* does not return if successfully */
-        DBG(DBG_error, "%s %s\n", ERR_FAILED_EXEC_FAX_VIEWER, preferences.fax_viewer);
+		  execvp(arg[0], arg); /* does not return if successfully */
+		  DBG(DBG_error, "%s %s\n", ERR_FAILED_EXEC_FAX_VIEWER, preferences.fax_viewer);
+        }
+		else
+		{
+		  DBG(DBG_error, "%s %s\n", ERR_FAILED_PRIV_FAX_VIEWER, preferences.fax_viewer);
+		}
 
         /* send error message via IPC pipe to parent process */
         if (ipc_file)
@@ -1117,7 +1146,11 @@ static int xsane_fax_convert_pnm_to_ps(char *source_filename, char *fax_filename
   infile = fopen(source_filename, "rb"); /* read binary (b for win32) */
   if (infile != 0)
   {
-    xsane_read_pnm_header(infile, &image_info);
+    if (xsane_read_pnm_header(infile, &image_info) != 0)
+    {
+      DBG(DBG_error, "failed to reader pnm header of %s\n", source_filename);
+      return 1;
+    }
 
     umask((mode_t) preferences.image_umask); /* define image file permissions */   
     outfile = fopen(fax_filename, "wb"); /* b = binary mode for win32 */
@@ -1290,13 +1323,19 @@ static void xsane_fax_send()
         ipc_file = fdopen(xsane.ipc_pipefd[1], "w");
       }
 
-      DBG(DBG_info, "trying to change user id for new subprocess:\n");
-      DBG(DBG_info, "old effective uid = %d\n", (int) geteuid());
-      setuid(getuid());
-      DBG(DBG_info, "new effective uid = %d\n", (int) geteuid());
+	  DBG(DBG_info, "trying to change user id for new subprocess:\n");
+	  DBG(DBG_info, "old effective uid = %d\n", (int ) geteuid());
+	  if (!setuid(getuid()))
+	  {
+		DBG(DBG_info, "new effective uid = %d\n", (int) geteuid());
 
-      execvp(arg[0], arg); /* does not return if successfully */
-      DBG(DBG_error, "%s %s\n", ERR_FAILED_EXEC_FAX_CMD, preferences.fax_command);
+		execvp(arg[0], arg); /* does not return if successfully */
+		DBG(DBG_error, "%s %s\n", ERR_FAILED_EXEC_FAX_CMD, preferences.fax_command);
+	  }
+	  else
+	  {
+		DBG(DBG_error, "%s %s\n", ERR_FAILED_PRIV_FAX_CMD, preferences.fax_command);
+	  }
 
       /* send error message via IPC pipe to parent process */
       if (ipc_file)

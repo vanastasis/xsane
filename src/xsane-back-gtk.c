@@ -1845,12 +1845,10 @@ static void xsane_back_gtk_autobutton_new(GtkWidget *parent, DialogElement *elem
 static gint xsane_back_gtk_button_update(GtkWidget * widget, DialogElement * elem)
 {
  int opt_num = elem - xsane.element;
- const SANE_Option_Descriptor *opt;
  SANE_Word val = SANE_FALSE;
 
   DBG(DBG_proc, "xsane_back_gtk_button_update\n");
 
-  opt = xsane_get_option_descriptor(xsane.dev, opt_num);
   if (GTK_TOGGLE_BUTTON(widget)->active)
   {
     val = SANE_TRUE;
@@ -1980,7 +1978,7 @@ static void xsane_back_gtk_value_update(GtkAdjustment *adj_data, DialogElement *
 static void xsane_back_gtk_range_display_value_right_callback(GtkAdjustment *adjust, gpointer data)
 {
  gchar buf[TEXTBUFSIZE];
- int digits = (int) data;
+ int digits = GPOINTER_TO_INT(data);
  GtkLabel *label;
  
   snprintf(buf, sizeof(buf), "%1.*f", digits, adjust->value);
@@ -2028,7 +2026,7 @@ void xsane_back_gtk_range_new(GtkWidget *parent, const char *name, gfloat val,
     gtk_widget_set_size_request(value_label, 45, -1);
     gtk_box_pack_end(GTK_BOX(hbox), value_label, FALSE, FALSE, 1);
  
-    g_signal_connect(elem->data, "value_changed", (GtkSignalFunc) xsane_back_gtk_range_display_value_right_callback, (void *) digits);
+    g_signal_connect(elem->data, "value_changed", (GtkSignalFunc) xsane_back_gtk_range_display_value_right_callback, GINT_TO_POINTER(digits));
     gtk_object_set_data(GTK_OBJECT(elem->data), "value-label", value_label);
     g_signal_emit_by_name(GTK_OBJECT(elem->data), "value_changed"); /* update value */
     gtk_widget_show(value_label);
