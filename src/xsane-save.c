@@ -1034,8 +1034,9 @@ int xsane_save_grayscale_image_as_lineart(FILE *outfile, FILE *imagefile, Image_
     if (bit != 128)
     {
       fputc(packed, outfile);
-      bit = 128;
-      packed = 0;
+// TODO: has no effect. [RL]
+//      bit = 128;
+//      packed = 0;
     }
 
     if (ferror(outfile))
@@ -1464,7 +1465,8 @@ int xsane_save_despeckle_image(FILE *outfile, FILE *imagefile, Image_info *image
         xmax = color_width;
       }
 
-      count = 0;
+// TODO: has no effect. [RL]
+//      count = 0;
 
       color_cache_ptr = color_cache;
 
@@ -7452,6 +7454,7 @@ int xsane_transfer_to_gimp(char *input_filename, int apply_ICM_profile, int cms_
           {
             char buf[TEXTBUFSIZE];
 
+            g_free(tile);
             snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, ERR_INPUT_TRUNCATED);
             xsane_back_gtk_error(buf, TRUE);
             return -1; /* error */
@@ -7487,12 +7490,26 @@ int xsane_transfer_to_gimp(char *input_filename, int apply_ICM_profile, int cms_
           if ((cms_function != XSANE_CMS_FUNCTION_EMBED_SCANNER_ICM_PROFILE) && apply_ICM_profile && (hTransform != NULL))
           {
             bytes_read = fread(data_raw, 2, image_info.image_width, imagefile);
-            cmsDoTransform(hTransform, data_raw, data, image_info.image_width);
+            if (bytes_read == image_info.image_width)
+            {
+              cmsDoTransform(hTransform, data_raw, data, image_info.image_width);
+            }
           }
           else
 #endif
           {
             bytes_read = fread(data, 2, image_info.image_width, imagefile);
+          }
+
+          if (bytes_read != image_info.image_width)
+          {
+            char buf[TEXTBUFSIZE];
+
+             g_free(tile);
+             snprintf(buf, sizeof(buf), "%s `%s': failed to read image raw data", ERR_INPUT_TRUNCATED, input_filename);
+             xsane_back_gtk_error(buf, TRUE);
+             DBG(DBG_error, "xsane_transfer_to_gimp: could not read imagefile raw data %s\n", input_filename);
+            return -1;
           }
 
           for (x = 0; x < image_info.image_width; x++)
@@ -7533,12 +7550,26 @@ int xsane_transfer_to_gimp(char *input_filename, int apply_ICM_profile, int cms_
           if ((cms_function != XSANE_CMS_FUNCTION_EMBED_SCANNER_ICM_PROFILE) && apply_ICM_profile && (hTransform != NULL))
           {
             bytes_read = fread(data_raw, 3, image_info.image_width, imagefile);
-            cmsDoTransform(hTransform, data_raw, data, image_info.image_width);
+            if (bytes_read == image_info.image_width)
+            {
+              cmsDoTransform(hTransform, data_raw, data, image_info.image_width);
+            }
           }
           else
 #endif
           {
             bytes_read = fread(data, 3, image_info.image_width, imagefile);
+          }
+
+          if (bytes_read != image_info.image_width)
+          {
+            char buf[TEXTBUFSIZE];
+
+             g_free(tile);
+             snprintf(buf, sizeof(buf), "%s `%s': failed to read image raw data", ERR_INPUT_TRUNCATED, input_filename);
+             xsane_back_gtk_error(buf, TRUE);
+             DBG(DBG_error, "xsane_transfer_to_gimp: could not read imagefile raw data %s\n", input_filename);
+            return -1;
           }
 
           for (x = 0; x < image_info.image_width; x++)
@@ -7574,12 +7605,26 @@ int xsane_transfer_to_gimp(char *input_filename, int apply_ICM_profile, int cms_
           if ((cms_function != XSANE_CMS_FUNCTION_EMBED_SCANNER_ICM_PROFILE) && apply_ICM_profile && (hTransform != NULL))
           {
             bytes_read = fread(data_raw, 6, image_info.image_width, imagefile);
-            cmsDoTransform(hTransform, data_raw, data, image_info.image_width);
+            if (bytes_read == image_info.image_width)
+            {
+              cmsDoTransform(hTransform, data_raw, data, image_info.image_width);
+            }
           }
           else
 #endif
           {
             bytes_read = fread(data, 6, image_info.image_width, imagefile);
+          }
+
+          if (bytes_read != image_info.image_width)
+          {
+            char buf[TEXTBUFSIZE];
+
+             g_free(tile);
+             snprintf(buf, sizeof(buf), "%s `%s': failed to read image raw data", ERR_INPUT_TRUNCATED, input_filename);
+             xsane_back_gtk_error(buf, TRUE);
+             DBG(DBG_error, "xsane_transfer_to_gimp: could not read imagefile raw data %s\n", input_filename);
+            return -1;
           }
 
           for (x = 0; x < image_info.image_width; x++)

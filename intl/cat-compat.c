@@ -96,8 +96,9 @@ textdomain (domainname)
   if (domainname == NULL)
     return (char *) catalog_name;
 
-  if (domainname[0] == '\0')
-    domainname = default_catalog_name;
+// TODO: Assignment has no effect. What was intended? [RL]
+//  if (domainname[0] == '\0')
+//    domainname = default_catalog_name;
 
   /* Compute length of added path element.  */
   new_name_len = sizeof (LOCALEDIR) - 1 + 1 + strlen (lang)

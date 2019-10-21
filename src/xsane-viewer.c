@@ -345,6 +345,7 @@ static void xsane_viewer_save_callback(GtkWidget *window, gpointer data)
     {
      char buf[TEXTBUFSIZE];
 
+      free(inputfilename);
       snprintf(buf, sizeof(buf), "%s %s %s\n", ERR_DURING_SAVE, ERR_CREATE_SECURE_FILE, v->output_filename);
       xsane_back_gtk_error(buf, TRUE);
       xsane_viewer_set_sensitivity(v, TRUE);

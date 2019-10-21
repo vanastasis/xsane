@@ -2647,7 +2647,11 @@ static void preview_restore_image(Preview *p)
     in = fopen(filename, "rb"); /* read binary (b for win32) */
     if (in)
     {
-      quality = preview_restore_image_from_file(p, in, -1, &time);
+      /* TODO: quality is not used. Is this correct or is there a bracing issue in this function
+       * such that quality is not checked further down?
+       * I'm not sure what this function actually does. [RL]
+       */
+      /*quality = */ (void)preview_restore_image_from_file(p, in, -1, &time);
       fclose(in);
     }
   }
@@ -2676,7 +2680,11 @@ static void preview_restore_image(Preview *p)
       in = fopen(filename, "rb"); /* read binary (b for win32) */
       if (in)
       {
-        quality = preview_restore_image_from_file(p, in, -1, &time);
+        /* TODO: quality is not used. Is this correct or is there a bracing issue in this function
+         * such that quality is not checked further down?
+         * I'm not sure what this function actually does. [RL]
+         */
+        /*quality =*/ (void)preview_restore_image_from_file(p, in, -1, &time);
         fclose(in);
       }
       else
@@ -2689,20 +2697,25 @@ static void preview_restore_image(Preview *p)
         p->image_height = 1;
         p->params.depth = 16;
 
-        preview_get_memory(p);
+        if (preview_get_memory(p) == 0)
+        {
+          imagep = p->image_data_raw;
+          *imagep++ = 65535;
+          *imagep++ = 00000;
+          *imagep++ = 00000;
 
-        imagep = p->image_data_raw;
-        *imagep++ = 65535;
-        *imagep++ = 00000;
-        *imagep++ = 00000;
+          p->image_x = p->image_width;
+          p->image_y = p->image_height;
 
-        p->image_x = p->image_width;
-        p->image_y = p->image_height;
-
-        p->image_surface[0]   = p->surface[p->index_xmin];
-        p->image_surface[1]   = p->surface[p->index_ymin];
-        p->image_surface[2]   = p->surface[p->index_xmax];
-        p->image_surface[3]   = p->surface[p->index_ymax];
+          p->image_surface[0]   = p->surface[p->index_xmin];
+          p->image_surface[1]   = p->surface[p->index_ymin];
+          p->image_surface[2]   = p->surface[p->index_xmax];
+          p->image_surface[3]   = p->surface[p->index_ymax];
+        }
+        else
+        {
+          DBG(DBG_error0, "Failed to get preview image memory.\n");
+        }
       }
       p->startimage = 1;
     }
@@ -5479,10 +5492,16 @@ static void preview_get_color(Preview *p, int x, int y, int range, int *red, int
           }
         }
       }
-
-      *red   /= count;
-      *green /= count;
-      *blue  /= count;
+      if (count)
+      {
+        *red   /= count;
+        *green /= count;
+        *blue  /= count;
+      }
+      else
+      {
+        DBG(DBG_error, "preview_get_color: image is empty\n");
+      }
     }
   }
 }

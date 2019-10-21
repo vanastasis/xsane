@@ -1469,14 +1469,14 @@ void xsane_scan_done(SANE_Status status)
     {
      GtkWidget *list_item;
      char *page;
-     char *type;
+     const char *type;
      char *extension;
 
       page = strdup(strrchr(xsane.multipage_filename,'/')+1);
       extension = strrchr(page, '.');
       if (extension)
       {
-        type = strdup(extension);
+        type = extension;
         *extension = 0;
       }
       else
@@ -1493,7 +1493,6 @@ void xsane_scan_done(SANE_Status status)
       xsane_update_counter_in_filename(&xsane.multipage_filename, TRUE, 1, preferences.filename_counter_len);
       xsane_multipage_project_save();
       free(page);
-      free(type);
 
       if (xsane.multipage_status)
       {
@@ -1510,14 +1509,14 @@ void xsane_scan_done(SANE_Status status)
     {
      GtkWidget *list_item;
      char *page;
-     char *type;
+     const char *type;
      char *extension;
 
       page = strdup(strrchr(xsane.fax_filename,'/')+1);
       extension = strrchr(page, '.');
       if (extension)
       {
-        type = strdup(extension);
+        type = extension;
         *extension = 0;
       }
       else
@@ -1534,7 +1533,6 @@ void xsane_scan_done(SANE_Status status)
       xsane_update_counter_in_filename(&xsane.fax_filename, TRUE, 1, preferences.filename_counter_len);
       xsane_fax_project_save();
       free(page);
-      free(type);
 
       if (xsane.fax_status)
       {
@@ -1552,14 +1550,14 @@ void xsane_scan_done(SANE_Status status)
     {
      GtkWidget *list_item;
      char *page;
-     char *type;
+     const char *type;
      char *extension;
 
       page = strdup(strrchr(xsane.email_filename,'/')+1);
       extension = strrchr(page, '.');
       if (extension)
       {
-        type = strdup(extension);
+        type = extension;
         *extension = 0;
       }
       else
@@ -1576,7 +1574,6 @@ void xsane_scan_done(SANE_Status status)
       xsane_update_counter_in_filename(&xsane.email_filename, TRUE, 1, preferences.filename_counter_len);
       xsane_email_project_save();
       free(page);
-      free(type);
 
       if (xsane.email_status)
       {

@@ -132,8 +132,8 @@ void xsane_multipage_dialog()
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 2);
   gtk_box_pack_start(GTK_BOX(multipage_scan_vbox), hbox, FALSE, FALSE, 1);
 
-  button = xsane_button_new_with_pixmap(xsane.dialog->window, hbox, multipage_xpm, DESC_MULTIPAGE_PROJECT_BROWSE,
-                                                    (GtkSignalFunc) xsane_multipage_project_browse_filename_callback, NULL);
+  xsane_button_new_with_pixmap(xsane.dialog->window, hbox, multipage_xpm, DESC_MULTIPAGE_PROJECT_BROWSE,
+                              (GtkSignalFunc) xsane_multipage_project_browse_filename_callback, NULL);
 
   text = gtk_entry_new();
   xsane_back_gtk_set_tooltip(xsane.tooltips, text, DESC_MULTIPAGE_PROJECT);
@@ -409,18 +409,18 @@ static void xsane_multipage_project_load()
                                                                                                                                 
       if (c > 1)
       {
-       char *type;
+       const char *type;
        char *extension;
                                                                                                                                 
         extension = strrchr(page, '.');
         if (extension)
         {
-          type = strdup(extension);
+          type = extension;
           *extension = 0;
         }
         else
         {
-          type = strdup("");
+          type = "";
         }
                                                                                                                                 
         list_item = gtk_list_item_new_with_label(page);
@@ -1027,6 +1027,8 @@ static void xsane_multipage_save_file()
     type  = strdup((char *) gtk_object_get_data(list_item, "list_item_type"));
     xsane_convert_text_to_filename(&image);
     snprintf(source_filename, sizeof(source_filename), "%s/%s%s", preferences.multipage_project, image, type);
+    free(image);
+    free(type);
 
     imagefile = fopen(source_filename, "rb"); /* read binary (b for win32) */
     if (!imagefile)
@@ -1139,8 +1141,6 @@ static void xsane_multipage_save_file()
       remove(source_filename); /* remove lineart pbm file  */
     }
 
-    free(image);
-    free(type);
     list = list->next;
 
     page++;
