@@ -39,13 +39,15 @@ static inline unsigned long
 hash_string (str_param)
      const char *str_param;
 {
-  unsigned long int hval, g;
+  unsigned long int hval;
   const char *str = str_param;
 
   /* Compute the hash value for the given string.  */
   hval = 0;
   while (*str != '\0')
     {
+      unsigned long int g;
+
       hval <<= 4;
       hval += (unsigned long) *str++;
       g = hval & ((unsigned long) 0xf << (HASHWORDBITS - 4));

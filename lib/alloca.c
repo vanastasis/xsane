@@ -344,7 +344,7 @@ i00afunc (long *address)
 {
   struct stk_stat status;
   struct stk_trailer *trailer;
-  long *block, size;
+  long *block;
   long result = 0;
 
   /* We want to iterate through all of the segments.  The first
@@ -370,6 +370,8 @@ i00afunc (long *address)
 
   while (trailer != 0)
     {
+      long size;
+
       block = (long *) trailer->this_address;
       size = trailer->this_size;
       if (block == 0 || size == 0)

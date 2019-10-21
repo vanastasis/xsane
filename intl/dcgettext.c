@@ -228,7 +228,6 @@ DCGETTEXT (domainname, msgid, category)
 #ifndef HAVE_ALLOCA
   struct block_list *block_list = NULL;
 #endif
-  struct loaded_l10nfile *domain;
   struct binding *binding;
   const char *categoryname;
   const char *categoryvalue;
@@ -321,8 +320,10 @@ DCGETTEXT (domainname, msgid, category)
      got an ordered list of languages to consider for th translation.  */
   while (1)
     {
+      struct loaded_l10nfile *domain;
+
       /* Make CATEGORYVALUE point to the next element of the list.  */
-      while (categoryvalue[0] != '\0' && categoryvalue[0] == ':')
+      while (categoryvalue[0] == ':')
 	++categoryvalue;
       if (categoryvalue[0] == '\0')
 	{

@@ -175,6 +175,12 @@ SANE_Status xsane_control_option(SANE_Handle handle, SANE_Int option, SANE_Actio
 #if 1
     /* I am not sure about a correct and intelligent way to handle an option that has not defined SANE_CAP_SOFT_DETECT */
     /* the test backend creates an option without SANE_CAP_SOFT_DETECT that causes an error message when I do not do the following */
+
+   /* TODO: There is a serious problem here though.
+    * CLANG static analysis points out that we are returning SANE_STATUS_GOOD here, but
+    * without setting a value for val. This is not acceptable.
+    * It is reasonable to assume that val has been set if SANE_STATUS_GOOD returned. Investigate. [RL]
+    */
     if (action == SANE_ACTION_GET_VALUE)
     {
      const SANE_Option_Descriptor *opt;
@@ -192,7 +198,7 @@ SANE_Status xsane_control_option(SANE_Handle handle, SANE_Int option, SANE_Actio
 #endif
 
     status = sane_control_option(handle, option, action, val, info);
-    if (status)
+    if (status != SANE_STATUS_GOOD)
     {
       DBG(DBG_error, "ERROR: xsane_control_option(option = %d, action = %d) failed\n", option, action);
     }
@@ -1177,7 +1183,7 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
 {
  int ok = 0;
  GtkWidget *xsane_filetype_option_menu;
- GtkWidget *xsane_cms_function_option_menu = xsane_cms_function_option_menu;
+ GtkWidget *xsane_cms_function_option_menu = NULL;
  gint result;
  const gchar *accept_text = NULL;
  const gchar *reject_text = NULL;
@@ -1401,6 +1407,8 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
     {
       gtk_file_chooser_set_current_folder(GTK_FILE_CHOOSER(filechooser), path);
     }
+
+    free(path);
 
     if ((action == XSANE_FILE_CHOOSER_ACTION_SAVE) || (action == XSANE_FILE_CHOOSER_ACTION_SELECT_SAVE))
     {
@@ -2335,7 +2343,7 @@ static void xsane_back_gtk_text_entry_callback(GtkWidget *w, gpointer data)
 
   xsane_back_gtk_set_option(opt_num, buf, SANE_ACTION_SET_VALUE);
 
-  if (strcmp(buf, text) != 0) /* the backend modified the option value; update widget: */
+  if (!text || (strcmp(buf, text) != 0)) /* the backend modified the option value; update widget: */
   {
     gtk_entry_set_text(GTK_ENTRY(elem->widget), buf);
   }
@@ -2481,7 +2489,7 @@ void xsane_back_gtk_update_scan_window(void)
  double old_val, new_val;
  DialogElement *elem;
  SANE_Status status;
- SANE_Word word;
+ SANE_Word word = 0;
  int i, optnum;
  char str[64];
 
@@ -2498,7 +2506,7 @@ void xsane_back_gtk_update_scan_window(void)
       status = xsane_control_option(xsane.dev, optnum, SANE_ACTION_GET_VALUE, &word, 0);
       if (status != SANE_STATUS_GOOD)
       {
-         continue; /* sliently ignore errors */
+         continue; /* Silently ignore errors */
       }
 
       switch(opt->constraint_type)

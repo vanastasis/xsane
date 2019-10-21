@@ -358,7 +358,6 @@ _nl_normalize_codeset (codeset, name_len)
   int len = 0;
   int only_digit = 1;
   char *retval;
-  char *wp;
   size_t cnt;
 
   for (cnt = 0; cnt < name_len; ++cnt)
@@ -374,6 +373,8 @@ _nl_normalize_codeset (codeset, name_len)
 
   if (retval != NULL)
     {
+      char *wp;
+
       if (only_digit)
 	wp = stpcpy (retval, "iso");
       else

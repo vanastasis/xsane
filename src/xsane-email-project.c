@@ -151,7 +151,7 @@ void xsane_email_dialog()
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 2);
   gtk_box_pack_start(GTK_BOX(email_scan_vbox), hbox, FALSE, FALSE, 1);
 
-  button = xsane_button_new_with_pixmap(xsane.dialog->window, hbox, email_xpm, DESC_EMAIL_PROJECT_BROWSE,
+  xsane_button_new_with_pixmap(xsane.dialog->window, hbox, email_xpm, DESC_EMAIL_PROJECT_BROWSE,
 	                                                      (GtkSignalFunc) xsane_email_project_browse_filename_callback, NULL);
 
   text = gtk_entry_new();
@@ -611,7 +611,7 @@ static void xsane_email_project_load()
 {
  FILE *projectfile;
  char page[TEXTBUFSIZE];
- char *type;
+ const char *type;
  char *extension;
  char buf[TEXTBUFSIZE];
  char filename[PATH_MAX];
@@ -788,12 +788,12 @@ static void xsane_email_project_load()
       extension = strrchr(page, '.');
       if (extension)
       {
-        type = strdup(extension);
+        type = extension;
         *extension = 0;
       }
       else
       {
-        type = strdup("");
+        type = "";
       }
 
       if (c > 1)
@@ -1390,6 +1390,7 @@ static void xsane_email_entry_rename_callback(GtkWidget *widget, gpointer list)
 
     free(oldpage);
     free(newpage);
+    free(type);
 
     gtk_widget_destroy(rename_dialog);
 

@@ -251,8 +251,6 @@ read_alias_file (fname, fname_len)
 	    be that long
        */
       unsigned char buf[BUFSIZ];
-      unsigned char *alias;
-      unsigned char *value;
       unsigned char *cp;
 
       if (fgets ((char *)buf, sizeof buf, fp) == NULL)
@@ -280,6 +278,8 @@ read_alias_file (fname, fname_len)
       /* A leading '#' signals a comment line.  */
       if (cp[0] != '\0' && cp[0] != '#')
 	{
+	  unsigned char *alias;
+
 	  alias = cp++;
 	  while (cp[0] != '\0' && !isspace (cp[0]))
 	    ++cp;
@@ -295,6 +295,7 @@ read_alias_file (fname, fname_len)
 	    {
 	      size_t alias_len;
 	      size_t value_len;
+	      unsigned char *value;
 
 	      value = cp++;
 	      while (cp[0] != '\0' && !isspace (cp[0]))

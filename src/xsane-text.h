@@ -737,7 +737,7 @@
 #define ERR_CHANGE_WORKING_DIR		_("Failed to change working directory to")
 #define ERR_FILENAME_TOO_LONG		_("Filename too long")
 #define ERR_CREATE_TEMP_FILE		_("Could not create temporary file.\n\
-Open Menue Preferences->Setup Tab Save and\n\
+Open Menu Preferences->Setup Tab Save and\n\
 select a temporary directory where you have\n\
 write permissions." )
 #define ERR_SET_OPTION			_("Failed to set value of option")

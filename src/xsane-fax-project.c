@@ -121,8 +121,8 @@ void xsane_fax_dialog()
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 2);
   gtk_box_pack_start(GTK_BOX(fax_scan_vbox), hbox, FALSE, FALSE, 1);
 
-  button = xsane_button_new_with_pixmap(xsane.dialog->window, hbox, fax_xpm, DESC_FAX_PROJECT_BROWSE,
-	                                            (GtkSignalFunc) xsane_fax_project_browse_filename_callback, NULL);
+  xsane_button_new_with_pixmap(xsane.dialog->window, hbox, fax_xpm, DESC_FAX_PROJECT_BROWSE,
+                              (GtkSignalFunc) xsane_fax_project_browse_filename_callback, NULL);
 
   text = gtk_entry_new();
   xsane_back_gtk_set_tooltip(xsane.tooltips, text, DESC_FAXPROJECT);
@@ -374,18 +374,14 @@ static void xsane_fax_project_load()
 
       if (c > 1)
       {
-       char *type;
+       const char *type = "";
        char *extension;
 
         extension = strrchr(page, '.');
         if (extension)
         {
-          type = strdup(extension);
+          type = extension;
           *extension = 0;
-        }
-        else
-        {
-          type = strdup("");
         }
 
         list_item = gtk_list_item_new_with_label(page);
@@ -1288,6 +1284,13 @@ static void xsane_fax_send()
       {
        char buf[TEXTBUFSIZE];
 
+        free(type);
+        free(page);
+        for (i=0; i<argnr; i++)
+        {
+          free(arg[i]);
+        }
+
         snprintf(buf, sizeof(buf), "%s %s %s\n", ERR_DURING_SAVE, ERR_CREATE_SECURE_FILE, fax_filename);
         xsane_back_gtk_error(buf, TRUE);
        return; /* error */
@@ -1323,19 +1326,19 @@ static void xsane_fax_send()
         ipc_file = fdopen(xsane.ipc_pipefd[1], "w");
       }
 
-	  DBG(DBG_info, "trying to change user id for new subprocess:\n");
-	  DBG(DBG_info, "old effective uid = %d\n", (int ) geteuid());
-	  if (!setuid(getuid()))
-	  {
-		DBG(DBG_info, "new effective uid = %d\n", (int) geteuid());
+      DBG(DBG_info, "trying to change user id for new subprocess:\n");
+      DBG(DBG_info, "old effective uid = %d\n", (int ) geteuid());
+      if (!setuid(getuid()))
+      {
+            DBG(DBG_info, "new effective uid = %d\n", (int) geteuid());
 
-		execvp(arg[0], arg); /* does not return if successfully */
-		DBG(DBG_error, "%s %s\n", ERR_FAILED_EXEC_FAX_CMD, preferences.fax_command);
-	  }
-	  else
-	  {
-		DBG(DBG_error, "%s %s\n", ERR_FAILED_PRIV_FAX_CMD, preferences.fax_command);
-	  }
+            execvp(arg[0], arg); /* does not return if successfully */
+            DBG(DBG_error, "%s %s\n", ERR_FAILED_EXEC_FAX_CMD, preferences.fax_command);
+      }
+      else
+      {
+            DBG(DBG_error, "%s %s\n", ERR_FAILED_PRIV_FAX_CMD, preferences.fax_command);
+      }
 
       /* send error message via IPC pipe to parent process */
       if (ipc_file)
