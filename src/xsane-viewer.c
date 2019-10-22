@@ -64,8 +64,6 @@ static GtkWidget *xsane_viewer_file_build_menu(Viewer *v);
 static GtkWidget *xsane_viewer_edit_build_menu(Viewer *v);
 static GtkWidget *xsane_viewer_filters_build_menu(Viewer *v);
 static int xsane_viewer_read_image(Viewer *v);
-Viewer *xsane_viewer_new(char *filename, char *selection_filetype, int allow_reduction_to_lineart,
-                         char *output_filename, viewer_modification allow_modification, int image_saved);
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
@@ -2895,8 +2893,8 @@ static int xsane_viewer_read_image(Viewer *v)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-Viewer *xsane_viewer_new(char *filename, char *selection_filetype, int allow_reduction_to_lineart,
-                         char *output_filename, viewer_modification allow_modification, int image_saved)
+Viewer *xsane_viewer_new(const char *filename, const char *selection_filetype, int allow_reduction_to_lineart,
+                         const char *output_filename, ViewerModification allow_modification, int image_saved)
 {
  char buf[TEXTBUFSIZE];
  Viewer *v;
