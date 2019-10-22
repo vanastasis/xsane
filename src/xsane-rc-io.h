@@ -94,7 +94,7 @@ extern void xsane_rc_io_w_void(Wire *w);
 extern void xsane_rc_io_w_byte(Wire *w, SANE_Byte *v);
 extern void xsane_rc_io_w_char(Wire *w, SANE_Char *v);
 extern void xsane_rc_io_w_word(Wire *w, SANE_Word *v);
-extern void xsane_rc_io_w_string(Wire *w, SANE_String *v);
+extern void xsane_rc_io_w_string(Wire *w, SANE_String_Const *v);
 extern void xsane_rc_io_w_status(Wire *w, SANE_Status *v);
 extern void xsane_rc_io_w_constraint_type(Wire *w, SANE_Constraint_Type *v);
 extern void xsane_rc_io_w_value_type(Wire *w, SANE_Value_Type *v);

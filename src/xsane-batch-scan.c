@@ -43,7 +43,7 @@ static GtkWidget *xsane_batch_scan_create_list_entry(Batch_Scan_Parameters *para
 
 static struct
   {
-    SANE_String name;
+    SANE_String_Const name;
     void (*codec) (Wire *w, void *p, long offset);
     long offset;
   }
@@ -237,7 +237,7 @@ static void xsane_batch_scan_empty_list(void)
 static int xsane_batch_scan_read_parameters(Wire *w, Batch_Scan_Parameters *parameters)
 /* returns 0 if ok, otherwise error/eof */
 {
- SANE_String name;
+ SANE_String_Const name;
  int i;
 
   DBG(DBG_proc, "batch_scan_read_parameters\n");
