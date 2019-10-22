@@ -127,11 +127,11 @@ static float ratio_value[]  =  { 0.0,    2.0, 16.0/9.0, 15.0/10.0, 4.0/3.0,  1.0
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 /* forward declarations */
-static void preview_rotate_devicesurface_to_previewsurface(int rotation, float dsurface[4], float *psurface);
-static void preview_rotate_previewsurface_to_devicesurface(int rotation, float psurface[4], float *dsurface);
-static void preview_transform_coordinates_device_to_window(Preview *p, float dcoordinate[4], float *win_coord);
-static void preview_transform_coordinate_window_to_device(Preview *p, float winx, float winy, float *previewx, float *previewy);
-static void preview_transform_coordinate_window_to_image(Preview *p, int winx, int winy, int *imagex, int *imagey);
+static void preview_rotate_devicesurface_to_previewsurface(int rotation, const float dsurface[4], float *psurface);
+static void preview_rotate_previewsurface_to_devicesurface(int rotation, const float psurface[4], float *dsurface);
+static void preview_transform_coordinates_device_to_window(const Preview *p, const float dcoordinate[4], float *win_coord);
+static void preview_transform_coordinate_window_to_device(const Preview *p, float winx, float winy, float *previewx, float *previewy);
+static void preview_transform_coordinate_window_to_image(const Preview *p, int winx, int winy, int *imagex, int *imagey);
 static void preview_order_selection(Preview *p);
 static void preview_bound_selection(Preview *p);
 static void preview_draw_rect(Preview *p, GdkWindow *win, GdkGC *gc, float coord[4]);
@@ -139,9 +139,9 @@ static void preview_draw_selection(Preview *p);
 static void preview_update_selection(Preview *p);
 static void preview_establish_selection(Preview *p);
 /* static void preview_update_batch_selection(Preview *p); */
-static void preview_get_scale_device_to_image(Preview *p, float *xscalep, float *yscalep);
-static void preview_get_scale_device_to_window(Preview *p, float *xscalep, float *yscalep);
-static void preview_get_scale_window_to_image(Preview *p, float *xscalep, float *yscalep);
+static void preview_get_scale_device_to_image(const Preview *p, float *xscalep, float *yscalep);
+static void preview_get_scale_device_to_window(const Preview *p, float *xscalep, float *yscalep);
+static void preview_get_scale_window_to_image(const Preview *p, float *xscalep, float *yscalep);
 static void preview_paint_image(Preview *p);
 static void preview_display_partial_image(Preview *p);
 static void preview_display_maybe(Preview *p);
@@ -166,7 +166,7 @@ static gint preview_button_release_event_handler(GtkWidget *window, GdkEvent *ev
 static void preview_start_button_clicked(GtkWidget *widget, gpointer data);
 static void preview_cancel_button_clicked(GtkWidget *widget, gpointer data);
 static void preview_area_correct(Preview *p);
-static void preview_save_image(Preview *p);
+static void preview_save_image(const Preview *p);
 static void preview_delete_images(Preview *p);
 static void preview_select_zoom_point(Preview *p, int preview_x, int preview_y);
 static void preview_zoom_not(GtkWidget *window, gpointer data);
@@ -174,13 +174,13 @@ static void preview_zoom_out(GtkWidget *window, gpointer data);
 static void preview_zoom_in(GtkWidget *window, gpointer data);
 static void preview_zoom_area(GtkWidget *window, gpointer data);
 static void preview_zoom_undo(GtkWidget *window, gpointer data);
-static void preview_get_color(Preview *p, int x, int y, int range, int *red, int *green, int *blue);
+static void preview_get_color(const Preview *p, int x, int y, int range, int *red, int *green, int *blue);
 static void preview_add_batch(GtkWidget *window, Preview *p);
 static void preview_pipette_white(GtkWidget *window, gpointer data);
 static void preview_pipette_gray(GtkWidget *window, gpointer data);
 static void preview_pipette_black(GtkWidget *window, gpointer data);
 static void preview_init_autoraise_scan_area(GtkWidget *window, gpointer data);
-void preview_select_full_preview_area(Preview *p);
+//void preview_select_full_preview_area(Preview *p);
 static void preview_full_preview_area_callback(GtkWidget *widget, gpointer call_data);
 static void preview_delete_images_callback(GtkWidget *widget, gpointer call_data);
 static gint preview_preset_area_rename_callback(GtkWidget *widget, GtkWidget *preset_area_widget);
@@ -198,23 +198,14 @@ static void preview_autoselect_scan_area_callback(GtkWidget *window, gpointer da
 void preview_display_with_correction(Preview *p);
 void preview_do_gamma_correction(Preview *p);
 int preview_do_color_correction(Preview *p);
-void preview_calculate_raw_histogram(Preview *p, SANE_Int *count_raw, SANE_Int *count_raw_red, SANE_Int *count_raw_green, SANE_Int *count_raw_blue);
-void preview_calculate_enh_histogram(Preview *p, SANE_Int *count, SANE_Int *count_red, SANE_Int *count_green, SANE_Int *count_blue);
-void preview_gamma_correction(Preview *p, int gamma_input_bits,
-                              u_char *gamma_red, u_char *gamma_green, u_char *gamma_blue,
-                              u_char *gamma_red_hist, u_char *gamma_green_hist, u_char *gamma_blue_hist,
-                              u_char *medium_gamma_red_hist, u_char *medium_gamma_green_hist, u_char *medium_gamma_blue_hist);
-void preview_area_resize(Preview *p);
 gint preview_area_resize_handler(GtkWidget *widget, GdkEvent *event, gpointer data);
 void preview_update_maximum_output_size(Preview *p);
-void preview_set_maximum_output_size(Preview *p, float width, float height, int paper_orientation);
-void preview_autoraise_scan_area(Preview *p, int preview_x, int preview_y, float *autoselect_coord);
-void preview_autoselect_scan_area(Preview *p, float *autoselect_coord);
-void preview_display_valid(Preview *p);
+void preview_autoraise_scan_area(const Preview *p, int preview_x, int preview_y, float *autoselect_coord);
+void preview_autoselect_scan_area(const Preview *p, float *autoselect_coord);
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void preview_rotate_devicesurface_to_previewsurface(int rotation, float dsurface[4], float *psurface) 
+static void preview_rotate_devicesurface_to_previewsurface(int rotation, const float dsurface[4], float *psurface)
 {
   DBG(DBG_proc, "preview_rotate_devicesurface_to_previewsurface(rotation = %d)\n", rotation);
 
@@ -265,7 +256,7 @@ static void preview_rotate_devicesurface_to_previewsurface(int rotation, float d
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void preview_rotate_previewsurface_to_devicesurface(int rotation, float psurface[4], float *dsurface) 
+static void preview_rotate_previewsurface_to_devicesurface(int rotation, const float psurface[4], float *dsurface)
 {
   DBG(DBG_proc, "preview_rotate_previewsurface_to_devicesurface(rotation = %d)\n", rotation);
 
@@ -336,7 +327,7 @@ static void preview_rotate_previewsurface_to_devicesurface(int rotation, float p
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void preview_transform_coordinates_device_to_window(Preview *p, float preview_coord[4], float *win_coord)
+static void preview_transform_coordinates_device_to_window(const Preview *p, const float preview_coord[4], float *win_coord)
 {
  float minx, maxx, miny, maxy;
  float xscale, yscale;
@@ -431,7 +422,7 @@ static void preview_transform_coordinates_device_to_window(Preview *p, float pre
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void preview_transform_coordinate_window_to_device(Preview *p, float winx, float winy, float *devicex, float *devicey) 
+static void preview_transform_coordinate_window_to_device(const Preview *p, float winx, float winy, float *devicex, float *devicey)
 {
  float xscale, yscale;
 
@@ -488,7 +479,7 @@ static void preview_transform_coordinate_window_to_device(Preview *p, float winx
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void preview_transform_coordinate_window_to_image(Preview *p, int winx, int winy, int *imagex, int *imagey)
+static void preview_transform_coordinate_window_to_image(const Preview *p, int winx, int winy, int *imagex, int *imagey)
 {
  float xscale, yscale;
 
@@ -782,7 +773,7 @@ static void preview_update_batch_selection(Preview *p)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void preview_get_scale_device_to_image(Preview *p, float *xscalep, float *yscalep)
+static void preview_get_scale_device_to_image(const Preview *p, float *xscalep, float *yscalep)
 {
  float device_width, device_height;
  float xscale = 1.0;
@@ -834,7 +825,7 @@ static void preview_get_scale_device_to_image(Preview *p, float *xscalep, float 
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void preview_get_scale_device_to_window(Preview *p, float *xscalep, float *yscalep)
+static void preview_get_scale_device_to_window(const Preview *p, float *xscalep, float *yscalep)
 {
  float device_width, device_height;
  float xscale = 1.0;
@@ -872,7 +863,7 @@ static void preview_get_scale_device_to_window(Preview *p, float *xscalep, float
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void preview_get_scale_window_to_image(Preview *p, float *xscalep, float *yscalep)
+static void preview_get_scale_window_to_image(const Preview *p, float *xscalep, float *yscalep)
 {
  float xscale = 1.0;
  float yscale = 1.0;
@@ -2077,7 +2068,8 @@ static int preview_make_image_path(Preview *p, size_t filename_size, char *filen
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-int preview_create_batch_icon_from_file(Preview *p, FILE *in, Batch_Scan_Parameters *parameters, int min_quality, int *min_time)
+int preview_create_batch_icon_from_file(const Preview *p, FILE *in, const Batch_Scan_Parameters *parameters,
+                                        int min_quality, int *min_time)
 {
  u_int psurface_type, psurface_unit;
  int image_width, image_height;
@@ -2409,7 +2401,7 @@ int preview_create_batch_icon_from_file(Preview *p, FILE *in, Batch_Scan_Paramet
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void preview_create_batch_icon(Preview *p, Batch_Scan_Parameters *parameters)
+void preview_create_batch_icon(const Preview *p, const Batch_Scan_Parameters *parameters)
 {
  FILE *in = NULL;
  int quality = 0;
@@ -2724,8 +2716,8 @@ static void preview_restore_image(Preview *p)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static int preview_get_pixel_color(Preview *p, int x, int y, int *raw_red, int *raw_green, int *raw_blue,
-                                                              int *enh_red, int *enh_green, int *enh_blue)
+static int preview_get_pixel_color(const Preview *p, int x, int y, int *raw_red, int *raw_green, int *raw_blue,
+                                   int *enh_red, int *enh_green, int *enh_blue)
 {
  int image_x, image_y;
  int offset;
@@ -2777,7 +2769,7 @@ static void xsane_swap_int(int *a, int *b)
   *b = i; 
 }
 
-static void preview_display_zoom(Preview *p, int x, int y, int zoom)
+static void preview_display_zoom(const Preview *p, int x, int y, int zoom)
 {
  int pointer_x, pointer_y;
  int image_x, image_y;
@@ -2980,7 +2972,7 @@ static void preview_display_zoom(Preview *p, int x, int y, int zoom)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void preview_display_color_components(Preview *p, int x, int y)
+static void preview_display_color_components(const Preview *p, int x, int y)
 {
  char buffer[TEXTBUFSIZE];
  int raw_red, raw_green, raw_blue, enh_red, enh_green, enh_blue;
@@ -4342,8 +4334,6 @@ Preview *preview_new(void)
   gtk_widget_show(p->button_box);
   /* the button box is ready */
 
-
-
   /* construct the preview area (table with sliders & preview window) */
 
   table = gtk_table_new(2, 2, /* homogeneous */ FALSE);
@@ -4420,8 +4410,6 @@ Preview *preview_new(void)
   gtk_table_attach(GTK_TABLE(table), p->viewport, 1, 2, 1, 2,
 		   GTK_FILL | GTK_EXPAND | GTK_SHRINK, GTK_FILL | GTK_EXPAND | GTK_SHRINK, 0, 0);
   /* the preview area is ready */
-
-
 
   /* the outer hbox at the bottom */
   outer_hbox = gtk_hbox_new(FALSE, 4);
@@ -4554,8 +4542,6 @@ Preview *preview_new(void)
 
   gtk_widget_show(p->menu_box);
   /* the menu box is ready */
-
-
 
   /* set the action_hbox */
   action_box = gtk_hbox_new(FALSE, 0);
@@ -5156,7 +5142,7 @@ void preview_scan(Preview *p)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void preview_save_image_file(Preview *p, FILE *out)
+static void preview_save_image_file(const Preview *p, FILE *out)
 {
   DBG(DBG_proc, "preview_save_image_file\n");
 
@@ -5183,7 +5169,7 @@ static void preview_save_image_file(Preview *p, FILE *out)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void preview_save_image(Preview *p)
+static void preview_save_image(const Preview *p)
 {
  FILE *out;
  int level=0;
@@ -5297,8 +5283,6 @@ void preview_destroy(Preview *p)
     gtk_widget_destroy(p->top);
   }
   free(p);
-
-  p = 0;
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -5440,7 +5424,7 @@ static void preview_zoom_undo(GtkWidget *window, gpointer data)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void preview_get_color(Preview *p, int x, int y, int range, int *red, int *green, int *blue)
+static void preview_get_color(const Preview *p, int x, int y, int range, int *red, int *green, int *blue)
 {
  int image_x, image_y;
  int image_x_min, image_y_min;
@@ -6287,7 +6271,7 @@ void preview_do_gamma_correction(Preview *p)
  int x,y;
  int offset;
  u_char *image_data_enhp = NULL;
- guint16 *image_data_rawp = NULL;
+ const guint16 *image_data_rawp = NULL;
  int rotate = 16 - preview_gamma_input_bits;
 
   DBG(DBG_proc, "preview_display_with_correction\n");
@@ -6371,7 +6355,7 @@ int preview_do_color_correction(Preview *p)
 {
  int y;
  u_char *image_data_enhp = NULL;
- guint16 *image_data_rawp = NULL;
+ const guint16 *image_data_rawp = NULL;
  cmsHPROFILE hInProfile = NULL;
  cmsHPROFILE hOutProfile = NULL;
  cmsHPROFILE hProofProfile = NULL;
@@ -6529,14 +6513,15 @@ int preview_do_color_correction(Preview *p)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void preview_calculate_raw_histogram(Preview *p, SANE_Int *count_raw, SANE_Int *count_raw_red, SANE_Int *count_raw_green, SANE_Int *count_raw_blue)
+void preview_calculate_raw_histogram(const Preview *p, SANE_Int *count_raw, SANE_Int *count_raw_red,
+                                     SANE_Int *count_raw_green, SANE_Int *count_raw_blue)
 {
  int x, y;
  int offset;
  SANE_Int red_raw, green_raw, blue_raw;
  SANE_Int min_x, max_x, min_y, max_y;
  float xscale, yscale;
- guint16 *image_data_rawp;
+ const guint16 *image_data_rawp;
  
   DBG(DBG_proc, "preview_calculate_raw_histogram\n");
 
@@ -6696,14 +6681,14 @@ void preview_calculate_raw_histogram(Preview *p, SANE_Int *count_raw, SANE_Int *
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void preview_calculate_enh_histogram(Preview *p, SANE_Int *count, SANE_Int *count_red, SANE_Int *count_green, SANE_Int *count_blue)
+void preview_calculate_enh_histogram(const Preview *p, SANE_Int *count, SANE_Int *count_red, SANE_Int *count_green, SANE_Int *count_blue)
 {
  int x, y;
  int offset;
  u_char red, green, blue;
  SANE_Int min_x, max_x, min_y, max_y;
  float xscale, yscale;
- guint16 *image_data_rawp;
+ const guint16 *image_data_rawp;
  int rotate = 16 - preview_gamma_input_bits;
  
   DBG(DBG_proc, "preview_calculate_enh_histogram\n");
@@ -7151,7 +7136,7 @@ void preview_set_maximum_output_size(Preview *p, float width, float height, int 
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 #define AUTORAISE_ERROR 30
-void preview_autoraise_scan_area(Preview *p, int preview_x, int preview_y, float *autoselect_coord)
+void preview_autoraise_scan_area(const Preview *p, int preview_x, int preview_y, float *autoselect_coord)
 {
  int x, y;
  int image_x, image_y;
@@ -7386,7 +7371,7 @@ void preview_autoraise_scan_area(Preview *p, int preview_x, int preview_y, float
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void preview_autoselect_scan_area(Preview *p, float *autoselect_coord)
+void preview_autoselect_scan_area(const Preview *p, float *autoselect_coord)
 {
  int x, y;
  int offset;

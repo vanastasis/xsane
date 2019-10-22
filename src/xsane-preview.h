@@ -215,14 +215,16 @@ extern void preview_scan(Preview *p);			     /* Acquire a preview image and disp
 
 extern void preview_destroy(Preview *p);					  /* Destroy a preview.  */
 
-extern void preview_calculate_raw_histogram(Preview *p, SANE_Int *count_raw, SANE_Int *count_raw_red, SANE_Int *count_raw_green, SANE_Int *count_raw_blue);
-extern void preview_calculate_enh_histogram(Preview *p, SANE_Int *count, SANE_Int *count_red, SANE_Int *count_green, SANE_Int *count_blue);
+extern void preview_calculate_raw_histogram(const Preview *p, SANE_Int *count_raw, SANE_Int *count_raw_red,
+                                            SANE_Int *count_raw_green, SANE_Int *count_raw_blue);
+extern void preview_calculate_enh_histogram(const Preview *p, SANE_Int *count, SANE_Int *count_red,
+                                            SANE_Int *count_green, SANE_Int *count_blue);
 
 extern void preview_area_resize(Preview *p);					/* redraw preview rulers */
 extern void preview_set_maximum_output_size(Preview *p, float width, float height, int paper_orientation); /* set maximum outut size */
 extern void preview_select_full_preview_area(Preview *p);
 extern void preview_display_valid(Preview *p);
-extern void preview_create_batch_icon(Preview *p, Batch_Scan_Parameters *parameters);
+extern void preview_create_batch_icon(const Preview *p, const Batch_Scan_Parameters *parameters);
 
 /* ------------------------------------------------------------------------------------------------------ */
 
