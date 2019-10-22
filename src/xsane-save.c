@@ -47,6 +47,7 @@
 #endif
 
 #ifdef HAVE_LIBZ
+#define ZLIB_CONST 1
 #include <zlib.h>
 #endif
 
@@ -92,8 +93,7 @@ GimpPlugInInfo PLUG_IN_INFO =
 };
 
 
-static int xsane_decode_devname(const char *encoded_devname, int n,
-char *buf);
+static int xsane_decode_devname(const char *encoded_devname, int n, char *buf);
 static int xsane_encode_devname(const char *devname, int n, char *buf);
 void null_print_func(gchar *msg);
  
@@ -259,7 +259,7 @@ void xsane_convert_text_to_filename(char **text)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-int xsane_get_filesize(char *filename)
+int xsane_get_filesize(const char *filename)
 {
  FILE *infile;
  int pos;
@@ -285,8 +285,8 @@ int xsane_get_filesize(char *filename)
 
 void xsane_ensure_counter_in_filename(char **filename, int counter_len)
 {
- char *position_point = NULL;
- char *position;
+ const char *position_point = NULL;
+ const char *position;
  int counter = 1;
 
   DBG(DBG_proc, "xsane_ensure_counter_in_filename\n");
@@ -608,7 +608,7 @@ int xsane_read_pnm_header(FILE *file, Image_info *image_info)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void xsane_write_pnm_header(FILE *file, Image_info *image_info, int save_pnm16_as_ascii)
+void xsane_write_pnm_header(FILE *file, const Image_info *image_info, int save_pnm16_as_ascii)
 {
  int maxval;
  int magic;
@@ -818,7 +818,8 @@ int xsane_copy_file(FILE *outfile, FILE *infile, GtkProgressBar *progress_bar, i
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-int xsane_copy_file_by_name(char *output_filename, char *input_filename, GtkProgressBar *progress_bar, int *cancel_save)
+int xsane_copy_file_by_name(const char *output_filename, const char *input_filename,
+                            GtkProgressBar *progress_bar, int *cancel_save)
 {
  FILE *infile;
  FILE *outfile;
@@ -1050,7 +1051,6 @@ int xsane_save_grayscale_image_as_lineart(FILE *outfile, FILE *imagefile, Image_
      break;
     }
 
-
     xsane_progress_bar_set_fraction(progress_bar, (float) y / image_info->image_height); /* update progress bar */
 
     if (*cancel_save)
@@ -1064,14 +1064,16 @@ int xsane_save_grayscale_image_as_lineart(FILE *outfile, FILE *imagefile, Image_
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-int xsane_save_scaled_image(FILE *outfile, FILE *imagefile, Image_info *image_info, float x_scale, float y_scale, GtkProgressBar *progress_bar, int *cancel_save)
+int xsane_save_scaled_image(FILE *outfile, FILE *imagefile, Image_info *image_info,
+                            float x_scale, float y_scale, GtkProgressBar *progress_bar,
+                            int *cancel_save)
 {
  int original_image_width  = image_info->image_width;
  int original_image_height = image_info->image_height;
  int new_image_width  = image_info->image_width  * x_scale + 0.5;
  int new_image_height = image_info->image_height * y_scale + 0.5;
  unsigned char *original_line;
- guint16 *original_line16 = NULL;
+ const guint16 *original_line16 = NULL;
  unsigned char *new_line;
  float *pixel_val;
  float *pixel_norm;
@@ -1386,7 +1388,7 @@ int xsane_save_despeckle_image(FILE *outfile, FILE *imagefile, Image_info *image
  int ymin, ymax;
  int count;
  unsigned char *line_cache;
- unsigned char *line_cache_ptr;
+ const unsigned char *line_cache_ptr;
  guint16 *color_cache;
  guint16 *color_cache_ptr;
  int bytespp = 1;
@@ -2010,7 +2012,7 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, Image_info *image_in
 #ifdef HAVE_MMAP
           if (mmaped_imagefile)
           {
-           char *p = mmaped_imagefile + pos0 + bytespp * (x + y * pixel_width);  /* calculate correct position */
+           const char *p = mmaped_imagefile + pos0 + bytespp * (x + y * pixel_width);  /* calculate correct position */
 
             for (i=0; i<bytespp; i++)
             {
@@ -2063,7 +2065,7 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, Image_info *image_in
 #ifdef HAVE_MMAP
           if (mmaped_imagefile)
           {
-           char *p = mmaped_imagefile + pos0 + bytespp * (x + y * pixel_width); /* calculate correct position */
+           const char *p = mmaped_imagefile + pos0 + bytespp * (x + y * pixel_width); /* calculate correct position */
 
             for (i=0; i<bytespp; i++)
             {
@@ -2113,7 +2115,7 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, Image_info *image_in
 #ifdef HAVE_MMAP
           if (mmaped_imagefile)
           {
-           char *p = mmaped_imagefile + pos0 + bytespp * (x + y * pixel_width);  /* calculate correct position */
+           const char *p = mmaped_imagefile + pos0 + bytespp * (x + y * pixel_width);  /* calculate correct position */
 
             for (i = 0; i < bytespp; i++)
             {
@@ -2168,7 +2170,7 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, Image_info *image_in
 #ifdef HAVE_MMAP
           if (mmaped_imagefile)
           {
-           char *p = mmaped_imagefile + pos0 + bytespp * (x + y * pixel_width);  /* calculate correct position */
+           const char *p = mmaped_imagefile + pos0 + bytespp * (x + y * pixel_width);  /* calculate correct position */
 
             for (i = 0; i < bytespp; i++)
             {
@@ -2217,7 +2219,7 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, Image_info *image_in
 #ifdef HAVE_MMAP
           if (mmaped_imagefile)
           {
-           char *p = mmaped_imagefile + pos0 + bytespp * (x + y * pixel_width);  /* calculate correct position */
+           const char *p = mmaped_imagefile + pos0 + bytespp * (x + y * pixel_width);  /* calculate correct position */
 
             for (i = 0; i < bytespp; i++)
             {
@@ -2272,7 +2274,7 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, Image_info *image_in
 #ifdef HAVE_MMAP
           if (mmaped_imagefile)
           {
-           char *p = mmaped_imagefile + pos0 + bytespp * (x + y * pixel_width); /* calculate correct position */
+           const char *p = mmaped_imagefile + pos0 + bytespp * (x + y * pixel_width); /* calculate correct position */
 
             for (i=0; i<bytespp; i++)
             {
@@ -2322,7 +2324,7 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, Image_info *image_in
 #ifdef HAVE_MMAP
           if (mmaped_imagefile)
           {
-           char *p = mmaped_imagefile + pos0 + bytespp * (x + y * pixel_width);  /* calculate correct position */
+           const char *p = mmaped_imagefile + pos0 + bytespp * (x + y * pixel_width);  /* calculate correct position */
 
             for (i = 0; i < bytespp; i++)
             {
@@ -2377,7 +2379,7 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, Image_info *image_in
 #ifdef HAVE_MMAP
           if (mmaped_imagefile)
           {
-           char *p = mmaped_imagefile + pos0 + bytespp * (x + y * pixel_width);  /* calculate correct position */
+           const char *p = mmaped_imagefile + pos0 + bytespp * (x + y * pixel_width);  /* calculate correct position */
 
             for (i = 0; i < bytespp; i++)
             {
@@ -2509,7 +2511,7 @@ void xsane_save_ps_create_document_trailer(FILE *outfile, int pages)
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 static void xsane_save_ps_create_image_header(FILE *outfile,
-                                              Image_info *image_info,
+                                              const Image_info *image_info,
                                               float width, float height,
                                               int degree, int position_left, int position_bottom,
                                               int box_left, int box_bottom, int box_right, int box_top,
@@ -2585,7 +2587,7 @@ static void xsane_save_ps_create_page_trailer(FILE *outfile)
 
 #ifdef HAVE_LIBZ
 /* Utility function for the PDF output */
-static int xsane_write_flatedecode(FILE *outfile, unsigned char *line, int len, int finish)
+static int xsane_write_flatedecode(FILE *outfile, const unsigned char *line, int len, int finish)
 {
   static unsigned char *cbuf = NULL;
   static int cbuflen = 0;
@@ -2677,7 +2679,7 @@ static int xsane_write_flatedecode(FILE *outfile, unsigned char *line, int len, 
 
 #ifdef HAVE_LIBZ
 /* Utility function for the PostScript output */
-static int xsane_write_compressed_a85_flatedecode(FILE *outfile, unsigned char *line, int len, int finish)
+static int xsane_write_compressed_a85_flatedecode(FILE *outfile, const unsigned char *line, int len, int finish)
 {
   static unsigned char *cbuf = NULL;
   static int cbuflen = 0;
@@ -2865,9 +2867,9 @@ static int xsane_write_compressed_a85_flatedecode(FILE *outfile, unsigned char *
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 /* Utility function for the PostScript output */
-static int xsane_write_compressed_a85(FILE *outfile, unsigned char *line, int len, int finish)
+static int xsane_write_compressed_a85(FILE *outfile, const unsigned char *line, int len, int finish)
 {
-  static unsigned char *cbuf = NULL;
+  static const unsigned char *cbuf = NULL;
   int i, j;
   int outlen;
   static int a85count = 0;
@@ -2985,7 +2987,7 @@ static int xsane_write_compressed_a85(FILE *outfile, unsigned char *line, int le
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 #ifdef HAVE_LIBLCMS
-static int xsane_write_CSA(FILE *outfile, char *input_profile, int intent)
+static int xsane_write_CSA(FILE *outfile, const char *input_profile, int intent)
 {
  cmsHPROFILE hProfile;
  size_t n;
@@ -3031,7 +3033,7 @@ static int xsane_write_CSA(FILE *outfile, char *input_profile, int intent)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static int xsane_write_CRD(FILE *outfile, char *output_profile, int intent, int cms_bpc)
+static int xsane_write_CRD(FILE *outfile, const char *output_profile, int intent, int cms_bpc)
 {
  cmsHPROFILE hProfile;
  size_t n;
@@ -3084,7 +3086,9 @@ static int xsane_write_CRD(FILE *outfile, char *output_profile, int intent, int 
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static int xsane_save_ps_pdf_bw(FILE *outfile, FILE *imagefile, Image_info *image_info, int ascii85decode, int flatedecode, GtkProgressBar *progress_bar, int *cancel_save)
+static int xsane_save_ps_pdf_bw(FILE *outfile, FILE *imagefile, const Image_info *image_info,
+                                int ascii85decode, int flatedecode, GtkProgressBar *progress_bar,
+                                int *cancel_save)
 {
  int x, y;
  int bytes_per_line = (image_info->image_width+7)/8;
@@ -3175,7 +3179,9 @@ static int xsane_save_ps_pdf_bw(FILE *outfile, FILE *imagefile, Image_info *imag
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static int xsane_save_ps_pdf_gray(FILE *outfile, FILE *imagefile, Image_info *image_info, int ascii85decode, int flatedecode, cmsHTRANSFORM hTransform, int do_transform, GtkProgressBar *progress_bar, int *cancel_save)
+static int xsane_save_ps_pdf_gray(FILE *outfile, FILE *imagefile, const Image_info *image_info,
+                                  int ascii85decode, int flatedecode, cmsHTRANSFORM hTransform,
+                                  int do_transform, GtkProgressBar *progress_bar, int *cancel_save)
 {
  int x, y;
  int ret = 0;
@@ -3471,7 +3477,8 @@ static int xsane_save_ps_pdf_gray(FILE *outfile, FILE *imagefile, Image_info *im
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static int xsane_save_ps_pdf_color(FILE *outfile, FILE *imagefile, Image_info *image_info, int ascii85decode, int flatedecode,
+static int xsane_save_ps_pdf_color(FILE *outfile, FILE *imagefile, const Image_info *image_info,
+                                   int ascii85decode, int flatedecode,
                                    cmsHTRANSFORM hTransform, int do_transform,
                                    GtkProgressBar *progress_bar, int *cancel_save)
 {
@@ -3766,11 +3773,10 @@ static int xsane_save_ps_pdf_color(FILE *outfile, FILE *imagefile, Image_info *i
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-int xsane_save_ps_page(FILE *outfile, int page,
-                       FILE *imagefile, Image_info *image_info, float width, float height,
-                       int paper_left_margin, int paper_bottom_margin, int paper_width, int paper_height, int paper_orientation,
-                       int flatedecode,
-                       cmsHTRANSFORM hTransform, int apply_ICM_profile, int embed_CSA, char *CSA_profile, int intent,
+int xsane_save_ps_page(FILE *outfile, int page, FILE *imagefile, const Image_info *image_info,
+                       float width, float height, int paper_left_margin, int paper_bottom_margin,
+                       int paper_width, int paper_height, int paper_orientation, int flatedecode,
+                       cmsHTRANSFORM hTransform, int apply_ICM_profile, int embed_CSA, const char *CSA_profile, int intent,
                        GtkProgressBar *progress_bar, int *cancel_save)
 {
  int degree, position_left, position_bottom, box_left, box_bottom, box_right, box_top;
@@ -3915,11 +3921,11 @@ int xsane_save_ps_page(FILE *outfile, int page,
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-int xsane_save_ps(FILE *outfile, FILE *imagefile, Image_info *image_info, float width, float height,
-                  int paper_left_margin, int paper_bottom_margin, int paper_width, int paper_height, int paper_orientation,
-                  int flatedecode,
-		  cmsHTRANSFORM hTransform, int apply_ICM_profile, int embed_CSA, char *CSA_profile,
-                  int embed_CRD, char *CRD_profile, int cms_bpc, int intent,
+int xsane_save_ps(FILE *outfile, FILE *imagefile, const Image_info *image_info, float width, float height,
+                  int paper_left_margin, int paper_bottom_margin, int paper_width, int paper_height,
+                  int paper_orientation, int flatedecode,
+		  cmsHTRANSFORM hTransform, int apply_ICM_profile, int embed_CSA, const char *CSA_profile,
+                  int embed_CRD, const char *CRD_profile, int cms_bpc, int intent,
                   GtkProgressBar *progress_bar, int *cancel_save)
 {
   DBG(DBG_proc, "xsane_save_ps\n");
@@ -3934,8 +3940,6 @@ int xsane_save_ps(FILE *outfile, FILE *imagefile, Image_info *image_info, float 
       xsane_write_CRD(outfile, CRD_profile, intent, cms_bpc); /* write printer profile to ps file */
   }
 #endif
-
-
 
   xsane_save_ps_page(outfile, 1 /* page */, 
                      imagefile, image_info, width, height,
@@ -3961,7 +3965,8 @@ int xsane_save_ps(FILE *outfile, FILE *imagefile, Image_info *image_info, float 
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static int xsane_embed_pdf_icm_profile(FILE *outfile, struct pdf_xref *xref, char *icm_filename, int flatedecode, int icc_object)
+static int xsane_embed_pdf_icm_profile(FILE *outfile, struct pdf_xref *xref, const char *icm_filename,
+                                       int flatedecode, int icc_object)
 {
  FILE *icm_profile;
  size_t size, embed_len;
@@ -4092,7 +4097,7 @@ void xsane_save_pdf_create_document_header(FILE *outfile, struct pdf_xref *xref,
 
 /* page = [1 .. pages] */
 static void xsane_save_pdf_create_page_header(FILE *outfile, struct pdf_xref *xref, int page,
-                                              Image_info *image_info,
+                                              const Image_info *image_info,
                                               float width, float height,
                                               int paper_left_margin, int paper_bottom_margin,
                                               int paper_width, int paper_height,
@@ -4359,9 +4364,9 @@ static void xsane_save_pdf_create_page_trailer(FILE *outfile, struct pdf_xref *x
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 int xsane_save_pdf_page(FILE *outfile, struct pdf_xref *xref, int page,
-                        FILE *imagefile, Image_info *image_info, float width, float height,
-                        int paper_left_margin, int paper_bottom_margin, int paper_width, int paper_height, int paper_orientation,
-			int flatedecode,
+                        FILE *imagefile, const Image_info *image_info, float width, float height,
+                        int paper_left_margin, int paper_bottom_margin, int paper_width, int paper_height,
+                        int paper_orientation, int flatedecode,
                         cmsHTRANSFORM hTransform, int do_transform, int icc_object,
                         GtkProgressBar *progress_bar, int *cancel_save)
 {
@@ -4407,9 +4412,9 @@ int xsane_save_pdf_page(FILE *outfile, struct pdf_xref *xref, int page,
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-int xsane_save_pdf(FILE *outfile, FILE *imagefile, Image_info *image_info, float width, float height,
-                   int paper_left_margin, int paper_bottom_margin, int paper_width, int paper_height, int paper_orientation,
-                   int flatedecode,
+int xsane_save_pdf(FILE *outfile, FILE *imagefile, const Image_info *image_info, float width, float height,
+                   int paper_left_margin, int paper_bottom_margin, int paper_width, int paper_height,
+                   int paper_orientation, int flatedecode,
                    cmsHTRANSFORM hTransform, int apply_ICM_profile, int cms_function,
                    GtkProgressBar *progress_bar, int *cancel_save)
 {
@@ -4457,17 +4462,16 @@ typedef struct
 {
   struct jpeg_error_mgr pub;/* "public" fields */
   int *cancel_save; 
-} xsane_jpeg_error_mgr;
+} XSaneJpegErrorMgr;
 
-typedef xsane_jpeg_error_mgr *xsane_jpeg_error_mgr_ptr;
+typedef XSaneJpegErrorMgr *XSaneJpegErrorMgrPtr;
 
 static void xsane_jpeg_error_exit(j_common_ptr cinfo)
 {
  char buf[TEXTBUFSIZE];
 
   /* cinfo->err points to a xsane_jpeg_error_mgr struct */
-  xsane_jpeg_error_mgr_ptr xsane_jpeg_error_mgr_data = (xsane_jpeg_error_mgr_ptr) cinfo->err;
-
+  XSaneJpegErrorMgrPtr xsane_jpeg_error_mgr_data = (XSaneJpegErrorMgrPtr) cinfo->err;
 
   if (!*xsane_jpeg_error_mgr_data->cancel_save)
   {
@@ -4581,7 +4585,7 @@ static void xsane_jpeg_embed_scanner_icm_profile(j_compress_ptr cinfo_ptr, const
 
 /* ---------------------------------------------------------- */
 
-int xsane_save_jpeg(FILE *outfile, int quality, FILE *imagefile, Image_info *image_info,
+int xsane_save_jpeg(FILE *outfile, int quality, FILE *imagefile, const Image_info *image_info,
                     cmsHTRANSFORM hTransform, int apply_ICM_profile, int cms_function,
                     GtkProgressBar *progress_bar, int *cancel_save)
 {
@@ -4591,7 +4595,7 @@ int xsane_save_jpeg(FILE *outfile, int quality, FILE *imagefile, Image_info *ima
  int x,y;
  int bytespp = 1;
  struct jpeg_compress_struct cinfo;
- xsane_jpeg_error_mgr jerr;
+ XSaneJpegErrorMgr jerr;
  JSAMPROW row_pointer[1];
  size_t bytes_read;
 #ifdef HAVE_LIBLCMS
@@ -4864,7 +4868,8 @@ static void xsane_tiff_embed_scanner_icm_profile(TIFF *tiffile, const char *icm_
 
 /* pages = 0 => single page tiff, page = 0 */
 /* pages > 0 => page = [1 .. pages] */
-int xsane_save_tiff_page(TIFF *tiffile, int page, int pages, int quality, FILE *imagefile, Image_info *image_info,
+int xsane_save_tiff_page(TIFF *tiffile, int page, int pages, int quality,
+                         FILE *imagefile, const Image_info *image_info,
                          cmsHTRANSFORM hTransform, int apply_ICM_profile, int cms_function,
                          GtkProgressBar *progress_bar, int *cancel_save)
 {
@@ -4874,7 +4879,7 @@ int xsane_save_tiff_page(TIFF *tiffile, int page, int pages, int quality, FILE *
  int components;
  int compression;
  int bytes;
- struct tm *ptm;
+ const struct tm *ptm;
  time_t now;
  size_t bytes_read;
 #ifdef HAVE_LIBLCMS
@@ -4943,7 +4948,6 @@ int xsane_save_tiff_page(TIFF *tiffile, int page, int pages, int quality, FILE *
     }
   }
 #endif
-
   
   TIFFSetField(tiffile, TIFFTAG_IMAGEWIDTH, image_info->image_width);
   TIFFSetField(tiffile, TIFFTAG_IMAGELENGTH, image_info->image_height);
@@ -5149,7 +5153,7 @@ static void xsane_png_embed_scanner_icm_profile(png_structp png_ptr, png_infop p
 
 #ifdef HAVE_LIBPNG
 #ifdef HAVE_LIBZ
-int xsane_save_png(FILE *outfile, int compression, FILE *imagefile, Image_info *image_info,
+int xsane_save_png(FILE *outfile, int compression, FILE *imagefile, const Image_info *image_info,
                    cmsHTRANSFORM hTransform, int apply_ICM_profile, int cms_function,
                    GtkProgressBar *progress_bar, int *cancel_save)
 {
@@ -5361,7 +5365,7 @@ int xsane_save_png(FILE *outfile, int compression, FILE *imagefile, Image_info *
 
 #ifdef HAVE_LIBPNG
 #ifdef HAVE_LIBZ
-int xsane_save_png_16(FILE *outfile, int compression, FILE *imagefile, Image_info *image_info,
+int xsane_save_png_16(FILE *outfile, int compression, FILE *imagefile, const Image_info *image_info,
                       cmsHTRANSFORM hTransform, int apply_ICM_profile, int cms_function,
                       GtkProgressBar *progress_bar, int *cancel_save)
 {
@@ -5570,7 +5574,7 @@ int xsane_save_png_16(FILE *outfile, int compression, FILE *imagefile, Image_inf
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static int xsane_save_pnm_16_ascii_gray(FILE *outfile, FILE *imagefile, Image_info *image_info,
+static int xsane_save_pnm_16_ascii_gray(FILE *outfile, FILE *imagefile, const Image_info *image_info,
                                         cmsHTRANSFORM hTransform, int apply_ICM_profile,
                                         GtkProgressBar *progress_bar, int *cancel_save)
 {
@@ -5698,7 +5702,7 @@ static int xsane_save_pnm_16_ascii_gray(FILE *outfile, FILE *imagefile, Image_in
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static int xsane_save_pnm_16_ascii_color(FILE *outfile, FILE *imagefile, Image_info *image_info,
+static int xsane_save_pnm_16_ascii_color(FILE *outfile, FILE *imagefile, const Image_info *image_info,
                                          cmsHTRANSFORM hTransform, int apply_ICM_profile,
                                          GtkProgressBar *progress_bar, int *cancel_save)
 {
@@ -5828,7 +5832,7 @@ static int xsane_save_pnm_16_ascii_color(FILE *outfile, FILE *imagefile, Image_i
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static int xsane_save_pnm_16_binary_gray(FILE *outfile, FILE *imagefile, Image_info *image_info,
+static int xsane_save_pnm_16_binary_gray(FILE *outfile, FILE *imagefile, const Image_info *image_info,
                                          cmsHTRANSFORM hTransform, int apply_ICM_profile,
                                          GtkProgressBar *progress_bar, int *cancel_save)
 {
@@ -5946,7 +5950,7 @@ static int xsane_save_pnm_16_binary_gray(FILE *outfile, FILE *imagefile, Image_i
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static int xsane_save_pnm_16_binary_color(FILE *outfile, FILE *imagefile, Image_info *image_info,
+static int xsane_save_pnm_16_binary_color(FILE *outfile, FILE *imagefile, const Image_info *image_info,
                                           cmsHTRANSFORM hTransform, int apply_ICM_profile,
                                           GtkProgressBar *progress_bar, int *cancel_save)
 {
@@ -6068,7 +6072,7 @@ static int xsane_save_pnm_16_binary_color(FILE *outfile, FILE *imagefile, Image_
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static int xsane_save_pnm_8_gray(FILE *outfile, FILE *imagefile, Image_info *image_info,
+static int xsane_save_pnm_8_gray(FILE *outfile, FILE *imagefile, const Image_info *image_info,
                                  cmsHTRANSFORM hTransform, int apply_ICM_profile,
                                  GtkProgressBar *progress_bar, int *cancel_save)
 {
@@ -6184,7 +6188,7 @@ static int xsane_save_pnm_8_gray(FILE *outfile, FILE *imagefile, Image_info *ima
 }
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static int xsane_save_pnm_8_color(FILE *outfile, FILE *imagefile, Image_info *image_info,
+static int xsane_save_pnm_8_color(FILE *outfile, FILE *imagefile, const Image_info *image_info,
                                   cmsHTRANSFORM hTransform, int apply_ICM_profile,
                                   GtkProgressBar *progress_bar, int *cancel_save)
 {
@@ -6303,7 +6307,7 @@ static int xsane_save_pnm_8_color(FILE *outfile, FILE *imagefile, Image_info *im
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static int xsane_save_pnm_8(FILE *outfile, FILE *imagefile, Image_info *image_info,
+static int xsane_save_pnm_8(FILE *outfile, FILE *imagefile, const Image_info *image_info,
                             cmsHTRANSFORM hTransform, int apply_ICM_profile,
                             GtkProgressBar *progress_bar, int *cancel_save)
 {
@@ -6327,7 +6331,7 @@ static int xsane_save_pnm_8(FILE *outfile, FILE *imagefile, Image_info *image_in
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-int xsane_save_pnm_16(FILE *outfile, FILE *imagefile, Image_info *image_info,
+int xsane_save_pnm_16(FILE *outfile, FILE *imagefile, const Image_info *image_info,
                       cmsHTRANSFORM hTransform, int apply_ICM_profile,
                       GtkProgressBar *progress_bar, int *cancel_save)
 {
@@ -6365,8 +6369,9 @@ int xsane_save_pnm_16(FILE *outfile, FILE *imagefile, Image_info *image_info,
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-/* 0=ok, <0=error, 1=canceled */
-int xsane_save_image_as_lineart(char *output_filename, char *input_filename, GtkProgressBar *progress_bar, int *cancel_save)
+/* 0=ok, <0=error, 1=cancelled */
+int xsane_save_image_as_lineart(const char *output_filename, const char *input_filename,
+                                GtkProgressBar *progress_bar, int *cancel_save)
 {
  FILE *outfile;
  FILE *infile;
@@ -6424,7 +6429,8 @@ int xsane_save_image_as_lineart(char *output_filename, char *input_filename, Gtk
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
  
-int xsane_save_image_as_text(char *output_filename, char *input_filename, GtkProgressBar *progress_bar, int *cancel_save)
+int xsane_save_image_as_text(const char *output_filename, const char *input_filename,
+                             GtkProgressBar *progress_bar, int *cancel_save)
 {
  char *arg[1000];
  char buf[TEXTBUFSIZE];
@@ -6606,7 +6612,7 @@ int xsane_save_image_as_text(char *output_filename, char *input_filename, GtkPro
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 /* save image in destination file format. lineart images that are stored as grayscale image are reduced to lineart! */
-int xsane_save_image_as(char *output_filename, char *input_filename, int output_format,
+int xsane_save_image_as(const char *output_filename, const char *input_filename, int output_format,
                         int apply_ICM_profile, int cms_function, int cms_intent, int cms_bpc,
                         GtkProgressBar *progress_bar, int *cancel_save)
 {
@@ -7206,7 +7212,8 @@ void null_print_func(gchar *msg)
 /* ---------------------------------------------------------------------------------------------------------------------- */
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-int xsane_transfer_to_gimp(char *input_filename, int apply_ICM_profile, int cms_function, GtkProgressBar *progress_bar, int *cancel_save)
+int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, int cms_function,
+                           GtkProgressBar *progress_bar, int *cancel_save)
 {
  int remaining;
  size_t tile_size;
@@ -7223,7 +7230,7 @@ int xsane_transfer_to_gimp(char *input_filename, int apply_ICM_profile, int cms_
  FILE *imagefile;
  int bytes;
  unsigned char *data = NULL;
- guint16 *data16 = NULL;
+ const guint16 *data16 = NULL;
  size_t bytes_read;
 #ifdef HAVE_LIBLCMS
  unsigned char *data_raw = NULL;
@@ -7783,7 +7790,7 @@ static int write_3chars_as_base64(unsigned char c1, unsigned char c2, unsigned c
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-int write_string_base64(int fd_socket, char *string, int len)
+int write_string_base64(int fd_socket, const char *string, int len)
 {
  int i;
  int pad;
@@ -7887,7 +7894,8 @@ int write_base64(int fd_socket, FILE *infile)
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 /* Return 0=success, -1=error */
-int write_email_header(int fd_socket, char *from, char *reply_to, char *to, char *subject, char *boundary, int related)
+int write_email_header(int fd_socket, const char *from, const char *reply_to, const char *to,
+                       const char *subject, const char *boundary, int related)
 {
  char buf[1024];
 // ssize_t bytes_written;
@@ -7950,7 +7958,7 @@ int write_email_header(int fd_socket, char *from, char *reply_to, char *to, char
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-int write_email_footer(int fd_socket, char *boundary)
+int write_email_footer(int fd_socket, const char *boundary)
 {
  char buf[1024];
 
@@ -7965,7 +7973,7 @@ int write_email_footer(int fd_socket, char *boundary)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-int write_email_mime_ascii(int fd_socket, char *boundary)
+int write_email_mime_ascii(int fd_socket, const char *boundary)
 {
  char buf[1024];
 // ssize_t bytes_written;
@@ -7999,7 +8007,7 @@ int write_email_mime_ascii(int fd_socket, char *boundary)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-int write_email_mime_html(int fd_socket, char *boundary)
+int write_email_mime_html(int fd_socket, const char *boundary)
 {
  char buf[1024];
 // ssize_t bytes_written;
@@ -8046,7 +8054,8 @@ int write_email_mime_html(int fd_socket, char *boundary)
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 /* Return 0=success, -1=error */
-int write_email_attach_image(int fd_socket, char *boundary, char *content_id, char *content_type, FILE *infile, char *filename)
+int write_email_attach_image(int fd_socket, const char *boundary, const char *content_id,
+                             const char *content_type, FILE *infile, const char *filename)
 {
  char buf[1024];
 // ssize_t bytes_written;
@@ -8246,7 +8255,7 @@ int open_socket(char *server, int port)
 
 /* returns 0 if success */
 /* not only a write routine, also reads data */
-int pop3_login(int fd_socket, char *user, char *passwd)
+int pop3_login(int fd_socket, const char *user, const char *passwd)
 {
  char buf[1024];
  int len;
@@ -8310,7 +8319,7 @@ int pop3_login(int fd_socket, char *user, char *passwd)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-int asmtp_authentication(int fd_socket, int auth_type, char *user, char *passwd)
+int asmtp_authentication(int fd_socket, int auth_type, const char *user, const char *passwd)
 {
  int len;
  char buf[1024];
@@ -8428,7 +8437,7 @@ int asmtp_authentication(int fd_socket, int auth_type, char *user, char *passwd)
 
 /* not only a write routine, also reads data */
 /* returns -1 on error, 0 when ok */
-int write_smtp_header(int fd_socket, char *from, char *to, int auth_type, char *user, char *passwd)
+int write_smtp_header(int fd_socket, const char *from, const char *to, int auth_type, const char *user, const char *passwd)
 {
  char buf[1024];
  int len;
