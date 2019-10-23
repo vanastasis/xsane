@@ -41,7 +41,7 @@
 
 static struct
 {
-  SANE_String name;
+  SANE_String_Const name;
   void (*codec) (Wire *w, void *p, long offset);
   long offset;
 }
@@ -114,7 +114,7 @@ static int xsane_device_preferences_load_values(Wire *w, SANE_Handle device)
 {
  const SANE_Option_Descriptor *opt;
  char *word_array;
- SANE_String name, str;
+ SANE_String_Const name, str;
  u_long *caused_reload;
  SANE_Int num_options;
  SANE_Status status;
@@ -256,6 +256,8 @@ static int xsane_device_preferences_save_values(Wire *w, SANE_Handle device)
 
   for (i = 0; (i < num_options) && (opt = xsane_get_option_descriptor(device, i)); ++i)
   {
+    SANE_String_Const name;
+
     if ((opt->cap & (SANE_CAP_SOFT_SELECT | SANE_CAP_SOFT_DETECT)) !=
         (SANE_CAP_SOFT_SELECT | SANE_CAP_SOFT_DETECT) || !opt->name)
 	/* if we can't query AND set the option, don't bother saving it */
@@ -279,7 +281,9 @@ static int xsane_device_preferences_save_values(Wire *w, SANE_Handle device)
           {
             continue;
           }
-          xsane_rc_io_w_string(w, (SANE_String *) &opt->name);
+
+          name = opt->name;
+          xsane_rc_io_w_string(w, &name);
           xsane_rc_io_w_word(w, &word);
         }
         else
@@ -311,7 +315,8 @@ static int xsane_device_preferences_save_values(Wire *w, SANE_Handle device)
             continue;
           }
 
-          xsane_rc_io_w_string(w, (SANE_String *) &opt->name);
+          name = opt->name;
+          xsane_rc_io_w_string(w, &name);
           xsane_rc_io_w_array(w, &len, &word_array, (WireCodecFunc) xsane_rc_io_w_word, sizeof(SANE_Word));
         }
         break;
@@ -343,8 +348,11 @@ static int xsane_device_preferences_save_values(Wire *w, SANE_Handle device)
           continue;
         }
 
-        xsane_rc_io_w_string(w, (SANE_String *) &opt->name);
-        xsane_rc_io_w_string(w, &str);
+        {
+          name = opt->name;
+          xsane_rc_io_w_string(w, &name);
+          xsane_rc_io_w_string(w, (SANE_String_Const *)&str);
+        }
         break;
 
       case SANE_TYPE_BUTTON:
@@ -367,7 +375,7 @@ static int xsane_device_preferences_save_values(Wire *w, SANE_Handle device)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void xsane_device_preferences_load_file(char *filename)
+void xsane_device_preferences_load_file(const char *filename)
 {
  int fd;
  char buf[TEXTBUFSIZE];
@@ -375,7 +383,7 @@ void xsane_device_preferences_load_file(char *filename)
  char *version = 0;
 #endif
  Wire w;
- SANE_String name;
+ SANE_String_Const name;
  int i;
 
   DBG(DBG_proc, "xsane_device_preferences_load_file\n");
@@ -654,11 +662,11 @@ void xsane_device_preferences_load(void)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-#define XSANE_RC_IO_W_STRINGCONST(wire, string)	{ SANE_String str=string; xsane_rc_io_w_string(wire, &str); }
+#define XSANE_RC_IO_W_STRINGCONST(wire, string)	{ SANE_String_Const str=(SANE_String_Const)string; xsane_rc_io_w_string(wire, &str); }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void xsane_device_preferences_save_file(char *filename)
+void xsane_device_preferences_save_file(const char *filename)
 {
  int fd;
  Wire w;
@@ -688,7 +696,7 @@ void xsane_device_preferences_save_file(char *filename)
     xsane_rc_io_w_set_dir(&w, WIRE_ENCODE);
 
     XSANE_RC_IO_W_STRINGCONST(&w, "XSANE_DEVICE_RC");
-    xsane_rc_io_w_string(&w, &xsane.device_set_filename);
+    XSANE_RC_IO_W_STRINGCONST(&w, xsane.device_set_filename);
 
     XSANE_RC_IO_W_STRINGCONST(&w, "xsane-version");
     XSANE_RC_IO_W_STRINGCONST(&w, XSANE_VERSION);

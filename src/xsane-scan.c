@@ -1469,30 +1469,29 @@ void xsane_scan_done(SANE_Status status)
     {
      GtkWidget *list_item;
      char *page;
-     const char *type;
+     char *type;
      char *extension;
 
       page = strdup(strrchr(xsane.multipage_filename,'/')+1);
       extension = strrchr(page, '.');
       if (extension)
       {
-        type = extension;
+        type = strdup(extension);
         *extension = 0;
       }
       else
       {
-        type = "";
+        type = strdup("");
       }
 
       list_item = gtk_list_item_new_with_label(page);
-      gtk_object_set_data(GTK_OBJECT(list_item), "list_item_data", strdup(page));
-      gtk_object_set_data(GTK_OBJECT(list_item), "list_item_type", strdup(type));
+      gtk_object_set_data(GTK_OBJECT(list_item), "list_item_data", page);
+      gtk_object_set_data(GTK_OBJECT(list_item), "list_item_type", type);
       gtk_container_add(GTK_CONTAINER(xsane.project_list), list_item);
       gtk_widget_show(list_item);
 
       xsane_update_counter_in_filename(&xsane.multipage_filename, TRUE, 1, preferences.filename_counter_len);
       xsane_multipage_project_save();
-      free(page);
 
       if (xsane.multipage_status)
       {
@@ -1509,30 +1508,29 @@ void xsane_scan_done(SANE_Status status)
     {
      GtkWidget *list_item;
      char *page;
-     const char *type;
+     char *type;
      char *extension;
 
       page = strdup(strrchr(xsane.fax_filename,'/')+1);
       extension = strrchr(page, '.');
       if (extension)
       {
-        type = extension;
+        type = strdup(extension);
         *extension = 0;
       }
       else
       {
-        type = "";
+        type = strdup("");
       }
 
       list_item = gtk_list_item_new_with_label(page);
-      gtk_object_set_data(GTK_OBJECT(list_item), "list_item_data", strdup(page));
-      gtk_object_set_data(GTK_OBJECT(list_item), "list_item_type", strdup(type));
+      gtk_object_set_data(GTK_OBJECT(list_item), "list_item_data", page);
+      gtk_object_set_data(GTK_OBJECT(list_item), "list_item_type", type);
       gtk_container_add(GTK_CONTAINER(xsane.project_list), list_item);
       gtk_widget_show(list_item);
 
       xsane_update_counter_in_filename(&xsane.fax_filename, TRUE, 1, preferences.filename_counter_len);
       xsane_fax_project_save();
-      free(page);
 
       if (xsane.fax_status)
       {
@@ -1550,30 +1548,29 @@ void xsane_scan_done(SANE_Status status)
     {
      GtkWidget *list_item;
      char *page;
-     const char *type;
+     char *type;
      char *extension;
 
       page = strdup(strrchr(xsane.email_filename,'/')+1);
       extension = strrchr(page, '.');
       if (extension)
       {
-        type = extension;
+        type = strdup(extension);
         *extension = 0;
       }
       else
       {
-        type = "";
+        type = strdup("");
       }
 
       list_item = gtk_list_item_new_with_label(page);
-      gtk_object_set_data(GTK_OBJECT(list_item), "list_item_data", strdup(page));
-      gtk_object_set_data(GTK_OBJECT(list_item), "list_item_type", strdup(type));
+      gtk_object_set_data(GTK_OBJECT(list_item), "list_item_data", page);
+      gtk_object_set_data(GTK_OBJECT(list_item), "list_item_type", type);
       gtk_container_add(GTK_CONTAINER(xsane.project_list), list_item);
       gtk_widget_show(list_item);
 
       xsane_update_counter_in_filename(&xsane.email_filename, TRUE, 1, preferences.filename_counter_len);
       xsane_email_project_save();
-      free(page);
 
       if (xsane.email_status)
       {
@@ -1652,7 +1649,7 @@ void xsane_cancel(void)
 
   sane_cancel(xsane.dev);
 
-  /* we have to make sure that xsane does detect that the scan has been cancled */
+  /* we have to make sure that xsane does detect that the scan has been cancelled */
   /* but the select_fd does not make sure that preview_read_image_data is called */
   /* when the select_fd is closed by the backend, so we have to make sure that */
   /* preview_read_image_data is called */

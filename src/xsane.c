@@ -3921,18 +3921,17 @@ static char **xsane_parse_command(char *command_line, char *url)
 
 static void xsane_show_doc(GtkWidget *widget, gpointer data)
 {
- char *name = (char *) data;
+ const char *name = (const char *) data;
  char path[PATH_MAX];
  pid_t pid;
  char *arg[3];
  struct stat st;
- char *language_dir = NULL;
+ /* translation of language_dir gives the name of the subdirectory in */
+ /* which there may be a translation of a documentation */
+ const char *language_dir = XSANE_LANGUAGE_DIR;
 
   DBG(DBG_proc, "xsane_show_doc(%s)\n", name);
 
-  /* translation of language_dir gives the name of the subdirectory in */
-  /* which there may be a translation of a documentation */
-  language_dir = XSANE_LANGUAGE_DIR;
   snprintf(path, sizeof(path), "%s/%s/%s-doc.html", STRINGIFY(PATH_XSANE_DOC_DIR), language_dir, name);  
   if (stat(path, &st) != 0) /* test if file does exist */
   {
@@ -5472,7 +5471,7 @@ static void xsane_choose_device(void)
  char type[20];
  char filename[PATH_MAX];
  int j;
- char *xsane_default_device = NULL;
+ const char *xsane_default_device = NULL;
  int ndevs;
 
 #define TEXT_NO_VENDOR "no vendor\0"
@@ -5669,7 +5668,7 @@ static void xsane_usage(void)
 static int xsane_init(int argc, char **argv)
 /* returns 0 - if ok
            1 - if license was not accepted
-           2 - if canceld because xsane was started as root
+           2 - if cancelled because xsane was started as root
            3 - if wrong sane major version was found */
 {
  GtkWidget *device_scanning_dialog;

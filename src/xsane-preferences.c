@@ -159,7 +159,7 @@ Preferences preferences =
 
 static struct
   {
-    SANE_String name;
+    SANE_String_Const name;
     void (*codec) (Wire *w, void *p, long offset);
     long offset;
   }
@@ -278,7 +278,7 @@ desc[] =
 
 static struct
   {
-    SANE_String name;
+    SANE_String_Const name;
     void (*codec) (Wire *w, void *p, long offset);
     long offset;
   }
@@ -309,7 +309,7 @@ desc_printer[] =
 
 static struct
   {
-    SANE_String name;
+    SANE_String_Const name;
     void (*codec) (Wire *w, void *p, long offset);
     long offset;
   }
@@ -326,7 +326,7 @@ desc_preset_area[] =
 
 static struct
   {
-    SANE_String name;
+    SANE_String_Const name;
     void (*codec) (Wire *w, void *p, long offset);
     long offset;
   }
@@ -408,7 +408,7 @@ void preferences_save(int fd)
 
 void preferences_restore(int fd)
 {
- SANE_String name;
+ SANE_String_Const name = NULL;
  Wire w;
  int i, n;
  int item_identified = 1;
@@ -588,7 +588,7 @@ void preferences_save_media(int fd)
 {
  Wire w;
  int i, n;
- char *medium_defs="MEDIUM_DEFINITIONS";
+ SANE_String_Const medium_defs="MEDIUM_DEFINITIONS";
 
   DBG(DBG_proc, "preferences_save_media\n");
 
@@ -626,7 +626,7 @@ void preferences_save_media(int fd)
 
 void preferences_restore_media(int fd)
 {
- SANE_String name;
+ SANE_String_Const name;
  Wire w;
  int i, n;
 

@@ -340,10 +340,10 @@ void xsane_rc_io_w_device(Wire *w, SANE_Device *v)
 {
   DBG(DBG_wire, "xsane_rc_io_w_device\n");
 
-  xsane_rc_io_w_string(w, (SANE_String *) &v->name);
-  xsane_rc_io_w_string(w, (SANE_String *) &v->vendor);
-  xsane_rc_io_w_string(w, (SANE_String *) &v->model);
-  xsane_rc_io_w_string(w, (SANE_String *) &v->type);
+  xsane_rc_io_w_string(w, &v->name);
+  xsane_rc_io_w_string(w, &v->vendor);
+  xsane_rc_io_w_string(w, &v->model);
+  xsane_rc_io_w_string(w, &v->type);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------- */
@@ -364,9 +364,9 @@ void xsane_rc_io_w_option_descriptor(Wire *w, SANE_Option_Descriptor *v)
 
   DBG(DBG_wire, "xsane_rc_io_w_option_descriptor\n");
 
-  xsane_rc_io_w_string(w, (SANE_String *) &v->name);
-  xsane_rc_io_w_string(w, (SANE_String *) &v->title);
-  xsane_rc_io_w_string(w, (SANE_String *) &v->desc);
+  xsane_rc_io_w_string(w, &v->name);
+  xsane_rc_io_w_string(w, &v->title);
+  xsane_rc_io_w_string(w, &v->desc);
   xsane_rc_io_w_value_type(w, &v->type);
   xsane_rc_io_w_unit(w, &v->unit);
   xsane_rc_io_w_word(w, &v->size);
@@ -690,12 +690,12 @@ void xsane_rc_io_w_char(Wire *w, SANE_Char *v)
 
 /* ---------------------------------------------------------------------------------------------------------------- */
 
-void xsane_rc_io_w_string(Wire *w, SANE_String *s)
+void xsane_rc_io_w_string(Wire *w, SANE_String_Const *s)
 {
  size_t len, alloced_len;
- char * str, ch;
+ char ch;
+ SANE_String_Const str;
  int done;
-
 
   switch (w->direction)
   {
@@ -740,20 +740,20 @@ void xsane_rc_io_w_string(Wire *w, SANE_String *s)
     break;
 
     case WIRE_DECODE:
+      *s = NULL;
       xsane_rc_io_skip_ws(w);
       xsane_rc_io_w_space(w, 1);
 
       if (w->status != 0)
       {
-        *s = 0; /* make sure pointer does not point to an invalid address */
         return;
       }
 
       ch = *w->buffer.curr++;
       if (ch == '"')
       {
+        SANE_String new_buf = NULL;
         alloced_len = len = 0;
-        str = 0;
         done = 0;
 
         do
@@ -780,45 +780,36 @@ void xsane_rc_io_w_string(Wire *w, SANE_String *s)
           if (len >= alloced_len)
           {
             alloced_len += 1024;
-            if (!str)
+            if (!new_buf)
             {
-              str = malloc(alloced_len);
+              new_buf = malloc(alloced_len);
             }
             else
             {
-              str = realloc(str, alloced_len);
+              new_buf = realloc(new_buf, alloced_len);
             }
 
-            if (str == 0)
+            if (new_buf == 0)
             {
               /* Malloc failed, so return an error. */
               w->status = ENOMEM;
               return;
             }
           }
-          str[len++] = ch;
+          new_buf[len++] = ch;
         }
         while(!done);
 
-        str[len - 1] = '\0';
+        new_buf[len - 1] = '\0';
 
-        DBG(DBG_wire, "xsane_rc_io_w_string: decoding %s\n", str);
+        DBG(DBG_wire, "xsane_rc_io_w_string: decoding %s\n", new_buf);
 
-        *s = realloc(str, len);
-
-        if (*s == 0)
-        {
-         /* Malloc failed, so return an error. */
-          DBG(DBG_wire, "xsane_rc_io_w_string: out of memory\n");
-          w->status = ENOMEM;
-          return;
-        }
+        *s = new_buf;
       }
       else /* string does not begin with a " */
       {
         DBG(DBG_wire, "xsane_rc_io_w_string: not a string\n");
         w->status = EINVAL;
-        *s = 0; /* make sure pointer does not point to an invalid address */
         return;
       }
       break;
@@ -826,7 +817,8 @@ void xsane_rc_io_w_string(Wire *w, SANE_String *s)
     case WIRE_FREE:
       if (*s)
       {
-	free(*s);
+	free((SANE_String)*s);
+	*s = NULL;
       }
       break;
   }
@@ -914,7 +906,7 @@ void xsane_rc_io_w_word(Wire *w, SANE_Word *v)
 
 void xsane_rc_pref_string(Wire *w, void *p, long offset)
 {
- SANE_String string;
+ SANE_String_Const string;
 
   DBG(DBG_wire, "xsane_rc_pref_string\n");
 

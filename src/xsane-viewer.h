@@ -35,7 +35,7 @@ typedef enum
   VIEWER_NO_NAME_AND_SIZE_MODIFICATION,
   VIEWER_NO_NAME_MODIFICATION,
   VIEWER_FULL_MODIFICATION
-} viewer_modification;
+} ViewerModification;
 
 typedef struct Viewer
 {
@@ -54,7 +54,7 @@ typedef struct Viewer
   float zoom;
   int image_saved;
   int cancel_save;
-  viewer_modification allow_modification;
+  ViewerModification allow_modification;
 
   int despeckle_radius;
   float blur_radius;
@@ -121,7 +121,8 @@ typedef struct Viewer
 }
 Viewer;
 
-extern Viewer *xsane_viewer_new(char *filename, char *selection_filetype, int allow_reduction_to_lineart,
-                                char *output_filename, viewer_modification allow_modification, int image_saved);
+extern Viewer *xsane_viewer_new(const char *filename, const char *selection_filetype,
+                                int allow_reduction_to_lineart, const char *output_filename,
+                                ViewerModification allow_modification, int image_saved);
 
 #endif
