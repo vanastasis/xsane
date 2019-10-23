@@ -57,9 +57,6 @@ static guint xsane_email_send_timer = 0;
 
 /* forward declarations: */
 
-void xsane_email_project_save(void);
-void xsane_email_dialog(void);
-
 static gint xsane_email_dialog_delete();
 static void xsane_email_filetype_callback(GtkWidget *filetype_option_menu, char *filetype);
 static void xsane_email_receiver_changed_callback(GtkWidget *widget, gpointer data);
@@ -1077,10 +1074,10 @@ static void xsane_email_subject_changed_callback(GtkWidget *widget, gpointer dat
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void xsane_email_project_set_filename(gchar *filename)
+void xsane_email_project_set_filename(const gchar *filename)
 {
   g_signal_handlers_block_by_func(GTK_OBJECT(xsane.project_entry), (GtkSignalFunc) xsane_email_project_changed_callback, NULL);
-  gtk_entry_set_text(GTK_ENTRY(xsane.project_entry), (char *) filename); /* update filename in entry */
+  gtk_entry_set_text(GTK_ENTRY(xsane.project_entry), (const char *) filename); /* update filename in entry */
   gtk_entry_set_position(GTK_ENTRY(xsane.project_entry), strlen(filename)); /* set cursor to right position of filename */
 
   g_signal_handlers_unblock_by_func(GTK_OBJECT(xsane.project_entry), (GtkSignalFunc) xsane_email_project_changed_callback, NULL);
@@ -1282,7 +1279,7 @@ static void xsane_email_entry_rename_button_callback(GtkWidget *widget, gpointer
 static void xsane_email_entry_rename_callback(GtkWidget *widget, gpointer list)
 {
  GtkWidget *list_item;
- GList *select;
+ GList *selection;
  char *oldpage;
  char *newpage;
  char *type;
@@ -1291,8 +1288,8 @@ static void xsane_email_entry_rename_callback(GtkWidget *widget, gpointer list)
 
   DBG(DBG_proc, "xsane_email_entry_rename_callback\n");
 
-  select = GTK_LIST(list)->selection;
-  if (select)
+  selection = GTK_LIST(list)->selection;
+  if (selection)
   {
    GtkWidget *rename_dialog;
    GtkWidget *text;
@@ -1300,7 +1297,7 @@ static void xsane_email_entry_rename_callback(GtkWidget *widget, gpointer list)
    GtkWidget *vbox, *hbox;
    char filename[PATH_MAX]; 
 
-    list_item = select->data;
+    list_item = selection->data;
     oldpage = strdup((char *) gtk_object_get_data(GTK_OBJECT(list_item), "list_item_data"));
     type    = strdup((char *) gtk_object_get_data(GTK_OBJECT(list_item), "list_item_type"));
 
@@ -1403,17 +1400,17 @@ static void xsane_email_entry_rename_callback(GtkWidget *widget, gpointer list)
 static void xsane_email_entry_delete_callback(GtkWidget *widget, gpointer list)
 {
  GtkObject *list_item;
- GList *select;
+ GList *selection;
  char *page;
  char *type;
  char file[PATH_MAX];
 
   DBG(DBG_proc, "xsane_email_entry_delete_callback\n");
 
-  select = GTK_LIST(list)->selection;
-  if (select)
+  selection = GTK_LIST(list)->selection;
+  if (selection)
   {
-    list_item = GTK_OBJECT(select->data);
+    list_item = GTK_OBJECT(selection->data);
     page = strdup((char *) gtk_object_get_data(list_item, "list_item_data"));
     type = strdup((char *) gtk_object_get_data(list_item, "list_item_type"));
     xsane_convert_text_to_filename(&page);
@@ -1437,17 +1434,17 @@ static void xsane_email_entry_delete_callback(GtkWidget *widget, gpointer list)
 static void xsane_email_show_callback(GtkWidget *widget, gpointer list)
 {
  GtkObject *list_item;
- GList *select;
+ GList *selection;
  char *page;
  char *type;
  char filename[PATH_MAX];
 
   DBG(DBG_proc, "xsane_email_entry_show_callback\n");
 
-  select = GTK_LIST(list)->selection;
-  if (select)
+  selection = GTK_LIST(list)->selection;
+  if (selection)
   {
-    list_item = GTK_OBJECT(select->data);
+    list_item = GTK_OBJECT(selection->data);
     page = strdup((char *) gtk_object_get_data(list_item, "list_item_data"));
     type = strdup((char *) gtk_object_get_data(list_item, "list_item_type"));
     xsane_convert_text_to_filename(&page);
@@ -1465,7 +1462,7 @@ static void xsane_email_show_callback(GtkWidget *widget, gpointer list)
 static void xsane_email_edit_callback(GtkWidget *widget, gpointer list)
 {
  GtkObject *list_item;
- GList *select;
+ GList *selection;
  char *page;
  char *type;
  char filename[PATH_MAX];
@@ -1475,10 +1472,10 @@ static void xsane_email_edit_callback(GtkWidget *widget, gpointer list)
 
   DBG(DBG_proc, "xsane_email_entry_show_callback\n");
 
-  select = GTK_LIST(list)->selection;
-  if (select)
+  selection = GTK_LIST(list)->selection;
+  if (selection)
   {
-    list_item = GTK_OBJECT(select->data);
+    list_item = GTK_OBJECT(selection->data);
     page = strdup((char *) gtk_object_get_data(list_item, "list_item_data"));
     type = strdup((char *) gtk_object_get_data(list_item, "list_item_type"));
     xsane_convert_text_to_filename(&page);
@@ -1506,16 +1503,16 @@ static void xsane_email_edit_callback(GtkWidget *widget, gpointer list)
  * detect it and report an error rather than silently failing and having the compiler
  * generate a warning. [RL]
  */
-static int xsane_create_email_html(int fd, char *email_text, int attachments,
-                                   char **attachment_filename, int display_images_inline,
-                                   char *mime_type)
+static int xsane_create_email_html(int fd, const char *email_text, int attachments,
+                                   const char **attachment_filename, int display_images_inline,
+                                   const char *mime_type)
 {
   char buf[TEXTBUFSIZE];
   int use_attachment = 0;
-  char *image_filename;
+  const char *image_filename;
   char content_id[TEXTBUFSIZE];
   FILE *attachment_file;
-  char *boundary = "-----partseparator";
+  const char *boundary = "-----partseparator";
   int i;
   char filename[PATH_MAX];
 
@@ -1649,15 +1646,15 @@ static int xsane_create_email_html(int fd, char *email_text, int attachments,
 }
 
 /* ASCII email helper. 0 = success, -1 = error. */
-static int xsane_create_email_ascii(int fd, char *email_text, int attachments,
-                                    char **attachment_filename, char *mime_type)
+static int xsane_create_email_ascii(int fd, const char *email_text, int attachments,
+                                    const char **attachment_filename, const char *mime_type)
 {
   char filename[PATH_MAX];
   char *image_filename;
   FILE *attachment_file;
   int i;
   char content_id[TEXTBUFSIZE];
-  char *boundary = "-----partseparator";
+  const char *boundary = "-----partseparator";
 
   DBG(DBG_info, "sending email in ascii format\n");
 
@@ -1858,12 +1855,12 @@ static void xsane_create_email(int fd)
   /* create email of correct format HTML or ASCII */
   if (xsane.email_html_mode)
   {
-    helper_ret = xsane_create_email_html(fd, email_text, attachments, attachment_filename,
+    helper_ret = xsane_create_email_html(fd, email_text, attachments, (const char **)attachment_filename,
                                          display_images_inline, mime_type);
   }
   else
   {
-    helper_ret = xsane_create_email_ascii(fd, email_text, attachments, attachment_filename,
+    helper_ret = xsane_create_email_ascii(fd, email_text, attachments, (const char **)attachment_filename,
                                           mime_type);
   }
 
@@ -1959,8 +1956,6 @@ static void xsane_email_send_process()
     DBG(DBG_info, "POP3 authentication done\n");
   }
 
-
-
   /* smtp email */
   fd_socket = open_socket(preferences.email_smtp_server, preferences.email_smtp_port);
 
@@ -1979,14 +1974,12 @@ static void xsane_email_send_process()
    return;
   }
 
-
   status = write_smtp_header(fd_socket, preferences.email_from, xsane.email_receiver,
                              preferences.email_authentication, preferences.email_auth_user, password);
   if (status == -1)
   {
    return;
   }
-
 
   xsane_create_email(fd_socket); /* create email and write to socket */
 
@@ -2056,7 +2049,6 @@ static void xsane_email_send()
     list = list->next;
     xsane.email_progress_size += xsane_get_filesize(email_filename);
   }
-
 
   if (xsane.email_status)
   {
