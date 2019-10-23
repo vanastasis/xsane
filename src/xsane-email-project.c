@@ -788,19 +788,19 @@ static void xsane_email_project_load()
       extension = strrchr(page, '.');
       if (extension)
       {
-        type = extension;
+        type = strdup(extension);
         *extension = 0;
       }
       else
       {
-        type = "";
+        type = strdup("");
       }
 
       if (c > 1)
       {
         list_item = gtk_list_item_new_with_label(page);
         gtk_object_set_data(GTK_OBJECT(list_item), "list_item_data", strdup(page));
-        gtk_object_set_data(GTK_OBJECT(list_item), "list_item_type", strdup(type));
+        gtk_object_set_data(GTK_OBJECT(list_item), "list_item_type", type);
         gtk_container_add(GTK_CONTAINER(xsane.project_list), list_item);
         gtk_widget_show(list_item);
       }
