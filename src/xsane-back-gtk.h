@@ -76,17 +76,18 @@ extern void xsane_bound_float(float *value, float min, float max);
 extern void xsane_bound_double(double *value, double min, double max);
 extern int xsane_check_bound_double(double value, double min, double max);
 extern const SANE_Option_Descriptor *xsane_get_option_descriptor(SANE_Handle handle, SANE_Int option);
-extern SANE_Status xsane_control_option(SANE_Handle handle, SANE_Int option, SANE_Action action, void *val, SANE_Int *info); 
+extern SANE_Status xsane_control_option(SANE_Handle handle, SANE_Int option, SANE_Action action, void *val, SANE_Int *info);
 extern int xsane_back_gtk_make_path(size_t max_len, char *filename_ret, const char *prog_name, const char *dir_name,
                                     const char *prefix, const char *dev_name, const char *postfix, int local);
-extern gint xsane_back_gtk_decision(gchar *title, gchar **icon_xpm, gchar *message, gchar *oktext, gchar *rejecttext, int wait);
+extern gint xsane_back_gtk_decision(const gchar *title, gchar **icon_xpm, const gchar *message, const gchar *oktext,
+                                    const gchar *rejecttext, int wait);
 extern void xsane_back_gtk_ipc_dialog_callback(gpointer data, gint source, GdkInputCondition cond);
-extern void xsane_back_gtk_message(gchar *title, gchar **icon_xpm, gchar *message, int wait);
-extern void xsane_back_gtk_error(gchar *error_message, int wait);
-extern void xsane_back_gtk_warning(gchar *warning_message, int wait);
-extern void xsane_back_gtk_info(gchar *info_message, int wait);
-extern void xsane_back_gtk_filetype_menu_set_history(GtkWidget *xsane_filetype_option_menu, char *filetype);
-extern GtkWidget *xsane_back_gtk_filetype_menu_new(char *filetype, GtkSignalFunc filetype_callback);
+extern void xsane_back_gtk_message(const gchar *title, gchar **icon_xpm, const gchar *message, int wait);
+extern void xsane_back_gtk_error(const gchar *error_message, int wait);
+extern void xsane_back_gtk_warning(const gchar *warning_message, int wait);
+extern void xsane_back_gtk_info(const gchar *info_message, int wait);
+extern void xsane_back_gtk_filetype_menu_set_history(GtkWidget *xsane_filetype_option_menu, const char *filetype);
+extern GtkWidget *xsane_back_gtk_filetype_menu_new(const char *filetype, GtkSignalFunc filetype_callback);
 extern GtkWidget *xsane_back_gtk_cms_function_menu_new(int cms_select_function, GtkSignalFunc cms_function_menu_callback);
 extern int xsane_back_gtk_get_filename(const char *label, const char *default_name, size_t max_len, char *filename, char **filetype, int *cms_function,
                                        XsaneFileChooserAction action, int show_filetype_menu, int enable_filters, int activate_filter);

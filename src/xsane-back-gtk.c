@@ -36,17 +36,7 @@ extern void xsane_panel_build(void);
 /* ----------------------------------------------------------------------------------------------------------------- */
 
 /* forward declarations: */
-SANE_Status xsane_control_option(SANE_Handle handle, SANE_Int option, SANE_Action action, void *val, SANE_Int *info);
-const SANE_Option_Descriptor *xsane_get_option_descriptor(SANE_Handle handle, SANE_Int option);
-const char *xsane_back_gtk_unit_string(SANE_Unit unit);
-void xsane_back_gtk_set_tooltip(GtkTooltips *tooltips, GtkWidget *widget, const gchar *desc);
-int xsane_back_gtk_make_path(size_t buf_size, char *buf, const char *prog_name, const char *dir_name,
-                             const char *prefix, const char *dev_name, const char *postfix, int location);
-void xsane_back_gtk_set_option(int opt_num, void *val, SANE_Action action);
-
 static void xsane_back_gtk_panel_rebuild(void);
-void xsane_set_sensitivity(SANE_Int sensitivity);
-void xsane_set_window_icon(GtkWidget *gtk_window, gchar **xpm_d);
 
 /* ----------------------------------------------------------------------------------------------------------------- */
  
@@ -660,7 +650,8 @@ static void xsane_back_gtk_decision_reject_callback(GtkWidget *widget, gpointer 
 
 /* ----------------------------------------------------------------------------------------------------------------- */
 
-gint xsane_back_gtk_decision(gchar *title, gchar **xpm_d,  gchar *message, gchar *oktext, gchar *rejecttext, int wait)
+gint xsane_back_gtk_decision(const gchar *title, gchar **xpm_d, const gchar *message,
+                             const gchar *oktext, const gchar *rejecttext, int wait)
 {
  GtkWidget *main_vbox, *hbox, *label, *button, *frame;
  GdkPixmap *pixmap;
@@ -802,7 +793,7 @@ void xsane_back_gtk_ipc_dialog_callback(gpointer data, gint source, GdkInputCond
 
 /* ----------------------------------------------------------------------------------------------------------------- */
 
-void xsane_back_gtk_message(gchar *title, gchar **icon_xpm, gchar *message, int wait)
+void xsane_back_gtk_message(const gchar *title, gchar **icon_xpm, const gchar *message, int wait)
 {
   DBG(DBG_proc, "xsane_back_gtk_message\n");
 
@@ -811,7 +802,7 @@ void xsane_back_gtk_message(gchar *title, gchar **icon_xpm, gchar *message, int 
 
 /* ----------------------------------------------------------------------------------------------------------------- */
 
-void xsane_back_gtk_error(gchar *error, int wait)
+void xsane_back_gtk_error(const gchar *error, int wait)
 {
   DBG(DBG_proc, "xsane_back_gtk_error: %s\n", error);
 
@@ -831,7 +822,7 @@ void xsane_back_gtk_error(gchar *error, int wait)
 
 /* ----------------------------------------------------------------------------------------------------------------- */
 
-void xsane_back_gtk_warning(gchar *warning, int wait)
+void xsane_back_gtk_warning(const gchar *warning, int wait)
 {
   DBG(DBG_proc, "xsane_back_gtk_warning: %s\n", warning);
 
@@ -851,7 +842,7 @@ void xsane_back_gtk_warning(gchar *warning, int wait)
 
 /* ----------------------------------------------------------------------------------------------------------------- */
 
-void xsane_back_gtk_info(gchar *info, int wait)
+void xsane_back_gtk_info(const gchar *info, int wait)
 {
   DBG(DBG_proc, "xsane_back_gtk_info: %s\n", info);
 
@@ -871,7 +862,7 @@ void xsane_back_gtk_info(gchar *info, int wait)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void xsane_back_gtk_filetype_menu_set_history(GtkWidget *xsane_filetype_option_menu, char *filetype)
+void xsane_back_gtk_filetype_menu_set_history(GtkWidget *xsane_filetype_option_menu, const char *filetype)
 {
  int filetype_nr;
  int select_item;
@@ -942,7 +933,7 @@ void xsane_back_gtk_filetype_menu_set_history(GtkWidget *xsane_filetype_option_m
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-GtkWidget *xsane_back_gtk_filetype_menu_new(char *filetype, GtkSignalFunc filetype_callback)
+GtkWidget *xsane_back_gtk_filetype_menu_new(const char *filetype, GtkSignalFunc filetype_callback)
 {
  GtkWidget *xsane_filetype_menu, *xsane_filetype_item;
  GtkWidget *xsane_filetype_option_menu;
@@ -1109,8 +1100,8 @@ static void xsane_back_gtk_filetype2_callback(GtkWidget *widget, gpointer data)
 {
  char *extension, *chooser_filename;
  char filename[PATH_MAX];
- char *basename;
- char *new_filetype = (char *) data;
+ const char *basename;
+ const char *new_filetype = (const char *) data;
  int pos;
 
   DBG(DBG_proc, "xsane_filetype2_callback\n");
@@ -1157,7 +1148,6 @@ static void xsane_back_gtk_filetype2_callback(GtkWidget *widget, gpointer data)
     filechooser_filetype = strdup(new_filetype); 
   }
 
-
   basename = filename;
 
   for (pos = strlen(filename) - 1; pos > 0; pos--)
@@ -1178,8 +1168,10 @@ static void xsane_back_gtk_filetype2_callback(GtkWidget *widget, gpointer data)
 
 /* ----------------------------------------------------------------------------------------------------------------- */
 
-int xsane_back_gtk_get_filename(const char *label, const char *default_name, size_t max_len, char *filename, char **filetype, int *cms_function,
-                                XsaneFileChooserAction action, int show_extra_widgets, int enable_filters, int activate_filter)
+int xsane_back_gtk_get_filename(const char *label, const char *default_name, size_t max_len,
+                                char *filename, char **filetype, int *cms_function,
+                                XsaneFileChooserAction action, int show_extra_widgets,
+                                int enable_filters, int activate_filter)
 {
  int ok = 0;
  GtkWidget *xsane_filetype_option_menu;
@@ -1420,7 +1412,6 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
     }
   }
 
-
   /* add filetype menu */
 
   if (show_extra_widgets)
@@ -1606,8 +1597,9 @@ static void xsane_back_gtk_filetype_callback(GtkWidget *widget, gpointer data)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-int xsane_back_gtk_get_filename(const char *label, const char *default_name, size_t max_len, char *filename, char **filetype, int *cms_function,
-                                XsaneFileChooserAction action, int show_filetype_menu, int enable_filters, int activate_filter)
+int xsane_back_gtk_get_filename(const char *label, const char *default_name, size_t max_len, char *filename,
+                                char **filetype, int *cms_function, XsaneFileChooserAction action,
+                                int show_filetype_menu, int enable_filters, int activate_filter)
 {
  int cancel = 0, ok = 0, destroy = 0;
  GtkAccelGroup *accelerator_group;
@@ -1832,7 +1824,7 @@ static gint xsane_back_gtk_autobutton_update(GtkWidget *widget, DialogElement *e
 /* ----------------------------------------------------------------------------------------------------------------- */
 
 static void xsane_back_gtk_autobutton_new(GtkWidget *parent, DialogElement *elem,
-		GtkTooltips *tooltips)
+		                          GtkTooltips *tooltips)
 {
  GtkWidget *button;
 
@@ -1869,7 +1861,8 @@ static gint xsane_back_gtk_button_update(GtkWidget * widget, DialogElement * ele
 /* ----------------------------------------------------------------------------------------------------------------- */
 
 void xsane_back_gtk_button_new(GtkWidget * parent, const char *name, SANE_Word val,
-	    DialogElement * elem, GtkTooltips *tooltips, const char *desc, SANE_Int settable)
+	                       DialogElement * elem, GtkTooltips *tooltips, const char *desc,
+	                       SANE_Int settable)
 {
  GtkWidget *button;
 
@@ -1996,8 +1989,9 @@ static void xsane_back_gtk_range_display_value_right_callback(GtkAdjustment *adj
 /* ----------------------------------------------------------------------------------------------------------------- */
 
 void xsane_back_gtk_range_new(GtkWidget *parent, const char *name, gfloat val,
-	   gfloat min, gfloat max, gfloat quant, int automatic,
-	   DialogElement *elem, GtkTooltips *tooltips, const char *desc, SANE_Int settable)
+	                      gfloat min, gfloat max, gfloat quant, int automatic,
+                              DialogElement *elem, GtkTooltips *tooltips,
+                              const char *desc, SANE_Int settable)
 {
  GtkWidget *hbox, *label, *slider = NULL, *spinbutton, *value_label;
  int digits;
@@ -2114,8 +2108,9 @@ void xsane_back_gtk_range_new(GtkWidget *parent, const char *name, gfloat val,
 /* ----------------------------------------------------------------------------------------------------------------- */
 
 void xsane_back_gtk_value_new(GtkWidget *parent, const char *name, gfloat val,
-	   gfloat quant, int automatic,
-	   DialogElement *elem, GtkTooltips *tooltips, const char *desc, SANE_Int settable)
+                              gfloat quant, int automatic,
+                              DialogElement *elem, GtkTooltips *tooltips, const char *desc,
+                              SANE_Int settable)
 {
  GtkWidget *hbox, *label, *spinbutton;
  int digits;
@@ -2249,8 +2244,8 @@ static void xsane_back_gtk_option_menu_callback(GtkWidget * widget, gpointer dat
 /* ----------------------------------------------------------------------------------------------------------------- */
 
 void xsane_back_gtk_option_menu_new(GtkWidget *parent, const char *name, char *str_list[],
-		 const char *val, SANE_Constraint_Type constraint_type, DialogElement *elem,
-		 GtkTooltips *tooltips, const char *desc, SANE_Int settable)
+                                    const char *val, SANE_Constraint_Type constraint_type, DialogElement *elem,
+                                    GtkTooltips *tooltips, const char *desc, SANE_Int settable)
 {
  GtkWidget *hbox, *label, *option_menu, *menu, *item;
  MenuItem *menu_items;
@@ -2352,7 +2347,7 @@ static void xsane_back_gtk_text_entry_callback(GtkWidget *w, gpointer data)
 /* ----------------------------------------------------------------------------------------------------------------- */
 
 void xsane_back_gtk_text_entry_new(GtkWidget * parent, const char *name, const char *val, DialogElement *elem,
-		        GtkTooltips *tooltips, const char *desc, SANE_Int settable)
+                                   GtkTooltips *tooltips, const char *desc, SANE_Int settable)
 {
  GtkWidget *hbox, *text, *label;
 
