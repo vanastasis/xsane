@@ -6442,7 +6442,7 @@ int xsane_save_image_as_text(const char *output_filename, const char *input_file
  
   DBG(DBG_proc, "xsane_save_image_as_text\n");
  
-  argnr = xsane_parse_options(preferences.ocr_command, arg);
+  argnr = xsane_parse_options(preferences.ocr_command, (const char **)arg);
  
   arg[argnr++] = strdup(preferences.ocr_inputfile_option);
   arg[argnr++] = strdup(input_filename);

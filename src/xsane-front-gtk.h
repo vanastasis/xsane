@@ -32,12 +32,12 @@
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-extern int xsane_parse_options(char *options, char *argv[]);
+extern int xsane_parse_options(const char *options, const char *argv[]);
 extern void xsane_get_bounds(const SANE_Option_Descriptor *opt, double *minp, double *maxp);
 extern double xsane_find_best_resolution(int well_known_option, double dpi);
 extern double xsane_set_resolution(int well_known_option, double resolution);
 extern void xsane_set_all_resolutions(void);
-extern void xsane_define_maximum_output_size(); 
+extern void xsane_define_maximum_output_size();
 extern void xsane_close_dialog_callback(GtkWidget *widget, gpointer data);
 extern void xsane_authorization_button_callback(GtkWidget *widget, gpointer data);
 extern gint xsane_authorization_callback(SANE_String_Const resource,
@@ -45,7 +45,7 @@ extern gint xsane_authorization_callback(SANE_String_Const resource,
                                          SANE_Char password[SANE_MAX_PASSWORD_LEN]);
 extern void xsane_progress_bar_set_fraction(GtkProgressBar *progress_bar, gdouble fraction);
 extern void xsane_progress_cancel(GtkWidget *widget, gpointer data);
-extern void xsane_progress_new(char *bar_text, char *info, GtkSignalFunc callback, int *cancel_data_pointer);
+extern void xsane_progress_new(const char *bar_text, const char *info, GtkSignalFunc callback, int *cancel_data_pointer);
 extern void xsane_progress_update(gfloat newval);
 extern void xsane_progress_clear();
 extern GtkWidget *xsane_vendor_pixmap_new(GdkWindow *window, GtkWidget *parent); 
@@ -60,7 +60,7 @@ extern void xsane_option_menu_new_with_pixmap(GdkWindow *window, GtkBox *parent,
                                               char *str_list[], const char *val, SANE_Constraint_Type constraint_type,
                                               GtkWidget **data, int option,
                                               void *option_menu_callback, SANE_Int settable, const gchar *widget_name);
-extern void xsane_range_new(GtkBox *parent, char *labeltext, const char *desc,
+extern void xsane_range_new(GtkBox *parent, const char *labeltext, const char *desc,
                             float min, float max, float quant, float page_step,
                             int digits, double *val, GtkWidget **data, void *xsane_range_callback, SANE_Int settable);
 extern void xsane_range_new_with_pixmap(GdkWindow *window, GtkBox *parent, const char *xpm_d[], const char *desc,
@@ -70,21 +70,21 @@ extern void xsane_set_filename(gchar *filename);
 extern void xsane_outputfilename_new(GtkWidget *vbox);
 extern void xsane_separator_new(GtkWidget *xsane_parent, int dist);
 extern void xsane_vseparator_new(GtkWidget *xsane_parent, int dist);
-extern GtkWidget *xsane_info_table_text_new(GtkWidget *table, gchar *text, int row, int colomn);
-extern GtkWidget *xsane_info_text_new(GtkWidget *parent, gchar *text);
+extern GtkWidget *xsane_info_table_text_new(GtkWidget *table, const gchar *text, int row, int colomn);
+//extern GtkWidget *xsane_info_text_new(GtkWidget *parent, const gchar *text);
 extern void xsane_refresh_dialog(void);
 extern void xsane_update_param(void *arg);
 extern void xsane_define_output_filename(void);
 extern int xsane_identify_output_format(char *filename, char *filetype, char **ext);
-extern void xsane_change_working_directory(void);
+//extern void xsane_change_working_directory(void);
 extern int xsane_display_eula(int ask_for_accept);
 extern void xsane_display_gpl(void);
 extern void xsane_window_get_position(GtkWidget *gtk_window, gint *x, gint *y);
 extern void xsane_widget_test_uposition(GtkWidget *gtk_window);
-extern int xsane_front_gtk_getname_dialog(const char *dialog_title, const char *desc_text, char *oldname, char **newname);
+extern int xsane_front_gtk_getname_dialog(const char *dialog_title, const char *desc_text, const char *oldname, char **newname);
 extern void xsane_front_gtk_list_entries_swap(GtkWidget *list_item_1, GtkWidget *list_item_2);
 extern void xsane_front_gtk_add_process_to_list(pid_t pid);
-extern int xsane_front_gtk_option_defined(char *string);
+extern int xsane_front_gtk_option_defined(const char *string);
 extern void xsane_front_gtk_email_project_update_lockfile_status(void);
 extern void xsane_project_dialog_close(void);
 

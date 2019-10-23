@@ -611,7 +611,7 @@ static void xsane_email_project_load()
 {
  FILE *projectfile;
  char page[TEXTBUFSIZE];
- const char *type;
+ char *type;
  char *extension;
  char buf[TEXTBUFSIZE];
  char filename[PATH_MAX];

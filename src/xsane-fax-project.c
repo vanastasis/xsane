@@ -1071,7 +1071,7 @@ static void xsane_fax_show_callback(GtkWidget *widget, gpointer list)
      int argnr;
      pid_t pid;
 
-      argnr = xsane_parse_options(preferences.fax_viewer, arg);
+      argnr = xsane_parse_options(preferences.fax_viewer, (const char **)arg);
       arg[argnr++] = filename;
       arg[argnr] = 0;
 
@@ -1248,7 +1248,7 @@ static void xsane_fax_send()
     xsane_set_sensitivity(FALSE);
     /* gtk_widget_set_sensitive(xsane.project_dialog, FALSE); */
 
-    argnr = xsane_parse_options(preferences.fax_command, arg);
+    argnr = xsane_parse_options(preferences.fax_command, (const char **)arg);
 
     if (preferences.fax_fine_mode) /* fine mode */
     {
