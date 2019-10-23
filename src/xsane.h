@@ -97,7 +97,7 @@ typedef DWORD cmsUInt32Number;
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-#define XSANE_VERSION		"0.999"
+#define XSANE_VERSION		"1.0.0"
 #define XSANE_AUTHOR		"Oliver Rauch"
 #define XSANE_COPYRIGHT		"Oliver Rauch"
 #define XSANE_DATE		"1998-2013"
