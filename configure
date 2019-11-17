@@ -6841,7 +6841,7 @@ else
 	SANE_LIBS=$pkg_cv_SANE_LIBS
         { $as_echo "$as_me:${as_lineno-$LINENO}: result: yes" >&5
 $as_echo "yes" >&6; }
-
+	HAVE_SANE=yes
 fi
 
 if test -n "$SANE_PREFIX"; then
@@ -6888,9 +6888,8 @@ SANE_LDFLAGS=$pkg_cv_SANE_LDFLAGS
 
 if test "x$SANE_LDFLAGS" = x""; then :
 
-else
-  HAVE_SANE=yes
 fi
+
 if test "${USE_GIMP}" = "yes"; then
   if test "${TRY_GIMP_2}" = "yes"; then
 
