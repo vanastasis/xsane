@@ -2996,7 +2996,7 @@ static void xsane_set_pref_unit_callback(GtkWidget *widget, gpointer data)
 
   if (xsane.preview)
   {
-    preview_area_resize(xsane.preview); /* redraw rulers */
+    preview_redraw_rulers(xsane.preview); /* redraw rulers */
   }
 
   xsane_batch_scan_update_label_list(); /* update units in batch scan list */

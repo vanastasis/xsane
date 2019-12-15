@@ -126,7 +126,14 @@ static char *ratio_string[] = { "free", " 2:1", "16:9", "15:10",    " 4:3",   " 
 static float ratio_value[]  =  { 0.0,    2.0, 16.0/9.0, 15.0/10.0, 4.0/3.0,  1.0,  0.75,  0.5625, 10.0/15.0, 0.5 };
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-/* forward declarations */
+/*
+  General geometric calculation.
+*/
+
+static void geom_get_center_of_surface(const float* surface, float* center);
+static void geom_get_dimensions_of_surface(const float* surface, float* dimensions);
+static int geom_check_point_in_surface(const float* point, const float* surface);
+
 static void preview_rotate_devicesurface_to_previewsurface(int rotation, const float dsurface[4], float *psurface);
 static void preview_rotate_previewsurface_to_devicesurface(int rotation, const float psurface[4], float *dsurface);
 static void preview_transform_coordinates_device_to_window(const Preview *p, const float dcoordinate[4], float *win_coord);
@@ -168,12 +175,18 @@ static void preview_cancel_button_clicked(GtkWidget *widget, gpointer data);
 static void preview_area_correct(Preview *p);
 static void preview_save_image(const Preview *p);
 static void preview_delete_images(Preview *p);
+
+/*
+  Modifications of the preview window.
+*/
+
 static void preview_select_zoom_point(Preview *p, int preview_x, int preview_y);
 static void preview_zoom_not(GtkWidget *window, gpointer data);
 static void preview_zoom_out(GtkWidget *window, gpointer data);
-static void preview_zoom_in(GtkWidget *window, gpointer data);
 static void preview_zoom_area(GtkWidget *window, gpointer data);
 static void preview_zoom_undo(GtkWidget *window, gpointer data);
+
+static void preview_zoom_in(GtkWidget *window, gpointer data);
 static void preview_get_color(const Preview *p, int x, int y, int range, int *red, int *green, int *blue);
 static void preview_add_batch(GtkWidget *window, Preview *p);
 static void preview_pipette_white(GtkWidget *window, gpointer data);
@@ -202,6 +215,30 @@ gint preview_area_resize_handler(GtkWidget *widget, GdkEvent *event, gpointer da
 void preview_update_maximum_output_size(Preview *p);
 void preview_autoraise_scan_area(const Preview *p, int preview_x, int preview_y, float *autoselect_coord);
 void preview_autoselect_scan_area(const Preview *p, float *autoselect_coord);
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
+static void geom_get_center_of_surface(const float* surface, float* center) {
+  center[0] = (surface[0] + surface[2]) / 2.;
+  center[1] = (surface[1] + surface[3]) / 2.;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
+static void geom_get_dimensions_of_surface(const float* surface, float* dimensions) {
+  dimensions[0] = surface[2] - surface[0];
+  dimensions[1] = surface[3] - surface[1];
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
+static int geom_check_point_in_surface(const float* point, const float* surface) {
+  return
+      point[0] >= surface[0] &&
+      point[0] <= surface[2] &&
+      point[1] >= surface[1] &&
+      point[1] <= surface[3];
+}
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
@@ -4237,10 +4274,12 @@ Preview *preview_new(void)
   p->scanner_surface[2] = INF;
   p->scanner_surface[3] = INF;
 
-  p->surface[0] = -INF;
-  p->surface[1] = -INF;
-  p->surface[2] = INF;
-  p->surface[3] = INF;
+  p->current_zoom.zoom_mode = Zoom_mode_fit_to_window;
+  //umax : rau
+//  p->surface[0] = -INF;
+//  p->surface[1] = -INF;
+//  p->surface[2] = INF;
+//  p->surface[3] = INF;
 
   gtk_preview_set_gamma(1.0);
   gtk_preview_set_install_cmap(preferences.preview_own_cmap);
@@ -4605,8 +4644,6 @@ Preview *preview_new(void)
   gtk_widget_show(p->rgb_label);
   preview_display_color_components(p, -1, -1); /* display "###, ###, ###" */
 
-  preview_update_surface(p, 0);
-
   gtk_widget_show(p->window);
   gtk_widget_show(p->top);
 
@@ -4630,32 +4667,23 @@ Preview *preview_new(void)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
+//umax : should be removed, preview_width/preview_height is set by other functions.
 static void preview_area_correct(Preview *p)
 {
  float width, height, max_width, max_height;
- float aspect;
 
   DBG(DBG_proc, "preview_area_correct\n");
-
-  if ( ((p->rotation & 3) == 0) || ((p->rotation & 3) == 2) || (p->calibration) )
-  {
-    aspect = p->aspect;
-  }
-  else
-  {
-    aspect = 1.0 / p->aspect;
-  }
 
   max_width  = p->preview_window_width;
   max_height = p->preview_window_height;
 
   width  = max_width;
-  height = width / aspect;
+  height = width / p->aspect;
 
   if (height > max_height)
   {
     height = max_height;
-    width  = height * aspect;
+    width  = height * p->aspect;
   }
 
   p->preview_width  = width + 0.5;
@@ -4666,51 +4694,37 @@ static void preview_area_correct(Preview *p)
 
 void preview_update_surface(Preview *p, int surface_changed)
 {
- float val;
- float width, height;
- float rotated_preset_surface[4];
- const SANE_Option_Descriptor *opt;
- int i;
- SANE_Value_Type type;
- SANE_Unit unit;
- double min, max;
- int expand_surface = 0;
- gint min_width, min_height;
- GdkScreen *screen;
- GdkRectangle geometry;
+  float val;
+  int i;
+
+  SANE_Value_Type type;
+  SANE_Unit unit;
 
   DBG(DBG_proc, "preview_update_surface\n");
 
+  p->show_selection = FALSE; /* at first let's say we have no corrdinate selection */
   unit = SANE_UNIT_PIXEL;
   type = SANE_TYPE_INT;
 
-  preview_update_selection(p); /* make sure preview selection is up to date */
-
-  p->show_selection = FALSE; /* at first let's say we have no corrdinate selection */
-
-  for (i = 0; i < 4; ++i) /* test if surface (max vals of scan area) has changed */
+  /* Check if orig_scanner_surface is changed. */
+  for (i = 0; i < 4; ++i)
   {
-/*    val = (i & 2) ? INF : -INF; */
-    val = (i & 2) ? INF : 0;
-
     if (xsane.well_known.coord[i] > 0)
     {
-      opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.coord[i]);
+      const SANE_Option_Descriptor *opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.coord[i]);
+
       assert(opt->unit == SANE_UNIT_PIXEL || opt->unit == SANE_UNIT_MM);
       unit = opt->unit;
       type = opt->type;
       p->show_selection = TRUE; /* ok, we have a coordinate selection */
 
+      double min, max;
       xsane_get_bounds(opt, &min, &max);
-
-      if (i & 2)
-      {
-        val = max;
-      }
-      else
-      {
-        val = min;
-      }
+      val = (i & 2) ? max : min;
+    }
+    else
+    {
+      val = (i & 2) ? INF : 0;
     }
 
     if (p->orig_scanner_surface[i] != val)
@@ -4721,90 +4735,64 @@ void preview_update_surface(Preview *p, int surface_changed)
     }
   }
 
-  if (surface_changed == 2) /* redefine all surface subparts */
+  /* Recalculate max_scanner_surface if required. */
+  if(surface_changed == 2)
   {
-    DBG(DBG_info, "preview_update_surface: rotating surfaces\n");
-
-    /* max_scanner_surface are the rotated coordinates of orig_scanner_surface */
     preview_rotate_devicesurface_to_previewsurface(p->rotation, p->orig_scanner_surface, p->max_scanner_surface);
+  }
 
-    gtk_widget_set_sensitive(p->zoom_not,  TRUE); /* allow unzoom */
-    gtk_widget_set_sensitive(p->zoom_undo, FALSE); /* forbid undo zoom */
+  //umax : rau
+  // 1. expand_surface == 1 will make surface[] == scanner_surface.
+  // 2. rebuild  max_scanner_surface.
+//  int expand_surface;
+//  if (surface_changed == 2) /* redefine all surface subparts */
+//  {
+//    DBG(DBG_info, "preview_update_surface: rotating surfaces\n");
+//
+//    /* max_scanner_surface are the rotated coordinates of orig_scanner_surface */
+//    preview_rotate_devicesurface_to_previewsurface(p->rotation, p->orig_scanner_surface, p->max_scanner_surface);
+//
+//    gtk_widget_set_sensitive(p->zoom_not,  TRUE); /* allow unzoom */
+//    gtk_widget_set_sensitive(p->zoom_undo, FALSE); /* forbid undo zoom */
+//
+//    expand_surface = 1;
+//    for (i = 0; i < 4; i++)
+//    {
+//      if (p->surface[i] != p->scanner_surface[i])
+//      {
+//        expand_surface = 0;
+//        break;
+//      }
+//    }
+//  }
+//  else
+//  {
+//    expand_surface = 0;
+//  }
 
-    expand_surface = 1;
+  /* Recalculate scanner_surface. */
+  {
+    float rotated_preset_surface[4];
+    preview_rotate_devicesurface_to_previewsurface(p->rotation, p->preset_surface, rotated_preset_surface);
+
     for (i = 0; i < 4; i++)
-    {
-      if (p->surface[i] != p->scanner_surface[i])
-      {
-        expand_surface = 0;
-      }
-    }
-  } 
-  else
-  {
-    expand_surface = 0;
+     {
+       val = rotated_preset_surface[i];
+
+       xsane_bound_float(&val, p->max_scanner_surface[i % 2], p->max_scanner_surface[(i % 2) + 2]);
+       if (val != p->scanner_surface[i])
+       {
+         surface_changed = 1;
+         p->scanner_surface[i] = val;
+       }
+       DBG(DBG_info, "preview_update_surface: scanner_surface[%d] = %3.2f\n", i, val);
+     }
   }
-
-
-  /* scanner_surface are the rotated coordinates of the reduced (preset) surface */
-  preview_rotate_devicesurface_to_previewsurface(p->rotation, p->preset_surface, rotated_preset_surface);
-  for (i = 0; i < 4; i++)
-  {
-    val = rotated_preset_surface[i];
-
-    xsane_bound_float(&val, p->max_scanner_surface[i % 2], p->max_scanner_surface[(i % 2) + 2]);
-    if (val != p->scanner_surface[i]) 
-    {
-      surface_changed = 1; 
-      p->scanner_surface[i] = val;
-
-      if (expand_surface)
-      {
-        p->surface[i] = val;
-      }
-    }
-    DBG(DBG_info, "preview_update_surface: scanner_surface[%d] = %3.2f\n", i, val);
-  }
-
-  for (i = 0; i < 4; i++)
-  {
-    val = p->surface[i];
-
-    xsane_bound_float(&val, p->scanner_surface[i % 2], p->scanner_surface[(i % 2) + 2]);
-    if (val != p->surface[i]) 
-    {
-      surface_changed = 1; 
-      p->surface[i] = val;
-    }
-    DBG(DBG_info, "preview_update_surface: surface[%d] = %3.2f\n", i, val);
-  }
-
-/* may be we need to define  p->old_surface[i]  here too */
 
   if (p->surface_unit != unit)
   {
     surface_changed = 1;
     p->surface_unit = unit;
-  }
-
-  if (p->show_selection)
-  {
-    gtk_widget_set_sensitive(p->preset_area_option_menu, TRUE); /* enable preset area */
-    gtk_widget_set_sensitive(p->zoom_in,    TRUE); /* zoom in is allowed at all */
-    gtk_widget_set_sensitive(p->zoom_area,  TRUE); /* zoom area is allowed at all */
-    gtk_widget_set_sensitive(p->full_area,  TRUE); /* enable selection buttons */
-    gtk_widget_set_sensitive(p->autoselect, TRUE); 
-  }
-  else
-  {
-    gtk_widget_set_sensitive(p->preset_area_option_menu, FALSE); /* disable preset area */
-    gtk_widget_set_sensitive(p->zoom_in,    FALSE); /* no zoom at all */
-    gtk_widget_set_sensitive(p->zoom_area,  FALSE);
-    gtk_widget_set_sensitive(p->zoom_out,   FALSE);
-    gtk_widget_set_sensitive(p->zoom_undo,  FALSE);
-    gtk_widget_set_sensitive(p->zoom_not,   FALSE); 
-    gtk_widget_set_sensitive(p->full_area,  FALSE); /* no selection */
-    gtk_widget_set_sensitive(p->autoselect, FALSE); /* no selection */
   }
 
   if (p->surface_type != type)
@@ -4814,57 +4802,54 @@ void preview_update_surface(Preview *p, int surface_changed)
   }
 
 
-  if (surface_changed)
+  //umax : rau
+  //umax : initialize scanner_surface[] with preset_surface rotated and bounded to max_scanner_surface, the code is bad and should be improved.
+  //umax : expand_surface affects only sides where scanner_surface changed. Looks bad.
+  /* scanner_surface are the rotated coordinates of the reduced (preset) surface */
+//  float rotated_preset_surface[4];
+//  preview_rotate_devicesurface_to_previewsurface(p->rotation, p->preset_surface, rotated_preset_surface);
+//  for (i = 0; i < 4; i++)
+//  {
+//    val = rotated_preset_surface[i];
+//
+//    xsane_bound_float(&val, p->max_scanner_surface[i % 2], p->max_scanner_surface[(i % 2) + 2]);
+//    if (val != p->scanner_surface[i])
+//    {
+//      surface_changed = 1;
+//      p->scanner_surface[i] = val;
+//
+//      if (expand_surface)
+//      {
+//        p->surface[i] = val;
+//      }
+//    }
+//    DBG(DBG_info, "preview_update_surface: scanner_surface[%d] = %3.2f\n", i, val);
+//  }
+
+  //umax : rau (and implement the bound to scanner_surface).
+  //umax : bound surface[] to scanner_surface.
+//  for (i = 0; i < 4; i++)
+//  {
+//    val = p->surface[i];
+//
+//    xsane_bound_float(&val, p->scanner_surface[i % 2], p->scanner_surface[(i % 2) + 2]);
+//    if (val != p->surface[i])
+//    {
+//      surface_changed = 1;
+//      p->surface[i] = val;
+//    }
+//    DBG(DBG_info, "preview_update_surface: surface[%d] = %3.2f\n", i, val);
+//  }
+
+  /* Set size of the window if it is new. */
+  if(p->preview_window_width == 0)
   {
-    DBG(DBG_info, "preview_update_surface: surface_changed\n");
-    /* guess the initial preview window size: */
+    gint min_width, min_height;
+    GdkScreen *screen;
+    GdkRectangle geometry;
 
-    preview_restore_image(p); /* load scanned image */
-
-    width  = p->surface[p->index_xmax] - p->surface[p->index_xmin];
-    height = p->surface[p->index_ymax] - p->surface[p->index_ymin];
-
-#if 0
-    if ( (p->calibration) || (p->startimage) ) /* predefined image should have constant aspect */
-#else
-    if (p->calibration) /* predefined calibration image should have constant aspect */
-#endif
-    {
-      p->aspect = fabs(p->image_width/(float) p->image_height);
-    }
-    else if (width >= INF || height >= INF) /* undefined size */
-    {
-      p->aspect = 1.0;
-    }
-    else /* we have a surface size that can be used to calculate the aspect ratio */
-    {
-      if (((p->rotation & 3) == 0) || ((p->rotation & 3) == 2)) /* 0 or 180 degree */
-      {
-        p->aspect = width/height;
-      }
-      else /* 90 or 270 degree */
-      {
-        p->aspect = height/width;
-      }
-    }
-  }
-#if 0
-  else if ( (p->image_height) && (p->image_width) ) /* we have an image so let's calculate the correct aspect ratio */
-  {
-    p->aspect = fabs(p->image_width/(float) p->image_height);
-  }
-#endif
-
-  DBG(DBG_info, "preview_update_surface: aspect = %f\n", p->aspect);
-
-  if ( (surface_changed) && (p->preview_window_width == 0) ) /* window is new */
-  {
     DBG(DBG_info, "preview_update_surface: defining size of preview window\n");
 
-/*
-    p->preview_window_width  = 0.3 * gdk_screen_width();
-    p->preview_window_height = 0.5 * gdk_screen_height();
-*/
     /* ensure preview window fits on displays, account for multi-head */
     min_width = gdk_screen_width();
     min_height = gdk_screen_height();
@@ -4880,14 +4865,19 @@ void preview_update_surface(Preview *p, int surface_changed)
     p->preview_window_width  = 0.3 * min_width;
     p->preview_window_height = 0.5 * min_height;
 
-    preview_area_correct(p); /* calculate preview_width and height */
     gtk_widget_set_size_request(GTK_WIDGET(p->window), p->preview_width, p->preview_height);
   }
-  else if (surface_changed) /* establish new surface */
+
+  //umax : surface[] should be defined somewhere here.
+  //umax : do not forget p->aspect and DBG output.
+  if (surface_changed) /* establish new surface */
   {
     DBG(DBG_info, "preview_update_surface: establish new surface\n");
-    preview_area_correct(p); /* calculate preview_width and height */
-    preview_area_resize(p);   /* correct rulers */
+    preview_redraw_rulers(p);   /* correct rulers */
+
+    //umax !!!
+
+
     preview_display_with_correction(p); /* draw preview */
     xsane_update_histogram(TRUE /* update raw */);
 
@@ -4901,6 +4891,28 @@ void preview_update_surface(Preview *p, int surface_changed)
   {
     DBG(DBG_info, "preview_update_surface: surface unchanged\n");
     preview_update_selection(p);
+  }
+
+  if (p->show_selection)
+  {
+    gtk_widget_set_sensitive(p->preset_area_option_menu, TRUE); /* enable preset area */
+    gtk_widget_set_sensitive(p->zoom_in,    TRUE); /* zoom in is allowed at all */
+    gtk_widget_set_sensitive(p->zoom_area,  TRUE); /* zoom area is allowed at all */
+    gtk_widget_set_sensitive(p->zoom_undo, FALSE); /* forbid undo zoom */
+    gtk_widget_set_sensitive(p->zoom_not,  TRUE); /* allow unzoom */
+    gtk_widget_set_sensitive(p->full_area,  TRUE); /* enable selection buttons */
+    gtk_widget_set_sensitive(p->autoselect, TRUE);
+  }
+  else
+  {
+    gtk_widget_set_sensitive(p->preset_area_option_menu, FALSE); /* disable preset area */
+    gtk_widget_set_sensitive(p->zoom_in,    FALSE); /* no zoom at all */
+    gtk_widget_set_sensitive(p->zoom_area,  FALSE);
+    gtk_widget_set_sensitive(p->zoom_out,   FALSE);
+    gtk_widget_set_sensitive(p->zoom_undo,  FALSE);
+    gtk_widget_set_sensitive(p->zoom_not,   FALSE);
+    gtk_widget_set_sensitive(p->full_area,  FALSE); /* no selection */
+    gtk_widget_set_sensitive(p->autoselect, FALSE); /* no selection */
   }
 }
 
@@ -4947,29 +4959,18 @@ void preview_scan(Preview *p)
 
   if (xsane.well_known.dpi > 0)
   {
-   float aspect;
-
-    if ( ((p->rotation & 3) == 0) || ((p->rotation & 3) == 2) )
-    {
-      aspect = p->aspect;
-    }
-    else
-    {
-      aspect = 1.0 / p->aspect;
-    }
-
     opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.dpi);
 
     gwidth  = p->preview_width;
     gheight = p->preview_height;
 
     height = gheight;
-    width  = height * aspect;
+    width  = height * p->aspect;
 
     if (width > gwidth)
     {
       width  = gwidth;
-      height = width / aspect;
+      height = width / p->aspect;
     }
 
     swidth = fabs(p->surface[xsane_back_gtk_BR_X] - p->surface[xsane_back_gtk_TL_X]);
@@ -5287,18 +5288,25 @@ void preview_destroy(Preview *p)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
+/* Zoom to selection. */
 static void preview_zoom_area(GtkWidget *window, gpointer data)
 {
- Preview *p=data;
- int i;
+  Preview *p=data;
 
   DBG(DBG_proc, "preview_zoom_area\n");
 
-  for (i=0; i<4; i++)
-  {
-    p->old_surface[i] = p->surface[i];
-    p->surface[i]     = p->selection.coordinate[i];
+  float selection_dim[2];
+  geom_get_dimensions_of_surface(p->selection.coordinate, selection_dim);
+  if(selection_dim[0] <= 0. || selection_dim[1] <= 0.) {
+    // Wrong input.
+    return;
   }
+
+  p->previous_zoom = p->current_zoom;
+
+  p->current_zoom.zoom_mode = Zoom_mode_zoomed;
+  geom_get_center_of_surface(p->selection.coordinate, p->current_zoom->center_point);
+  p->current_zoom.zoom_factor = min(p->preview_width / selection_dim[0], p->preview_height / selection_dim[1]);
 
   preview_update_surface(p, 1);
   gtk_widget_set_sensitive(p->zoom_not, TRUE); /* allow unzoom */
@@ -5308,17 +5316,16 @@ static void preview_zoom_area(GtkWidget *window, gpointer data)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
+/* Disable zoom, i.e. switch to 'fit to window' mode. */
 static void preview_zoom_not(GtkWidget *window, gpointer data)
 {
- Preview *p=data;
- int i;
+  Preview *p=data;
 
   DBG(DBG_proc, "preview_zoom_not\n");
 
-  for (i=0; i<4; i++)
-  {
-    p->surface[i] = p->scanner_surface[i];
-  }
+  p->previous_zoom = p->current_zoom;
+
+  p->current_zoom.zoom_mode = Zoom_mode_fit_to_window;
 
   preview_update_surface(p, 1);
   gtk_widget_set_sensitive(p->zoom_not, FALSE); /* forbid unzoom */
@@ -5328,47 +5335,17 @@ static void preview_zoom_not(GtkWidget *window, gpointer data)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
+/* Zoom out. */
 static void preview_zoom_out(GtkWidget *window, gpointer data)
 {
- Preview *p=data;
- int i;
- float delta_width;
- float delta_height;
+  Preview *p=data;
 
   DBG(DBG_proc, "preview_zoom_out\n");
 
-  for (i=0; i<4; i++)
-  {
-    p->old_surface[i] = p->surface[i];
-  }
+  p->previous_zoom = p->current_zoom;
 
-  delta_width  = (p->surface[p->index_xmax] - p->surface[p->index_xmin]) * 0.2;
-  delta_height = (p->surface[p->index_ymax] - p->surface[p->index_ymin]) * 0.2;
-
-  p->surface[p->index_xmin] -= delta_width;
-  p->surface[p->index_xmax] += delta_width;
-  p->surface[p->index_ymin] -= delta_height;
-  p->surface[p->index_ymax] += delta_height;
-
-  if (p->surface[p->index_xmin] < p->scanner_surface[p->index_xmin])
-  {
-    p->surface[p->index_xmin] = p->scanner_surface[p->index_xmin];
-  } 
-
-  if (p->surface[p->index_ymin] < p->scanner_surface[p->index_ymin])
-  {
-    p->surface[p->index_ymin] = p->scanner_surface[p->index_ymin];
-  } 
-
-  if (p->surface[p->index_xmax] > p->scanner_surface[p->index_xmax])
-  {
-    p->surface[p->index_xmax] = p->scanner_surface[p->index_xmax];
-  } 
-
-  if (p->surface[p->index_ymax] > p->scanner_surface[p->index_ymax])
-  {
-    p->surface[p->index_ymax] = p->scanner_surface[p->index_ymax];
-  } 
+  p->current_zoom.zoom_mode = Zoom_mode_zoomed;
+  p->current_zoom.zoom_factor *= 1.2;
 
   preview_update_surface(p, 1);
   gtk_widget_set_sensitive(p->zoom_not, TRUE); /* allow unzoom */
@@ -5377,24 +5354,48 @@ static void preview_zoom_out(GtkWidget *window, gpointer data)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
+/* Zoom around given point. */
 static void preview_select_zoom_point(Preview *p, int preview_x, int preview_y)
 {
  int i;
- float device_x, device_y;
+ float dev_point[2];
 
   DBG(DBG_proc, "preview_select_zoom_point(%d, %d)\n", preview_x, preview_y);
 
-  preview_transform_coordinate_window_to_device(p, preview_x, preview_y, &device_x, &device_y);
+  preview_transform_coordinate_window_to_device(p, preview_x, preview_y, dev_point, dev_point + 1);
 
-  for (i=0; i<4; i++)
-  {
-    p->old_surface[i] = p->surface[i];
+  if(geom_check_point_in_surface(dev_point, p->scanner_surface)) {
+    /* Out of image, do nothing. */
+    return;
   }
 
-  p->surface[0] = device_x + (p->surface[0] - device_x) * 0.8;
-  p->surface[1] = device_y + (p->surface[1] - device_y) * 0.8;
-  p->surface[2] = device_x + (p->surface[2] - device_x) * 0.8;
-  p->surface[3] = device_y + (p->surface[3] - device_y) * 0.8;
+  p->previous_zoom = p->current_zoom;
+
+  if(p->current_zoom.zoom_mode == Zoom_mode_fit_to_window) {
+    /* First calculate parameters that looks like 'fit to window' mode. */
+
+    float aspect_scanner = (p->scanner_surface[2] - p->scanner_surface[0]) / (p->scanner_surface[3] - p->scanner_surface[1]);
+    float aspect_window = p->preview_window_width / p->preview_window_height;
+
+    if(aspect_window > aspect_scanner)
+    {
+      /* Fit by height. */
+      p->current_zoom.zoom_factor = p->preview_window_height / (p->scanner_surface[3] - p->scanner_surface[1]);
+    }
+    else
+    {
+      /* Fit by width. */
+      p->current_zoom.zoom_factor = p->preview_window_width / (p->scanner_surface[2] - p->scanner_surface[0]);
+    }
+
+    p->current_zoom.center_point[0] = (p->scanner_surface[0] + p->scanner_surface[2]) / 2.;
+    p->current_zoom.center_point[1] = (p->scanner_surface[1] + p->scanner_surface[3]) / 2.;
+
+    p->current_zoom.zoom_mode = Zoom_mode_zoomed;
+  }
+
+  p->current_zoom.center_point[0] = dev_point[0] + (p->current_zoom.center_point[0] - dev_point[0]) / 1.2;
+  p->current_zoom.center_point[1] = dev_point[1] + (p->current_zoom.center_point[1] - dev_point[1]) / 1.2;
 
   preview_update_surface(p, 1);
   gtk_widget_set_sensitive(p->zoom_not, TRUE); /* allow unzoom */
@@ -5406,15 +5407,11 @@ static void preview_select_zoom_point(Preview *p, int preview_x, int preview_y)
 
 static void preview_zoom_undo(GtkWidget *window, gpointer data)
 {
- Preview *p=data;
- int i;
+  Preview *p=data;
 
   DBG(DBG_proc, "preview_zoom_undo\n");
 
-  for (i=0; i<4; i++)
-  {
-    p->surface[i] = p->old_surface[i];
-  }
+  p->current_zoom = p->previous_zoom;
 
   preview_update_surface(p, 1);
   gtk_widget_set_sensitive(p->zoom_not, TRUE);   /* allow unzoom */
@@ -6857,22 +6854,15 @@ void preview_gamma_correction(Preview *p, int gamma_input_bits,
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void preview_area_resize(Preview *p)
+void preview_redraw_rulers(Preview *p)
 {
  float min_x, max_x, delta_x;
  float min_y, max_y, delta_y;
  float xscale, yscale;
 
-  DBG(DBG_proc, "preview_area_resize\n");
+  DBG(DBG_proc, "preview_redraw_rulers\n");
 
-  p->preview_window_width  = p->window->allocation.width;
-  p->preview_window_height = p->window->allocation.height;
-
-  p->preview_width         = p->window->allocation.width;
-  p->preview_height        = p->window->allocation.height;
-
-  preview_area_correct(p); /* set preview dimensions (with right aspect) that it fits into the window */
-
+  //umax : should not be here.
   if (p->preview_row) /* make sure preview_row is large enough for one line of the new size */
   {
     p->preview_row = realloc(p->preview_row, 3 * p->preview_window_width);
@@ -6888,7 +6878,6 @@ void preview_area_resize(Preview *p)
   max_x = p->surface[xsane_back_gtk_BR_X];
   min_y = p->surface[xsane_back_gtk_TL_Y];
   max_y = p->surface[xsane_back_gtk_BR_Y]; 
-
 
   if (min_x <= -INF)
   {
@@ -6958,7 +6947,7 @@ gint preview_area_resize_handler(GtkWidget *widget, GdkEvent *event, gpointer da
  Preview *p = (Preview *) data;
   DBG(DBG_proc, "preview_area_resize_handler\n");
 
-  preview_area_resize(p);
+  preview_redraw_rulers(p);
   preview_paint_image(p);
  return FALSE;
 }
