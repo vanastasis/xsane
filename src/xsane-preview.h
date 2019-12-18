@@ -75,7 +75,9 @@ typedef struct _Zoom_parameters
 {
   enum Zoom_mode zoom_mode;
 
-  /* Parameters for mode_zoomed */
+  /* These parameters are always actual regardless zoom_mode. Reasons:
+      1. Easy switch between modes.
+      2. Use the values for calculations. */
   float zoom_factor; /* zoom factor: device to window */
   float center_point[2]; /* center point, device coordinates */
 } Zoom_parameters;
@@ -105,9 +107,7 @@ typedef struct
   float preset_surface[4];	/* the corners of the reduced (by user) surface (device coords) */
   float scanner_surface[4];	/* rotated version of preset_surface (device coords) */
 
-  float surface[4];		/* visible area (device coords) */
-  //umax : where it may be used?
-  float aspect;			/* aspect ratio of the scan surface */
+  float surface[4];		/* visible area (device coords), it is a derivative value based on current_zoom. */
 
   Zoom_parameters current_zoom;
   Zoom_parameters previous_zoom;
@@ -138,7 +138,7 @@ typedef struct
   int preview_window_width;
   int preview_window_height;
 
-  /* Dimensions of the preview image shown in window. */
+  /* Dimensions of the visible part of image. */
   int preview_width;
   int preview_height;
 
@@ -236,7 +236,14 @@ extern void preview_gamma_correction(Preview *p, int gamma_input_bits,
                                      u_char *gamma_red_hist, u_char *gamma_green_hist, u_char *gamma_blue_hist,
                                      u_char *medium_gamma_red_hist, u_char *medium_gamma_green_hist, u_char *medium_gamma_blue_hist);
 
-extern void preview_update_surface(Preview *p, int surface_changed);   /* recalculate preview window to meet the defined parameters */
+
+/*
+   Recalculate preview window to meet the defined parameters. surface_changed:
+   0 - nothing predicted,
+   1 - window changed or position changed,
+   2 - image size changed.
+*/
+extern void preview_update_surface(Preview *p, int surface_changed);
 
 extern void preview_scan(Preview *p);			     /* Acquire a preview image and display it.  */
 
