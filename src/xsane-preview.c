@@ -4828,7 +4828,9 @@ void preview_update_surface(Preview *p, int surface_changed)
   if (surface_changed) /* establish new surface */
   {
     DBG(DBG_info, "preview_update_surface: establish new surface\n");
+
     preview_redraw_rulers(p);   /* correct rulers */
+    preview_restore_image(p); /* load scanned image */
 
     if(p->current_zoom.zoom_mode == Zoom_mode_zoomed)
     {
@@ -4961,12 +4963,12 @@ void preview_update_surface(Preview *p, int surface_changed)
       geom_get_center_of_surface(p->scanner_surface, p->current_zoom.center_point);
       if(aspect_window > aspect_surface) {
         /* Fit by height. */
-        p->current_zoom.zoom_factor = p->preview_window_height / (p->scanner_surface[2] - p->scanner_surface[0]);
+        p->current_zoom.zoom_factor = p->preview_window_height / geom_get_height_of_surface(p->surface);
       }
       else
       {
         /* Fit by width. */
-        p->current_zoom.zoom_factor = p->preview_window_width / (p->scanner_surface[3] - p->scanner_surface[1]);
+        p->current_zoom.zoom_factor = p->preview_window_width / geom_get_width_of_surface(p->surface);
       }
 
       DBG(DBG_info, "preview_update_surface: zoom_factor: %f\n", p->current_zoom.zoom_factor);
