@@ -932,297 +932,152 @@ static void preview_get_scale_device_to_image(const Preview *p, float *xscalep, 
 
 static void preview_paint_image(Preview *p)
 {
- float scale, src_x, src_y;
- int dst_x, dst_y, height, x, y, old_y, src_offset, x_direction;
- int rotation;
-
-  DBG(DBG_proc, "preview_paint_image (rotation=%d)\n", p->rotation);
+  DBG(DBG_proc, "preview_paint_image\n");
 
   if (!p->image_data_enh)
   {
     return; /* no image data */
   }
 
-  memset(p->preview_row, 0x80, 3 * p->preview_window_width);
-
-  old_y = -1;
-  height = 0;
-
-  rotation = p->rotation;
-  if (p->calibration) /* do not rotate calibration image */
+  int rotation;
+  float scale;
+  const int mirrored = rotation & 4;
+  if(p->calibration)
   {
-    p->rotation = 0;
-    scale=1.0;
+    /* Rotation and scale are disabled for the calibration mode. */
+    rotation = 0;
+    scale = 1.;
   }
   else
   {
+    rotation = p->rotation & 3;
     scale = 1. / p->current_zoom.zoom_factor;
   }
 
-
-  switch (p->rotation & 3)
+  /* Calculate coordinate system in the original image. */
+  int img_zero, img_step_x, img_step_y;
+  switch(rotation)
   {
-    case 0: /* do not rotate - 0 degree */
-    default:
-
-      /* don't draw last line unless it's complete: */
-      height = p->image_y; /* last line */
-
-      if (p->image_x == 0 && height < p->image_height)
-      {
-        ++height; /* use last line if it is complete */
-      }
-
-      src_y = 0.0; /* Source Y position index */
-
-      DBG(DBG_info, "preview_height=%d\n", p->preview_height);
-
-      for (dst_y = 0; dst_y < p->preview_height; ++dst_y)
-      {
-        y = (int) (src_y + 0.5);
-        if (y >= height)
-        {
-          break;
-        }
-
-        if (p->rotation & 4) /* mirror in x direction */
-        {
-          src_offset = (y+1) * 3 * p->image_width - 3;
-          x_direction = -1;
-        }
-        else /* not mirrored */
-        {
-          src_offset = y * 3 * p->image_width;
-          x_direction = 1;
-        }
-
-        if (old_y != y) /* create new line ? - not necessary if the same line is used several times */
-        {
-          old_y = y;
-          src_x = 0.0; /* Source X position index */
-
-          for (dst_x = 0; dst_x < p->preview_width; ++dst_x)
-          {
-            x = (int) (src_x + 0.5);
-            if (x >= p->image_width)
-            {
-              break;
-            }
-
-            p->preview_row[3*dst_x + 0] = p->image_data_enh[src_offset + x_direction * 3 * x + 0]; /* R */
-            p->preview_row[3*dst_x + 1] = p->image_data_enh[src_offset + x_direction * 3 * x + 1]; /* G */
-            p->preview_row[3*dst_x + 2] = p->image_data_enh[src_offset + x_direction * 3 * x + 2]; /* B */
-            src_x += scale; /* calculate new source x position index */
-          }
-        }
-
-        gtk_preview_draw_row(GTK_PREVIEW(p->window), p->preview_row, 0, dst_y, p->preview_window_width);
-        src_y += scale; /* calculate new source y position index */
-      }
-
-      memset(p->preview_row, 0x80, 3*p->preview_window_width);
-      for (; dst_y < p->preview_window_height; ++dst_y)
-      {
-        gtk_preview_draw_row(GTK_PREVIEW(p->window), p->preview_row, 0, dst_y, p->preview_window_width);
-      }
-     break;
-
-
-    case 1: /* 90 degree */ 
-      /* because we run in x direction we have to draw all rows all the time */
-
-      src_y = 0.0;
-
-      DBG(DBG_info, "height=%d\n", height);
-      DBG(DBG_info, "preview_height=%d\n", p->preview_height);
-
-      for (dst_y = 0; dst_y < p->preview_height; ++dst_y)
-      {
-        y = (int) (src_y + 0.5);
-        if (y >= p->image_width)
-        {
-          break;
-        }
-
-        if (p->rotation & 4) /* mirror in x direction */
-        {
-          src_offset = y * 3 + 3 * p->image_width * (p->image_height-1);
-          x_direction = -1;
-        }
-        else /* not mirrored */
-        {
-          src_offset = y * 3;
-          x_direction = 1;
-        }
-
-        if (old_y != y) /* create new line ? - not necessary if the same line is used several times */
-        {
-          old_y = y;
-          src_x = p->image_height - 1;
-
-          for (dst_x = 0; dst_x < p->preview_width; ++dst_x)
-          {
-            x = (int) (src_x + 0.5);
-            if (x < 0)
-            {
-              break;
-            }
-
-            p->preview_row[3*dst_x + 0] = p->image_data_enh[src_offset + x_direction * 3 * x * p->image_width + 0]; /* R */
-            p->preview_row[3*dst_x + 1] = p->image_data_enh[src_offset + x_direction * 3 * x * p->image_width + 1]; /* G */
-            p->preview_row[3*dst_x + 2] = p->image_data_enh[src_offset + x_direction * 3 * x * p->image_width + 2]; /* B */
-            src_x -= scale;
-          }
-        }
-
-        gtk_preview_draw_row(GTK_PREVIEW(p->window), p->preview_row, 0, dst_y, p->preview_window_width);
-        src_y += scale;
-      }
-
-      memset(p->preview_row, 0x80, 3*p->preview_window_width);
-      for (; dst_y < p->preview_window_height; ++dst_y)
-      {
-        gtk_preview_draw_row(GTK_PREVIEW(p->window), p->preview_row, 0, dst_y, p->preview_window_width);
-      }
-     break;
-
-
-    case 2: /* 180 degree */ 
-
-      /* don't draw last line unless it's complete: */
-      height = p->image_y; /* last line */
-
-      if ( (p->image_x == 0) && (height < p->image_height) )
-      {
-        ++height; /* use last line if it is complete */
-      }
-
-      src_y = 0; /* Source Y position index */
-
-      DBG(DBG_info, "height=%d\n", height);
-      DBG(DBG_info, "preview_height=%d\n", p->preview_height);
-
-      /* it looks like it is necessary to write row 0 at first */
-      memset(p->preview_row, 0x80, 3*p->preview_window_width);
-      gtk_preview_draw_row(GTK_PREVIEW(p->window), p->preview_row, 0, 0, p->preview_window_width);
-      for (dst_y = p->preview_height-1; dst_y >=0; --dst_y)
-      {
-        y = (int) (src_y + 0.5);
-        if (y >= height)
-        {
-          break;
-        }
-
-        if (p->rotation & 4) /* mirror in x direction */
-        {
-          src_offset = (y+1) * 3 * p->image_width - 3;
-          x_direction = -1;
-        }
-        else /* not mirrored */
-        {
-          src_offset = y * 3 * p->image_width;
-          x_direction = 1;
-        }
-
-        if (old_y != y) /* create new line ? - not necessary if the same line is used several times */
-        {
-          old_y = y;
-          src_x = p->image_width - 1;
-
-          for (dst_x = 0; dst_x < p->preview_width; ++dst_x)
-          {
-            x = (int) (src_x + 0.5);
-            if (x < 0)
-            {
-              break;
-            }
-
-            p->preview_row[3*dst_x + 0] = p->image_data_enh[src_offset + x_direction * 3 * x + 0]; /* R */
-            p->preview_row[3*dst_x + 1] = p->image_data_enh[src_offset + x_direction * 3 * x + 1]; /* G */
-            p->preview_row[3*dst_x + 2] = p->image_data_enh[src_offset + x_direction * 3 * x + 2]; /* B */
-            src_x -= scale;
-          }
-        }
-
-        gtk_preview_draw_row(GTK_PREVIEW(p->window), p->preview_row, 0, dst_y, p->preview_window_width);
-        src_y += scale;
-      }
-      dst_y = p->preview_height;
-
-      memset(p->preview_row, 0x80, 3*p->preview_window_width);
-      for (; dst_y < p->preview_window_height; ++dst_y)
-      {
-        gtk_preview_draw_row(GTK_PREVIEW(p->window), p->preview_row, 0, dst_y, p->preview_window_width);
-      }
-     break;
-
-
-    case 3: /* 270 degree */ 
-      /* because we run in x direction we have to draw all rows all the time */
-
-      src_y = 0.0;
-
-      DBG(DBG_info, "preview_height=%d\n", p->preview_height);
-
-      for (dst_y = 0; dst_y < p->preview_height; ++dst_y)
-      {
-        y = (int) (src_y + 0.5);
-        if (y >= p->image_width)
-        {
-          break;
-        }
-
-        if (p->rotation & 4) /* mirror in x direction */
-        {
-          src_offset = (p->image_width - y - 1) * 3 + 3 * p->image_width * (p->image_height - 1);
-          x_direction = -1;
-        }
-        else /* not mirrored */
-        {
-          src_offset = (p->image_width - y - 1) * 3;
-          x_direction = 1;
-        }
-
-        if (old_y != y) /* create new line ? - not necessary if the same line is used several times */
-        {
-          old_y = y;
-          src_x = 0.0;
-
-          for (dst_x = 0; dst_x < p->preview_width; ++dst_x)
-          {
-            x = (int) (src_x + 0.5);
-            if (x >= p->image_height)
-            {
-              break;
-            }
-
-            p->preview_row[3*dst_x + 0] = p->image_data_enh[src_offset + x_direction * 3 * x * p->image_width + 0]; /* R */
-            p->preview_row[3*dst_x + 1] = p->image_data_enh[src_offset + x_direction * 3 * x * p->image_width + 1]; /* G */
-            p->preview_row[3*dst_x + 2] = p->image_data_enh[src_offset + x_direction * 3 * x * p->image_width + 2]; /* B */
-            src_x += scale;
-          }
-        }
-
-        gtk_preview_draw_row(GTK_PREVIEW(p->window), p->preview_row, 0, dst_y, p->preview_window_width);
-        src_y += scale;
-      }
-
-      memset(p->preview_row, 0x80, 3*p->preview_window_width);
-      for (; dst_y < p->preview_window_height; ++dst_y)
-      {
-        gtk_preview_draw_row(GTK_PREVIEW(p->window), p->preview_row, 0, dst_y, p->preview_window_width);
-      }
-     break;
+  /* 0 degrees. */
+  case 0 :
+    if(!rotation)
+    {
+      img_zero = 0;
+      img_step_x = 1;
+      img_step_y = p->image_width;
+    }
+    else
+    {
+      img_zero = p->image_width - 1;
+      img_step_x = -1;
+      img_step_y = p->image_width;
+    }
+    break;
+  /* 90 degrees. */
+  case 1 :
+    if(!rotation)
+    {
+      img_zero = p->image_width - 1;
+      img_step_x = p->image_width;
+      img_step_y = -1;
+    }
+    else
+    {
+      img_zero = p->image_width * p->image_height - 1;
+      img_step_x = -p->image_width;
+      img_step_y = -1;
+    }
+    break;
+  /* 180 degrees. */
+  case 2 :
+    if(!rotation)
+    {
+      img_zero = p->image_width * p->image_height - 1;
+      img_step_x = -1;
+      img_step_y = -p->image_width;
+    }
+    else
+    {
+      img_zero = p->image_width * (p->image_height - 1);
+      img_step_x = 1;
+      img_step_y = -p->image_width;
+    }
+    break;
+  /* 270 degrees. */
+  case 3 :
+    if(!rotation)
+    {
+      img_zero = 0;
+      img_step_x = 1;
+      img_step_y = p->image_width;
+    }
+    else
+    {
+      img_zero = p->image_width * (p->image_height - 1);
+      img_step_x = p->image_width;
+      img_step_y = 1;
+    }
+    break;
   }
 
-  if (p->calibration) /* do not rotate calibration image */
-  {
-    p->rotation = rotation;
+  /* Possible gaps between image and borders of window. */
+  const int start_x = (p->preview_window_width - p->preview_width) / 2;
+  const int start_y = (p->preview_window_height - p->preview_height) / 2.;
+
+  /* Define precise scale factors for the both axes.
+     If initial values result in positions close to borders of image, then
+     recalculate scale factors to point exact to the border. It avoids possible
+     breaking over borders due to rounding up. */
+  float scale_x = scale, scale_y = scale;
+  if(p->preview_width * scale_x + .5 >= p->image_width) {
+    scale_x = p->image_width / p->preview_width;
+  }
+  if(p->preview_height * scale_y + .5 >= p->image_height) {
+    scale_x = p->image_height / p->preview_height;
   }
 
-  /* image is redrawn, we have no visible selections */
-  p->previous_selection.active = FALSE;
-  p->previous_selection_maximum.active = FALSE;
+  int y = 0;
+
+  /* Fill the top gap. */
+  memset(p->preview_row, 0x80, 3 * p->preview_window_width);
+  for(; y < start_y; y++)
+  {
+    gtk_preview_draw_row(GTK_PREVIEW(p->window), p->preview_row, 0, y, p->preview_window_width);
+  }
+
+  /* Fill the image. */
+  for(; y < start_y + p->preview_height; y++)
+  {
+    int offset;
+    int previous_start_offset = -1;
+
+    offset = (img_zero + img_step_y * (y - start_y)) * 3;
+    if(offset != previous_start_offset)
+    {
+      /* This row is not in the buffer yet, get it. */
+      previous_start_offset = offset;
+
+      int x;
+      int row_offset = start_x * 3;
+
+      for(x = 0; x < p->preview_width; x++) {
+        p->preview_row[row_offset++] = p->image_data_enh[offset + 0];
+        p->preview_row[row_offset++] = p->image_data_enh[offset + 1];
+        p->preview_row[row_offset++] = p->image_data_enh[offset + 2];
+
+        offset += img_step_x * 3;
+      }
+    }
+
+    gtk_preview_draw_row(GTK_PREVIEW(p->window), p->preview_row, 0, y, p->preview_window_width);
+  }
+
+  /* Fill the bottom gap. */
+  memset(p->preview_row, 0x80, 3 * p->preview_window_width);
+  for(; y < p->preview_window_height; y++)
+  {
+    gtk_preview_draw_row(GTK_PREVIEW(p->window), p->preview_row, 0, y, p->preview_window_width);
+  }
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
