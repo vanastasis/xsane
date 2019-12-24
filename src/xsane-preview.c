@@ -126,9 +126,7 @@ static char *ratio_string[] = { "free", " 2:1", "16:9", "15:10",    " 4:3",   " 
 static float ratio_value[]  =  { 0.0,    2.0, 16.0/9.0, 15.0/10.0, 4.0/3.0,  1.0,  0.75,  0.5625, 10.0/15.0, 0.5 };
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-/*
-  General geometric calculation.
-*/
+/* General geometric calculation. */
 
 //umax : remove useless
 //umax : make a better order
@@ -147,6 +145,8 @@ static void geom_add_points(const float* first, const float* second, float* sum)
 
 static float geom_get_aspect_ratio(const float* surface);
 
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
 static void preview_rotate_devicesurface_to_previewsurface(int rotation, const float dsurface[4], float *psurface);
 static void preview_rotate_previewsurface_to_devicesurface(int rotation, const float psurface[4], float *dsurface);
 static void preview_transform_coordinates_device_to_window(const Preview *p, const float dcoordinate[4], float *win_coord);
@@ -160,6 +160,7 @@ static void preview_update_selection(Preview *p);
 static void preview_establish_selection(Preview *p);
 /* static void preview_update_batch_selection(Preview *p); */
 static void preview_get_scale_device_to_image(const Preview *p, float *xscalep, float *yscalep);
+static void preview_get_scale_window_to_image(const Preview *p, float *xscalep, float *yscalep);
 static void preview_paint_image(Preview *p);
 static void preview_display_partial_image(Preview *p);
 static void preview_display_maybe(Preview *p);
@@ -186,15 +187,17 @@ static void preview_cancel_button_clicked(GtkWidget *widget, gpointer data);
 static void preview_save_image(const Preview *p);
 static void preview_delete_images(Preview *p);
 
-/*
-  Modifications of the preview window.
-*/
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
+/* Modifications of the preview window. */
 
 static void preview_select_zoom_point(Preview *p, int preview_x, int preview_y);
 static void preview_zoom_not(GtkWidget *window, gpointer data);
 static void preview_zoom_out(GtkWidget *window, gpointer data);
 static void preview_zoom_area(GtkWidget *window, gpointer data);
 static void preview_zoom_undo(GtkWidget *window, gpointer data);
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
 
 static void preview_zoom_in(GtkWidget *window, gpointer data);
 static void preview_get_color(const Preview *p, int x, int y, int range, int *red, int *green, int *blue);
@@ -217,6 +220,7 @@ static void preview_rotation_callback(GtkWidget *widget, gpointer data);
 static void preview_establish_ratio(Preview *p);
 static void preview_ratio_callback(GtkWidget *widget, gpointer data);
 static void preview_autoselect_scan_area_callback(GtkWidget *window, gpointer data);
+static void preview_init_window_size(Preview *p);
 
 void preview_display_with_correction(Preview *p);
 void preview_do_gamma_correction(Preview *p);
@@ -531,6 +535,26 @@ static void preview_transform_coordinates_device_to_window(const Preview *p, con
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
+/* Calculate scale factors from window to image. It assumes the image rotated. */
+static void preview_get_scale_window_to_image(const Preview *p, float *xscalep, float *yscalep)
+{
+  if(p->rotation & 1)
+  {
+    /* 90 or 270 degrees. */
+    *xscalep = (float)p->image_height / p->preview_width;
+    *yscalep = (float)p->image_width / p->preview_height;
+  }
+  else
+  {
+    *xscalep = (float)p->image_width / p->preview_width;
+    *yscalep = (float)p->image_height / p->preview_height;
+  }
+
+  DBG(DBG_info, "preview_get_scale_window_to_image: scale = %f, %f\n", *xscalep, *yscalep);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
 static void preview_transform_coordinate_window_to_device(const Preview *p, float winx, float winy, float *devicex, float *devicey)
 {
  float scale = p->current_zoom.zoom_factor;
@@ -586,53 +610,55 @@ static void preview_transform_coordinate_window_to_device(const Preview *p, floa
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
+/* Transform the point of window to the point of image. */
 static void preview_transform_coordinate_window_to_image(const Preview *p, int winx, int winy, int *imagex, int *imagey)
 {
- const float scale = 1. / p->current_zoom.zoom_factor;
-
   DBG(DBG_proc, "preview_transform_coordinate_window_to_image\n");
+
+  float xscale, yscale;
+  preview_get_scale_window_to_image(p, &xscale, &yscale);
 
   switch (p->rotation)
   {
     case 0: /* 0 degree */
     default:
-      *imagex = winx * scale;
-      *imagey = winy * scale;
+      *imagex = winx * xscale;
+      *imagey = winy * yscale;
      break;
 
     case 1: /* 90 degree */
-      *imagex = winy * scale;
-      *imagey = p->image_height - winx * scale;
+      *imagex = winy * yscale;
+      *imagey = p->image_height - winx * xscale;
      break;
 
     case 2: /* 180 degree */
-      *imagex = p->image_width - winx * scale;
-      *imagey = p->image_height - winy * scale;
+      *imagex = p->image_width - winx * xscale;
+      *imagey = p->image_height - winy * yscale;
      break;
 
     case 3: /* 270 degree */
-      *imagex = p->image_width - winy * scale;
-      *imagey = winx * scale;
+      *imagex = p->image_width - winy * yscale;
+      *imagey = winx * xscale;
      break;
 
     case 4: /* 0 degree, x mirror */
-      *imagex = p->image_width - winx * scale;
-      *imagey = winy * scale;
+      *imagex = p->image_width - winx * xscale;
+      *imagey = winy * yscale;
      break;
 
     case 5: /* 90 degree, x mirror */
-      *imagex = winy * scale;
-      *imagey = winx * scale;
+      *imagex = winy * yscale;
+      *imagey = winx * xscale;
      break;
 
     case 6: /* 180 degree, x mirror */
-      *imagex = winx * scale;
-      *imagey = p->image_height - winy * scale;
+      *imagex = winx * xscale;
+      *imagey = p->image_height - winy * yscale;
      break;
 
     case 7: /* 270 degree, x mirror */
-      *imagex = p->image_width - winy * scale;
-      *imagey = p->image_height - winx * scale;
+      *imagex = p->image_width - winy * yscale;
+      *imagey = p->image_height - winx * xscale;
      break;
   }
 
@@ -880,52 +906,12 @@ static void preview_update_batch_selection(Preview *p)
 
 static void preview_get_scale_device_to_image(const Preview *p, float *xscalep, float *yscalep)
 {
- float device_width, device_height;
- float xscale = 1.0;
- float yscale = 1.0;
+  preview_get_scale_window_to_image(p, xscalep, yscalep);
 
-  device_width  = fabs(p->image_surface[2] - p->image_surface[0]);
-  device_height = fabs(p->image_surface[3] - p->image_surface[1]);
+  *xscalep *= p->current_zoom.zoom_factor;
+  *yscalep *= p->current_zoom.zoom_factor;
 
-  if ( ((p->rotation & 3) == 0) || ((p->rotation & 3) == 2) ) /* 0 or 180 degree */
-  {
-    if ( (device_width >0) && (device_width < INF) )
-    {
-      xscale = p->image_width / device_width;
-    }
-
-    if ( (device_height >0) && (device_height < INF) )
-    {
-      yscale = p->image_height / device_height;
-    }
-  }
-  else /* 90 or 270 degree */
-  {
-    if ( (device_width >0) && (device_width < INF) )
-    {
-      xscale = p->image_height / device_width;
-    }
-
-    if ( (device_height >0) && (device_height < INF) )
-    {
-      yscale = p->image_width / device_height;
-    }
-  }
-
-  /* make sure pixels have square dimension */
-  if (xscale > yscale)
-  {
-    yscale = xscale;
-  }
-  else
-  {
-    xscale = yscale;
-  }
-
-  *xscalep = xscale;
-  *yscalep = yscale;
-
-  DBG(DBG_info, "preview_get_scale_device_to_image: scale = %f, %f\n", xscale, yscale);
+  DBG(DBG_info, "preview_get_scale_device_to_image: scale = %f, %f\n", *xscalep, *yscalep);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -940,27 +926,27 @@ static void preview_paint_image(Preview *p)
   }
 
   int rotation;
-  float scale;
-  const int mirrored = rotation & 4;
+  float xscale, yscale;
+  const int mirrored = p->rotation & 4;
   if(p->calibration)
   {
     /* Rotation and scale are disabled for the calibration mode. */
     rotation = 0;
-    scale = 1.;
+    xscale = yscale = 1.;
   }
   else
   {
     rotation = p->rotation & 3;
-    scale = 1. / p->current_zoom.zoom_factor;
+    preview_get_scale_window_to_image(p, &xscale, &yscale);
   }
 
-  /* Calculate coordinate system in the original image. */
+  /* Calculate base offsets in the image. */
   int img_zero, img_step_x, img_step_y;
   switch(rotation)
   {
   /* 0 degrees. */
   case 0 :
-    if(!rotation)
+    if(!mirrored)
     {
       img_zero = 0;
       img_step_x = 1;
@@ -975,7 +961,7 @@ static void preview_paint_image(Preview *p)
     break;
   /* 90 degrees. */
   case 1 :
-    if(!rotation)
+    if(!mirrored)
     {
       img_zero = p->image_width - 1;
       img_step_x = p->image_width;
@@ -990,7 +976,7 @@ static void preview_paint_image(Preview *p)
     break;
   /* 180 degrees. */
   case 2 :
-    if(!rotation)
+    if(!mirrored)
     {
       img_zero = p->image_width * p->image_height - 1;
       img_step_x = -1;
@@ -1005,7 +991,7 @@ static void preview_paint_image(Preview *p)
     break;
   /* 270 degrees. */
   case 3 :
-    if(!rotation)
+    if(!mirrored)
     {
       img_zero = 0;
       img_step_x = 1;
@@ -1020,59 +1006,50 @@ static void preview_paint_image(Preview *p)
     break;
   }
 
-  /* Possible gaps between image and borders of window. */
+  /* Each point has 3 bytes, apply it to the offsets. */
+  img_zero *= 3;
+  img_step_x *= 3;
+  img_step_y *= 3;
+
+  /* Gaps between image and borders of window. */
   const int start_x = (p->preview_window_width - p->preview_width) / 2;
   const int start_y = (p->preview_window_height - p->preview_height) / 2.;
 
-  /* Define precise scale factors for the both axes.
-     If initial values result in positions close to borders of image, then
-     recalculate scale factors to point exact to the border. It avoids possible
-     breaking over borders due to rounding up. */
-  float scale_x = scale, scale_y = scale;
-  if(p->preview_width * scale_x + .5 >= p->image_width) {
-    scale_x = p->image_width / p->preview_width;
-  }
-  if(p->preview_height * scale_y + .5 >= p->image_height) {
-    scale_x = p->image_height / p->preview_height;
-  }
-
   int y = 0;
 
-  /* Fill the top gap. */
-  memset(p->preview_row, 0x80, 3 * p->preview_window_width);
+  /* Paint the top gap. */
+  memset(p->preview_row, 0x80, p->preview_window_width * 3);
   for(; y < start_y; y++)
   {
     gtk_preview_draw_row(GTK_PREVIEW(p->window), p->preview_row, 0, y, p->preview_window_width);
   }
 
-  /* Fill the image. */
+  /* Paint the image. */
+  int previous_y_offset = -1;
   for(; y < start_y + p->preview_height; y++)
   {
-    int offset;
-    int previous_start_offset = -1;
-
-    offset = (img_zero + img_step_y * (y - start_y)) * 3;
-    if(offset != previous_start_offset)
+    const int y_offset = img_zero + img_step_y * (int)((y - start_y) * yscale);
+    if(y_offset != previous_y_offset)
     {
-      /* This row is not in the buffer yet, get it. */
-      previous_start_offset = offset;
+      /* This row is not in the buffer yet, pull it. */
+      previous_y_offset = y_offset;
 
       int x;
       int row_offset = start_x * 3;
 
       for(x = 0; x < p->preview_width; x++) {
-        p->preview_row[row_offset++] = p->image_data_enh[offset + 0];
-        p->preview_row[row_offset++] = p->image_data_enh[offset + 1];
-        p->preview_row[row_offset++] = p->image_data_enh[offset + 2];
+        int x_offset = y_offset + img_step_x * (int)(x * xscale);
 
-        offset += img_step_x * 3;
+        p->preview_row[row_offset++] = p->image_data_enh[x_offset++];
+        p->preview_row[row_offset++] = p->image_data_enh[x_offset++];
+        p->preview_row[row_offset++] = p->image_data_enh[x_offset];
       }
     }
 
     gtk_preview_draw_row(GTK_PREVIEW(p->window), p->preview_row, 0, y, p->preview_window_width);
   }
 
-  /* Fill the bottom gap. */
+  /* Paint the bottom gap. */
   memset(p->preview_row, 0x80, 3 * p->preview_window_width);
   for(; y < p->preview_window_height; y++)
   {
@@ -4477,6 +4454,8 @@ Preview *preview_new(void)
   gtk_widget_show(p->rgb_label);
   preview_display_color_components(p, -1, -1); /* display "###, ###, ###" */
 
+  preview_init_window_size(p);
+
   gtk_widget_show(p->window);
   gtk_widget_show(p->top);
 
@@ -4489,8 +4468,6 @@ Preview *preview_new(void)
 #ifndef XSERVER_WITH_BUGGY_VISUALS
   gtk_widget_pop_visual();
 #endif
-
-  preview_update_surface(p, 0);
 
   preview_display_valid(p);
 
@@ -4651,34 +4628,6 @@ void preview_update_surface(Preview *p, int surface_changed)
 //    }
 //    DBG(DBG_info, "preview_update_surface: surface[%d] = %3.2f\n", i, val);
 //  }
-
-  /* Set size of the window if it is new. */
-  if(p->preview_window_width == 0)
-  {
-    gint min_width, min_height;
-    GdkScreen *screen;
-    GdkRectangle geometry;
-
-    /* ensure preview window fits on displays, account for multi-head */
-    min_width = gdk_screen_width();
-    min_height = gdk_screen_height();
-
-    screen = gdk_screen_get_default();
-    for (i = 0; i < gdk_screen_get_n_monitors(screen); i++)
-    {
-      gdk_screen_get_monitor_geometry(screen, i, &geometry);
-      min_width = MIN(min_width, geometry.width);
-      min_height = MIN(min_height, geometry.height);
-    }
-
-    p->preview_window_width  = 0.3 * min_width;
-    p->preview_window_height = 0.5 * min_height;
-
-    gtk_widget_set_size_request(GTK_WIDGET(p->window), p->preview_window_width, p->preview_window_height);
-
-    DBG(DBG_info, "preview_update_surface: preview_window_width = %d, preview_window_height = %d\n",
-        p->preview_window_width, p->preview_window_height);
-  }
 
   if (surface_changed) /* establish new surface */
   {
@@ -6168,6 +6117,39 @@ static void preview_autoselect_scan_area_callback(GtkWidget *window, gpointer da
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
+/* Set initial size of the preview window. */
+static void preview_init_window_size(Preview* p)
+{
+  DBG(DBG_proc, "preview_init_window_size\n");
+
+  int i;
+  gint min_width, min_height;
+  GdkScreen *screen;
+  GdkRectangle geometry;
+
+  /* ensure preview window fits on displays, account for multi-head */
+  min_width = gdk_screen_width();
+  min_height = gdk_screen_height();
+
+  screen = gdk_screen_get_default();
+  for (i = 0; i < gdk_screen_get_n_monitors(screen); i++)
+  {
+    gdk_screen_get_monitor_geometry(screen, i, &geometry);
+    min_width = MIN(min_width, geometry.width);
+    min_height = MIN(min_height, geometry.height);
+  }
+
+  p->preview_window_width  = 0.3 * min_width;
+  p->preview_window_height = 0.5 * min_height;
+
+  gtk_widget_set_size_request(GTK_WIDGET(p->window), p->preview_window_width, p->preview_window_height);
+
+  DBG(DBG_info, "preview_init_window_size: width = %d, height = %d\n",
+      p->preview_window_width, p->preview_window_height);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
 void preview_display_with_correction(Preview *p)
 {
 #ifdef HAVE_LIBLCMS
@@ -6862,9 +6844,12 @@ gint preview_area_resize_handler(GtkWidget *widget, GdkEvent *event, gpointer da
  Preview *p = (Preview *) data;
   DBG(DBG_proc, "preview_area_resize_handler\n");
 
-  preview_redraw_rulers(p);
-  preview_paint_image(p);
- return FALSE;
+  p->preview_window_width  = p->window->allocation.width;
+  p->preview_window_height = p->window->allocation.height;
+
+  preview_update_surface(p, 1);
+
+  return FALSE;
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
