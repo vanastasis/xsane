@@ -5688,7 +5688,7 @@ static int xsane_init(int argc, char **argv)
   gtk_set_locale();
 #endif
   gtk_init(&argc, &argv);
-  setlocale(LC_NUMERIC, "C");
+  setlocale(LC_NUMERIC, "");
 
 #ifdef HAVE_ANY_GIMP
   gtk_rc_parse(gimp_gtkrc());
