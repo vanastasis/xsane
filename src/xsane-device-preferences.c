@@ -572,6 +572,62 @@ void xsane_device_preferences_load_file(const char *filename)
         return;
       }
     }
+
+    if (xsane.well_known.dpi_x > 0)
+    {
+      const SANE_Option_Descriptor *opt;
+      opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.dpi_x);
+      switch (opt->type)
+      {
+        case SANE_TYPE_INT:
+        {
+         SANE_Int dpi;
+          xsane_control_option(xsane.dev, xsane.well_known.dpi_x, SANE_ACTION_GET_VALUE, &dpi, 0);
+          xsane.resolution_x = dpi;
+        }
+        break;
+
+        case SANE_TYPE_FIXED:
+        {
+         SANE_Fixed dpi;
+          xsane_control_option(xsane.dev, xsane.well_known.dpi_x, SANE_ACTION_GET_VALUE, &dpi, 0);
+          xsane.resolution_x = (int) SANE_UNFIX(dpi);
+        }
+        break;
+
+        default:
+         DBG(DBG_error, "xsane_pref_load_file: %s %d\n", ERR_UNKNOWN_TYPE, opt->type);
+        return;
+      }
+    }
+
+    if (xsane.well_known.dpi_y > 0)
+    {
+      const SANE_Option_Descriptor *opt;
+      opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.dpi_y);
+      switch (opt->type)
+      {
+        case SANE_TYPE_INT:
+        {
+         SANE_Int dpi;
+          xsane_control_option(xsane.dev, xsane.well_known.dpi_y, SANE_ACTION_GET_VALUE, &dpi, 0);
+          xsane.resolution_y = dpi;
+        }
+        break;
+
+        case SANE_TYPE_FIXED:
+        {
+         SANE_Fixed dpi;
+          xsane_control_option(xsane.dev, xsane.well_known.dpi_y, SANE_ACTION_GET_VALUE, &dpi, 0);
+          xsane.resolution_y = (int) SANE_UNFIX(dpi);
+        }
+        break;
+
+        default:
+         DBG(DBG_error, "xsane_pref_load_file: %s %d\n", ERR_UNKNOWN_TYPE, opt->type);
+        return;
+      }
+    }
   }
 
   if (!xsane.scanner_default_color_icm_profile)
