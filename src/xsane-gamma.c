@@ -114,6 +114,7 @@ static void xsane_draw_histogram_with_points(XsanePixmap *hist,
 {
  int i;
  int inten, red, green, blue;
+ int inten1, red1, green1, blue1;
 
   DBG(DBG_proc, "xsane_draw_histogram_with_points\n");
 
@@ -128,15 +129,27 @@ static void xsane_draw_histogram_with_points(XsanePixmap *hist,
     green = 0;
     blue  = 0;
 
-    for (i=0; i < HIST_WIDTH; i++)
+    red1   = 0;
+    green1 = 0;
+    blue1  = 0;
+
+    // the last line cannot go beyond right border, hence the -1
+    for (i=0; i < (HIST_WIDTH - 1); i++)
     {
-      inten = show_inten * count[i] * scale;
+      // inten is the height of ith column and inten1 is the haight of the
+      // column right next to it
+      inten  = show_inten * count[i]     * scale;
+      inten1 = show_inten * count[i + 1] * scale;
 
       if (xsane.xsane_channels > 1)
       {
         red   = show_red   * count_red[i]   * scale;
         green = show_green * count_green[i] * scale;
         blue  = show_blue  * count_blue[i]  * scale;
+
+        red1   = show_red   * count_red[i + 1]   * scale;
+        green1 = show_green * count_green[i + 1] * scale;
+        blue1  = show_blue  * count_blue[i + 1]  * scale;
       }
 
       if (inten > HIST_HEIGHT)
@@ -151,11 +164,35 @@ static void xsane_draw_histogram_with_points(XsanePixmap *hist,
       if (blue > HIST_HEIGHT)
       blue = HIST_HEIGHT;
 
+      if (inten1 > HIST_HEIGHT)
+      inten1 = HIST_HEIGHT;
 
-      gdk_draw_rectangle(hist->pixmap, xsane.gc_red,   TRUE, i, HIST_HEIGHT - red,   XD, YD);
-      gdk_draw_rectangle(hist->pixmap, xsane.gc_green, TRUE, i, HIST_HEIGHT - green, XD, YD);
-      gdk_draw_rectangle(hist->pixmap, xsane.gc_blue,  TRUE, i, HIST_HEIGHT - blue,  XD, YD);
-      gdk_draw_rectangle(hist->pixmap, xsane.gc_black, TRUE, i, HIST_HEIGHT - inten, XD, YD);
+      if (red1 > HIST_HEIGHT)
+      red1 = HIST_HEIGHT;
+
+      if (green1 > HIST_HEIGHT)
+      green1 = HIST_HEIGHT;
+
+      if (blue1 > HIST_HEIGHT)
+      blue1 = HIST_HEIGHT;
+
+      // draw the line from current column to the column just next to
+      // current on the right
+      gdk_draw_line(hist->pixmap, xsane.gc_red,
+	  	    i,     HIST_HEIGHT - red,
+		    i + 1, HIST_HEIGHT - red1);
+
+      gdk_draw_line(hist->pixmap, xsane.gc_green,
+	  	    i,     HIST_HEIGHT - green,
+		    i + 1, HIST_HEIGHT - green1);
+
+      gdk_draw_line(hist->pixmap, xsane.gc_blue,
+	  	    i,     HIST_HEIGHT - blue,
+		    i + 1, HIST_HEIGHT - blue1);
+
+      gdk_draw_line(hist->pixmap, xsane.gc_black,
+	  	    i,     HIST_HEIGHT - inten,
+		    i + 1, HIST_HEIGHT - inten1);
     }
 
 #ifdef HAVE_GTK2
@@ -185,14 +222,8 @@ static void xsane_draw_histogram_with_lines(XsanePixmap *hist,
                                             SANE_Int *count, SANE_Int *count_red, SANE_Int *count_green, SANE_Int *count_blue,
                                             int show_red, int show_green, int show_blue, int show_inten, double scale)
 {
- int i, j, k;
- int inten, red, green, blue;
- int inten0=0, red0=0, green0=0, blue0=0;
- int val[4];
- int val2[4];
- int color[4];
- int val_swap;
- int color_swap;
+  int i;
+  int inten, red, green, blue;
 
   DBG(DBG_proc, "xsane_draw_histogram_with_lines\n");
 
@@ -235,51 +266,113 @@ static void xsane_draw_histogram_with_lines(XsanePixmap *hist,
         blue = HIST_HEIGHT;
       }
 
-      val[0] = red;   color[0] = 0;
-      val[1] = green; color[1] = 1;
-      val[2] = blue;  color[2] = 2;
-      val[3] = inten; color[3] = 3;
-
-      for (j = 0; j < 3; j++)
+      // Go through all permutations of R, G and B and draw histogram 
+      // using complementary colors if they are not zero
+      if (green <= red &&
+          green >= blue)
       {
-        for (k = j + 1; k < 4; k++)
-        {
-          if (val[j] < val[k])
-          {
-            val_swap   = val[j];
-            color_swap = color[j];
-            val[j]     = val[k];
-            color[j]   = color[k];
-            val[k]     = val_swap;
-            color[k]   = color_swap;
-	  }
-	}
+	// if there is line to draw, draw the line.
+	if (red > 0)
+          gdk_draw_line(hist->pixmap, xsane.gc_red,
+	  	        i, HIST_HEIGHT - red + 1,
+		        i, HIST_HEIGHT);
+	if (green > 0)
+          gdk_draw_line(hist->pixmap, xsane.gc_yellow,
+		        i, HIST_HEIGHT - green + 1,
+		        i, HIST_HEIGHT);
+	if (blue > 0)
+          gdk_draw_line(hist->pixmap, xsane.gc_white,
+		        i, HIST_HEIGHT - blue + 1,
+		        i, HIST_HEIGHT);
       }
-      val2[0] = val[1] + 1;
-      val2[1] = val[2] + 1;
-      val2[2] = val[3] + 1;
-      val2[3] = 0;
-
-      for (j = 0; j < 4; j++)
+      else if (blue <= red &&
+	       blue >= green)
       {
-        switch(color[j])
-	{
-	  case 0: red0   = val2[j];
-	  break;
-	  case 1: green0 = val2[j];
-	  break;
-	  case 2: blue0  = val2[j];
-	  break;
-	  case 3: inten0 = val2[j];
-	  break;
-	}
+	if (red > 0)
+          gdk_draw_line(hist->pixmap, xsane.gc_red,
+		        i, HIST_HEIGHT - red + 1,
+		        i, HIST_HEIGHT);
+	if (blue > 0)
+          gdk_draw_line(hist->pixmap, xsane.gc_magenta,
+		        i, HIST_HEIGHT - blue + 1,
+		        i, HIST_HEIGHT);
+	if (green > 0)
+          gdk_draw_line(hist->pixmap, xsane.gc_white,
+		        i, HIST_HEIGHT - green + 1,
+		        i, HIST_HEIGHT);
+	
+      }
+      else if (red <= green &&
+	       red >= blue)
+      {
+	if (green > 0)
+          gdk_draw_line(hist->pixmap, xsane.gc_green,
+		        i, HIST_HEIGHT - green + 1,
+		        i, HIST_HEIGHT);
+	if (red > 0)
+          gdk_draw_line(hist->pixmap, xsane.gc_yellow,
+		        i, HIST_HEIGHT - red + 1,
+		        i, HIST_HEIGHT);
+	if (blue > 0)
+          gdk_draw_line(hist->pixmap, xsane.gc_white,
+		        i, HIST_HEIGHT - blue + 1,
+		        i, HIST_HEIGHT);
+      }
+      else if (blue <= green &&
+	       blue >= red)
+      {
+	if (green > 0)
+          gdk_draw_line(hist->pixmap, xsane.gc_green,
+		        i, HIST_HEIGHT - green + 1,
+		        i, HIST_HEIGHT);
+	if (blue > 0)
+          gdk_draw_line(hist->pixmap, xsane.gc_cyan,
+		        i, HIST_HEIGHT - blue + 1,
+		        i, HIST_HEIGHT);
+	if (red > 0)
+          gdk_draw_line(hist->pixmap, xsane.gc_white,
+		        i, HIST_HEIGHT - red + 1,
+		        i, HIST_HEIGHT);
+	
+      }
+      else if (red <= blue &&
+	       red >= green)
+      {
+	if (blue > 0)
+          gdk_draw_line(hist->pixmap, xsane.gc_blue,
+		        i, HIST_HEIGHT - blue + 1,
+		        i, HIST_HEIGHT);
+	if (red > 0)
+          gdk_draw_line(hist->pixmap, xsane.gc_magenta,
+		        i, HIST_HEIGHT - red + 1,
+		        i, HIST_HEIGHT);
+	if (green > 0)
+          gdk_draw_line(hist->pixmap, xsane.gc_white,
+		        i, HIST_HEIGHT - green + 1,
+		        i, HIST_HEIGHT);
+	
+      }
+      else if (green <= blue &&
+	       green >= red)
+      {
+	if (blue > 0)
+          gdk_draw_line(hist->pixmap, xsane.gc_blue,
+		        i, HIST_HEIGHT - blue + 1,
+		        i, HIST_HEIGHT);
+	if (green > 0)
+          gdk_draw_line(hist->pixmap, xsane.gc_cyan,
+		        i, HIST_HEIGHT - green + 1,
+		        i, HIST_HEIGHT);
+	if (red > 0)
+          gdk_draw_line(hist->pixmap, xsane.gc_white,
+		        i, HIST_HEIGHT - red + 1,
+		        i, HIST_HEIGHT);
+	
       }
 
-
-      gdk_draw_line(hist->pixmap, xsane.gc_red,   i, HIST_HEIGHT - red,   i, HIST_HEIGHT - red0);
-      gdk_draw_line(hist->pixmap, xsane.gc_green, i, HIST_HEIGHT - green, i, HIST_HEIGHT - green0);
-      gdk_draw_line(hist->pixmap, xsane.gc_blue,  i, HIST_HEIGHT - blue,  i, HIST_HEIGHT - blue0);
-      gdk_draw_line(hist->pixmap, xsane.gc_black, i, HIST_HEIGHT - inten, i, HIST_HEIGHT - inten0);
+      gdk_draw_line(hist->pixmap, xsane.gc_black,
+		    i, HIST_HEIGHT - inten + 1,
+		    i, HIST_HEIGHT);
     }
 
 #ifdef HAVE_GTK2
@@ -2185,6 +2278,10 @@ void xsane_create_histogram_dialog(const char *devicetext)
  GdkColor color_red;
  GdkColor color_green;
  GdkColor color_blue;
+ GdkColor color_white;
+ GdkColor color_cyan;
+ GdkColor color_magenta;
+ GdkColor color_yellow;
  GdkColor color_backg;
  GdkColormap *colormap;
  GtkStyle *style;
@@ -2247,6 +2344,34 @@ void xsane_create_histogram_dialog(const char *devicetext)
   color_blue.blue  = 40000;
   gdk_color_alloc(colormap, &color_blue);
   gdk_gc_set_foreground(xsane.gc_blue, &color_blue);
+
+  xsane.gc_white  = gdk_gc_new(xsane.histogram_dialog->window);
+  color_white.red   = 60000;
+  color_white.green = 60000;
+  color_white.blue  = 60000;
+  gdk_color_alloc(colormap, &color_white);
+  gdk_gc_set_foreground(xsane.gc_white, &color_white);
+
+  xsane.gc_cyan   = gdk_gc_new(xsane.histogram_dialog->window);
+  color_cyan.red   = 20000;
+  color_cyan.green = 50000;
+  color_cyan.blue  = 50000;
+  gdk_color_alloc(colormap, &color_cyan);
+  gdk_gc_set_foreground(xsane.gc_cyan, &color_cyan);
+
+  xsane.gc_magenta = gdk_gc_new(xsane.histogram_dialog->window);
+  color_magenta.red   = 50000;
+  color_magenta.green = 20000;
+  color_magenta.blue  = 50000;
+  gdk_color_alloc(colormap, &color_magenta);
+  gdk_gc_set_foreground(xsane.gc_magenta, &color_magenta);
+
+  xsane.gc_yellow  = gdk_gc_new(xsane.histogram_dialog->window);
+  color_yellow.red   = 50000;
+  color_yellow.green = 50000;
+  color_yellow.blue  = 20000;
+  gdk_color_alloc(colormap, &color_yellow);
+  gdk_gc_set_foreground(xsane.gc_yellow, &color_yellow);
 
   xsane.gc_backg  = gdk_gc_new(xsane.histogram_dialog->window);
   color_backg.red   = 50000;

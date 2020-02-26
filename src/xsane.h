@@ -823,6 +823,10 @@ typedef struct Xsane
     GdkGC *gc_green;
     GdkGC *gc_blue;
     GdkGC *gc_black;
+    GdkGC *gc_cyan;
+    GdkGC *gc_magenta;
+    GdkGC *gc_yellow;
+    GdkGC *gc_white;
     GdkGC *gc_trans;
     GdkGC *gc_backg;
     GdkColor *bg_trans;
