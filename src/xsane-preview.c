@@ -149,10 +149,12 @@ static float geom_get_aspect_ratio(const float* surface);
 
 /* Transformations of coordinates. */
 
-static void preview_rotate_devicesurface_to_previewsurface(int rotation, const float dsurface[4], float *psurface);
-static void preview_rotate_previewsurface_to_devicesurface(int rotation, const float psurface[4], float *dsurface);
+static void preview_rotate_devicesurface_to_previewsurface(int rotation, const float dsurface[4], float psurface[4]);
+static void preview_rotate_previewsurface_to_devicesurface(int rotation, const float psurface[4], float dsurface[4]);
 
-static void preview_transform_coordinates_device_to_window(const Preview *p, const float dcoordinate[4], float *win_coord);
+static void preview_transform_coordinate_device_to_window(const Preview *p, const float dcoordinate[2], float wcoordinate[2]);
+static void preview_transform_surface_device_to_window(const Preview *p, const float dsurface[4], float wsurface[4]);
+
 static void preview_transform_coordinate_window_to_device(const Preview *p, float winx, float winy, float *previewx, float *previewy);
 
 static void preview_transform_coordinate_window_to_image(const Preview *p, int winx, int winy, int *imagex, int *imagey);
@@ -328,7 +330,7 @@ static float geom_get_aspect_ratio(const float* surface)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void preview_rotate_devicesurface_to_previewsurface(int rotation, const float dsurface[4], float *psurface)
+static void preview_rotate_devicesurface_to_previewsurface(int rotation, const float dsurface[4], float psurface[4])
 {
   DBG(DBG_proc, "preview_rotate_devicesurface_to_previewsurface(rotation = %d)\n", rotation);
 
@@ -336,40 +338,40 @@ static void preview_rotate_devicesurface_to_previewsurface(int rotation, const f
   {
     case 0: /* 0 degree */
     default:
-      *(psurface+0) = dsurface[0];
-      *(psurface+1) = dsurface[1];
-      *(psurface+2) = dsurface[2];
-      *(psurface+3) = dsurface[3];
+      psurface[0] = dsurface[0];
+      psurface[1] = dsurface[1];
+      psurface[2] = dsurface[2];
+      psurface[3] = dsurface[3];
      break;
 
     case 1: /* 90 degree */
-      *(psurface+0) = dsurface[3];
-      *(psurface+1) = dsurface[0];
-      *(psurface+2) = dsurface[1];
-      *(psurface+3) = dsurface[2];
+      psurface[0] = dsurface[3];
+      psurface[1] = dsurface[0];
+      psurface[2] = dsurface[1];
+      psurface[3] = dsurface[2];
      break;
 
     case 2: /* 180 degree */
-      *(psurface+0) = dsurface[2];
-      *(psurface+1) = dsurface[3];
-      *(psurface+2) = dsurface[0];
-      *(psurface+3) = dsurface[1];
+      psurface[0] = dsurface[2];
+      psurface[1] = dsurface[3];
+      psurface[2] = dsurface[0];
+      psurface[3] = dsurface[1];
      break;
 
     case 3: /* 270 degree */
-      *(psurface+0) = dsurface[1];
-      *(psurface+1) = dsurface[2];
-      *(psurface+2) = dsurface[3];
-      *(psurface+3) = dsurface[0];
+      psurface[0] = dsurface[1];
+      psurface[1] = dsurface[2];
+      psurface[2] = dsurface[3];
+      psurface[3] = dsurface[0];
      break;
   }
 
   if (rotation & 4) /* mirror in x direction */
   {
-   float help=*(psurface+0);
+   float help=psurface[0];
 
-    *(psurface+0) = *(psurface+2);
-    *(psurface+2) = help; 
+    psurface[0] = psurface[2];
+    psurface[2] = help;
   }
 
   DBG(DBG_info, "device[%3.2f %3.2f %3.2f %3.2f] -> preview[%3.2f %3.2f %3.2f %3.2f]\n",
@@ -450,95 +452,72 @@ static void preview_rotate_previewsurface_to_devicesurface(int rotation, const f
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void preview_transform_coordinates_device_to_window(const Preview *p, const float preview_coord[4], float *win_coord)
+static void preview_transform_coordinate_device_to_window(const Preview *p, const float dcoordinate[2], float wcoordinate[2])
 {
- float minx, maxx, miny, maxy;
- const float scale = p->current_zoom.zoom_factor;
-
-  DBG(DBG_proc, "preview_transform_coordinates_device_to_window\n");
-
-  minx = preview_coord[0];
-  miny = preview_coord[1];
-  maxx = preview_coord[2];
-  maxy = preview_coord[3];
-
-  if (minx > maxx)
+  /* Rotate. */
+  float rotated[2];
+  switch(p->rotation & 3)
   {
-   float val = minx;
-    minx = maxx;
-    maxx = val;
+  case 0:
+    /* 0 degrees. */
+    rotated[0] = dcoordinate[0] - p->orig_scanner_surface[0];
+    rotated[1] = dcoordinate[1] - p->orig_scanner_surface[1];
+    break;
+  case 1:
+    /* 90 degrees. */
+    rotated[0] = p->orig_scanner_surface[3] - dcoordinate[1];
+    rotated[1] = dcoordinate[0] - p->orig_scanner_surface[0];
+    break;
+  case 2:
+    /* 180 degrees. */
+    rotated[0] = p->orig_scanner_surface[1] - dcoordinate[0];
+    rotated[1] = p->orig_scanner_surface[3] - dcoordinate[1];
+    break;
+  case 3:
+    /* 270 degrees. */
+    rotated[0] = dcoordinate[1] - p->orig_scanner_surface[1];
+    rotated[1] = p->orig_scanner_surface[2] - dcoordinate[0];
+    break;
   }
 
-  if (miny > maxy)
+  /* Mirror. */
+  if(p->rotation & 4)
   {
-   float val = miny;
-    miny = maxy;
-    maxy = val;
+    rotated[0] = geom_get_width_of_surface(p->max_scanner_surface) - rotated[0];
   }
 
-  switch (p->rotation)
-  {
-    case 0: /* 0 degree */
-    default:
-      *(win_coord+0) = scale * (minx - p->surface[0]);
-      *(win_coord+1) = scale * (miny - p->surface[1]);
-      *(win_coord+2) = scale * (maxx - p->surface[0]);
-      *(win_coord+3) = scale * (maxy - p->surface[1]);
-     break;
+  /* Calculate exact boundaries of the image in window. Basically, it should repeat calculations in preview_paint_image(). */
+  const int img_win_left = (p->preview_window_width - p->preview_width) / 2;
+  const int img_win_top = (p->preview_window_height - p->preview_height) / 2;
 
-    case 1: /* 90 degree */
-      *(win_coord+0) = scale * (p->surface[0] - maxx);
-      *(win_coord+1) = scale * (miny - p->surface[1]);
-      *(win_coord+2) = scale * (p->surface[0] - minx);
-      *(win_coord+3) = scale * (maxy - p->surface[1]);
-     break;
+  /* Calculate the result. */
+  wcoordinate[0] = img_win_left + rotated[0] * p->preview_width / geom_get_width_of_surface(p->surface);
+  wcoordinate[1] = img_win_top + rotated[1] * p->preview_height / geom_get_height_of_surface(p->surface);
 
-    case 2: /* 180 degree */
-      *(win_coord+0) = scale * (p->surface[0] - maxx);
-      *(win_coord+1) = scale * (p->surface[1] - maxy);
-      *(win_coord+2) = scale * (p->surface[0] - minx);
-      *(win_coord+3) = scale * (p->surface[1] - miny);
-     break;
+  DBG(DBG_info, "preview_transform_coordinate_device_to_window: [%3.2f %3.2f] -> device[%3.2f %3.2f]\n",
+                dcoordinate[0], dcoordinate[1],
+                wcoordinate[0], wcoordinate[1]);
+}
 
-    case 3: /* 270 degree */
-      *(win_coord+0) = scale * (minx - p->surface[0]);
-      *(win_coord+1) = scale * (p->surface[1] - maxy);
-      *(win_coord+2) = scale * (maxx - p->surface[0]);
-      *(win_coord+3) = scale * (p->surface[1] - miny);
-     break;
+/* ---------------------------------------------------------------------------------------------------------------------- */
 
-    case 4: /* 0 degree, x mirror */
-      *(win_coord+0) = scale * (p->surface[0] - maxx);
-      *(win_coord+1) = scale * (miny - p->surface[1]);
-      *(win_coord+2) = scale * (p->surface[0] - minx);
-      *(win_coord+3) = scale * (maxy - p->surface[1]);
-     break;
+static void preview_transform_surface_device_to_window(const Preview *p, const float dsurface[4], float wsurface[4])
+{
+  /* Transform corners. */
+  float top_left[2];
+  float bottom_right[2];
+  preview_transform_coordinate_device_to_window(p, dsurface, top_left);
+  preview_transform_coordinate_device_to_window(p, dsurface + 2, bottom_right);
 
-    case 5: /* 90 degree, x mirror */
-      *(win_coord+0) = scale * (minx - p->surface[0]);
-      *(win_coord+1) = scale * (miny - p->surface[1]);
-      *(win_coord+2) = scale * (maxx - p->surface[0]);
-      *(win_coord+3) = scale * (maxy - p->surface[1]);
-     break;
+  /* Corners may lose orientation, sort it at new. */
+  wsurface[0] = fmin(top_left[0], bottom_right[0]);
+  wsurface[1] = fmin(top_left[1], bottom_right[1]);
+  wsurface[2] = fmax(top_left[0], bottom_right[0]);
+  wsurface[3] = fmax(top_left[1], bottom_right[1]);
 
-    case 6: /* 180 degree, x mirror */
-      *(win_coord+0) = scale * (minx - p->surface[0]);
-      *(win_coord+1) = scale * (p->surface[1] - maxy);
-      *(win_coord+2) = scale * (maxx - p->surface[0]);
-      *(win_coord+3) = scale * (p->surface[1] - miny);
-     break;
-
-    case 7: /* 270 degree, x mirror */
-      *(win_coord+0) = scale * (p->surface[0] - maxx);
-      *(win_coord+1) = scale * (p->surface[1] - maxy);
-      *(win_coord+2) = scale * (p->surface[0] - minx);
-      *(win_coord+3) = scale * (p->surface[1] - miny);
-     break;
-  }
-
-  DBG(DBG_info, "preview[%3.2f %3.2f %3.2f %3.2f] -> window[%3.2f %3.2f %3.2f %3.2f]\n",
-                preview_coord[0], preview_coord[1], preview_coord[2], preview_coord[3],
-                *(win_coord+0), *(win_coord+1), *(win_coord+2), *(win_coord+3) );
+  DBG(DBG_info, "preview_transform_surface_device_to_window: [%3.2f %3.2f %3.2f %3.2f] -> device[%3.2f %3.2f %3.2f %3.2f]\n",
+                dsurface[0], dsurface[1], dsurface[2], dsurface[3],
+                wsurface[0], wsurface[1], wsurface[2], wsurface[3]);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -572,13 +551,13 @@ static void preview_transform_coordinate_window_to_device(const Preview *p, floa
   const int img_win_top = (p->preview_window_height - p->preview_height) / 2;
 
   /* Calculate an exact point in surface[]. */
-  float surface_x = p->surface[0] + (p->surface[2] - p->surface[0]) * (winx - img_win_left) / p->preview_width;
-  float surface_y = p->surface[1] + (p->surface[3] - p->surface[1]) * (winy - img_win_top) / p->preview_height;
+  float surface_x = p->surface[0] + geom_get_width_of_surface(p->surface) * (winx - img_win_left) / p->preview_width;
+  float surface_y = p->surface[1] + geom_get_height_of_surface(p->surface) * (winy - img_win_top) / p->preview_height;
 
   /* Mirror back. */
   if(p->rotation & 4)
   {
-    surface_x = p->orig_scanner_surface[0] + p->orig_scanner_surface[2] - surface_x;
+    surface_x = p->surface[2] - surface_x;
   }
 
   /* Rotate back. */
@@ -586,23 +565,23 @@ static void preview_transform_coordinate_window_to_device(const Preview *p, floa
   {
   case 0:
     /* 0 degrees. */
-    *devicex = surface_x;
-    *devicey = surface_y;
+    *devicex = p->orig_scanner_surface[0] + surface_x;
+    *devicey = p->orig_scanner_surface[1] + surface_y;
     break;
   case 1:
     /* 90 degrees. */
-    *devicex = surface_y;
-    *devicey = p->orig_scanner_surface[1] + p->orig_scanner_surface[2] - surface_x;
+    *devicex = p->orig_scanner_surface[0] + surface_y;
+    *devicey = p->orig_scanner_surface[1] - surface_x;
     break;
   case 2:
     /* 180 degrees. */
-    *devicex = p->orig_scanner_surface[0] + p->orig_scanner_surface[2] - surface_x;
-    *devicey = p->orig_scanner_surface[1] + p->orig_scanner_surface[3] - surface_y;
+    *devicex = p->orig_scanner_surface[2] - surface_x;
+    *devicey = p->orig_scanner_surface[3] - surface_y;
     break;
   case 3:
     /* 270 degrees. */
-    *devicex = p->orig_scanner_surface[0] + p->orig_scanner_surface[3] - surface_y;
-    *devicey = surface_x;
+    *devicex = p->orig_scanner_surface[2] - surface_y;
+    *devicey = p->orig_scanner_surface[1] + surface_x;
     break;
   }
 
@@ -735,7 +714,7 @@ static void preview_draw_rect(Preview *p, GdkWindow *win, GdkGC *gc, float previ
 
   DBG(DBG_proc, "preview_draw_rect [%3.2f %3.2f %3.2f %3.2f]\n", preview_coord[0], preview_coord[1], preview_coord[2], preview_coord[3]);
 
-  preview_transform_coordinates_device_to_window(p, preview_coord, win_coord);
+  preview_transform_surface_device_to_window(p, preview_coord, win_coord);
   gdk_draw_rectangle(win, gc, FALSE, win_coord[0], win_coord[1], win_coord[2]-win_coord[0] + 1, win_coord[3] - win_coord[1] + 1);
 }
 
@@ -2882,9 +2861,9 @@ static gint preview_motion_event_handler(GtkWidget *window, GdkEvent *event, gpo
   DBG(DBG_proc, "preview_motion_event_handler\n");
 
   /* preview selection (device) -> cursor-position (window) */
-  preview_transform_coordinates_device_to_window(p, p->selection.coordinate, preview_selection);
+  preview_transform_surface_device_to_window(p, p->selection.coordinate, preview_selection);
 
-  /* cursor-prosition (window) -> preview coordinate (device) */
+  /* cursor-position (window) -> preview coordinate (device) */
   preview_transform_coordinate_window_to_device(p, event->button.x, event->button.y, &preview_x, &preview_y);
 
   if (!p->scanning)
@@ -3359,7 +3338,7 @@ static gint preview_button_press_event_handler(GtkWidget *window, GdkEvent *even
   DBG(DBG_proc, "preview_button_press_event_handler\n");
 
   /* preview selection (device) -> cursor-position (window) */
-  preview_transform_coordinates_device_to_window(p, p->selection.coordinate, preview_selection);
+  preview_transform_surface_device_to_window(p, p->selection.coordinate, preview_selection);
 
   /* cursor-prosition (window) -> preview coordinate (device) */
   preview_transform_coordinate_window_to_device(p, event->button.x, event->button.y, &preview_x, &preview_y);
@@ -3816,7 +3795,7 @@ static gint preview_button_release_event_handler(GtkWidget *window, GdkEvent *ev
   DBG(DBG_proc, "preview_button_release_event_handler\n");
 
   /* preview selection (device) -> cursor-position (window) */
-  preview_transform_coordinates_device_to_window(p, p->selection.coordinate, preview_selection);
+  preview_transform_surface_device_to_window(p, p->selection.coordinate, preview_selection);
 
   if (!p->scanning)
   {
