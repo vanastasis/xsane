@@ -100,6 +100,9 @@
 # define XSERVER_WITH_BUGGY_VISUALS
 #endif
 
+#define min(x,y) ((x) > (y) ? (y) : (x))
+#define max(x,y) ((x) > (y) ? (x) : (y))
+
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 #define XSANE_ZOOM_SIZE 80
@@ -2268,10 +2271,11 @@ static int preview_restore_image_from_file(Preview *p, FILE *in, int min_quality
 
   if (!in)
   {
+    DBG(DBG_info, "no file\n");
     return min_quality;
   }
 
-  /* See whether there is a saved preview and load it if present: */
+  /* Try to find the image and load it . */
   u_int psurface_type, psurface_unit;
   int image_width, image_height;
   int max_val;
@@ -2283,21 +2287,22 @@ static int preview_restore_image_from_file(Preview *p, FILE *in, int min_quality
                  "%d %d\n%d",
 	      psurface + 0, psurface + 1, psurface + 2, psurface + 3,
 	      &psurface_type, &psurface_unit,
-              &time,
+        &time,
 	      &image_width, &image_height,
-              &max_val) != 10)
+        &max_val) != 10)
   {
-    DBG(DBG_info, "no preview image\n");
+    DBG(DBG_info, "wrong header of the image\n");
     return min_quality;
   }
 
-  /* skip newline character. this made a lot of problems in the past, so I skip it this way */
+  /* Skip newline character. This made a lot of problems in the past, so I skip it this way. */
   if (!fgets(buf, sizeof(buf), in))
   {
     DBG(DBG_info, "preview image corrupt\n");
     return min_quality;
   }
 
+  // Calculate the visible area without rotation.
   float dsurface[4];
   preview_rotate_previewsurface_to_devicesurface(p->rotation, p->surface, dsurface);
 
@@ -2308,36 +2313,46 @@ static int preview_restore_image_from_file(Preview *p, FILE *in, int min_quality
   DBG(DBG_info, "preview device surface    = [%3.2f %3.2f %3.2f %3.2f]\n",
                  dsurface[0], dsurface[1], dsurface[2], dsurface[3]);
 
-  /* Calculate the required part of image. */
+  /* Calculate the required area of image. */
   int xoffset, yoffset, width, height;
   int quality = 0;
-  if (min_quality >= 0) /* read real preview */
+  if (min_quality >= 0)
   {
+    /* Read real preview. */
+
     if ((psurface_type != p->surface_type) || (psurface_unit != p->surface_unit))
     {
-      DBG(DBG_info, "incompatible surface types %d <> %d\n", psurface_type, p->surface_type);
+      DBG(DBG_info, "incompatible surface types or units, [%d; %d] <> [%d; %d]\n",
+          psurface_type, p->surface_type,
+          psurface_unit, p->surface_unit);
       return min_quality;
     }
 
+    // 'Pixels by unit' values.
     float scale_x = image_width / geom_get_width_of_surface(psurface);
     float scale_y = image_height / geom_get_height_of_surface(psurface);
 
     xoffset = (dsurface[0] - psurface[0]) * scale_x;
     yoffset = (dsurface[1] - psurface[1]) * scale_y;
-    width   = (dsurface[2] - dsurface[0]) * scale_x + 1.;
-    height  = (dsurface[3] - dsurface[1]) * scale_y + 1.;
+    width   = (dsurface[2] - dsurface[0]) * scale_x;
+    height  = (dsurface[3] - dsurface[1]) * scale_x;
+
+    // Border condition: the view window is less that one pixel.
+    width = max(1, width);
+    height = max(1, height);
 
     quality = width;
 
-    if ((xoffset < 0) || (yoffset < 0) ||
-        (xoffset+width > image_width) || (yoffset+height > image_height) ||
-        (width == 0) || (height == 0))
-    {
-      DBG(DBG_info, "image does not cover wanted surface part\n");
-      return min_quality; /* file does not cover wanted surface part */
-    }
+    DBG(DBG_info, "xoffset = %d, yoffset = %d, width = %d, height = %d, image_width = %d, image_height = %d\n",
+        xoffset, yoffset, width, height,
+        image_width, image_height);
 
-    DBG(DBG_info, "quality = %d\n", quality);
+    if ((xoffset < 0) || (yoffset < 0) ||
+        (xoffset+width > image_width) || (yoffset+height > image_height))
+    {
+      DBG(DBG_info, "wrong area of image\n");
+      return min_quality;
+    }
 
     if ( ((float) min_quality / (quality+1)) > 1.05) /* already loaded image has better quality */
     {
@@ -2359,19 +2374,27 @@ static int preview_restore_image_from_file(Preview *p, FILE *in, int min_quality
       DBG(DBG_info, "image has best quality\n");
     }
   }
-  else /* read startimage or calibrationimage */
+  else
   {
-    preview_rotate_previewsurface_to_devicesurface(p->rotation, p->surface, dsurface);
+    /* Read start image or calibration image. */
 
     float scale_x = image_width / geom_get_width_of_surface(p->orig_scanner_surface);
     float scale_y = image_height / geom_get_height_of_surface(p->orig_scanner_surface);
 
-    xoffset = (dsurface[0] - p->preset_surface[0]) * scale_x;
-    yoffset = (dsurface[1] - p->preset_surface[1]) * scale_y;
-    width   = geom_get_width_of_surface(dsurface) * scale_x + 1.;
-    height  = geom_get_height_of_surface(dsurface) * scale_y + 1.;
+    xoffset = (dsurface[0] - p->orig_scanner_surface[0]) * scale_x;
+    yoffset = (dsurface[1] - p->orig_scanner_surface[1]) * scale_y;
+    width   = (dsurface[2] - dsurface[0]) * scale_x;
+    height  = (dsurface[3] - dsurface[1]) * scale_x;
+
+    // Border condition: the view window is less that one pixel.
+    width = max(1, width);
+    height = max(1, height);
 
     quality = width;
+
+    DBG(DBG_info, "xoffset = %d, yoffset = %d, width = %d, height = %d, image_width = %d, image_height = %d\n",
+        xoffset, yoffset, width, height,
+        image_width, image_height);
   }
 
   if (max_val == 65535)
@@ -4778,11 +4801,6 @@ void preview_update_surface(Preview *p, int surface_changed)
     /* Calculate preview_width and preview_height based on existing values. */
     p->preview_width = geom_get_width_of_surface(p->surface) * p->current_zoom.zoom_factor;
     p->preview_height = geom_get_height_of_surface(p->surface) * p->current_zoom.zoom_factor;
-
-    //umax : kt
-    if(p->preview_width > p->preview_window_width) {
-      printf("hola");
-    }
 
     DBG(DBG_info, "preview_update_surface: preview_width = %d, preview_height = %d\n",
         p->preview_width, p->preview_height);
