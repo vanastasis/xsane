@@ -4779,6 +4779,11 @@ void preview_update_surface(Preview *p, int surface_changed)
     p->preview_width = geom_get_width_of_surface(p->surface) * p->current_zoom.zoom_factor;
     p->preview_height = geom_get_height_of_surface(p->surface) * p->current_zoom.zoom_factor;
 
+    //umax : kt
+    if(p->preview_width > p->preview_window_width) {
+      printf("hola");
+    }
+
     DBG(DBG_info, "preview_update_surface: preview_width = %d, preview_height = %d\n",
         p->preview_width, p->preview_height);
 
