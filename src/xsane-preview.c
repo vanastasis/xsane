@@ -209,6 +209,7 @@ static void preview_zoom_not(GtkWidget *window, gpointer data);
 static void preview_zoom_out(GtkWidget *window, gpointer data);
 static void preview_zoom_area(GtkWidget *window, gpointer data);
 static void preview_zoom_undo(GtkWidget *window, gpointer data);
+static void preview_update_zoom_buttons(Preview *p);
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
@@ -4098,6 +4099,7 @@ Preview *preview_new(void)
   p->scanner_surface[3] = INF;
 
   p->current_zoom.zoom_mode = Zoom_mode_fit_to_window;
+  p->previous_zoom.zoom_mode = Zoom_mode_undefined;
   //umax : rau
 //  p->surface[0] = -INF;
 //  p->surface[1] = -INF;
@@ -4186,9 +4188,6 @@ Preview *preview_new(void)
   gtk_widget_add_accelerator(p->autoselect, "clicked", xsane.accelerator_group, GDK_V, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED); /* Alt keypad_* */
   gtk_widget_add_accelerator(delete_images, "clicked", xsane.accelerator_group, GDK_KP_Delete, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED); /* Alt keypad_* */
 
-  gtk_widget_set_sensitive(p->zoom_not,   FALSE); /* no zoom at this point, so no zoom not */
-  gtk_widget_set_sensitive(p->zoom_out,   FALSE); /* no zoom at this point, so no zoom out */
-  gtk_widget_set_sensitive(p->zoom_undo,  FALSE); /* no zoom at this point, so no zoom undo */
   gtk_widget_set_sensitive(p->full_area,  FALSE); /* no selection */
   gtk_widget_set_sensitive(p->autoselect, FALSE); /* no selection */
 
@@ -4836,24 +4835,17 @@ void preview_update_surface(Preview *p, int surface_changed)
   if (p->show_selection)
   {
     gtk_widget_set_sensitive(p->preset_area_option_menu, TRUE); /* enable preset area */
-    gtk_widget_set_sensitive(p->zoom_in,    TRUE); /* zoom in is allowed at all */
-    gtk_widget_set_sensitive(p->zoom_area,  TRUE); /* zoom area is allowed at all */
-    gtk_widget_set_sensitive(p->zoom_undo, FALSE); /* forbid undo zoom */
-    gtk_widget_set_sensitive(p->zoom_not,  TRUE); /* allow unzoom */
     gtk_widget_set_sensitive(p->full_area,  TRUE); /* enable selection buttons */
     gtk_widget_set_sensitive(p->autoselect, TRUE);
   }
   else
   {
     gtk_widget_set_sensitive(p->preset_area_option_menu, FALSE); /* disable preset area */
-    gtk_widget_set_sensitive(p->zoom_in,    FALSE); /* no zoom at all */
-    gtk_widget_set_sensitive(p->zoom_area,  FALSE);
-    gtk_widget_set_sensitive(p->zoom_out,   FALSE);
-    gtk_widget_set_sensitive(p->zoom_undo,  FALSE);
-    gtk_widget_set_sensitive(p->zoom_not,   FALSE);
     gtk_widget_set_sensitive(p->full_area,  FALSE); /* no selection */
     gtk_widget_set_sensitive(p->autoselect, FALSE); /* no selection */
   }
+
+  preview_update_zoom_buttons(p);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -5231,9 +5223,6 @@ static void preview_zoom_area(GtkWidget *window, gpointer data)
   p->current_zoom.zoom_factor = fmin(p->preview_window_width / selection_dim[0], p->preview_window_height / selection_dim[1]);
 
   preview_update_surface(p, 1);
-  gtk_widget_set_sensitive(p->zoom_not, TRUE); /* allow unzoom */
-  gtk_widget_set_sensitive(p->zoom_out, TRUE); /* allow zoom out */
-  gtk_widget_set_sensitive(p->zoom_undo,TRUE); /* allow zoom undo */
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -5250,9 +5239,6 @@ static void preview_zoom_not(GtkWidget *window, gpointer data)
   p->current_zoom.zoom_mode = Zoom_mode_fit_to_window;
 
   preview_update_surface(p, 1);
-  gtk_widget_set_sensitive(p->zoom_not, FALSE); /* forbid unzoom */
-  gtk_widget_set_sensitive(p->zoom_out, FALSE); /* forbid zoom out */
-  gtk_widget_set_sensitive(p->zoom_undo,TRUE);  /* allow zoom undo */
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -5270,8 +5256,6 @@ static void preview_zoom_out(GtkWidget *window, gpointer data)
   p->current_zoom.zoom_factor /= 1.2;
 
   preview_update_surface(p, 1);
-  gtk_widget_set_sensitive(p->zoom_not, TRUE); /* allow unzoom */
-  gtk_widget_set_sensitive(p->zoom_undo,TRUE); /* allow zoom undo */
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -5298,9 +5282,6 @@ static void preview_select_zoom_point(Preview *p, int preview_x, int preview_y)
   p->current_zoom.zoom_factor *= 1.2;
 
   preview_update_surface(p, 1);
-  gtk_widget_set_sensitive(p->zoom_not, TRUE); /* allow unzoom */
-  gtk_widget_set_sensitive(p->zoom_out, TRUE); /* allow zoom out */
-  gtk_widget_set_sensitive(p->zoom_undo,TRUE); /* allow zoom undo */
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -5312,11 +5293,43 @@ static void preview_zoom_undo(GtkWidget *window, gpointer data)
   DBG(DBG_proc, "preview_zoom_undo\n");
 
   p->current_zoom = p->previous_zoom;
+  p->previous_zoom.zoom_mode = Zoom_mode_undefined;
 
   preview_update_surface(p, 1);
-  gtk_widget_set_sensitive(p->zoom_not, TRUE);   /* allow unzoom */
-  gtk_widget_set_sensitive(p->zoom_out, TRUE); /* allow zoom out */
-  gtk_widget_set_sensitive(p->zoom_undo, FALSE); /* forbid zoom undo */
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
+static void preview_update_zoom_buttons(Preview *p) {
+  /* Undo. */
+  gtk_widget_set_sensitive(p->zoom_undo, p->previous_zoom.zoom_mode == Zoom_mode_undefined ? FALSE : TRUE);
+
+  /* Fit to view. */
+  gtk_widget_set_sensitive(p->zoom_not, p->current_zoom.zoom_mode == Zoom_mode_fit_to_window ? FALSE : TRUE);
+
+  /* Zoom out. */
+  gtk_widget_set_sensitive(p->zoom_out, p->current_zoom.zoom_mode == Zoom_mode_fit_to_window ? FALSE : TRUE);
+
+  /* Zoom in.
+     The limit is estimated as 'one pixel of image to 2*2 pixels of window when the resolution is 9600dpi. */
+  float fMaxScale = 756. * preferences.length_unit;
+  gtk_widget_set_sensitive(p->zoom_in, p->current_zoom.zoom_factor < fMaxScale ? TRUE : FALSE);
+
+  /* Zoom to area.
+     Disable it similar to 'zoom in': if the latter is disabled, then disable 'Zoom to area' if the area is smaller then the visible area. */
+  float afVisibleDim[2];
+  float afSelectionDim[2];
+  geom_get_dimensions_of_surface(p->surface, afVisibleDim);
+  geom_get_dimensions_of_surface(p->selection.coordinate, afSelectionDim);
+  if(min(afSelectionDim[0], afSelectionDim[1]) < max(afVisibleDim[0], afVisibleDim[1]) &&
+     p->current_zoom.zoom_factor > fMaxScale)
+  {
+    gtk_widget_set_sensitive(p->zoom_area, FALSE);
+  }
+  else
+  {
+    gtk_widget_set_sensitive(p->zoom_area, TRUE);
+  }
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -5949,10 +5962,6 @@ static void preview_preset_area_callback(GtkWidget *widget, gpointer data)
   p->preset_surface[2] = preferences.preset_area[selection]->xoffset + preferences.preset_area[selection]->width;
   p->preset_surface[3] = preferences.preset_area[selection]->yoffset + preferences.preset_area[selection]->height;
 
-  gtk_widget_set_sensitive(p->zoom_not,  TRUE); /* allow unzoom */
-  gtk_widget_set_sensitive(p->zoom_undo, FALSE); /* forbid undo zoom */
-
-  preview_update_surface(p, 0);
   preview_zoom_not(NULL, p);
 }
 

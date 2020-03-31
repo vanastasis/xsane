@@ -67,6 +67,7 @@ typedef struct
 
 /* Zoom */
 enum Zoom_mode {
+  Zoom_mode_undefined, /* value is not defined for any reason */
   Zoom_mode_fit_to_window, /* image fits to window regardless of its size */
   Zoom_mode_zoomed /* zoom is on */
 };
