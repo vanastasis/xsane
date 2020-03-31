@@ -5310,26 +5310,21 @@ static void preview_update_zoom_buttons(Preview *p) {
   /* Zoom out. */
   gtk_widget_set_sensitive(p->zoom_out, p->current_zoom.zoom_mode == Zoom_mode_fit_to_window ? FALSE : TRUE);
 
-  /* Zoom in.
+  /* Check if any further Zoom in should be stopped.
      The limit is estimated as 'one pixel of image to 2*2 pixels of window when the resolution is 9600dpi. */
-  float fMaxScale = 756. * preferences.length_unit;
-  gtk_widget_set_sensitive(p->zoom_in, p->current_zoom.zoom_factor < fMaxScale ? TRUE : FALSE);
+  int bEnableZoomIn = (p->current_zoom.zoom_factor < 756. * preferences.length_unit) ? TRUE : FALSE;
 
-  /* Zoom to area.
-     Disable it similar to 'zoom in': if the latter is disabled, then disable 'Zoom to area' if the area is smaller then the visible area. */
-  float afVisibleDim[2];
-  float afSelectionDim[2];
-  geom_get_dimensions_of_surface(p->surface, afVisibleDim);
-  geom_get_dimensions_of_surface(p->selection.coordinate, afSelectionDim);
-  if(min(afSelectionDim[0], afSelectionDim[1]) < max(afVisibleDim[0], afVisibleDim[1]) &&
-     p->current_zoom.zoom_factor > fMaxScale)
+  /* Zoom in. */
+  gtk_widget_set_sensitive(p->zoom_in, bEnableZoomIn);
+
+  /* Also check if the current mode is still MODE_ZOOM_IN. */
+  if(!bEnableZoomIn && p->mode == MODE_ZOOM_IN)
   {
-    gtk_widget_set_sensitive(p->zoom_area, FALSE);
+    p->mode = MODE_NORMAL;
   }
-  else
-  {
-    gtk_widget_set_sensitive(p->zoom_area, TRUE);
-  }
+
+  /* Zoom to area. */
+  gtk_widget_set_sensitive(p->zoom_area, p->selection.active);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
