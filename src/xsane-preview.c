@@ -495,8 +495,8 @@ static void preview_transform_coordinate_device_to_window(const Preview *p, cons
   const int img_win_top = (p->preview_window_height - p->preview_height) / 2;
 
   /* Calculate the result. */
-  wcoordinate[0] = img_win_left + rotated[0] * p->preview_width / geom_get_width_of_surface(p->surface);
-  wcoordinate[1] = img_win_top + rotated[1] * p->preview_height / geom_get_height_of_surface(p->surface);
+  wcoordinate[0] = img_win_left + (rotated[0] - p->surface[0]) * p->preview_width / geom_get_width_of_surface(p->surface);
+  wcoordinate[1] = img_win_top + (rotated[1] - p->surface[1]) * p->preview_height / geom_get_height_of_surface(p->surface);
 
   DBG(DBG_info, "preview_transform_coordinate_device_to_window: [%3.2f %3.2f] -> device[%3.2f %3.2f]\n",
                 dcoordinate[0], dcoordinate[1],
