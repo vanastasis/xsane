@@ -599,52 +599,14 @@ static void preview_transform_coordinate_window_to_image(const Preview *p, int w
 {
   DBG(DBG_proc, "preview_transform_coordinate_window_to_image\n");
 
-  float xscale, yscale;
-  preview_get_scale_window_to_image(p, &xscale, &yscale);
+  float device_coord[2];
+  preview_transform_coordinate_window_to_device(p, winx, winy, device_coord, device_coord + 1);
 
-  switch (p->rotation)
-  {
-    case 0: /* 0 degree */
-    default:
-      *imagex = winx * xscale;
-      *imagey = winy * yscale;
-     break;
+  float img_dimensions[2];
+  geom_get_dimensions_of_surface(p->image_surface, img_dimensions);
 
-    case 1: /* 90 degree */
-      *imagex = winy * yscale;
-      *imagey = p->image_height - winx * xscale;
-     break;
-
-    case 2: /* 180 degree */
-      *imagex = p->image_width - winx * xscale;
-      *imagey = p->image_height - winy * yscale;
-     break;
-
-    case 3: /* 270 degree */
-      *imagex = p->image_width - winy * yscale;
-      *imagey = winx * xscale;
-     break;
-
-    case 4: /* 0 degree, x mirror */
-      *imagex = p->image_width - winx * xscale;
-      *imagey = winy * yscale;
-     break;
-
-    case 5: /* 90 degree, x mirror */
-      *imagex = winy * yscale;
-      *imagey = winx * xscale;
-     break;
-
-    case 6: /* 180 degree, x mirror */
-      *imagex = winx * xscale;
-      *imagey = p->image_height - winy * yscale;
-     break;
-
-    case 7: /* 270 degree, x mirror */
-      *imagex = p->image_width - winy * yscale;
-      *imagey = p->image_height - winx * xscale;
-     break;
-  }
+  *imagex = (device_coord[0] - p->image_surface[0]) * p->image_width / img_dimensions[0];
+  *imagey = (device_coord[1] - p->image_surface[1]) * p->image_height / img_dimensions[1];
 
   DBG(DBG_info, "window[%d %d] -> image[%d %d]\n", winx, winy, *imagex, *imagey);
 }
@@ -2619,213 +2581,101 @@ static int preview_get_pixel_color(const Preview *p, int x, int y, int *raw_red,
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void xsane_swap_int(int *a, int *b)
+static void preview_display_zoom(const Preview *p, int x, int y)
 {
- int i;
-  i = *a;
-  *a = *b;
-  *b = i; 
-}
-
-static void preview_display_zoom(const Preview *p, int x, int y, int zoom)
-{
- int pointer_x, pointer_y;
- int image_x, image_y;
- int image_x_lof, image_x_rof;
- int image_y_tof, image_y_bof;
- int image_x_min, image_y_min;
- int image_x_max, image_y_max;
- int image_x_direction, image_y_direction;
- int offset;
- int r, g, b;
- int px, py;
- int i;
- u_char *row;
-
-  DBG(DBG_proc, "preview_display_zoom");
+  DBG(DBG_proc, "preview_display_zoom\n");
 
   if (!p->image_data_raw)
   {
+    DBG(DBG_proc, "no data\n");
     return;
   }
 
-  row = calloc(XSANE_ZOOM_SIZE, 3);
-
-  if (row)
+  u_char *row = calloc(XSANE_ZOOM_SIZE, 3);
+  if (!p->image_data_raw)
   {
-    preview_transform_coordinate_window_to_image(p, x, y, &image_x, &image_y);
-    preview_transform_coordinate_window_to_image(p, x, y, &pointer_x, &pointer_y);
-
-    image_x_min = image_x - XSANE_ZOOM_SIZE/(zoom*2);
-    image_y_min = image_y - XSANE_ZOOM_SIZE/(zoom*2);
-
-    image_x_max = image_x_min + XSANE_ZOOM_SIZE/zoom + 1;
-    image_y_max = image_y_min + XSANE_ZOOM_SIZE/zoom + 1;
-
-    xsane_bound_int(&image_x_min, 0, p->image_width - 1);
-    xsane_bound_int(&image_x_max, 0, p->image_width - 1);
-    xsane_bound_int(&image_y_min, 0, p->image_height - 1);
-    xsane_bound_int(&image_y_max, 0, p->image_height - 1);
-
-    if ((image_x_max - image_x_min) && (image_y_max - image_y_min))
-    {
-      image_x_lof = image_x_min - (image_x - XSANE_ZOOM_SIZE/(zoom*2));
-      image_x_rof = image_x - XSANE_ZOOM_SIZE/(zoom*2) + XSANE_ZOOM_SIZE/zoom + 1 - image_x_max;
-      image_y_tof = image_y_min - (image_y - XSANE_ZOOM_SIZE/(zoom*2));
-      image_y_bof = image_y - XSANE_ZOOM_SIZE/(zoom*2) + XSANE_ZOOM_SIZE/zoom + 1 - image_y_max;
-
-      image_x_direction = 1;
-      image_y_direction = 1;
-
-      switch (p->rotation & 3)
-      {
-        case 0: /* do not rotate - 0 degree */
-        default:
-         break;
-
-        case 1: /* 90 degree */
-          xsane_swap_int(&image_y_min, &image_y_max);
-          xsane_swap_int(&image_y_tof, &image_y_bof);
-          image_y_direction *= -1;
-         break;
-
-        case 2: /* 180 degree */
-          xsane_swap_int(&image_x_min, &image_x_max);
-          xsane_swap_int(&image_x_lof, &image_x_rof);
-          xsane_swap_int(&image_y_min, &image_y_max);
-          xsane_swap_int(&image_y_tof, &image_y_bof);
-          image_x_direction *= -1;
-          image_y_direction *= -1;
-         break;
-
-        case 3: /* 270 degree */
-          xsane_swap_int(&image_x_min, &image_x_max);
-          xsane_swap_int(&image_x_lof, &image_x_rof);
-          image_x_direction *= -1;
-         break;
-      }
-
-
-      if ((p->rotation & 1) == 0)
-      {
-        if (p->rotation & 4) /* mirror */
-        {
-          xsane_swap_int(&image_x_min, &image_x_max);
-          xsane_swap_int(&image_x_lof, &image_x_rof);
-          image_x_direction *= -1;
-        }
-
-        py = image_y_tof * zoom;
-
-        for (i=0; i < py; i++)
-        {
-          gtk_preview_draw_row(GTK_PREVIEW(p->zoom), row, 0, i, XSANE_ZOOM_SIZE);
-        }
-
-        for (image_y = image_y_min; image_y != image_y_max + image_y_direction; image_y += image_y_direction)
-        {
-          px = image_x_lof * zoom;
-
-          for (image_x = image_x_min; image_x != image_x_max + image_x_direction; image_x += image_x_direction)
-          {
-            offset = 3 * (image_y * p->image_width + image_x);
- 
-            r = (p->image_data_enh[offset  ]);
-            g = (p->image_data_enh[offset+1]);
-            b = (p->image_data_enh[offset+2]);
-
-            if ( (image_x == pointer_x) && (image_y == pointer_y) )
-            {
-              r = g = b = (128 + (r+g+b) / 3) & 255; /* mark the cursor position */
-            }
-
-            for (i=0; (i<zoom) && (px < XSANE_ZOOM_SIZE); i++)
-            {
-              row[px*3+0] = r;
-              row[px*3+1] = g;
-              row[px*3+2] = b;
-              px++;
-            }
-          }
-
-          for (i=0; (i<zoom) && (py < XSANE_ZOOM_SIZE); i++)
-          {
-            gtk_preview_draw_row(GTK_PREVIEW(p->zoom), row, 0, py++, XSANE_ZOOM_SIZE);
-          }
-        }
-      }
-      else /* swap x and y */
-      {
-        if (p->rotation & 4) /* mirror */
-        {
-          xsane_swap_int(&image_y_min, &image_y_max);
-          xsane_swap_int(&image_y_tof, &image_y_bof);
-          image_y_direction *= -1;
-        }
-
-        py = image_x_lof * zoom;
-
-        for (i=0; i < py; i++)
-        {
-          gtk_preview_draw_row(GTK_PREVIEW(p->zoom), row, 0, i, XSANE_ZOOM_SIZE);
-        }
-
-        for (image_x = image_x_min; image_x != image_x_max + image_x_direction; image_x += image_x_direction)
-        {
-          px = image_y_tof * zoom;
-
-          for (image_y = image_y_min; image_y != image_y_max + image_y_direction; image_y += image_y_direction)
-          {
-            offset = 3 * (image_y * p->image_width + image_x);
- 
-            r = (p->image_data_enh[offset  ]);
-            g = (p->image_data_enh[offset+1]);
-            b = (p->image_data_enh[offset+2]);
-
-            if ( (image_x == pointer_x) && (image_y == pointer_y) )
-            {
-              r = g = b = (128 + (r+g+b) / 3) & 255; /* mark the cursor position */
-            }
-
-            for (i=0; (i<zoom) && (px < XSANE_ZOOM_SIZE); i++)
-            {
-              row[px*3+0] = r;
-              row[px*3+1] = g;
-              row[px*3+2] = b;
-              px++;
-            }
-          }
-
-          for (i=0; (i<zoom) && (py < XSANE_ZOOM_SIZE); i++)
-          {
-            gtk_preview_draw_row(GTK_PREVIEW(p->zoom), row, 0, py++, XSANE_ZOOM_SIZE);
-          }
-        }
-      }
-
-      for (i=0; i < XSANE_ZOOM_SIZE; i++)
-      {
-        row[i*3+0] = 0;
-        row[i*3+1] = 0;
-        row[i*3+2] = 0;
-      }
-
-      for (i=py; i < XSANE_ZOOM_SIZE; i++)
-      {
-        gtk_preview_draw_row(GTK_PREVIEW(p->zoom), row, 0, i, XSANE_ZOOM_SIZE);
-      }
-    }
-    else
-    {
-      for (i = 0; i < XSANE_ZOOM_SIZE; i++)
-      {
-        gtk_preview_draw_row(GTK_PREVIEW(p->zoom), row, 0, i, XSANE_ZOOM_SIZE);
-      }
-    }
-    gtk_widget_queue_draw(p->zoom);
-
-    free(row);
+    DBG(DBG_error, "preview_display_zoom: no memory\n");
+    return;
   }
+
+  /* Calculate the basis for moving around in the image. */
+  int img_x_axis[2], img_y_axis[2];
+  switch(p->rotation)
+  {
+  case 0:
+    img_x_axis[0] = 1; img_x_axis[1] = 0;
+    img_y_axis[0] = 0; img_y_axis[1] = 1;
+    break;
+  case 1:
+    img_x_axis[0] = 0; img_x_axis[1] = -1;
+    img_y_axis[0] = 1; img_y_axis[1] = 0;
+    break;
+  case 2:
+    img_x_axis[0] = -1; img_x_axis[1] = 0;
+    img_y_axis[0] = 0; img_y_axis[1] = -1;
+    break;
+  case 3:
+    img_x_axis[0] = 0; img_x_axis[1] = -1;
+    img_y_axis[0] = -1; img_y_axis[1] = 0;
+    break;
+  }
+
+  if(p->rotation & 4)
+  {
+    img_x_axis[0] *= -1;
+    img_x_axis[1] *= -1;
+  }
+
+  /* Find the top left point of zoomed preview in the image. */
+  int img_top_left[2];
+  {
+    preview_transform_coordinate_window_to_image(p, x, y, img_top_left, img_top_left + 1);
+
+    const int shift = XSANE_ZOOM_SIZE / 2 / XSANE_ZOOM_FACTOR;
+    img_top_left[0] -= (img_x_axis[0] + img_x_axis[1]) * shift;
+    img_top_left[1] -= (img_y_axis[0] + img_y_axis[1]) * shift;
+  }
+
+  /* Default color for pixels outside the image. */
+  const u_char default_color[3] = { 0x80, 0x80, 0x80 };
+
+  /* Draw it. */
+  const u_char* current_pixel;
+  for(y=0; y<XSANE_ZOOM_SIZE; y++)
+  {
+    int row_offset = 0;
+
+    for(x=0; x<XSANE_ZOOM_SIZE; x++)
+    {
+      if(!(x % XSANE_ZOOM_FACTOR))
+      {
+        /* It is a new point of image. */
+        int img_point[2];
+        img_point[0] = img_top_left[0] + img_x_axis[0] * (x / XSANE_ZOOM_FACTOR) + img_x_axis[1] * (y / XSANE_ZOOM_FACTOR);
+        img_point[1] = img_top_left[1] + img_y_axis[0] * (x / XSANE_ZOOM_FACTOR) + img_y_axis[1] * (y / XSANE_ZOOM_FACTOR);
+
+        if(img_point[0] >= 0 && img_point[0] < p->image_width &&
+           img_point[1] >= 0 && img_point[1] < p->image_height)
+        {
+          current_pixel = p->image_data_enh + (p->image_width * img_point[1] + img_point[0]) * 3;
+        }
+        else
+        {
+          current_pixel = default_color;
+        }
+      }
+
+      row[row_offset++] = current_pixel[0];
+      row[row_offset++] = current_pixel[1];
+      row[row_offset++] = current_pixel[2];
+    }
+
+    gtk_preview_draw_row(GTK_PREVIEW(p->zoom), row, 0, y, XSANE_ZOOM_SIZE);
+  }
+
+  gtk_widget_queue_draw(p->zoom);
+
+  free(row);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -2892,7 +2742,7 @@ static gint preview_motion_event_handler(GtkWidget *window, GdkEvent *event, gpo
 
   if (!p->scanning)
   {
-    preview_display_zoom(p, event->motion.x, event->motion.y, XSANE_ZOOM_FACTOR);
+    preview_display_zoom(p, event->motion.x, event->motion.y);
     preview_display_color_components(p, event->motion.x, event->motion.y);
 
     switch (((GdkEventMotion *)event)->state &

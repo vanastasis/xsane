@@ -159,7 +159,7 @@ typedef struct
   int image_y;
   int image_width;		/* width of preview image in pixels */
   int image_height;		/* height of preview image in pixel lines */
-  int rotation;			/* rotation: 0=0, 1=90, 2=180, 3=270 degree, 4-7= rotation + mirror in x direction */
+  int rotation;			/* rotation of image: 0...3 - 0, 90, 180, 270 degrees clockwise, 4...7 - the same but mirrorer after rotation. */
   int gamma_functions_interruptable; /* bit that defines if gamma function can be interrupted */
   guint16 *image_data_raw;	/* 3 * image_width * image_height bytes * 2 */
   u_char *image_data_enh;	/* 3 * image_width * image_height bytes */
