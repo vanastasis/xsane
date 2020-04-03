@@ -131,12 +131,13 @@ static float ratio_value[]  =  { 0.0,    2.0, 16.0/9.0, 15.0/10.0, 4.0/3.0,  1.0
 
 /* General geometric calculation. */
 
-//umax : remove useless
-//umax : make a better order
 static void geom_get_center_of_surface(const float* surface, float* center);
+
 static float geom_get_width_of_surface(const float* surface);
 static float geom_get_height_of_surface(const float* surface);
 static void geom_get_dimensions_of_surface(const float* surface, float* dimensions);
+static float geom_get_aspect_ratio(const float* surface);
+
 static int geom_check_point_in_surface(const float* point, const float* surface);
 
 static void geom_shift_surface_by_point(float* surface, const float* shift);
@@ -145,8 +146,6 @@ static void geom_shift_point_by_point(float* point, const float* shift);
 static void geom_multiply_point_to_scalar(const float* multiplicand, float multiplier, float* product);
 static void geom_subtract_points(const float* minuend, const float* subtrahend, float* difference);
 static void geom_add_points(const float* first, const float* second, float* sum);
-
-static float geom_get_aspect_ratio(const float* surface);
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
@@ -602,11 +601,8 @@ static void preview_transform_coordinate_window_to_image(const Preview *p, int w
   float device_coord[2];
   preview_transform_coordinate_window_to_device(p, winx, winy, device_coord, device_coord + 1);
 
-  float img_dimensions[2];
-  geom_get_dimensions_of_surface(p->image_surface, img_dimensions);
-
-  *imagex = (device_coord[0] - p->image_surface[0]) * p->image_width / img_dimensions[0];
-  *imagey = (device_coord[1] - p->image_surface[1]) * p->image_height / img_dimensions[1];
+  *imagex = (device_coord[0] - p->image_surface[0]) * p->image_width / geom_get_width_of_surface(p->image_surface);
+  *imagey = (device_coord[1] - p->image_surface[1]) * p->image_height / geom_get_height_of_surface(p->image_surface);
 
   DBG(DBG_info, "window[%d %d] -> image[%d %d]\n", winx, winy, *imagex, *imagey);
 }
@@ -3950,11 +3946,6 @@ Preview *preview_new(void)
 
   p->current_zoom.zoom_mode = Zoom_mode_fit_to_window;
   p->previous_zoom.zoom_mode = Zoom_mode_undefined;
-  //umax : rau
-//  p->surface[0] = -INF;
-//  p->surface[1] = -INF;
-//  p->surface[2] = INF;
-//  p->surface[3] = INF;
 
   gtk_preview_set_gamma(1.0);
   gtk_preview_set_install_cmap(preferences.preview_own_cmap);
@@ -4390,35 +4381,6 @@ void preview_update_surface(Preview *p, int surface_changed)
         p->max_scanner_surface[0], p->max_scanner_surface[1], p->max_scanner_surface[2], p->max_scanner_surface[3]);
   }
 
-  //umax : rau
-  // 1. expand_surface == 1 will make surface[] == scanner_surface.
-  // 2. rebuild  max_scanner_surface.
-//  int expand_surface;
-//  if (surface_changed == 2) /* redefine all surface subparts */
-//  {
-//    DBG(DBG_info, "preview_update_surface: rotating surfaces\n");
-//
-//    /* max_scanner_surface are the rotated coordinates of orig_scanner_surface */
-//    preview_rotate_devicesurface_to_previewsurface(p->rotation, p->orig_scanner_surface, p->max_scanner_surface);
-//
-//    gtk_widget_set_sensitive(p->zoom_not,  TRUE); /* allow unzoom */
-//    gtk_widget_set_sensitive(p->zoom_undo, FALSE); /* forbid undo zoom */
-//
-//    expand_surface = 1;
-//    for (i = 0; i < 4; i++)
-//    {
-//      if (p->surface[i] != p->scanner_surface[i])
-//      {
-//        expand_surface = 0;
-//        break;
-//      }
-//    }
-//  }
-//  else
-//  {
-//    expand_surface = 0;
-//  }
-
   /* Recalculate scanner_surface. */
   {
     float rotated_preset_surface[4];
@@ -4451,45 +4413,6 @@ void preview_update_surface(Preview *p, int surface_changed)
     surface_changed = 1;
     p->surface_type = type;
   }
-
-  //umax : rau
-  //umax : initialize scanner_surface[] with preset_surface rotated and bounded to max_scanner_surface, the code is bad and should be improved.
-  //umax : expand_surface affects only sides where scanner_surface changed. Looks bad.
-  /* scanner_surface are the rotated coordinates of the reduced (preset) surface */
-//  float rotated_preset_surface[4];
-//  preview_rotate_devicesurface_to_previewsurface(p->rotation, p->preset_surface, rotated_preset_surface);
-//  for (i = 0; i < 4; i++)
-//  {
-//    val = rotated_preset_surface[i];
-//
-//    xsane_bound_float(&val, p->max_scanner_surface[i % 2], p->max_scanner_surface[(i % 2) + 2]);
-//    if (val != p->scanner_surface[i])
-//    {
-//      surface_changed = 1;
-//      p->scanner_surface[i] = val;
-//
-//      if (expand_surface)
-//      {
-//        p->surface[i] = val;
-//      }
-//    }
-//    DBG(DBG_info, "preview_update_surface: scanner_surface[%d] = %3.2f\n", i, val);
-//  }
-
-  //umax : rau (and implement the bound to scanner_surface).
-  //umax : bound surface[] to scanner_surface.
-//  for (i = 0; i < 4; i++)
-//  {
-//    val = p->surface[i];
-//
-//    xsane_bound_float(&val, p->scanner_surface[i % 2], p->scanner_surface[(i % 2) + 2]);
-//    if (val != p->surface[i])
-//    {
-//      surface_changed = 1;
-//      p->surface[i] = val;
-//    }
-//    DBG(DBG_info, "preview_update_surface: surface[%d] = %3.2f\n", i, val);
-//  }
 
   if (surface_changed) /* establish new surface */
   {
@@ -4743,20 +4666,6 @@ void preview_scan(Preview *p)
     opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.dpi);
 
     dpi = MM_PER_INCH * p->current_zoom.zoom_factor * preferences.preview_oversampling;
-
-//umax : k?
-//    else
-//    {
-//      sheight = fabs(p->surface[xsane_back_gtk_BR_Y] - p->surface[xsane_back_gtk_TL_Y]);
-//      if (sheight < INF)
-//      {
-//        dpi = MM_PER_INCH * height/sheight;
-//      }
-//      else
-//      {
-//        dpi = 18.0;
-//      }
-//    }
 
     xsane_get_bounds(opt, &min, &max);
 
