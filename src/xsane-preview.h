@@ -100,16 +100,16 @@ typedef struct
   SANE_Value_Type surface_type;
   SANE_Unit surface_unit;
 
-  float orig_scanner_surface[4];/* the scanner defined corners of the scanner surface (device coords) */
-  float max_scanner_surface[4]; /* rotated version of orig_scanner_surface (device coords) */
+  float orig_scanner_surface[4];/* the scanner defined corners of the scanner surface (device coords, not rotated) */
+  float max_scanner_surface[4]; /* rotated version of orig_scanner_surface (device coords, rotated) */
 
-  float image_surface[4];	/* the corners of the surface (device coords) of the scanned image */
+  float preset_surface[4];	/* the corners of the reduced (by user) surface (device coords, not rotated) */
+  float scanner_surface[4];	/* preset_surface after rotation and bounding by max_scanner_surface (device coords, rotated) */
 
-  float preset_surface[4];	/* the corners of the reduced (by user) surface (device coords) */
-  float scanner_surface[4];	/* rotated and bounded version of preset_surface (device coords) */
+  float surface[4];		/* visible area, it is a derivative value based on current_zoom (device coords, rotated) */
+  float image_surface[4]; /* surface after rotation back to the original coordinates (device coords, not rotated) */
 
-  float surface[4];		/* visible area (device coords), it is a derivative value based on current_zoom. */
-
+  /* Zoom parameters define the visible area of the image */
   Zoom_parameters current_zoom;
   Zoom_parameters previous_zoom;
 
@@ -118,6 +118,7 @@ typedef struct
   int paper_orientation;	/* orientation of the paper (photocopy) */
   int block_update_maximum_output_size_clipping; /* do not clip maximum output size */
 
+  //umax : rau
   int index_xmin, index_xmax, index_ymin, index_ymax; /* index numbers in dependance of p->rotation */
 
   int saved_dpi_valid;
@@ -145,6 +146,8 @@ typedef struct
 
   u_char *preview_row;
 
+  int rotation;     /* rotation of image: 0...3 - 0, 90, 180, 270 degrees clockwise, 4...7 - the same but mirrorer after rotation. */
+
   int scanning;
   int read_offset_16;
   char last_offset_16_byte;
@@ -159,7 +162,6 @@ typedef struct
   int image_y;
   int image_width;		/* width of preview image in pixels */
   int image_height;		/* height of preview image in pixel lines */
-  int rotation;			/* rotation of image: 0...3 - 0, 90, 180, 270 degrees clockwise, 4...7 - the same but mirrorer after rotation. */
   int gamma_functions_interruptable; /* bit that defines if gamma function can be interrupted */
   guint16 *image_data_raw;	/* 3 * image_width * image_height bytes * 2 */
   u_char *image_data_enh;	/* 3 * image_width * image_height bytes */
