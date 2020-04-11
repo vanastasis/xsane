@@ -106,8 +106,10 @@ typedef struct
   float preset_surface[4];	/* the corners of the reduced (by user) surface (device coords, not rotated) */
   float scanner_surface[4];	/* preset_surface after rotation and bounding by max_scanner_surface (device coords, rotated) */
 
-  float surface[4];		/* visible area, it is a derivative value based on current_zoom (device coords, rotated) */
+  float surface[4];		/* visible area of the image, it is a derivative value based on current_zoom (device coords, rotated) */
   float image_surface[4]; /* surface after rotation back to the original coordinates (device coords, not rotated) */
+
+  float win_image_surface[4]; /* visible area of the image in the window (window coords, rotated) */
 
   /* Zoom parameters define the visible area of the image */
   Zoom_parameters current_zoom;
@@ -117,9 +119,6 @@ typedef struct
   float maximum_output_height;	/* maximum output height (photocopy) */
   int paper_orientation;	/* orientation of the paper (photocopy) */
   int block_update_maximum_output_size_clipping; /* do not clip maximum output size */
-
-  //umax : rau
-  int index_xmin, index_xmax, index_ymin, index_ymax; /* index numbers in dependance of p->rotation */
 
   int saved_dpi_valid;
   int saved_dpi_x_valid;
@@ -140,13 +139,9 @@ typedef struct
   int preview_window_width;
   int preview_window_height;
 
-  /* Dimensions of the visible part of image. */
-  int preview_width;
-  int preview_height;
-
   u_char *preview_row;
 
-  int rotation;     /* rotation of image: 0...3 - 0, 90, 180, 270 degrees clockwise, 4...7 - the same but mirrorer after rotation. */
+  int rotation;
 
   int scanning;
   int read_offset_16;
@@ -160,8 +155,11 @@ typedef struct
   int image_offset;
   int image_x;
   int image_y;
-  int image_width;		/* width of preview image in pixels */
-  int image_height;		/* height of preview image in pixel lines */
+
+  /* Dimensions of the loaded image. */
+  int image_width;
+  int image_height;
+
   int gamma_functions_interruptable; /* bit that defines if gamma function can be interrupted */
   guint16 *image_data_raw;	/* 3 * image_width * image_height bytes * 2 */
   u_char *image_data_enh;	/* 3 * image_width * image_height bytes */
