@@ -101,10 +101,9 @@ typedef struct
   SANE_Unit surface_unit;
 
   float orig_scanner_surface[4];/* the scanner defined corners of the scanner surface (device coords, not rotated) */
-  float max_scanner_surface[4]; /* rotated version of orig_scanner_surface (device coords, rotated) */
 
   float preset_surface[4];	/* the corners of the reduced (by user) surface (device coords, not rotated) */
-  float scanner_surface[4];	/* preset_surface after rotation and bounding by max_scanner_surface (device coords, rotated) */
+  float scanner_surface[4];	/* preset_surface after bounding by orig_scanner_surface (device coords, not rotated) */
 
   float surface[4];		/* visible area of the image, it is a derivative value based on current_zoom (device coords, rotated) */
   float image_surface[4]; /* surface after rotation back to the original coordinates (device coords, not rotated) */
@@ -168,8 +167,7 @@ typedef struct
   GdkGC *gc_selection_maximum;
   int selection_drag;
   int selection_drag_edge;
-  int selection_xpos;
-  int selection_ypos;
+  float selection_pos[2];
   int selection_xedge;
   int selection_yedge;
   float ratio;
