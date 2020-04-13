@@ -153,8 +153,9 @@ static void geom_shift_point_by_point(float point[2], const float shift[2]);
 static void geom_bound_surface_to_surface(float surface[4], const float bound[4]);
 static void geom_bound_point_to_surface(float point[2], const float bound[4]);
 
-static const float point_1_0[2] = { 1, 0 };
-static const float point_0_1[2] = { 0, 1 };
+static const float point_0_0[2] = { 0., 0. };
+static const float point_1_0[2] = { 1., 0. };
+static const float point_0_1[2] = { 0., 1. };
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
@@ -2533,15 +2534,21 @@ static void preview_display_zoom(const Preview *p, int x, int y)
   /* Calculate the basis for moving around in the image. */
   int img_x_axis[2], img_y_axis[2];
   {
+    float zero_point[2];
     float rotated_point[2];
+    float rotated_vector[2];
+
+    geom_rotate_back_point(p, point_0_0, zero_point);
 
     geom_rotate_back_point(p, point_1_0, rotated_point);
-    img_x_axis[0] = rotated_point[0];
-    img_x_axis[1] = rotated_point[1];
+    geom_subtract_points(rotated_point, zero_point, rotated_vector);
+    img_x_axis[0] = rotated_vector[0];
+    img_x_axis[1] = rotated_vector[1];
 
     geom_rotate_back_point(p, point_0_1, rotated_point);
-    img_y_axis[0] = rotated_point[0];
-    img_y_axis[1] = rotated_point[1];
+    geom_subtract_points(rotated_point, zero_point, rotated_vector);
+    img_y_axis[0] = rotated_vector[0];
+    img_y_axis[1] = rotated_vector[1];
   }
 
   /* Find the top left point of zoomed preview in the image. */
@@ -2553,8 +2560,8 @@ static void preview_display_zoom(const Preview *p, int x, int y)
     preview_transform_coordinate_window_to_image(p, point_coord, image_coord);
 
     const int shift = XSANE_ZOOM_SIZE / 2 / XSANE_ZOOM_FACTOR;
-    img_top_left[0] = ((int)image_coord[0]) - (img_x_axis[0] + img_x_axis[1]) * shift;
-    img_top_left[1] = ((int)image_coord[1]) - (img_y_axis[0] + img_y_axis[1]) * shift;
+    img_top_left[0] = ((int)image_coord[0]) - (img_x_axis[0] + img_y_axis[0]) * shift;
+    img_top_left[1] = ((int)image_coord[1]) - (img_x_axis[1] + img_y_axis[1]) * shift;
   }
 
   /* Default color for pixels outside the image. */
@@ -2572,8 +2579,8 @@ static void preview_display_zoom(const Preview *p, int x, int y)
       {
         /* It is a new point of image. */
         int img_point[2];
-        img_point[0] = img_top_left[0] + img_x_axis[0] * (x / XSANE_ZOOM_FACTOR) + img_x_axis[1] * (y / XSANE_ZOOM_FACTOR);
-        img_point[1] = img_top_left[1] + img_y_axis[0] * (x / XSANE_ZOOM_FACTOR) + img_y_axis[1] * (y / XSANE_ZOOM_FACTOR);
+        img_point[0] = img_top_left[0] + img_x_axis[0] * (x / XSANE_ZOOM_FACTOR) + img_y_axis[0] * (y / XSANE_ZOOM_FACTOR);
+        img_point[1] = img_top_left[1] + img_x_axis[1] * (x / XSANE_ZOOM_FACTOR) + img_y_axis[1] * (y / XSANE_ZOOM_FACTOR);
 
         if(img_point[0] >= 0 && img_point[0] < p->image_width &&
            img_point[1] >= 0 && img_point[1] < p->image_height)
@@ -4377,16 +4384,19 @@ void preview_update_surface(Preview *p, int surface_changed)
       DBG(DBG_info, "preview_update_surface: calculate Zoom_mode_fit_to_window\n");
 
       const float aspect_window = (float)p->preview_window_width / p->preview_window_height;
-      const float aspect_surface = geom_get_aspect_ratio(p->scanner_surface);
+
+      float scr[4];
+      geom_rotate_rectangle(p, p->scanner_surface, scr);
+      const float aspect_surface = geom_get_aspect_ratio(scr);
 
       /* Entire image is on screen. */
       int i;
       for(i=0; i<4; i++) {
-        p->surface[i] = p->scanner_surface[i];
+        p->surface[i] = scr[i];
       }
 
       /* Calculate zoom and center to keep it consistent. */
-      geom_get_center_of_surface(p->scanner_surface, p->current_zoom.center_point);
+      geom_get_center_of_surface(scr, p->current_zoom.center_point);
       if(aspect_window > aspect_surface) {
         /* Fit by height. */
         p->current_zoom.zoom_factor = p->preview_window_height / geom_get_height_of_surface(p->surface);
@@ -5567,8 +5577,14 @@ static void preview_rotation_callback(GtkWidget *widget, gpointer data)
 
   Preview *p = data;
 
-  //umax : check it for 'horizontal flap'.
-  p->rotation = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(widget), "Selection"));;
+  int new_rotation = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(widget), "Selection"));
+
+  if(new_rotation == p->rotation)
+  {
+    return;
+  }
+
+  p->rotation = new_rotation;
 
   p->block_update_maximum_output_size_clipping = TRUE; /* necessary when in copy mode */
   preview_update_surface(p, 2); /* rotate surfaces */
