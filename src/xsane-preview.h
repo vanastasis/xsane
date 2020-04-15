@@ -105,8 +105,8 @@ typedef struct
   float preset_surface[4];	/* the corners of the reduced (by user) surface (device coords, not rotated) */
   float scanner_surface[4];	/* preset_surface after bounding by orig_scanner_surface (device coords, not rotated) */
 
-  float surface[4];		/* visible area of the image, it is a derivative value based on current_zoom (device coords, rotated) */
-  float image_surface[4]; /* surface after rotation back to the original coordinates (device coords, not rotated) */
+  float image_surface[4]; /* visible area of the image (device coords, not rotated) */
+  float surface[4];		/* image_surface after rotation (device coords, rotated) */
 
   float win_image_surface[4]; /* visible area of the image in the window (window coords, rotated) */
 

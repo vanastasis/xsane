@@ -171,8 +171,8 @@ static const float point_0_1[2] = { 0., 1. };
 static void geom_rotate_point(const Preview* p, const float point[2], float result[2]);
 static void geom_rotate_back_point(const Preview* p, const float point[2], float result[2]);
 
-static void geom_rotate_rectangle(const Preview* p, const float rectangle[4], float result[4]);
-static void geom_rotate_back_rectangle(const Preview* p, const float rectangle[4], float result[4]);
+static void geom_rotate_surface(const Preview* p, const float surface[4], float result[4]);
+static void geom_rotate_back_surface(const Preview* p, const float surface[4], float result[4]);
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
@@ -501,13 +501,13 @@ static void geom_rotate_back_point(const Preview* p, const float point[2], float
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void geom_rotate_rectangle(const Preview* p, const float rectangle[4], float result[4])
+static void geom_rotate_surface(const Preview* p, const float surface[4], float result[4])
 {
   float left_top[2];
   float right_bottom[2];
 
-  geom_rotate_point(p, rectangle, left_top);
-  geom_rotate_point(p, rectangle + 2, right_bottom);
+  geom_rotate_point(p, surface, left_top);
+  geom_rotate_point(p, surface + 2, right_bottom);
 
   if(left_top[0] < right_bottom[0])
   {
@@ -534,13 +534,13 @@ static void geom_rotate_rectangle(const Preview* p, const float rectangle[4], fl
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void geom_rotate_back_rectangle(const Preview* p, const float rectangle[4], float result[4])
+static void geom_rotate_back_surface(const Preview* p, const float surface[4], float result[4])
 {
   float left_top[2];
   float right_bottom[2];
 
-  geom_rotate_back_point(p, rectangle, left_top);
-  geom_rotate_back_point(p, rectangle + 2, right_bottom);
+  geom_rotate_back_point(p, surface, left_top);
+  geom_rotate_back_point(p, surface + 2, right_bottom);
 
   if(left_top[0] < right_bottom[0])
   {
@@ -583,7 +583,7 @@ static float geom_get_aspect_ratio(const float* surface)
 static void preview_transform_surface_device_to_window(const Preview *p, const float dsurface[4], float wsurface[4])
 {
   float rotated[4];
-  geom_rotate_rectangle(p, dsurface, rotated);
+  geom_rotate_surface(p, dsurface, rotated);
 
   float surface_dimensions[2];
   geom_get_dimensions_of_surface(p->surface, surface_dimensions);
@@ -808,7 +808,7 @@ static void preview_update_selection(Preview *p)
     }
   }
 
-  geom_rotate_rectangle(p, coord, p->selection.coordinate);
+  geom_rotate_surface(p, coord, p->selection.coordinate);
 
   p->selection.active = ( (p->selection.coordinate[0] != p->selection.coordinate[2]) &&
                           (p->selection.coordinate[1] != p->selection.coordinate[3]));
@@ -831,7 +831,7 @@ static void preview_establish_selection(Preview *p)
 
   xsane.block_update_param = TRUE; /* do not change parameters each time */
 
-  geom_rotate_back_rectangle(p, p->selection.coordinate, coord);
+  geom_rotate_back_surface(p, p->selection.coordinate, coord);
 
   for (i = 0; i < 4; ++i)
   {
@@ -4259,32 +4259,35 @@ void preview_update_surface(Preview *p, int surface_changed)
     {
       DBG(DBG_info, "preview_update_surface: calculate Zoom_mode_zoomed\n");
 
-      /* Corners of the visible area (device coordinates). */
-      float top_left[2];
-      float bottom_right[2];
-
-      /* Apply visible area to image coordinates, using the current parameters of zoom. */
+      /* Apply visible area to device coordinates, using the current parameters of zoom. */
+      float visible_area[4];
       {
+        float center_point_rot[2];
+        geom_rotate_point(p, p->current_zoom.center_point, center_point_rot);
+
         const float win_dimension[] = { p->preview_window_width, p->preview_window_height };
         float win_half_dimension[2];
         geom_multiply_point_by_scalar(win_dimension, 1. / 2. / p->current_zoom.zoom_factor, win_half_dimension);
 
-        geom_subtract_points(p->current_zoom.center_point, win_half_dimension, top_left);
-        geom_add_points(p->current_zoom.center_point, win_half_dimension, bottom_right);
+        float visible_area_rot[4];
+        geom_subtract_points(center_point_rot, win_half_dimension, visible_area_rot);
+        geom_add_points(center_point_rot, win_half_dimension, visible_area_rot + 2);
 
-        DBG(DBG_info, "preview_update_surface: surface before correction: [%f; %f; %f; %f]\n",
-            top_left[0], top_left[1], bottom_right[0], bottom_right[1]);
+        geom_rotate_back_surface(p, visible_area_rot, visible_area);
+
+        DBG(DBG_info, "preview_update_surface: visible area before correction: [%f; %f; %f; %f]\n",
+            visible_area[0], visible_area[1], visible_area[2], visible_area[3]);
       }
 
-      /* Move visible area for covering empty gaps between image and borders of the real window. */
+      /* Move visible area for covering empty gaps between image and borders of the window. */
       {
         DBG(DBG_info, "preview_update_surface: correct gaps\n");
 
         /* Gaps between window (device coordinates) and image. */
-        float left = p->scanner_surface[0] - top_left[0];
-        float up = p->scanner_surface[1] - top_left[1];
-        float right = bottom_right[0] - p->scanner_surface[2];
-        float down = bottom_right[1] - p->scanner_surface[3];
+        float left = p->scanner_surface[0] - visible_area[0];
+        float up = p->scanner_surface[1] - visible_area[1];
+        float right = visible_area[2] - p->scanner_surface[2];
+        float down = visible_area[3] - p->scanner_surface[3];
 
         int aligned_x = 0;
         int aligned_y = 0;
@@ -4354,24 +4357,18 @@ void preview_update_surface(Preview *p, int surface_changed)
         }
         else
         {
-          /* Update parameters. */
-          p->surface[0] = top_left[0];
-          p->surface[1] = top_left[1];
-          p->surface[2] = bottom_right[0];
-          p->surface[3] = bottom_right[1];
+          geom_set_surface(visible_area, p->image_surface);
 
           if(shift[0] != 0. || shift[1] != 0.)
           {
             /* Apply the shift. */
-            geom_shift_surface_by_point(p->surface, shift);
+            geom_shift_surface_by_point(p->image_surface, shift);
             geom_shift_point_by_point(p->current_zoom.center_point, shift);
-
-            /* Any shift means that some border of the surface is beyond of limits. Check it. */
-            p->surface[0] = fmax(p->surface[0], p->scanner_surface[0]);
-            p->surface[1] = fmax(p->surface[1], p->scanner_surface[1]);
-            p->surface[2] = fmin(p->surface[2], p->scanner_surface[2]);
-            p->surface[3] = fmin(p->surface[3], p->scanner_surface[3]);
           }
+
+          /* Finalize calculations. */
+          geom_bound_surface_to_surface(p->image_surface, p->scanner_surface);
+          geom_rotate_surface(p, p->image_surface, p->surface);
 
           DBG(DBG_info, "preview_update_surface: surface: [%f; %f; %f;%f]\n",
               p->surface[0], p->surface[1], p->surface[2], p->surface[3]);
@@ -4383,21 +4380,17 @@ void preview_update_surface(Preview *p, int surface_changed)
     {
       DBG(DBG_info, "preview_update_surface: calculate Zoom_mode_fit_to_window\n");
 
+      /* All these surfaces are the same. */
+      geom_set_surface(p->scanner_surface, p->image_surface);
+      geom_rotate_surface(p, p->image_surface, p->surface);
+
+      /* Calculate the center point. */
+      geom_get_center_of_surface(p->image_surface, p->current_zoom.center_point);
+
+      /* Calculate zoom factor. */
+      const float aspect_surface_rot = geom_get_aspect_ratio(p->surface);
       const float aspect_window = (float)p->preview_window_width / p->preview_window_height;
-
-      float scr[4];
-      geom_rotate_rectangle(p, p->scanner_surface, scr);
-      const float aspect_surface = geom_get_aspect_ratio(scr);
-
-      /* Entire image is on screen. */
-      int i;
-      for(i=0; i<4; i++) {
-        p->surface[i] = scr[i];
-      }
-
-      /* Calculate zoom and center to keep it consistent. */
-      geom_get_center_of_surface(scr, p->current_zoom.center_point);
-      if(aspect_window > aspect_surface) {
+      if(aspect_window > aspect_surface_rot) {
         /* Fit by height. */
         p->current_zoom.zoom_factor = p->preview_window_height / geom_get_height_of_surface(p->surface);
       }
@@ -4409,8 +4402,6 @@ void preview_update_surface(Preview *p, int surface_changed)
 
       DBG(DBG_info, "preview_update_surface: zoom_factor: %f\n", p->current_zoom.zoom_factor);
     }
-
-    geom_rotate_back_rectangle(p, p->surface, p->image_surface);
 
     /* Calculate dimensions of the preview in window.
        These are float values, but they are integer by nature and fit exactly to the pixel area. */
@@ -5299,7 +5290,7 @@ static gint preview_preset_area_add_callback(GtkWidget *widget, GtkWidget *prese
   gtk_option_menu_set_history(GTK_OPTION_MENU(p->preset_area_option_menu), old_selection);
 
   /* suggest name = size in mm */
-  geom_rotate_back_rectangle(p, p->selection.coordinate, coord);
+  geom_rotate_back_surface(p, p->selection.coordinate, coord);
   snprintf(suggested_name, sizeof(suggested_name), "%d mm x %d mm", (int) (coord[2]-coord[0]), (int) (coord[3]-coord[1]));
 
   if (!xsane_front_gtk_getname_dialog(WINDOW_PRESET_AREA_ADD, DESC_PRESET_AREA_ADD, suggested_name, &newname))
