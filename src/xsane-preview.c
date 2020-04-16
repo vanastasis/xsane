@@ -692,7 +692,24 @@ static void preview_draw_rect(Preview *p, GdkWindow *win, GdkGC *gc, float previ
   DBG(DBG_proc, "preview_draw_rect [%3.2f %3.2f %3.2f %3.2f]\n", preview_coord[0], preview_coord[1], preview_coord[2], preview_coord[3]);
 
   preview_transform_surface_device_to_window(p, preview_coord, win_coord);
-  gdk_draw_rectangle(win, gc, FALSE, win_coord[0], win_coord[1], win_coord[2]-win_coord[0] + 1, win_coord[3] - win_coord[1] + 1);
+
+  const int width = geom_get_width_of_surface(win_coord);
+  const int height = geom_get_height_of_surface(win_coord);
+
+  if(!width && !height)
+  {
+    /* There is a weak point of the empty selection: it is first shown, but then goes to inactive state (due to the size) without proper removing from screen. */
+    return;
+  }
+
+  if( width < 3 || height < 3)
+  {
+    gdk_draw_point(win, gc, win_coord[0], win_coord[1]);
+  }
+  else
+  {
+    gdk_draw_rectangle(win, gc, FALSE, win_coord[0], win_coord[1], width - 1, height - 1);
+  }
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -2915,27 +2932,27 @@ static gint preview_motion_event_handler(GtkWidget *window, GdkEvent *event, gpo
           geom_subtract_points(new_selection_pos, p->selection_pos, shift);
           geom_set_point(new_selection_pos, p->selection_pos);
 
-          if(p->selection.coordinate[0] - shift[0] < p->scanner_surface[0])
+          if(p->selection.coordinate[0] + shift[0] < p->scanner_surface[0])
           {
-            shift[0] = p->selection.coordinate[0] - p->scanner_surface[0];
+            shift[0] = p->scanner_surface[0] - p->selection.coordinate[0];
           }
-          else if(p->selection.coordinate[2] + shift[0] < p->scanner_surface[2])
+          else if(p->selection.coordinate[2] + shift[0] > p->scanner_surface[2])
           {
-            shift[0] = p->selection.coordinate[2] - p->scanner_surface[2];
+            shift[0] = p->scanner_surface[2] - p->selection.coordinate[2];
           }
 
-          if(p->selection.coordinate[1] - shift[1] < p->scanner_surface[1])
+          if(p->selection.coordinate[1] + shift[1] < p->scanner_surface[1])
           {
-            shift[0] = p->selection.coordinate[1] - p->scanner_surface[1];
+            shift[1] = p->scanner_surface[1] - p->selection.coordinate[1];
           }
-          else if(p->selection.coordinate[3] + shift[1] < p->scanner_surface[3])
+          else if(p->selection.coordinate[3] + shift[1] > p->scanner_surface[3])
           {
-            shift[0] = p->selection.coordinate[3] - p->scanner_surface[3];
+            shift[1] = p->scanner_surface[3] - p->selection.coordinate[3];
           }
         }
 
         p->selection.active = TRUE;
-        geom_shift_point_by_point(p->selection.coordinate, shift);
+        geom_shift_surface_by_point(p->selection.coordinate, shift);
 
         if (preferences.gtk_update_policy == GTK_UPDATE_CONTINUOUS)
         {
@@ -2973,68 +2990,61 @@ static gint preview_motion_event_handler(GtkWidget *window, GdkEvent *event, gpo
 
          int cursornr = p->cursornr;
 
-         if ( (p->selection_xedge != -1) && (p->selection_yedge != -1) ) /* move corner */
-         {
-           if ( ( (preview_selection[0] - SELECTION_RANGE_OUT < event->button.x) &&
+         if ( ( (preview_selection[0] - SELECTION_RANGE_OUT < event->button.x) &&
                   (event->button.x < preview_selection[0] + SELECTION_RANGE_IN) ) && /* left  */
                 ( (preview_selection[1] - SELECTION_RANGE_OUT < event->button.y) &&
                   (event->button.y < preview_selection[1] + SELECTION_RANGE_IN) ) ) /* top */
-           {
-             cursornr = GDK_TOP_LEFT_CORNER;
-           }
-           else if ( ( (preview_selection[2] - SELECTION_RANGE_IN < event->button.x) &&
-                       (event->button.x < preview_selection[2] + SELECTION_RANGE_OUT) ) && /* right */
-                     ( (preview_selection[1] - SELECTION_RANGE_OUT < event->button.y) &&
-                       (event->button.y < preview_selection[1] + SELECTION_RANGE_IN) ) ) /* top */
-           {
-             cursornr = GDK_TOP_RIGHT_CORNER;
-           }
-           else if ( ( (preview_selection[0] - SELECTION_RANGE_OUT < event->button.x) &&
-                       (event->button.x < preview_selection[0] + SELECTION_RANGE_IN) ) && /* left  */
-                     ( (preview_selection[3] - SELECTION_RANGE_IN < event->button.y) &&
-                       (event->button.y < preview_selection[3] + SELECTION_RANGE_OUT) ) ) /* bottom */
-           {
-             cursornr = GDK_BOTTOM_LEFT_CORNER;
-           }
-           else if ( ( (preview_selection[2] - SELECTION_RANGE_IN < event->button.x) &&
-                       (event->button.x < preview_selection[2] + SELECTION_RANGE_OUT) ) && /* right */
-                     ( (preview_selection[3] - SELECTION_RANGE_IN < event->button.y) &&
-                       (event->button.y < preview_selection[3] + SELECTION_RANGE_OUT) ) ) /* bottom */
-           {
-             cursornr = GDK_BOTTOM_RIGHT_CORNER;
-           }
-         }
-         else if ( (preview_selection[0] - SELECTION_RANGE_OUT < event->button.x) &&
-                   (event->button.x < preview_selection[0] + SELECTION_RANGE_IN) ) /* left */
          {
-           if (cursornr == GDK_RIGHT_SIDE)
-           {
-             cursornr = GDK_LEFT_SIDE;
-           }
+           cursornr = GDK_TOP_LEFT_CORNER;
          }
-         else if ( (preview_selection[2] - SELECTION_RANGE_IN < event->button.x) &&
-                   (event->button.x < preview_selection[2] + SELECTION_RANGE_OUT) )  /* right */
+         else if ( ( (preview_selection[2] - SELECTION_RANGE_IN < event->button.x) &&
+                     (event->button.x < preview_selection[2] + SELECTION_RANGE_OUT) ) && /* right */
+                   ( (preview_selection[1] - SELECTION_RANGE_OUT < event->button.y) &&
+                     (event->button.y < preview_selection[1] + SELECTION_RANGE_IN) ) ) /* top */
          {
-           if (cursornr == GDK_LEFT_SIDE)
-           {
-             cursornr = GDK_RIGHT_SIDE;
-           }
+           cursornr = GDK_TOP_RIGHT_CORNER;
          }
-         else if ( (preview_selection[1] - SELECTION_RANGE_OUT < event->button.y) &&
-                   (event->button.y < preview_selection[1] + SELECTION_RANGE_IN) )  /* top */
+         else if ( ( (preview_selection[0] - SELECTION_RANGE_OUT < event->button.x) &&
+                     (event->button.x < preview_selection[0] + SELECTION_RANGE_IN) ) && /* left  */
+                   ( (preview_selection[3] - SELECTION_RANGE_IN < event->button.y) &&
+                     (event->button.y < preview_selection[3] + SELECTION_RANGE_OUT) ) ) /* bottom */
          {
-           if (cursornr == GDK_BOTTOM_SIDE)
-           {
-             cursornr = GDK_TOP_SIDE;
-           }
+           cursornr = GDK_BOTTOM_LEFT_CORNER;
          }
-         else if ( (preview_selection[3] - SELECTION_RANGE_IN < event->button.y) &&
-                     (event->button.y < preview_selection[3] + SELECTION_RANGE_OUT) )  /* bottom */
+         else if ( ( (preview_selection[2] - SELECTION_RANGE_IN < event->button.x) &&
+                     (event->button.x < preview_selection[2] + SELECTION_RANGE_OUT) ) && /* right */
+                   ( (preview_selection[3] - SELECTION_RANGE_IN < event->button.y) &&
+                     (event->button.y < preview_selection[3] + SELECTION_RANGE_OUT) ) ) /* bottom */
          {
-           if (cursornr == GDK_TOP_SIDE)
-           {
-             cursornr = GDK_BOTTOM_SIDE;
-           }
+           cursornr = GDK_BOTTOM_RIGHT_CORNER;
+         }
+         else if ( ( (preview_selection[0] - SELECTION_RANGE_OUT < event->button.x) &&
+                     (event->button.x < preview_selection[0] + SELECTION_RANGE_IN) ) &&  /* left */
+                   ( (event->button.y > preview_selection[1]) && (event->button.y < preview_selection[3]) ) ) /* in height */
+         {
+            cursornr = GDK_LEFT_SIDE;
+         }
+         else if ( ( (preview_selection[2] - SELECTION_RANGE_IN < event->button.x) &&
+                     (event->button.x < preview_selection[2] + SELECTION_RANGE_OUT) ) &&  /* right */
+                   ( (event->button.y > preview_selection[1]) && (event->button.y < preview_selection[3]) ) ) /* in height */
+         {
+            cursornr = GDK_RIGHT_SIDE;
+         }
+         else if ( ( (preview_selection[1] - SELECTION_RANGE_OUT < event->button.y) &&
+                     (event->button.y < preview_selection[1] + SELECTION_RANGE_IN) ) &&  /* top */
+                   ( (event->button.x > preview_selection[0]) && (event->button.x < preview_selection[2]) ) ) /* in width */
+         {
+            cursornr = GDK_TOP_SIDE;
+         }
+         else if ( ( (preview_selection[3] - SELECTION_RANGE_IN < event->button.y) &&
+                     (event->button.y < preview_selection[3] + SELECTION_RANGE_OUT) ) &&  /* bottom */
+                   ( (event->button.x > preview_selection[0]) && (event->button.x < preview_selection[2]) ) ) /* in width */
+         {
+            cursornr = GDK_BOTTOM_SIDE;
+         }
+         else
+         {
+           cursornr = XSANE_CURSOR_PREVIEW;
          }
 
          if (cursornr != p->cursornr)
@@ -3464,12 +3474,12 @@ static gint preview_button_press_event_handler(GtkWidget *window, GdkEvent *even
                 DBG(DBG_info, "-define new area (%f, %f)\n", mouse_point[0], mouse_point[1]);
                 p->selection_xedge = 2;
                 p->selection_yedge = 3;
-                p->selection.coordinate[0] = mouse_point[0];
-                p->selection.coordinate[1] = mouse_point[1];
+                p->selection.coordinate[0] = p->selection.coordinate[2] = mouse_point[0];
+                p->selection.coordinate[1] = p->selection.coordinate[3] = mouse_point[1];
                 p->selection_drag = TRUE;
 
                 cursornr = GDK_CROSS;
-                cursor = gdk_cursor_new(cursornr);	/* set curosr */
+                cursor = gdk_cursor_new(cursornr);	/* set cursor */
                 gdk_window_set_cursor(p->window->window, cursor);
                 gdk_cursor_unref(cursor);
                 p->cursornr = cursornr;
