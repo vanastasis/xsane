@@ -192,7 +192,6 @@ static void preview_transform_coordinate_window_to_image(const Preview *p, const
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void preview_order_selection(Preview *p);
 static void preview_bound_selection(Preview *p);
 static void preview_draw_rect(Preview *p, GdkWindow *win, GdkGC *gc, float coord[4]);
 static void preview_draw_selection(Preview *p);
@@ -671,16 +670,6 @@ static void preview_transform_coordinate_window_to_image(const Preview *p, const
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void preview_order_selection(Preview *p)
-{
-  DBG(DBG_proc, "preview_order_selection\n");
-
-  p->selection.active = ( (p->selection.coordinate[0] != p->selection.coordinate[2]) &&
-                          (p->selection.coordinate[1] != p->selection.coordinate[3]) );
-}
-
-/* ---------------------------------------------------------------------------------------------------------------------- */
-
 static void preview_bound_selection(Preview *p)
 {
   DBG(DBG_proc, "preview_bound_selection\n");
@@ -690,7 +679,7 @@ static void preview_bound_selection(Preview *p)
 
   if (p->selection.active)
   {
-    geom_bound_surface_to_surface(p->selection.coordinate, p->scanner_surface);
+    geom_bound_surface_to_surface(p->selection.coordinate, p->image_surface);
   }
 }
 
@@ -762,7 +751,6 @@ static void preview_update_selection(Preview *p)
  SANE_Status status;
  SANE_Word val;
  int i, optnum;
- float coord[4];
 
   DBG(DBG_proc, "preview_update_selection\n");
 
@@ -781,11 +769,11 @@ static void preview_update_selection(Preview *p)
       }
       if (opt->type == SANE_TYPE_FIXED)
       {
-        coord[i] = SANE_UNFIX(val);
+        p->selection.coordinate[i] = SANE_UNFIX(val);
       }
       else
       {
-        coord[i] = val;
+        p->selection.coordinate[i] = val;
       }
     }
     else /* backend does not use scan area options */
@@ -794,21 +782,19 @@ static void preview_update_selection(Preview *p)
       {
         case 0:
         case 1:
-          coord[i] = 0;
+          p->selection.coordinate[i] = 0;
          break;
 
         case 2:
-          coord[i] = geom_get_width_of_surface(p->win_image_surface);
+          p->selection.coordinate[i] = geom_get_width_of_surface(p->image_surface);
          break;
 
         case 3:
-          coord[i] = geom_get_height_of_surface(p->win_image_surface);
+          p->selection.coordinate[i] = geom_get_height_of_surface(p->image_surface);
          break;
       }
     }
   }
-
-  geom_rotate_surface(p, coord, p->selection.coordinate);
 
   p->selection.active = ( (p->selection.coordinate[0] != p->selection.coordinate[2]) &&
                           (p->selection.coordinate[1] != p->selection.coordinate[3]));
@@ -823,19 +809,16 @@ static void preview_establish_selection(Preview *p)
 {
   /* This routine only shall be called if the preview area really is changed. */
  int i;
- float coord[4];
 
   DBG(DBG_proc, "preview_establish_selection\n");
 
-  preview_order_selection(p);
+  preview_bound_selection(p);
 
   xsane.block_update_param = TRUE; /* do not change parameters each time */
 
-  geom_rotate_back_surface(p, p->selection.coordinate, coord);
-
   for (i = 0; i < 4; ++i)
   {
-    preview_set_option_float(p, xsane.well_known.coord[i], coord[i]);
+    preview_set_option_float(p, xsane.well_known.coord[i], p->selection.coordinate[i]);
   }
 
   xsane_back_gtk_update_scan_window();
@@ -2806,7 +2789,6 @@ static gint preview_motion_event_handler(GtkWidget *window, GdkEvent *event, gpo
           }
         }
 
-        preview_order_selection(p);
         preview_bound_selection(p);
 
         if (preferences.gtk_update_policy == GTK_UPDATE_CONTINUOUS)
