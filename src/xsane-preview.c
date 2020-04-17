@@ -246,6 +246,7 @@ static void preview_pipette_black(GtkWidget *window, gpointer data);
 static void preview_init_autoraise_scan_area(GtkWidget *window, gpointer data);
 //void preview_select_full_preview_area(Preview *p);
 static void preview_full_preview_area_callback(GtkWidget *widget, gpointer call_data);
+static void preview_135_film_half_frame_area_callback(GtkWidget *widget, gpointer call_data);
 static void preview_delete_images_callback(GtkWidget *widget, gpointer call_data);
 static gint preview_preset_area_rename_callback(GtkWidget *widget, GtkWidget *preset_area_widget);
 static gint preview_preset_area_add_callback(GtkWidget *widget, GtkWidget *preset_area_widget);
@@ -3865,7 +3866,9 @@ Preview *preview_new(void)
 
   p->full_area   = xsane_button_new_with_pixmap(p->top->window, p->button_box, auto_select_preview_area_xpm, DESC_AUTOSELECT_SCAN_AREA, (GtkSignalFunc) preview_autoselect_scan_area_callback, p);
   p->autoraise   = xsane_button_new_with_pixmap(p->top->window, p->button_box, auto_raise_preview_area_xpm,  DESC_AUTORAISE_SCAN_AREA,  (GtkSignalFunc) preview_init_autoraise_scan_area,      p);
-  p->autoselect  = xsane_button_new_with_pixmap(p->top->window, p->button_box, full_preview_area_xpm,        DESC_FULL_PREVIEW_AREA,   (GtkSignalFunc) preview_full_preview_area_callback,   p);
+  p->autoselect  = xsane_button_new_with_pixmap(p->top->window, p->button_box, full_preview_area_xpm,        DESC_FULL_PREVIEW_AREA,    (GtkSignalFunc) preview_full_preview_area_callback,   p);
+
+  p->autoselect  = xsane_button_new_with_pixmap(p->top->window, p->button_box, area_135_film_half_frame_xpm, DESC_135_FILM_HALF_FRAME_AREA,   (GtkSignalFunc) preview_135_film_half_frame_area_callback,   p);
 
   xsane_vseparator_new(p->button_box, 3);
 
@@ -4897,7 +4900,7 @@ static void preview_update_zoom_buttons(Preview *p) {
 
   /* Check if any further Zoom in should be stopped.
      The limit is estimated as 'one pixel of image to 2*2 pixels of window when the resolution is 9600dpi. */
-  int bEnableZoomIn = (p->current_zoom.zoom_factor < 756. * preferences.length_unit) ? TRUE : FALSE;
+  int bEnableZoomIn = (p->current_zoom.zoom_factor < 756.) ? TRUE : FALSE;
 
   /* Zoom in. */
   gtk_widget_set_sensitive(p->zoom_in, bEnableZoomIn);
@@ -5194,6 +5197,40 @@ static void preview_full_preview_area_callback(GtkWidget *widget, gpointer call_
   DBG(DBG_proc, "preview_full_preview_area_callback\n");
 
   preview_select_full_preview_area(p);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
+static void preview_135_film_half_frame_area_callback(GtkWidget *widget, gpointer call_data)
+{
+  DBG(DBG_proc, "preview_135_film_half_frame_area_callback\n");
+
+  Preview *p = call_data;
+
+  // Size of the frame is 24x18 mm.
+  float half_size[2];
+  half_size[0] = 24. / 2.;
+  half_size[1] = 18. / 2.;
+
+  float center_of_window[2];
+  geom_get_center_of_surface(p->image_surface, center_of_window);
+
+  float new_selection[4];
+  geom_subtract_points(center_of_window, half_size, new_selection);
+  geom_add_points(center_of_window, half_size, new_selection + 2);
+
+  /* Check it for almost unreal conditions. */
+  if(!geom_check_point_in_surface(new_selection, p->scanner_surface) ||
+     !geom_check_point_in_surface(new_selection + 2, p->scanner_surface))
+  {
+    DBG(DBG_proc, "suddenly, out of area\n");
+    return;
+  }
+
+  p->selection.active = TRUE;
+  geom_set_surface(new_selection, p->selection.coordinate);
+  preview_draw_selection(p);
+  preview_establish_selection(p);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
