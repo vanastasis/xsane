@@ -1731,16 +1731,6 @@ static void preview_scan_start(Preview *p)
 
   status = sane_start(dev);
 
-  //umax : kt
-  {
-    FILE* file = fopen("Mine/FixSane/all_parameters.txt", "w");
-    if(file)
-    {
-      xsane_list_all_scanner_parameters(file);
-      fclose(file);
-    }
-  }
-
   if (status != SANE_STATUS_GOOD)
   {
     preview_scan_done(p, 0);
