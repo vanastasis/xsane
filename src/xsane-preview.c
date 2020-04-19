@@ -2248,7 +2248,7 @@ static int preview_restore_image_from_file(Preview *p, FILE *in, int min_quality
     xoffset = (p->image_surface[0] - psurface[0]) * scale_x;
     yoffset = (p->image_surface[1] - psurface[1]) * scale_y;
     width   = geom_get_width_of_surface(p->image_surface) * scale_x;
-    height  = geom_get_height_of_surface(p->image_surface) * scale_x;
+    height  = geom_get_height_of_surface(p->image_surface) * scale_y;
 
     // Border condition: the view window is less that one pixel.
     width = max(1, width);
