@@ -4229,9 +4229,9 @@ static int preview_calculate_full_scanner_surface(Preview *p, float surface[4], 
     w_surface[i] = (i & 2) ? max : min;
   }
 
-  /* Max Ushakov 24-Apr-2020 : Canonscan 9000F Mark II for the 'photo films scanning' mode return an image with reduced height when asked
+  /* Max Ushakov 24-Apr-2020 : Canonscan 9000F Mark II for the 'photo films scanning' mode returns an image with reduced height when asked
      for scanning the full area (A4).
-     There is a solution for this and similar problems: ask the scanner for the estimated size of imageand reduce the full area to keep the ratios
+     There is a solution for this and similar problems: ask the scanner for the estimated size of image and reduce the full area to keep the ratios
      of image and area equal. */
   if(!p->startimage)
   {
@@ -6283,6 +6283,8 @@ void preview_gamma_correction(Preview *p, int gamma_input_bits,
   preview_gamma_input_bits   = gamma_input_bits;
 
   preview_display_with_correction(p);
+
+  p->previous_selection.active = FALSE;
   preview_draw_selection(p);
 }
 
