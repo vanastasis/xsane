@@ -223,6 +223,7 @@ static void preview_start_button_clicked(GtkWidget *widget, gpointer data);
 static void preview_cancel_button_clicked(GtkWidget *widget, gpointer data);
 static void preview_save_image(const Preview *p);
 static void preview_delete_images(Preview *p);
+static int preview_calculate_full_scanner_surface(Preview *p, float surface[4], SANE_Value_Type *type, SANE_Unit *unit);
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
@@ -4182,49 +4183,148 @@ Preview *preview_new(void)
  return p;
 }
 
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
+static int preview_calculate_full_scanner_surface(Preview *p, float surface[4], SANE_Value_Type *type, SANE_Unit *unit)
+{
+  DBG(DBG_proc, "preview_calculate_full_scanner_surface\n");
+
+  int i;
+
+  /* Get the bounds. */
+  SANE_Word w_surface[4];
+  for(i=0; i<4; i++)
+  {
+    if(!xsane.well_known.coord[i])
+    {
+      /* All values should exist. */
+      return 0;
+    }
+
+    const SANE_Option_Descriptor *opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.coord[i]);
+
+    if(!i)
+    {
+      if(opt->type != SANE_TYPE_FIXED && opt->type != SANE_TYPE_INT)
+      {
+        /* Wrong type. */
+        return 0;
+      }
+
+      *unit = opt->unit;
+      *type = opt->type;
+    }
+    else
+    {
+      if(*unit != opt->unit ||
+         *type != opt->type)
+      {
+        /* Values should have same types and units. */
+        return 0;
+      }
+    }
+
+    SANE_Word min, max;
+    xsane_get_bounds_word(opt, &min, &max);
+    w_surface[i] = (i & 2) ? max : min;
+  }
+
+  /* Max Ushakov 24-Apr-2020 : Canonscan 9000F Mark II for the 'photo films scanning' mode return an image with reduced height when asked
+     for scanning the full area (A4).
+     There is a solution for this and similar problems: ask the scanner for the estimated size of imageand reduce the full area to keep the ratios
+     of image and area equal. */
+  if(!p->startimage)
+  {
+    /* Keep the current values and push bounds. */
+    SANE_Word old_values[4];
+    for(i=0; i<4; i++)
+    {
+      sane_control_option(xsane.dev, xsane.well_known.coord[i], SANE_ACTION_GET_VALUE, old_values + i, NULL);
+      sane_control_option(xsane.dev, xsane.well_known.coord[i], SANE_ACTION_SET_VALUE, w_surface + i, NULL);
+    }
+
+    /* Now read the estimated size of image and shrink the surface to the same ratio. */
+    SANE_Parameters params;
+    if(sane_get_parameters(xsane.dev, &params) == SANE_STATUS_GOOD)
+    {
+      const double image_ratio = (double)params.pixels_per_line / params.lines;
+
+      const double width = w_surface[2] - w_surface[0];
+      const double height = w_surface[3] - w_surface[1];
+      const double area_ratio = width / height;
+
+      /* Check if ratios differse too much. */
+      if(image_ratio > area_ratio + .01)
+      {
+        /* Reduce the height. */
+        w_surface[3] = w_surface[1] + width / image_ratio;
+      }
+      else if(image_ratio + .01 < area_ratio)
+      {
+        /* Reduce the width. */
+        w_surface[2] = w_surface[0] + height * image_ratio;
+      }
+    }
+
+    /* Restore previous values. */
+    for(i=0; i<4; i++)
+    {
+      sane_control_option(xsane.dev, xsane.well_known.coord[i], SANE_ACTION_SET_VALUE, old_values + i, NULL);
+    }
+  }
+
+  /* Save the result. */
+  if(*type == SANE_TYPE_INT)
+  {
+    for(i=0; i<4; i++)
+    {
+      surface[i] = w_surface[i];
+    }
+  }
+  else
+  {
+    for(i=0; i<4; i++)
+    {
+      surface[i] = SANE_UNFIX(w_surface[i]);
+    }
+  }
+
+  return 1;
+}
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 void preview_update_surface(Preview *p, int surface_changed)
 {
-  float val;
-  int i;
-
-  SANE_Value_Type type;
-  SANE_Unit unit;
-
   DBG(DBG_proc, "preview_update_surface\n");
 
-  p->show_selection = FALSE; /* at first let's say we have no corrdinate selection */
-  unit = SANE_UNIT_PIXEL;
-  type = SANE_TYPE_INT;
-
-  /* Check if orig_scanner_surface is changed. */
-  for (i = 0; i < 4; ++i)
+  /* Obtain the full scanner surface. */
+  float new_full_scanner_surface[4];
+  SANE_Value_Type type;
+  SANE_Unit unit;
+  if(preview_calculate_full_scanner_surface(p, new_full_scanner_surface, &type, &unit))
   {
-    if (xsane.well_known.coord[i] > 0)
-    {
-      const SANE_Option_Descriptor *opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.coord[i]);
+    /* It is ok. */
+    p->show_selection = TRUE;
+  }
+  else
+  {
+    /* Something has failed, use default values. */
+    p->show_selection = FALSE;
+    unit = SANE_UNIT_PIXEL;
+    type = SANE_TYPE_INT;
+  }
 
-      assert(opt->unit == SANE_UNIT_PIXEL || opt->unit == SANE_UNIT_MM);
-      unit = opt->unit;
-      type = opt->type;
-      p->show_selection = TRUE; /* ok, we have a coordinate selection */
-
-      double min, max;
-      xsane_get_bounds(opt, &min, &max);
-      val = (i & 2) ? max : min;
-    }
-    else
+  /* Check changes. */
+  {
+    int i;
+    for(i=0; i<4; i++)
     {
-      val = (i & 2) ? INF : 0;
-    }
-
-    if (p->orig_scanner_surface[i] != val)
-    {
-      DBG(DBG_info, "preview_update_surface: orig_scanner_surface[%d] has changed\n", i);
-      surface_changed = 2;
-      p->orig_scanner_surface[i] = val;
+      if(p->orig_scanner_surface[i] != new_full_scanner_surface[i])
+      {
+        surface_changed = 2;
+        p->orig_scanner_surface[i] = new_full_scanner_surface[i];
+      }
     }
   }
 
@@ -4504,7 +4604,7 @@ void preview_scan(Preview *p)
 
     dpi = MM_PER_INCH * p->current_zoom.zoom_factor * preferences.preview_oversampling;
 
-    xsane_get_bounds(opt, &min, &max);
+    xsane_get_bounds_double(opt, &min, &max);
 
     if (dpi < min)
     {

@@ -1013,7 +1013,7 @@ static int xsane_get_zoom_range(int printer_resolution, int well_known_option, d
   {
     if (SANE_OPTION_IS_ACTIVE(opt->cap))
     {
-      xsane_get_bounds(opt, min, max);
+      xsane_get_bounds_double(opt, min, max);
       *min = *min / printer_resolution;
       *max = *max / printer_resolution;
 
