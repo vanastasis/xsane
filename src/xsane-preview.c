@@ -681,7 +681,7 @@ static void preview_bound_selection(Preview *p)
 
   if (p->selection.active)
   {
-    geom_bound_surface_to_surface(p->selection.coordinate, p->image_surface);
+    geom_bound_surface_to_surface(p->selection.coordinate, p->scanner_surface);
   }
 }
 
