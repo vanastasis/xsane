@@ -2986,79 +2986,78 @@ static gint preview_motion_event_handler(GtkWidget *window, GdkEvent *event, gpo
      break;
 
     default:
-      /* Select cursor image to show. */
-       {
-         float preview_selection[4];
-         preview_transform_surface_device_to_window(p, p->selection.coordinate, preview_selection);
-
+      /* Select cursor if the current cursor is not blocked. */
+      if(p->cursornr != -1)
+      {
+        float preview_selection[4];
+        preview_transform_surface_device_to_window(p, p->selection.coordinate, preview_selection);
          int cursornr = p->cursornr;
-
          if ( ( (preview_selection[0] - SELECTION_RANGE_OUT < event->button.x) &&
-                  (event->button.x < preview_selection[0] + SELECTION_RANGE_IN) ) && /* left  */
-                ( (preview_selection[1] - SELECTION_RANGE_OUT < event->button.y) &&
-                  (event->button.y < preview_selection[1] + SELECTION_RANGE_IN) ) ) /* top */
-         {
-           cursornr = GDK_TOP_LEFT_CORNER;
-         }
-         else if ( ( (preview_selection[2] - SELECTION_RANGE_IN < event->button.x) &&
-                     (event->button.x < preview_selection[2] + SELECTION_RANGE_OUT) ) && /* right */
-                   ( (preview_selection[1] - SELECTION_RANGE_OUT < event->button.y) &&
-                     (event->button.y < preview_selection[1] + SELECTION_RANGE_IN) ) ) /* top */
-         {
-           cursornr = GDK_TOP_RIGHT_CORNER;
-         }
-         else if ( ( (preview_selection[0] - SELECTION_RANGE_OUT < event->button.x) &&
-                     (event->button.x < preview_selection[0] + SELECTION_RANGE_IN) ) && /* left  */
-                   ( (preview_selection[3] - SELECTION_RANGE_IN < event->button.y) &&
-                     (event->button.y < preview_selection[3] + SELECTION_RANGE_OUT) ) ) /* bottom */
-         {
-           cursornr = GDK_BOTTOM_LEFT_CORNER;
-         }
-         else if ( ( (preview_selection[2] - SELECTION_RANGE_IN < event->button.x) &&
-                     (event->button.x < preview_selection[2] + SELECTION_RANGE_OUT) ) && /* right */
-                   ( (preview_selection[3] - SELECTION_RANGE_IN < event->button.y) &&
-                     (event->button.y < preview_selection[3] + SELECTION_RANGE_OUT) ) ) /* bottom */
-         {
-           cursornr = GDK_BOTTOM_RIGHT_CORNER;
-         }
-         else if ( ( (preview_selection[0] - SELECTION_RANGE_OUT < event->button.x) &&
-                     (event->button.x < preview_selection[0] + SELECTION_RANGE_IN) ) &&  /* left */
-                   ( (event->button.y > preview_selection[1]) && (event->button.y < preview_selection[3]) ) ) /* in height */
-         {
-            cursornr = GDK_LEFT_SIDE;
-         }
-         else if ( ( (preview_selection[2] - SELECTION_RANGE_IN < event->button.x) &&
-                     (event->button.x < preview_selection[2] + SELECTION_RANGE_OUT) ) &&  /* right */
-                   ( (event->button.y > preview_selection[1]) && (event->button.y < preview_selection[3]) ) ) /* in height */
-         {
-            cursornr = GDK_RIGHT_SIDE;
-         }
-         else if ( ( (preview_selection[1] - SELECTION_RANGE_OUT < event->button.y) &&
-                     (event->button.y < preview_selection[1] + SELECTION_RANGE_IN) ) &&  /* top */
-                   ( (event->button.x > preview_selection[0]) && (event->button.x < preview_selection[2]) ) ) /* in width */
-         {
-            cursornr = GDK_TOP_SIDE;
-         }
-         else if ( ( (preview_selection[3] - SELECTION_RANGE_IN < event->button.y) &&
-                     (event->button.y < preview_selection[3] + SELECTION_RANGE_OUT) ) &&  /* bottom */
-                   ( (event->button.x > preview_selection[0]) && (event->button.x < preview_selection[2]) ) ) /* in width */
-         {
-            cursornr = GDK_BOTTOM_SIDE;
-         }
-         else
-         {
-           cursornr = XSANE_CURSOR_PREVIEW;
-         }
+                 (event->button.x < preview_selection[0] + SELECTION_RANGE_IN) ) && /* left  */
+               ( (preview_selection[1] - SELECTION_RANGE_OUT < event->button.y) &&
+                 (event->button.y < preview_selection[1] + SELECTION_RANGE_IN) ) ) /* top */
+        {
+          cursornr = GDK_TOP_LEFT_CORNER;
+        }
+        else if ( ( (preview_selection[2] - SELECTION_RANGE_IN < event->button.x) &&
+                    (event->button.x < preview_selection[2] + SELECTION_RANGE_OUT) ) && /* right */
+                  ( (preview_selection[1] - SELECTION_RANGE_OUT < event->button.y) &&
+                    (event->button.y < preview_selection[1] + SELECTION_RANGE_IN) ) ) /* top */
+        {
+          cursornr = GDK_TOP_RIGHT_CORNER;
+        }
+        else if ( ( (preview_selection[0] - SELECTION_RANGE_OUT < event->button.x) &&
+                    (event->button.x < preview_selection[0] + SELECTION_RANGE_IN) ) && /* left  */
+                  ( (preview_selection[3] - SELECTION_RANGE_IN < event->button.y) &&
+                    (event->button.y < preview_selection[3] + SELECTION_RANGE_OUT) ) ) /* bottom */
+        {
+          cursornr = GDK_BOTTOM_LEFT_CORNER;
+        }
+        else if ( ( (preview_selection[2] - SELECTION_RANGE_IN < event->button.x) &&
+                    (event->button.x < preview_selection[2] + SELECTION_RANGE_OUT) ) && /* right */
+                  ( (preview_selection[3] - SELECTION_RANGE_IN < event->button.y) &&
+                    (event->button.y < preview_selection[3] + SELECTION_RANGE_OUT) ) ) /* bottom */
+        {
+          cursornr = GDK_BOTTOM_RIGHT_CORNER;
+        }
+        else if ( ( (preview_selection[0] - SELECTION_RANGE_OUT < event->button.x) &&
+                    (event->button.x < preview_selection[0] + SELECTION_RANGE_IN) ) &&  /* left */
+                  ( (event->button.y > preview_selection[1]) && (event->button.y < preview_selection[3]) ) ) /* in height */
+        {
+           cursornr = GDK_LEFT_SIDE;
+        }
+        else if ( ( (preview_selection[2] - SELECTION_RANGE_IN < event->button.x) &&
+                    (event->button.x < preview_selection[2] + SELECTION_RANGE_OUT) ) &&  /* right */
+                  ( (event->button.y > preview_selection[1]) && (event->button.y < preview_selection[3]) ) ) /* in height */
+        {
+           cursornr = GDK_RIGHT_SIDE;
+        }
+        else if ( ( (preview_selection[1] - SELECTION_RANGE_OUT < event->button.y) &&
+                    (event->button.y < preview_selection[1] + SELECTION_RANGE_IN) ) &&  /* top */
+                  ( (event->button.x > preview_selection[0]) && (event->button.x < preview_selection[2]) ) ) /* in width */
+        {
+           cursornr = GDK_TOP_SIDE;
+        }
+        else if ( ( (preview_selection[3] - SELECTION_RANGE_IN < event->button.y) &&
+                    (event->button.y < preview_selection[3] + SELECTION_RANGE_OUT) ) &&  /* bottom */
+                  ( (event->button.x > preview_selection[0]) && (event->button.x < preview_selection[2]) ) ) /* in width */
+        {
+           cursornr = GDK_BOTTOM_SIDE;
+        }
+        else
+        {
+          cursornr = XSANE_CURSOR_PREVIEW;
+        }
 
-         if (cursornr != p->cursornr)
-         {
-           GdkCursor *cursor = gdk_cursor_new(cursornr); /* set cursor */
-           gdk_window_set_cursor(p->window->window, cursor);
-           gdk_cursor_unref(cursor);
-           p->cursornr = cursornr;
-         }
-       }
-     break;
+        if (cursornr != p->cursornr)
+        {
+          GdkCursor *cursor = gdk_cursor_new(cursornr); /* set cursor */
+          gdk_window_set_cursor(p->window->window, cursor);
+          gdk_cursor_unref(cursor);
+          p->cursornr = cursornr;
+        }
+      }
+      break;
   }
 
   return FALSE;
