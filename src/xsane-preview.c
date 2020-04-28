@@ -2671,7 +2671,7 @@ static gint preview_motion_event_handler(GtkWidget *window, GdkEvent *event, gpo
   preview_display_zoom(p, event->motion.x, event->motion.y);
   preview_display_color_components(p, event->motion.x, event->motion.y);
 
-  switch (((GdkEventMotion *)event)->state)
+  switch (((GdkEventMotion *)event)->state & (GDK_BUTTON1_MASK | GDK_BUTTON2_MASK | GDK_BUTTON3_MASK))
   {
     case GDK_BUTTON1_MASK: /* left button */
 
