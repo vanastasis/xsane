@@ -4232,7 +4232,6 @@ static int preview_calculate_full_scanner_surface(Preview *p, float surface[4], 
      for scanning the full area (A4).
      There is a solution for this and similar problems: ask the scanner for the estimated size of image and reduce the full area to keep the ratios
      of image and area equal. */
-  if(!p->startimage)
   {
     /* Keep the current values and push bounds. */
     SANE_Word old_values[4];
