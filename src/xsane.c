@@ -1013,7 +1013,7 @@ static int xsane_get_zoom_range(int printer_resolution, int well_known_option, d
   {
     if (SANE_OPTION_IS_ACTIVE(opt->cap))
     {
-      xsane_get_bounds(opt, min, max);
+      xsane_get_bounds_double(opt, min, max);
       *min = *min / printer_resolution;
       *max = *max / printer_resolution;
 
@@ -2996,7 +2996,7 @@ static void xsane_set_pref_unit_callback(GtkWidget *widget, gpointer data)
 
   if (xsane.preview)
   {
-    preview_area_resize(xsane.preview); /* redraw rulers */
+    preview_redraw_rulers(xsane.preview); /* redraw rulers */
   }
 
   xsane_batch_scan_update_label_list(); /* update units in batch scan list */
@@ -6284,6 +6284,214 @@ int main(int argc, char **argv)
   xsane_interface(argc, argv);
 #endif
   return 0;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
+void xsane_list_all_scanner_parameters(FILE* output_file)
+{
+  int opt_counter;
+  sane_control_option(xsane.dev, 0, SANE_ACTION_GET_VALUE, &opt_counter, NULL);
+
+  fprintf(output_file, "Number of options: %d\n", opt_counter);
+
+  int option_index;
+  for(option_index=0; option_index<opt_counter; option_index++)
+  {
+    const SANE_Option_Descriptor *opt = sane_get_option_descriptor(xsane.dev, option_index);
+
+    fprintf(
+        output_file,
+        "#%d:\n"
+        "\tname: %s\n"
+        "\ttitle: %s\n"
+        "\tdesc: %s\n",
+        option_index,
+        opt->name,
+        opt->title,
+        opt->desc);
+
+    char const* type;
+    switch(opt->type)
+    {
+    case SANE_TYPE_BOOL :
+      type = "bool"; break;
+    case SANE_TYPE_INT :
+      type = "int"; break;
+    case SANE_TYPE_FIXED :
+      type = "fixed"; break;
+    case SANE_TYPE_STRING :
+      type = "string"; break;
+    case SANE_TYPE_BUTTON :
+      type = "button"; break;
+    case SANE_TYPE_GROUP :
+      type = "group"; break;
+    }
+    fprintf(output_file, "\ttype: %s\n", type);
+
+    char const* unit;
+    switch(opt->unit)
+    {
+    case SANE_UNIT_NONE :
+      unit = "none"; break;
+    case SANE_UNIT_PIXEL :
+      unit = "pixel"; break;
+    case SANE_UNIT_BIT :
+      unit = "bit"; break;
+    case SANE_UNIT_MM :
+      unit = "mm"; break;
+    case SANE_UNIT_DPI :
+      unit = "dpi"; break;
+    case SANE_UNIT_PERCENT :
+      unit = "percent"; break;
+    case SANE_UNIT_MICROSECOND :
+      unit = "microsecond"; break;
+    }
+    fprintf(output_file, "\tunit: %s\n", unit);
+
+    fprintf(output_file, "\tsoft select: %s\n", opt->cap & SANE_CAP_SOFT_SELECT ? "yes" : "no");
+    fprintf(output_file, "\thard select: %s\n", opt->cap & SANE_CAP_HARD_SELECT ? "yes" : "no");
+    fprintf(output_file, "\tsoft detect: %s\n", opt->cap & SANE_CAP_SOFT_DETECT ? "yes" : "no");
+    fprintf(output_file, "\temulated: %s\n", opt->cap & SANE_CAP_EMULATED ? "yes" : "no");
+    fprintf(output_file, "\tautomatic: %s\n", opt->cap & SANE_CAP_AUTOMATIC ? "yes" : "no");
+    fprintf(output_file, "\tinactive: %s\n", opt->cap & SANE_CAP_INACTIVE ? "yes" : "no");
+    fprintf(output_file, "\tadvanced: %s\n", opt->cap & SANE_CAP_ADVANCED ? "yes" : "no");
+
+    fprintf(output_file, "\tconstraints: ");
+    switch(opt->constraint_type)
+    {
+    case SANE_CONSTRAINT_NONE :
+      fprintf(output_file, "none");
+      break;
+
+    case SANE_CONSTRAINT_RANGE :
+      fprintf(output_file, "range: ");
+      switch(opt->type)
+      {
+      case SANE_TYPE_INT :
+        fprintf(
+            output_file,
+            "min=%d, max=%d, quant=%d",
+            opt->constraint.range->min, opt->constraint.range->max, opt->constraint.range->quant);
+        break;
+
+      case SANE_TYPE_FIXED :
+        fprintf(
+            output_file,
+            "min=%lg, max=%lg, quant=%lg",
+            SANE_UNFIX(opt->constraint.range->min),
+            SANE_UNFIX(opt->constraint.range->max),
+                SANE_UNFIX(opt->constraint.range->quant));
+        break;
+
+      default:
+        fprintf(output_file, "wrong type of data");
+      }
+      break;
+
+    case SANE_CONSTRAINT_WORD_LIST :
+      fprintf(output_file, "word list: ");
+      switch(opt->type)
+      {
+      case SANE_TYPE_INT :
+      {
+        SANE_Word const* values = opt->constraint.word_list;
+        const int count = values[0];
+
+        int index;
+        for(index=1; index<=count; index++)
+        {
+          fprintf(output_file, "%d ", values[index]);
+        }
+
+        break;
+      }
+
+      case SANE_TYPE_FIXED :
+      {
+        SANE_Word const* values = opt->constraint.word_list;
+        const int count = values[0];
+
+        int index;
+        for(index=1; index<=count; index++)
+        {
+          fprintf(output_file, "%lg ", SANE_UNFIX(values[index]));
+        }
+
+        break;
+      }
+
+      default:
+        fprintf(output_file, "wrong type of data");
+      }
+      break;
+
+    case SANE_CONSTRAINT_STRING_LIST :
+      fprintf(output_file, "string list: ");
+      SANE_String_Const const* strings = opt->constraint.string_list;
+      while(*strings)
+      {
+        fprintf(output_file, "\"%s\"", *strings);
+        strings++;
+      }
+      break;
+    }
+    fprintf(output_file, "\n");
+
+    fprintf(output_file, "\tvalue: ");
+    switch(opt->type)
+    {
+    case SANE_TYPE_BOOL :
+    {
+      SANE_Bool value;
+      sane_control_option(xsane.dev, option_index, SANE_ACTION_GET_VALUE, &value, NULL);
+      fprintf(output_file, "%s", value ? "true" : "false");
+      break;
+    }
+
+    case SANE_TYPE_INT :
+    {
+      SANE_Int* values = malloc(opt->size);
+      sane_control_option(xsane.dev, option_index, SANE_ACTION_GET_VALUE, values, NULL);
+      int index;
+      const int count = opt->size / sizeof(SANE_Int);
+      for(index=0; index<count; index++)
+      {
+        fprintf(output_file, "%d", values[index]);
+      }
+      free(values);
+      break;
+    }
+
+    case SANE_TYPE_FIXED :
+    {
+      SANE_Fixed* values = malloc(opt->size);
+      sane_control_option(xsane.dev, option_index, SANE_ACTION_GET_VALUE, values, NULL);
+      int index;
+      const int count = opt->size / sizeof(SANE_Fixed);
+      for(index=0; index<count; index++)
+      {
+        fprintf(output_file, "%lg", SANE_UNFIX(values[index]));
+      }
+      free(values);
+      break;
+    }
+
+    case SANE_TYPE_STRING :
+    {
+      SANE_Char* string = malloc(opt->size);
+      sane_control_option(xsane.dev, option_index, SANE_ACTION_GET_VALUE, string, NULL);
+      fprintf(output_file, "%s", string);
+      free(string);
+      break;
+    }
+
+    case SANE_TYPE_BUTTON :
+    case SANE_TYPE_GROUP :
+      fprintf(output_file, "none");
+    }
+    fprintf(output_file, "\n");
+  }
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */

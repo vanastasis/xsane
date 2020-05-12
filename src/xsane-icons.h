@@ -143,6 +143,7 @@ extern const char *paper_orientation_landscape_top_left_xpm[];
 extern const char *paper_orientation_landscape_top_right_xpm[];
 extern const char *paper_orientation_landscape_bottom_left_xpm[];
 extern const char *paper_orientation_landscape_bottom_right_xpm[];
+extern const char *area_135_film_half_frame_xpm[];
 extern const char cursor_pipette_white[];
 extern const char cursor_pipette_gray[];
 extern const char cursor_pipette_black[];

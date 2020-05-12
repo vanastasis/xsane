@@ -509,6 +509,9 @@ extern void xsane_pref_save(void);
 extern void xsane_interface(int argc, char **argv);
 extern void xsane_batch_scan_add(void);
 
+/* It may be helpful for debugging. */
+void xsane_list_all_scanner_parameters(FILE* output_file);
+
 /* ---------------------------------------------------------------------------------------------------------------------- */
 #ifndef TEMP_PATH
 # define TEMP_PATH		/tmp/
@@ -1160,6 +1163,7 @@ extern int DBG_LEVEL;
 #define DBG_optdesc   70	/* xsane_get_option_descriptor */
 #define DBG_proc3     100	/* for routines that are called very very often */
 #define DBG_wire      100	/* rc_io_w routines */
+
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 

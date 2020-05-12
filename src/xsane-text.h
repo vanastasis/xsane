@@ -683,6 +683,7 @@
 #define DESC_AUTOSELECT_SCAN_AREA	_("Autoselect scan area")
 #define DESC_AUTORAISE_SCAN_AREA	_("Autoraise scan area")
 #define DESC_DELETE_IMAGES		_("Delete preview image cache")
+#define DESC_135_FILM_HALF_FRAME_AREA ("135-type half-frame area")
 
 #define DESC_PRESET_AREA		_("Preset area:\n" \
 					  "To add new area or edit an existing area use context menu (alternate mouse button).")

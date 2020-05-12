@@ -65,6 +65,26 @@ typedef struct
 
 /* ------------------------------------------------------------------------------------------------------ */
 
+/* Zoom */
+enum Zoom_mode {
+  Zoom_mode_undefined, /* value is not defined for any reason */
+  Zoom_mode_fit_to_window, /* image fits to window regardless of its size */
+  Zoom_mode_zoomed /* zoom is on */
+};
+
+typedef struct _Zoom_parameters
+{
+  enum Zoom_mode zoom_mode;
+
+  /* These parameters are always actual regardless zoom_mode. Reasons:
+      1. Easy switch between modes.
+      2. Use the values for calculations. */
+  float zoom_factor; /* zoom factor: device to window */
+  float center_point[2]; /* center point, device coordinates */
+} Zoom_parameters;
+
+/* ------------------------------------------------------------------------------------------------------ */
+
 typedef struct
 {
   int mode;
@@ -79,21 +99,25 @@ typedef struct
 
   SANE_Value_Type surface_type;
   SANE_Unit surface_unit;
-  float orig_scanner_surface[4];/* the scanner defined corners of the scanner surface (device coords) */
-  float image_surface[4];	/* the corners of the surface (device coords) of the scanned image */
-  float max_scanner_surface[4];	/* rotated corners of the scanner surface (window coords) */
-  float preset_surface[4];	/* the corners of the reduced (by user) surface (window coords) */
-  float scanner_surface[4];	/* the user defined corners of the scanner surface (window coords) */
-  float surface[4];		/* the corners of the selected surface (window coords) */
-  float old_surface[4];		/* the corners of the old selected surface (window coords) */
-  float aspect;			/* the aspect ratio of the scan surface */
+
+  float orig_scanner_surface[4];/* the scanner defined corners of the scanner surface (device coords, not rotated) */
+
+  float preset_surface[4];	/* the corners of the reduced (by user) surface (device coords, not rotated) */
+  float scanner_surface[4];	/* preset_surface after bounding by orig_scanner_surface (device coords, not rotated) */
+
+  float image_surface[4]; /* visible area of the image (device coords, not rotated) */
+  float surface[4];		/* image_surface after rotation (device coords, rotated) */
+
+  float win_image_surface[4]; /* visible area of the image in the window (window coords, rotated) */
+
+  /* Zoom parameters define the visible area of the image */
+  Zoom_parameters current_zoom;
+  Zoom_parameters previous_zoom;
 
   float maximum_output_width;	/* maximum output width (photocopy) */
   float maximum_output_height;	/* maximum output height (photocopy) */
   int paper_orientation;	/* orientation of the paper (photocopy) */
   int block_update_maximum_output_size_clipping; /* do not clip maximum output size */
-
-  int index_xmin, index_xmax, index_ymin, index_ymax; /* index numbers in dependance of p->rotation */
 
   int saved_dpi_valid;
   int saved_dpi_x_valid;
@@ -110,12 +134,13 @@ typedef struct
   int saved_scanmode_valid;
   char saved_scanmode[64]; /* I hope that is enough or we will get segaults or strange effects */
 
-    /* desired/user-selected preview-window size: */
-  int preview_width;		/* used with for displaying the preview image */
-  int preview_height;		/* used height for displaying the preview image */
-  int preview_window_width;	/* width of the preview window */
-  int preview_window_height;	/* height of the preview window */
+  /* Dimensions of the preview window. */
+  int preview_window_width;
+  int preview_window_height;
+
   u_char *preview_row;
+
+  int rotation;
 
   int scanning;
   int read_offset_16;
@@ -129,9 +154,11 @@ typedef struct
   int image_offset;
   int image_x;
   int image_y;
-  int image_width;		/* width of preview image in pixels */
-  int image_height;		/* height of preview image in pixel lines */
-  int rotation;			/* rotation: 0=0, 1=90, 2=180, 3=270 degree, 4-7= rotation + mirror in x direction */
+
+  /* Dimensions of the loaded image. */
+  int image_width;
+  int image_height;
+
   int gamma_functions_interruptable; /* bit that defines if gamma function can be interrupted */
   guint16 *image_data_raw;	/* 3 * image_width * image_height bytes * 2 */
   u_char *image_data_enh;	/* 3 * image_width * image_height bytes */
@@ -140,8 +167,7 @@ typedef struct
   GdkGC *gc_selection_maximum;
   int selection_drag;
   int selection_drag_edge;
-  int selection_xpos;
-  int selection_ypos;
+  float selection_pos[2];
   int selection_xedge;
   int selection_yedge;
   float ratio;
@@ -209,7 +235,14 @@ extern void preview_gamma_correction(Preview *p, int gamma_input_bits,
                                      u_char *gamma_red_hist, u_char *gamma_green_hist, u_char *gamma_blue_hist,
                                      u_char *medium_gamma_red_hist, u_char *medium_gamma_green_hist, u_char *medium_gamma_blue_hist);
 
-extern void preview_update_surface(Preview *p, int surface_changed);   /* params changed: update preview */
+
+/*
+   Recalculate preview window to meet the defined parameters. surface_changed:
+   0 - nothing predicted,
+   1 - window changed or position changed,
+   2 - image size changed.
+*/
+extern void preview_update_surface(Preview *p, int surface_changed);
 
 extern void preview_scan(Preview *p);			     /* Acquire a preview image and display it.  */
 
@@ -220,7 +253,7 @@ extern void preview_calculate_raw_histogram(const Preview *p, SANE_Int *count_ra
 extern void preview_calculate_enh_histogram(const Preview *p, SANE_Int *count, SANE_Int *count_red,
                                             SANE_Int *count_green, SANE_Int *count_blue);
 
-extern void preview_area_resize(Preview *p);					/* redraw preview rulers */
+extern void preview_redraw_rulers(Preview *p);					/* redraw preview rulers */
 extern void preview_set_maximum_output_size(Preview *p, float width, float height, int paper_orientation); /* set maximum outut size */
 extern void preview_select_full_preview_area(Preview *p);
 extern void preview_display_valid(Preview *p);

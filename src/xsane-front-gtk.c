@@ -88,56 +88,64 @@ int xsane_parse_options(const char *options, const char *argv[])
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void xsane_get_bounds(const SANE_Option_Descriptor *opt, double *minp, double *maxp)
+extern void xsane_get_bounds_word(const SANE_Option_Descriptor *opt, SANE_Word *min, SANE_Word *max)
 {
- double min, max;
- int i;
+   DBG(DBG_proc, "xsane_get_bounds_word\n");
 
+   /* Default values for any empty conditions and wrong values. */
+   *min = INT_MIN;
+   *max = INT_MAX;
+
+   switch (opt->constraint_type)
+   {
+     case SANE_CONSTRAINT_RANGE:
+       *min = opt->constraint.range->min;
+       *max = opt->constraint.range->max;
+       break;
+
+     case SANE_CONSTRAINT_WORD_LIST:
+     {
+       const int count = opt->constraint.word_list[0];
+
+       if(count)
+       {
+         *min = *max = opt->constraint.word_list[1];
+
+         int i;
+         for (i = 2; i <= count; ++i)
+         {
+           const int value = opt->constraint.word_list[i];
+
+           if(value < *min)
+           {
+             *min = value;
+           }
+           if(value > *max)
+           {
+             *max = value;
+           }
+         }
+       }
+
+       break;
+     }
+
+     default:
+       return;
+   }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
+void xsane_get_bounds_double(const SANE_Option_Descriptor *opt, double *min, double *max)
+{
   DBG(DBG_proc, "xsane_get_bounds\n");
 
-  min = -INF;
-  max =  INF;
-  switch (opt->constraint_type)
-  {
-    case SANE_CONSTRAINT_RANGE:
-      min = opt->constraint.range->min;
-      max = opt->constraint.range->max;
-     break;
+  SANE_Word w_min, w_max;
+  xsane_get_bounds_word(opt, &w_min, &w_max);
 
-    case SANE_CONSTRAINT_WORD_LIST:
-      min =  INF;
-      max = -INF;
-
-      for (i = 1; i <= opt->constraint.word_list[0]; ++i)
-      {
-        if (opt->constraint.word_list[i] < min)
-        {
-          min = opt->constraint.word_list[i];
-        }
-        if (opt->constraint.word_list[i] > max)
-        {
-          max = opt->constraint.word_list[i];
-        }
-      }
-     break;
-
-    default:
-     break;
-  }
-
-  if (opt->type == SANE_TYPE_FIXED)
-  {
-    if (min > -INF && min < INF)
-    {
-      min = SANE_UNFIX(min);
-    }
-    if (max > -INF && max < INF)
-    {
-      max = SANE_UNFIX(max);
-    }
-  }
-  *minp = min;
-  *maxp = max;
+  *min = SANE_UNFIX(w_min);
+  *max = SANE_UNFIX(w_max);
 }                                                        
 
 /* ---------------------------------------------------------------------------------------------------------------------- */

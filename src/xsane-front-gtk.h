@@ -33,7 +33,8 @@
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 extern int xsane_parse_options(const char *options, const char *argv[]);
-extern void xsane_get_bounds(const SANE_Option_Descriptor *opt, double *minp, double *maxp);
+extern void xsane_get_bounds_word(const SANE_Option_Descriptor *opt, SANE_Word *min, SANE_Word *max);
+extern void xsane_get_bounds_double(const SANE_Option_Descriptor *opt, double *min, double *max);
 extern double xsane_find_best_resolution(int well_known_option, double dpi);
 extern double xsane_set_resolution(int well_known_option, double resolution);
 extern void xsane_set_all_resolutions(void);
