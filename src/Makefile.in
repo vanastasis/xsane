@@ -25,6 +25,7 @@ sanedatadir = ${datadir}/sane
 xsanedocdir = ${datadir}/sane/xsane/doc
 desktopappdir = @datadir@/applications
 pixmapdir = @datadir@/pixmaps
+iconsdir = @datadir@/icons
 
 MKINSTALLDIRS = @MKINSTALLDIRS@
 INSTALL = @INSTALL@
@@ -58,6 +59,8 @@ XSANE_OBJS = xsane-back-gtk.o xsane-front-gtk.o xsane-gamma.o \
              xsane-preferences.o xsane-setup.o xsane-save.o xsane-scan.o \
              xsane-icons.o xsane.o @XSANE_ICON@
 
+PNG_SIZES = 16 32 48
+
 
 .c.o:
 	$(COMPILE) $<
@@ -66,6 +69,9 @@ all: $(PROGRAMS)
 
 install: $(PROGRAMS)
 	$(MKINSTALLDIRS) $(DESTDIR)$(bindir) $(DESTDIR)$(sbindir) $(DESTDIR)$(datadir) $(DESTDIR)$(sanedatadir) $(DESTDIR)$(xsanedocdir) $(DESTDIR)$(sanedatadir)/xsane $(DESTDIR)$(desktopappdir) $(DESTDIR)$(pixmapdir)
+	@for size in $(PNG_SIZES); do \
+	  $(MKINSTALLDIRS) $(DESTDIR)$(iconsdir)/hicolor/$${size}x$${size}/apps; \
+	done
 	@for program in $(BINPROGS); do \
 	  $(INSTALL_PROGRAM) $${program} $(DESTDIR)$(bindir)/$${program}; \
 	done
@@ -81,6 +87,10 @@ install: $(PROGRAMS)
 	  echo installing $(DESTDIR)$(sanedatadir)/xsane/$${logo}; \
 	  $(INSTALL_DATA) $(srcdir)/$${logo} $(DESTDIR)$(sanedatadir)/xsane/$${logo}; \
 	done 
+	@for size in $(PNG_SIZES); do \
+	  echo installing $(DESTDIR)$(iconsdir)/hicolor/$${size}x$${size}/apps/xsane.png; \
+	  $(INSTALL_DATA) $(srcdir)/xsane-$${size}x$${size}.png $(DESTDIR)$(iconsdir)/hicolor/$${size}x$${size}/apps/xsane.png; \
+	done
 
 uninstall:
 	@for program in $(BINPROGS); do \
@@ -103,6 +113,10 @@ uninstall:
 	  echo uninstalling $(DESTDIR)$(sanedatadir)/xsane/$${logo}; \
 	  rm -f $(DESTDIR)$(sanedatadir)/xsane/$${logo}; \
 	done 
+	@for size in $(PNG_SIZES); do \
+	  echo uninstalling $(DESTDIR)$(iconsdir)/hicolor/$${size}x$${size}/apps/xsane.png; \
+	  rm -f $(DESTDIR)$(iconsdir)/hicolor/$${size}x$${size}/apps/xsane.png; \
+	done
 
 xsane: $(XSANE_OBJS) $(LIBLIB)
 	$(LINK) $(XSANE_OBJS) \
