@@ -24,7 +24,6 @@ configdir = ${sysconfdir}/sane.d
 sanedatadir = ${datadir}/sane
 xsanedocdir = ${datadir}/sane/xsane/doc
 desktopappdir = @datadir@/applications
-pixmapdir = @datadir@/pixmaps
 iconsdir = @datadir@/icons
 
 MKINSTALLDIRS = @MKINSTALLDIRS@
@@ -68,7 +67,7 @@ PNG_SIZES = 16 32 48
 all: $(PROGRAMS)
 
 install: $(PROGRAMS)
-	$(MKINSTALLDIRS) $(DESTDIR)$(bindir) $(DESTDIR)$(sbindir) $(DESTDIR)$(datadir) $(DESTDIR)$(sanedatadir) $(DESTDIR)$(xsanedocdir) $(DESTDIR)$(sanedatadir)/xsane $(DESTDIR)$(desktopappdir) $(DESTDIR)$(pixmapdir)
+	$(MKINSTALLDIRS) $(DESTDIR)$(bindir) $(DESTDIR)$(sbindir) $(DESTDIR)$(datadir) $(DESTDIR)$(sanedatadir) $(DESTDIR)$(xsanedocdir) $(DESTDIR)$(sanedatadir)/xsane $(DESTDIR)$(desktopappdir)
 	@for size in $(PNG_SIZES); do \
 	  $(MKINSTALLDIRS) $(DESTDIR)$(iconsdir)/hicolor/$${size}x$${size}/apps; \
 	done
@@ -82,7 +81,6 @@ install: $(PROGRAMS)
 	$(INSTALL_DATA) $(srcdir)/xsane-gpl.txt $(DESTDIR)$(sanedatadir)/xsane/xsane-gpl.txt
 	$(INSTALL_DATA) $(srcdir)/xsane-eula.txt $(DESTDIR)$(sanedatadir)/xsane/xsane-eula.txt
 	$(INSTALL_DATA) $(srcdir)/xsane.desktop $(DESTDIR)$(desktopappdir)/xsane.desktop
-	$(INSTALL_DATA) $(srcdir)/xsane.xpm $(DESTDIR)$(pixmapdir)/xsane.xpm
 	@for logo in *-logo.xpm; do \
 	  echo installing $(DESTDIR)$(sanedatadir)/xsane/$${logo}; \
 	  $(INSTALL_DATA) $(srcdir)/$${logo} $(DESTDIR)$(sanedatadir)/xsane/$${logo}; \
@@ -107,8 +105,6 @@ uninstall:
 	rm -f $(DESTDIR)$(sanedatadir)/xsane/xsane-logo.xpm
 	echo uninstalling $(DESTDIR)$(desktopappdir)/xsane.desktop
 	rm -f $(DESTDIR)$(desktopappdir)/xsane.desktop
-	echo uninstalling $(DESTDIR)$(pixmapdir)/xsane.xpm
-	rm -f $(DESTDIR)$(pixmapdir)/xsane.xpm
 	@for logo in *-logo.xpm; do \
 	  echo uninstalling $(DESTDIR)$(sanedatadir)/xsane/$${logo}; \
 	  rm -f $(DESTDIR)$(sanedatadir)/xsane/$${logo}; \
