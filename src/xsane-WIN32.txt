@@ -29,10 +29,10 @@ Installation:
  - make sure you have a directory c:\temp (or whatever you
    define as temporary directory in xsane's setup)
 
- - there are three icons (xsane.ico, xsane-32x32.ico and xsane-48x48.ico)
+ - there is an icon (xsane.ico)
    in c:\sane\bin that you can use if you set a link from xsane.exe to
    your desktop, for that use right mouse button and change properties
-   of the link, change icon and select "c:\sane\bin\xsane-??x??.ico"
+   of the link, change icon and select "c:\sane\bin\xsane.ico"
 
 
 Configuration:
