@@ -1352,7 +1352,7 @@ static void xsane_browse_filename_callback(GtkWidget *widget, gpointer data)
 
 void xsane_set_filename(gchar *filename)
 {
-  g_signal_handlers_block_by_func(GTK_OBJECT(xsane.outputfilename_entry), (GtkSignalFunc) xsane_outputfilename_changed_callback, NULL);
+  g_signal_handlers_block_by_func(G_OBJECT(xsane.outputfilename_entry), G_CALLBACK(xsane_outputfilename_changed_callback), NULL);
   gtk_entry_set_text(GTK_ENTRY(xsane.outputfilename_entry), (char *) filename); /* update filename in entry */
   gtk_entry_set_position(GTK_ENTRY(xsane.outputfilename_entry), strlen(filename)); /* set cursor to right position of filename */
 
