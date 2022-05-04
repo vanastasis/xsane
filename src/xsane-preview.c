@@ -3949,7 +3949,7 @@ Preview *preview_new(void)
 #endif
 
   signal_func = (GtkSignalFunc) class->motion_notify_event;
-  g_signal_connect_swapped(G_OBJECT(p->window), "motion_notify_event", G_CALLBACK(signal_func), GTK_OBJECT(p->hruler));
+  g_signal_connect_swapped(G_OBJECT(p->window), "motion_notify_event", G_CALLBACK(signal_func), G_OBJECT(p->hruler));
 
 #ifdef HAVE_GTK2
   class = (GtkWidgetClass *) GTK_VSCROLLBAR_GET_CLASS(p->vruler);
@@ -3958,7 +3958,7 @@ Preview *preview_new(void)
 #endif
 
   signal_func = (GtkSignalFunc) class->motion_notify_event;
-  g_signal_connect_swapped(G_OBJECT(p->window), "motion_notify_event", G_CALLBACK(signal_func), GTK_OBJECT(p->vruler));
+  g_signal_connect_swapped(G_OBJECT(p->window), "motion_notify_event", G_CALLBACK(signal_func), G_OBJECT(p->vruler));
 
 
   p->viewport = gtk_frame_new(/* label */ 0);
