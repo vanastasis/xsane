@@ -2402,7 +2402,7 @@ static void tooltips_destroy(void)
 {
   DBG(DBG_proc, "tooltips_destroy\n");
 
-  gtk_object_unref(GTK_OBJECT(xsane.tooltips));
+  g_object_unref(G_OBJECT(xsane.tooltips));
   xsane.tooltips = 0;
 }
 #endif
