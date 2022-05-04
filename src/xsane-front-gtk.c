@@ -1462,7 +1462,7 @@ void xsane_outputfilename_new(GtkWidget *vbox)
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   button = xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), hbox, file_xpm, DESC_BROWSE_FILENAME,
-                                        (GtkSignalFunc) xsane_browse_filename_callback, NULL);
+                                        G_CALLBACK(xsane_browse_filename_callback), NULL);
   gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_KEY_F, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED);
 
   text = gtk_entry_new();

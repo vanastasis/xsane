@@ -149,7 +149,7 @@ void xsane_email_dialog()
   gtk_box_pack_start(GTK_BOX(email_scan_vbox), hbox, FALSE, FALSE, 1);
 
   xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.dialog), hbox, email_xpm, DESC_EMAIL_PROJECT_BROWSE,
-	                                                      (GtkSignalFunc) xsane_email_project_browse_filename_callback, NULL);
+                               G_CALLBACK(xsane_email_project_browse_filename_callback), NULL);
 
   text = gtk_entry_new();
   xsane_back_gtk_set_tooltip(xsane.tooltips, text, DESC_EMAIL_PROJECT);
@@ -420,8 +420,8 @@ void xsane_email_dialog()
   gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
   gtk_widget_show(button);
 
-  xsane_button_new_with_pixmap(gtk_widget_get_window(email_dialog), hbox, move_up_xpm,   0, (GtkSignalFunc) xsane_email_entry_move_up_callback,   list);
-  xsane_button_new_with_pixmap(gtk_widget_get_window(email_dialog), hbox, move_down_xpm, 0, (GtkSignalFunc) xsane_email_entry_move_down_callback, list);
+  xsane_button_new_with_pixmap(gtk_widget_get_window(email_dialog), hbox, move_up_xpm,   0, G_CALLBACK(xsane_email_entry_move_up_callback),   list);
+  xsane_button_new_with_pixmap(gtk_widget_get_window(email_dialog), hbox, move_down_xpm, 0, G_CALLBACK(xsane_email_entry_move_down_callback), list);
 
   gtk_widget_show(hbox);
 

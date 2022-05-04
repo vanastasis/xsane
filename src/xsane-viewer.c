@@ -3066,9 +3066,9 @@ Viewer *xsane_viewer_new(const char *filename, const char *selection_filetype, i
   gtk_box_pack_start(GTK_BOX(v->button_box), v->file_button_box, FALSE, FALSE, 0);
   gtk_widget_show(v->file_button_box);
 
-  v->save      = xsane_button_new_with_pixmap(gtk_widget_get_window(v->top), v->file_button_box, save_xpm,      DESC_VIEWER_SAVE,      (GtkSignalFunc) xsane_viewer_save_callback, v);
-  v->ocr       = xsane_button_new_with_pixmap(gtk_widget_get_window(v->top), v->file_button_box, ocr_xpm,       DESC_VIEWER_OCR,       (GtkSignalFunc) xsane_viewer_ocr_callback, v);
-  v->clone     = xsane_button_new_with_pixmap(gtk_widget_get_window(v->top), v->button_box, clone_xpm,     DESC_VIEWER_CLONE,     (GtkSignalFunc) xsane_viewer_clone_callback, v);
+  v->save      = xsane_button_new_with_pixmap(gtk_widget_get_window(v->top), v->file_button_box, save_xpm,      DESC_VIEWER_SAVE,      G_CALLBACK(xsane_viewer_save_callback), v);
+  v->ocr       = xsane_button_new_with_pixmap(gtk_widget_get_window(v->top), v->file_button_box, ocr_xpm,       DESC_VIEWER_OCR,       G_CALLBACK(xsane_viewer_ocr_callback), v);
+  v->clone     = xsane_button_new_with_pixmap(gtk_widget_get_window(v->top), v->button_box, clone_xpm,     DESC_VIEWER_CLONE,     G_CALLBACK(xsane_viewer_clone_callback), v);
 
 
   /* top hbox for edit icons */
@@ -3077,7 +3077,7 @@ Viewer *xsane_viewer_new(const char *filename, const char *selection_filetype, i
   gtk_box_pack_start(GTK_BOX(v->button_box), v->edit_button_box, FALSE, FALSE, 0);
   gtk_widget_show(v->edit_button_box);
 
-  v->undo      = xsane_button_new_with_pixmap(gtk_widget_get_window(v->top), v->edit_button_box, undo_xpm,      DESC_VIEWER_UNDO,      (GtkSignalFunc) xsane_viewer_undo_callback, v);
+  v->undo      = xsane_button_new_with_pixmap(gtk_widget_get_window(v->top), v->edit_button_box, undo_xpm,      DESC_VIEWER_UNDO,      G_CALLBACK(xsane_viewer_undo_callback), v);
 
 
   /* top hbox for filter icons */
@@ -3086,8 +3086,8 @@ Viewer *xsane_viewer_new(const char *filename, const char *selection_filetype, i
   gtk_box_pack_start(GTK_BOX(v->button_box), v->filters_button_box, FALSE, FALSE, 0);
   gtk_widget_show(v->filters_button_box);
 
-  v->despeckle = xsane_button_new_with_pixmap(gtk_widget_get_window(v->top), v->filters_button_box, despeckle_xpm, DESC_VIEWER_DESPECKLE, (GtkSignalFunc) xsane_viewer_despeckle_callback, v);
-  v->blur      = xsane_button_new_with_pixmap(gtk_widget_get_window(v->top), v->filters_button_box, blur_xpm,      DESC_VIEWER_BLUR,      (GtkSignalFunc) xsane_viewer_blur_callback, v);
+  v->despeckle = xsane_button_new_with_pixmap(gtk_widget_get_window(v->top), v->filters_button_box, despeckle_xpm, DESC_VIEWER_DESPECKLE, G_CALLBACK(xsane_viewer_despeckle_callback), v);
+  v->blur      = xsane_button_new_with_pixmap(gtk_widget_get_window(v->top), v->filters_button_box, blur_xpm,      DESC_VIEWER_BLUR,      G_CALLBACK(xsane_viewer_blur_callback), v);
 
 
   /* top hbox for geometry icons */
@@ -3096,12 +3096,12 @@ Viewer *xsane_viewer_new(const char *filename, const char *selection_filetype, i
   gtk_box_pack_start(GTK_BOX(v->button_box), v->geometry_button_box, FALSE, FALSE, 0);
   gtk_widget_show(v->geometry_button_box);
 
-  xsane_button_new_with_pixmap(gtk_widget_get_window(v->top), v->geometry_button_box, scale_xpm,     DESC_VIEWER_SCALE,     (GtkSignalFunc) xsane_viewer_scale_callback, v);
-  xsane_button_new_with_pixmap(gtk_widget_get_window(v->top), v->geometry_button_box, rotate90_xpm,  DESC_ROTATE90,         (GtkSignalFunc) xsane_viewer_rotate90_callback, v);
-  xsane_button_new_with_pixmap(gtk_widget_get_window(v->top) , v->geometry_button_box, rotate180_xpm, DESC_ROTATE180,        (GtkSignalFunc) xsane_viewer_rotate180_callback, v);
-  xsane_button_new_with_pixmap(gtk_widget_get_window(v->top), v->geometry_button_box, rotate270_xpm, DESC_ROTATE270,        (GtkSignalFunc) xsane_viewer_rotate270_callback, v);
-  xsane_button_new_with_pixmap(gtk_widget_get_window(v->top), v->geometry_button_box, mirror_x_xpm,  DESC_MIRROR_X,         (GtkSignalFunc) xsane_viewer_mirror_x_callback, v);
-  xsane_button_new_with_pixmap(gtk_widget_get_window(v->top), v->geometry_button_box, mirror_y_xpm,  DESC_MIRROR_Y,         (GtkSignalFunc) xsane_viewer_mirror_y_callback, v);
+  xsane_button_new_with_pixmap(gtk_widget_get_window(v->top), v->geometry_button_box, scale_xpm,     DESC_VIEWER_SCALE,     G_CALLBACK(xsane_viewer_scale_callback), v);
+  xsane_button_new_with_pixmap(gtk_widget_get_window(v->top), v->geometry_button_box, rotate90_xpm,  DESC_ROTATE90,         G_CALLBACK(xsane_viewer_rotate90_callback), v);
+  xsane_button_new_with_pixmap(gtk_widget_get_window(v->top) , v->geometry_button_box, rotate180_xpm, DESC_ROTATE180,       G_CALLBACK(xsane_viewer_rotate180_callback), v);
+  xsane_button_new_with_pixmap(gtk_widget_get_window(v->top), v->geometry_button_box, rotate270_xpm, DESC_ROTATE270,        G_CALLBACK(xsane_viewer_rotate270_callback), v);
+  xsane_button_new_with_pixmap(gtk_widget_get_window(v->top), v->geometry_button_box, mirror_x_xpm,  DESC_MIRROR_X,         G_CALLBACK(xsane_viewer_mirror_x_callback), v);
+  xsane_button_new_with_pixmap(gtk_widget_get_window(v->top), v->geometry_button_box, mirror_y_xpm,  DESC_MIRROR_Y,         G_CALLBACK(xsane_viewer_mirror_y_callback), v);
 
 
   /* "Zoom" submenu: */

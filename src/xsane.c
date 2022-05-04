@@ -1865,22 +1865,22 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
   gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_KEY_N, GDK_CONTROL_MASK, DEF_GTK_ACCEL_LOCKED);
 
   button = xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), xsane_hbox_xsane_enhancement, enhance_xpm, DESC_ENH_AUTO,
-                                        xsane_auto_enhancement_callback, NULL);
+                                        G_CALLBACK(xsane_auto_enhancement_callback), NULL);
   gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_KEY_A, GDK_CONTROL_MASK, DEF_GTK_ACCEL_LOCKED);
 
   button = xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), xsane_hbox_xsane_enhancement, default_enhancement_xpm, DESC_ENH_DEFAULT,
-                                        xsane_enhancement_restore_default, NULL);
+                                        G_CALLBACK(xsane_enhancement_restore_default), NULL);
   gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_KEY_0, GDK_CONTROL_MASK, DEF_GTK_ACCEL_LOCKED);
 
 
   if (!xsane.medium_calibration) /* do not display "M R" when we are we running in medium calibration mode */
   {
     button = xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), xsane_hbox_xsane_enhancement, restore_enhancement_xpm, DESC_ENH_RESTORE,
-                                         xsane_enhancement_restore, NULL);
+                                          G_CALLBACK(xsane_enhancement_restore), NULL);
     gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_KEY_R, GDK_CONTROL_MASK, DEF_GTK_ACCEL_LOCKED);
 
     button = xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), xsane_hbox_xsane_enhancement, store_enhancement_xpm, DESC_ENH_STORE,
-                                          xsane_enhancement_store, NULL);
+                                          G_CALLBACK(xsane_enhancement_store), NULL);
     gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_KEY_plus, GDK_CONTROL_MASK, DEF_GTK_ACCEL_LOCKED);
   }
 
