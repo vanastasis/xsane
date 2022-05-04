@@ -969,10 +969,12 @@ static void preview_display_partial_image(Preview *p)
   if (gtk_widget_is_drawable(p->window))
   {
     GtkPreview *preview = GTK_PREVIEW(p->window);
+    GtkAllocation alloc;
     int src_x, src_y;
 
-    src_x = (p->window->allocation.width - preview->buffer_width)/2;
-    src_y = (p->window->allocation.height - preview->buffer_height)/2;
+    gtk_widget_get_allocation(p->window, &alloc);
+    src_x = (alloc.width - preview->buffer_width)/2;
+    src_y = (alloc.height - preview->buffer_height)/2;
 
     gtk_preview_put(preview, gtk_widget_get_window(p->window), gtk_widget_get_style(p->window)->black_gc, src_x, src_y,
                     0, 0, p->preview_window_width, p->preview_window_height);
@@ -6311,10 +6313,12 @@ void preview_redraw_rulers(Preview *p)
 gint preview_area_resize_handler(GtkWidget *widget, GdkEvent *event, gpointer data)
 {
  Preview *p = (Preview *) data;
+ GtkAllocation alloc;
   DBG(DBG_proc, "preview_area_resize_handler\n");
 
-  p->preview_window_width  = p->window->allocation.width;
-  p->preview_window_height = p->window->allocation.height;
+  gtk_widget_get_allocation(p->window, &alloc);
+  p->preview_window_width  = alloc.width;
+  p->preview_window_height = alloc.height;
 
   preview_update_surface(p, 1);
 
