@@ -622,7 +622,7 @@ static void xsane_back_gtk_decision_ok_callback(GtkWidget *widget, gpointer data
 
   DBG(DBG_proc, "xsane_back_gtk_decision_ok_callback\n");
 
-  gtk_widget_destroy(widget->parent->parent->parent->parent);
+  gtk_widget_destroy(gtk_widget_get_toplevel(widget));
   xsane.back_gtk_message_dialog_active--;
 
   if (decision_flag)
@@ -639,7 +639,7 @@ static void xsane_back_gtk_decision_reject_callback(GtkWidget *widget, gpointer 
 
   DBG(DBG_proc, "xsane_back_gtk_decision_reject_callback\n");
 
-  gtk_widget_destroy(widget->parent->parent->parent->parent);
+  gtk_widget_destroy(gtk_widget_get_toplevel(widget));
   xsane.back_gtk_message_dialog_active--;
 
   if (decision_flag)
