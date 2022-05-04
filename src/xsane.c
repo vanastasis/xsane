@@ -812,7 +812,7 @@ static int xsane_resolution_widget_new(GtkWidget *parent, int well_known_option,
 
           if (!preferences.show_resolution_list) /* user wants slider */ 
           {
-            xsane_range_new_with_pixmap(xsane.xsane_window->window, GTK_BOX(parent), image_xpm, desc,
+            xsane_range_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(parent), image_xpm, desc,
                                         min, max, quant, quant*10, 0, resolution, &resolution_widget,
                                         well_known_option, xsane_resolution_scale_update, SANE_OPTION_IS_SETTABLE(opt->cap));
           }
@@ -878,7 +878,7 @@ static int xsane_resolution_widget_new(GtkWidget *parent, int well_known_option,
             str_list[j] = 0;
             sprintf(str, "%d", (int) val);
 
-            xsane_option_menu_new_with_pixmap(xsane.xsane_window->window, GTK_BOX(parent), image_xpm, desc, str_list, str, opt->constraint_type, &resolution_widget, well_known_option,
+            xsane_option_menu_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(parent), image_xpm, desc, str_list, str, opt->constraint_type, &resolution_widget, well_known_option,
                                               xsane_resolution_list_callback, SANE_OPTION_IS_SETTABLE(opt->cap), widget_name);
 
             free(str_list);
@@ -932,7 +932,7 @@ static int xsane_resolution_widget_new(GtkWidget *parent, int well_known_option,
           }
 
 
-          xsane_option_menu_new_with_pixmap(xsane.xsane_window->window, GTK_BOX(parent), image_xpm, desc,
+          xsane_option_menu_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(parent), image_xpm, desc,
                                             str_list, str, opt->constraint_type, &resolution_widget, well_known_option,
                                             xsane_resolution_list_callback, SANE_OPTION_IS_SETTABLE(opt->cap), widget_name);
           free(str_list);
@@ -1093,7 +1093,7 @@ static int xsane_zoom_widget_new(GtkWidget *parent)
   }
 
   opt = xsane_get_option_descriptor(xsane.dev, well_known_option);
-  xsane_range_new_with_pixmap(xsane.xsane_window->window, GTK_BOX(parent), zoom_xpm, DESC_ZOOM, min, max, 0.01, 0.1, 2,
+  xsane_range_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(parent), zoom_xpm, DESC_ZOOM, min, max, 0.01, 0.1, 2,
                               &xsane.zoom, &xsane.zoom_widget, well_known_option, xsane_zoom_update,
                               SANE_OPTION_IS_SETTABLE(opt->cap));
 
@@ -1212,7 +1212,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
   gtk_box_pack_start(GTK_BOX(xsane_vbox_xsane_modus), hbox, FALSE, FALSE, 2);
   gtk_widget_show(hbox);
 
-  pixmap = gdk_pixmap_create_from_xpm_d(xsane.histogram_dialog->window, &mask, xsane.bg_trans, (gchar **) adf_xpm);
+  pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(xsane.histogram_dialog), &mask, xsane.bg_trans, (gchar **) adf_xpm);
   pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
   gtk_box_pack_start(GTK_BOX(hbox), pixmapwidget, FALSE, FALSE, 2);
   gdk_drawable_unref(pixmap);
@@ -1282,7 +1282,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
     gtk_option_menu_set_history(GTK_OPTION_MENU(xsane_modus_option_menu), xsane.xsane_mode);
     gtk_widget_show(xsane_modus_option_menu);
 
-    pixmap = gdk_pixmap_create_from_xpm_d(xsane.histogram_dialog->window, &mask, xsane.bg_trans, (gchar **) target_xpm); /* XSANE_MODE */
+    pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(xsane.histogram_dialog), &mask, xsane.bg_trans, (gchar **) target_xpm); /* XSANE_MODE */
     pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
     gtk_box_pack_end(GTK_BOX(hbox), pixmapwidget, FALSE, FALSE, 2);
     gdk_drawable_unref(pixmap);
@@ -1310,7 +1310,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
     hbox = gtk_hbox_new(FALSE, 5);
     gtk_box_pack_start(GTK_BOX(xsane_vbox_xsane_modus), hbox, FALSE, FALSE, 2);
 
-    pixmap = gdk_pixmap_create_from_xpm_d(xsane.histogram_dialog->window, &mask, xsane.bg_trans, (gchar **) printer_xpm);
+    pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(xsane.histogram_dialog), &mask, xsane.bg_trans, (gchar **) printer_xpm);
     pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
     gtk_box_pack_start(GTK_BOX(hbox), pixmapwidget, FALSE, FALSE, 2);
     gdk_drawable_unref(pixmap);
@@ -1388,7 +1388,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
       }
 
       paper_orientation_item = gtk_menu_item_new();
-      pixmap = gdk_pixmap_create_from_xpm_d(xsane.histogram_dialog->window, &mask, xsane.bg_trans, xpm_d);
+      pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(xsane.histogram_dialog), &mask, xsane.bg_trans, xpm_d);
       pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
       gtk_container_add(GTK_CONTAINER(paper_orientation_item), pixmapwidget);
       gtk_widget_show(pixmapwidget);
@@ -1458,7 +1458,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
       gtk_box_pack_start(GTK_BOX(xsane_vbox_xsane_modus), hbox, FALSE, FALSE, 2);
       gtk_widget_show(hbox);
   
-      pixmap = gdk_pixmap_create_from_xpm_d(xsane.histogram_dialog->window, &mask, xsane.bg_trans, (gchar **) cms_xpm);
+      pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(xsane.histogram_dialog), &mask, xsane.bg_trans, (gchar **) cms_xpm);
       pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
       gtk_box_pack_start(GTK_BOX(hbox), pixmapwidget, FALSE, FALSE, 2);
       gdk_drawable_unref(pixmap);
@@ -1480,7 +1480,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
       hbox = gtk_hbox_new(FALSE, 5);
       gtk_box_pack_start(GTK_BOX(xsane_vbox_xsane_modus), hbox, FALSE, FALSE, 2);
 
-      pixmap = gdk_pixmap_create_from_xpm_d(xsane.histogram_dialog->window, &mask, xsane.bg_trans, (gchar **) scanner_xpm);
+      pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(xsane.histogram_dialog), &mask, xsane.bg_trans, (gchar **) scanner_xpm);
       pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
       gtk_box_pack_start(GTK_BOX(hbox), pixmapwidget, FALSE, FALSE, 2);
       gdk_drawable_unref(pixmap);
@@ -1527,7 +1527,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
       hbox = gtk_hbox_new(FALSE, 5);
       gtk_box_pack_start(GTK_BOX(xsane_vbox_xsane_modus), hbox, FALSE, FALSE, 2);
 
-      pixmap = gdk_pixmap_create_from_xpm_d(xsane.histogram_dialog->window, &mask, xsane.bg_trans, (gchar **) colormode_xpm);
+      pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(xsane.histogram_dialog), &mask, xsane.bg_trans, (gchar **) colormode_xpm);
       pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
       gtk_box_pack_start(GTK_BOX(hbox), pixmapwidget, FALSE, FALSE, 2);
       gdk_drawable_unref(pixmap);
@@ -1575,11 +1575,11 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
 
     if (xsane.medium_calibration)
     {
-      pixmap = gdk_pixmap_create_from_xpm_d(xsane.histogram_dialog->window, &mask, xsane.bg_trans, (gchar **) medium_edit_xpm);
+      pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(xsane.histogram_dialog), &mask, xsane.bg_trans, (gchar **) medium_edit_xpm);
     }
     else
     {
-      pixmap = gdk_pixmap_create_from_xpm_d(xsane.histogram_dialog->window, &mask, xsane.bg_trans, (gchar **) medium_xpm);
+      pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(xsane.histogram_dialog), &mask, xsane.bg_trans, (gchar **) medium_xpm);
     }
     pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
     gtk_box_pack_start(GTK_BOX(hbox), pixmapwidget, FALSE, FALSE, 2);
@@ -1740,7 +1740,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
       case XSANE_LINEART_XSANE:
         if (xsane.well_known.threshold > 0)
         {
-          xsane_range_new_with_pixmap(xsane.xsane_window->window, GTK_BOX(xsane_vbox_xsane_modus), threshold_xpm, DESC_THRESHOLD,
+          xsane_range_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), threshold_xpm, DESC_THRESHOLD,
                                       xsane.threshold_min, xsane.threshold_max, 1.0, 10.0, 0,
                                       &xsane.threshold, &xsane.threshold_widget, 0, xsane_gamma_changed, TRUE);
           xsane_threshold_changed();
@@ -1795,54 +1795,54 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
     xsane_separator_new(xsane_vbox_xsane_modus, 2);
   }
 
-  xsane_range_new_with_pixmap(xsane.xsane_window->window, GTK_BOX(xsane_vbox_xsane_modus), Gamma_xpm, DESC_GAMMA,
+  xsane_range_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), Gamma_xpm, DESC_GAMMA,
                               XSANE_GAMMA_MIN, XSANE_GAMMA_MAX, 0.01, 0.1, 2,
                               &xsane.gamma, &xsane.gamma_widget, 0, xsane_gamma_changed, TRUE);
   if ( (xsane.xsane_channels > 1) && (!xsane.enhancement_rgb_default) )
   {
-    xsane_range_new_with_pixmap(xsane.xsane_window->window, GTK_BOX(xsane_vbox_xsane_modus), Gamma_red_xpm, DESC_GAMMA_R,
+    xsane_range_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), Gamma_red_xpm, DESC_GAMMA_R,
                                 XSANE_GAMMA_MIN, XSANE_GAMMA_MAX, 0.01, 0.1, 2,
                                 &xsane.gamma_red  , &xsane.gamma_red_widget, 0, xsane_gamma_changed, TRUE);
-    xsane_range_new_with_pixmap(xsane.xsane_window->window, GTK_BOX(xsane_vbox_xsane_modus), Gamma_green_xpm, DESC_GAMMA_G,
+    xsane_range_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), Gamma_green_xpm, DESC_GAMMA_G,
                                 XSANE_GAMMA_MIN, XSANE_GAMMA_MAX, 0.01, 0.1, 2,
                                 &xsane.gamma_green, &xsane.gamma_green_widget, 0, xsane_gamma_changed, TRUE);
-    xsane_range_new_with_pixmap(xsane.xsane_window->window, GTK_BOX(xsane_vbox_xsane_modus), Gamma_blue_xpm, DESC_GAMMA_B,
+    xsane_range_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), Gamma_blue_xpm, DESC_GAMMA_B,
                                 XSANE_GAMMA_MIN, XSANE_GAMMA_MAX, 0.01, 0.1, 2,
                                 &xsane.gamma_blue , &xsane.gamma_blue_widget, 0, xsane_gamma_changed, TRUE);
 
     xsane_separator_new(xsane_vbox_xsane_modus, 2);
   }
 
-  xsane_range_new_with_pixmap(xsane.xsane_window->window, GTK_BOX(xsane_vbox_xsane_modus), brightness_xpm, DESC_BRIGHTNESS,
+  xsane_range_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), brightness_xpm, DESC_BRIGHTNESS,
                               xsane.brightness_min, xsane.brightness_max, 0.1, 1.0, 1,
                               &xsane.brightness, &xsane.brightness_widget, 0, xsane_gamma_changed, TRUE);
   if ( (xsane.xsane_channels > 1) && (!xsane.enhancement_rgb_default) )
   {
-    xsane_range_new_with_pixmap(xsane.xsane_window->window, GTK_BOX(xsane_vbox_xsane_modus), brightness_red_xpm, DESC_BRIGHTNESS_R,
+    xsane_range_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), brightness_red_xpm, DESC_BRIGHTNESS_R,
                                 xsane.brightness_min, xsane.brightness_max, 0.1, 1.0, 1,
                                 &xsane.brightness_red  , &xsane.brightness_red_widget, 0, xsane_gamma_changed, TRUE);
-    xsane_range_new_with_pixmap(xsane.xsane_window->window, GTK_BOX(xsane_vbox_xsane_modus), brightness_green_xpm, DESC_BRIGHTNESS_G,
+    xsane_range_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), brightness_green_xpm, DESC_BRIGHTNESS_G,
                                 xsane.brightness_min, xsane.brightness_max, 0.1, 1.0, 1,
                                 &xsane.brightness_green, &xsane.brightness_green_widget, 0, xsane_gamma_changed, TRUE);
-    xsane_range_new_with_pixmap(xsane.xsane_window->window, GTK_BOX(xsane_vbox_xsane_modus), brightness_blue_xpm, DESC_BRIGHTNESS_B,
+    xsane_range_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), brightness_blue_xpm, DESC_BRIGHTNESS_B,
                                 xsane.brightness_min, xsane.brightness_max, 0.1, 1.0, 1,
                                 &xsane.brightness_blue,  &xsane.brightness_blue_widget, 0, xsane_gamma_changed, TRUE);
 
     xsane_separator_new(xsane_vbox_xsane_modus, 2);
   }
 
-  xsane_range_new_with_pixmap(xsane.xsane_window->window, GTK_BOX(xsane_vbox_xsane_modus), contrast_xpm, DESC_CONTRAST,
+  xsane_range_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), contrast_xpm, DESC_CONTRAST,
                               xsane.contrast_gray_min, xsane.contrast_max, 0.1, 1.0, 1,
                               &xsane.contrast, &xsane.contrast_widget, 0, xsane_gamma_changed, TRUE);
   if ( (xsane.xsane_channels > 1) && (!xsane.enhancement_rgb_default) )
   {
-    xsane_range_new_with_pixmap(xsane.xsane_window->window, GTK_BOX(xsane_vbox_xsane_modus), contrast_red_xpm, DESC_CONTRAST_R,
+    xsane_range_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), contrast_red_xpm, DESC_CONTRAST_R,
                                 xsane.contrast_min, xsane.contrast_max, 0.1, 1.0, 1,
                                 &xsane.contrast_red  , &xsane.contrast_red_widget, 0, xsane_gamma_changed, TRUE);
-    xsane_range_new_with_pixmap(xsane.xsane_window->window, GTK_BOX(xsane_vbox_xsane_modus), contrast_green_xpm, DESC_CONTRAST_G,
+    xsane_range_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), contrast_green_xpm, DESC_CONTRAST_G,
                                 xsane.contrast_min, xsane.contrast_max, 0.1, 1.0, 1,
                                 &xsane.contrast_green, &xsane.contrast_green_widget, 0, xsane_gamma_changed, TRUE);
-    xsane_range_new_with_pixmap(xsane.xsane_window->window, GTK_BOX(xsane_vbox_xsane_modus), contrast_blue_xpm, DESC_CONTRAST_B,
+    xsane_range_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), contrast_blue_xpm, DESC_CONTRAST_B,
                                 xsane.contrast_min, xsane.contrast_max, 0.1, 1.0, 1,
                                 &xsane.contrast_blue,  &xsane.contrast_blue_widget, 0, xsane_gamma_changed, TRUE);
   }
@@ -1855,31 +1855,31 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
 
   if (xsane.xsane_channels > 1)
   {
-    button = xsane_toggle_button_new_with_pixmap(xsane.xsane_window->window, xsane_hbox_xsane_enhancement, rgb_default_xpm, DESC_RGB_DEFAULT,
+    button = xsane_toggle_button_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), xsane_hbox_xsane_enhancement, rgb_default_xpm, DESC_RGB_DEFAULT,
                                                  &xsane.enhancement_rgb_default, xsane_enhancement_rgb_default_callback);
     gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_B, GDK_CONTROL_MASK, DEF_GTK_ACCEL_LOCKED);
   }
 
-  button = xsane_toggle_button_new_with_pixmap(xsane.xsane_window->window, xsane_hbox_xsane_enhancement, negative_xpm, DESC_NEGATIVE,
+  button = xsane_toggle_button_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), xsane_hbox_xsane_enhancement, negative_xpm, DESC_NEGATIVE,
                                                &xsane.negative, xsane_enhancement_negative_callback);
   gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_N, GDK_CONTROL_MASK, DEF_GTK_ACCEL_LOCKED);
 
-  button = xsane_button_new_with_pixmap(xsane.xsane_window->window, xsane_hbox_xsane_enhancement, enhance_xpm, DESC_ENH_AUTO,
+  button = xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), xsane_hbox_xsane_enhancement, enhance_xpm, DESC_ENH_AUTO,
                                         xsane_auto_enhancement_callback, NULL);
   gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_A, GDK_CONTROL_MASK, DEF_GTK_ACCEL_LOCKED);
 
-  button = xsane_button_new_with_pixmap(xsane.xsane_window->window, xsane_hbox_xsane_enhancement, default_enhancement_xpm, DESC_ENH_DEFAULT,
+  button = xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), xsane_hbox_xsane_enhancement, default_enhancement_xpm, DESC_ENH_DEFAULT,
                                         xsane_enhancement_restore_default, NULL);
   gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_0, GDK_CONTROL_MASK, DEF_GTK_ACCEL_LOCKED);
 
 
   if (!xsane.medium_calibration) /* do not display "M R" when we are we running in medium calibration mode */
   {
-    button = xsane_button_new_with_pixmap(xsane.xsane_window->window, xsane_hbox_xsane_enhancement, restore_enhancement_xpm, DESC_ENH_RESTORE,
+    button = xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), xsane_hbox_xsane_enhancement, restore_enhancement_xpm, DESC_ENH_RESTORE,
                                          xsane_enhancement_restore, NULL);
     gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_R, GDK_CONTROL_MASK, DEF_GTK_ACCEL_LOCKED);
 
-    button = xsane_button_new_with_pixmap(xsane.xsane_window->window, xsane_hbox_xsane_enhancement, store_enhancement_xpm, DESC_ENH_STORE,
+    button = xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), xsane_hbox_xsane_enhancement, store_enhancement_xpm, DESC_ENH_STORE,
                                           xsane_enhancement_store, NULL);
     gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_plus, GDK_CONTROL_MASK, DEF_GTK_ACCEL_LOCKED);
   }
@@ -3529,7 +3529,7 @@ static void xsane_about_dialog(GtkWidget *widget, gpointer data)
   bg_trans = &style->bg[GTK_STATE_NORMAL];
 
   xsane_back_gtk_make_path(sizeof(filename), filename, "xsane", 0, "xsane-logo", 0, ".xpm", XSANE_PATH_SYSTEM);
-  pixmap = gdk_pixmap_create_from_xpm(about_dialog->window, &mask, bg_trans, filename);
+  pixmap = gdk_pixmap_create_from_xpm(gtk_widget_get_window(about_dialog), &mask, bg_trans, filename);
   pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
   gtk_box_pack_start(GTK_BOX(vbox), pixmapwidget, FALSE, FALSE, 2);
   gtk_widget_show(pixmapwidget);
@@ -3634,7 +3634,7 @@ static void xsane_about_translation_dialog(GtkWidget *widget, gpointer data)
   bg_trans = &style->bg[GTK_STATE_NORMAL];
 
   xsane_back_gtk_make_path(sizeof(filename), filename, "xsane", 0, "xsane-logo", 0, ".xpm", XSANE_PATH_SYSTEM);
-  pixmap = gdk_pixmap_create_from_xpm(about_translation_dialog->window, &mask, bg_trans, filename);
+  pixmap = gdk_pixmap_create_from_xpm(gtk_widget_get_window(about_translation_dialog), &mask, bg_trans, filename);
   pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
   gtk_box_pack_start(GTK_BOX(vbox), pixmapwidget, FALSE, FALSE, 2);
   gtk_widget_show(pixmapwidget);
@@ -5194,7 +5194,7 @@ static void xsane_device_dialog(void)
   gtk_widget_show(xsane_vbox_standard);
 
   /* add vendor's logo */
-  xsane_vendor_pixmap_new(xsane.standard_options_dialog->window, xsane_vbox_standard);
+  xsane_vendor_pixmap_new(gtk_widget_get_window(xsane.standard_options_dialog), xsane_vbox_standard);
 
   /* create  a subwindow so the standard dialog keeps its position on rebuilds: */
   xsane.standard_window = gtk_hbox_new(/* homogeneous */ FALSE, 0);
@@ -5221,7 +5221,7 @@ static void xsane_device_dialog(void)
   gtk_widget_show(xsane_vbox_advanced);
 
   /* add vendor's logo */
-  xsane_vendor_pixmap_new(xsane.advanced_options_dialog->window, xsane_vbox_advanced);
+  xsane_vendor_pixmap_new(gtk_widget_get_window(xsane.advanced_options_dialog), xsane_vbox_advanced);
 
   /* create  a subwindow so the advanced dialog keeps its position on rebuilds: */
   xsane.advanced_window = gtk_hbox_new(/* homogeneous */ FALSE, 0);
@@ -5257,7 +5257,7 @@ static void xsane_device_dialog(void)
   /* define tooltips colors */
 
   xsane.tooltips = gtk_tooltips_new();
-  colormap = gdk_drawable_get_colormap(xsane.dialog->window);
+  colormap = gdk_drawable_get_colormap(gtk_widget_get_window(xsane.dialog));
 
   /* use black as foreground: */
   xsane.tooltips_fg.red   = 0;
@@ -5520,7 +5520,7 @@ static void xsane_choose_device(void)
   bg_trans = &style->bg[GTK_STATE_NORMAL];
 
   xsane_back_gtk_make_path(sizeof(filename), filename, "xsane", 0, "xsane-logo", 0, ".xpm", XSANE_PATH_SYSTEM);
-  pixmap = gdk_pixmap_create_from_xpm(xsane.choose_device_dialog->window, &mask, bg_trans, filename);
+  pixmap = gdk_pixmap_create_from_xpm(gtk_widget_get_window(xsane.choose_device_dialog), &mask, bg_trans, filename);
   pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
   gtk_box_pack_start(GTK_BOX(vbox), pixmapwidget, FALSE, FALSE, 0);
   gtk_widget_show(pixmapwidget);
@@ -5936,7 +5936,7 @@ static int xsane_init(int argc, char **argv)
   gtk_widget_show(hbox);
 
   /* add device icon */
-  pixmap = gdk_pixmap_create_from_xpm_d(device_scanning_dialog->window, &mask, xsane.bg_trans, (gchar **) device_xpm);
+  pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(device_scanning_dialog), &mask, xsane.bg_trans, (gchar **) device_xpm);
   pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
   gtk_box_pack_start(GTK_BOX(hbox), pixmapwidget, FALSE, FALSE, 10);
   gtk_widget_show(pixmapwidget);

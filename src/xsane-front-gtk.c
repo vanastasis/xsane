@@ -1461,7 +1461,7 @@ void xsane_outputfilename_new(GtkWidget *vbox)
   hbox = gtk_hbox_new(FALSE, 0);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
-  button = xsane_button_new_with_pixmap(xsane.xsane_window->window, hbox, file_xpm, DESC_BROWSE_FILENAME,
+  button = xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), hbox, file_xpm, DESC_BROWSE_FILENAME,
                                         (GtkSignalFunc) xsane_browse_filename_callback, NULL);
   gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_F, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED);
 
@@ -1488,7 +1488,7 @@ void xsane_outputfilename_new(GtkWidget *vbox)
 
   /* filename counter step */
 
-  pixmap = gdk_pixmap_create_from_xpm_d(xsane.xsane_window->window, &mask, xsane.bg_trans, (gchar **) step_xpm);
+  pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(xsane.xsane_window), &mask, xsane.bg_trans, (gchar **) step_xpm);
   pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
   gtk_box_pack_start(GTK_BOX(hbox), pixmapwidget, FALSE, FALSE, 2);
   gtk_widget_show(pixmapwidget);

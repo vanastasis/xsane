@@ -701,7 +701,7 @@ gint xsane_back_gtk_decision(const gchar *title, gchar **xpm_d, const gchar *mes
   /* the info icon */
   if (xpm_d)
   {
-    pixmap = gdk_pixmap_create_from_xpm_d(decision_dialog->window, &mask, xsane.bg_trans, xpm_d);
+    pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(decision_dialog), &mask, xsane.bg_trans, xpm_d);
     pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
     gtk_box_pack_start(GTK_BOX(hbox), pixmapwidget, FALSE, FALSE, 10);
     gtk_widget_show(pixmapwidget);
@@ -2740,7 +2740,7 @@ void xsane_set_window_icon(GtkWidget *gtk_window, gchar **xpm_d)
   gtk_widget_realize(gtk_window);
   if (xpm_d)
   {
-    pixmap = gdk_pixmap_create_from_xpm_d(gtk_window->window, &mask, xsane.bg_trans, xpm_d);
+    pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(gtk_window), &mask, xsane.bg_trans, xpm_d);
   }
   else
   {
@@ -2751,11 +2751,11 @@ void xsane_set_window_icon(GtkWidget *gtk_window, gchar **xpm_d)
     }
     else
     {
-      pixmap = gdk_pixmap_create_from_xpm_d(gtk_window->window, &mask, xsane.bg_trans, (gchar **) xsane_window_icon_xpm);
+      pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(gtk_window), &mask, xsane.bg_trans, (gchar **) xsane_window_icon_xpm);
     }
   }
 
-  gdk_window_set_icon(gtk_window->window, 0, pixmap, mask);
+  gdk_window_set_icon(gtk_widget_get_window(gtk_window), 0, pixmap, mask);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */ 

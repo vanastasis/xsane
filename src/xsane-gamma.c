@@ -198,9 +198,9 @@ static void xsane_draw_histogram_with_points(XsanePixmap *hist,
 #ifdef HAVE_GTK2
     gtk_widget_queue_draw(hist->pixmapwid);
 
-    if (hist->pixmapwid->window)
+    if (gtk_widget_get_window(hist->pixmapwid))
     {
-      gdk_window_process_updates(hist->pixmapwid->window, FALSE);
+      gdk_window_process_updates(gtk_widget_get_window(hist->pixmapwid), FALSE);
     }
 #else
     {
@@ -378,9 +378,9 @@ static void xsane_draw_histogram_with_lines(XsanePixmap *hist,
 #ifdef HAVE_GTK2
     gtk_widget_queue_draw(hist->pixmapwid);
 
-    if (hist->pixmapwid->window)
+    if (gtk_widget_get_window(hist->pixmapwid))
     {
-      gdk_window_process_updates(hist->pixmapwid->window, FALSE);
+      gdk_window_process_updates(gtk_widget_get_window(hist->pixmapwid), FALSE);
     }
 #else
     {
@@ -503,9 +503,9 @@ void xsane_establish_slider(XsaneSlider *slider)
 #ifdef HAVE_GTK2
     gtk_widget_queue_draw(slider->preview);
 
-    if (slider->preview->window)
+    if (gtk_widget_get_window(slider->preview))
     {
-      gdk_window_process_updates(slider->preview->window, FALSE);
+      gdk_window_process_updates(gtk_widget_get_window(slider->preview), FALSE);
     }
 #else
     {
@@ -556,9 +556,9 @@ void xsane_draw_slider_level(XsaneSlider *slider)
 #ifdef HAVE_GTK2
     gtk_widget_queue_draw(slider->preview);
 
-    if (slider->preview->window)
+    if (gtk_widget_get_window(slider->preview))
     {
-      gdk_window_process_updates(slider->preview->window, FALSE);
+      gdk_window_process_updates(gtk_widget_get_window(slider->preview), FALSE);
     }
 #else
     {
@@ -810,7 +810,7 @@ void xsane_create_histogram(GtkWidget *parent, const char *title, int width, int
   DBG(DBG_proc, "xsane_create_histogram\n");
 
    hist->frame     = gtk_frame_new(title);
-   hist->pixmap    = gdk_pixmap_new(xsane.histogram_dialog->window, width, height, -1);
+   hist->pixmap    = gdk_pixmap_new(gtk_widget_get_window(xsane.histogram_dialog), width, height, -1);
    hist->pixmapwid = gtk_image_new_from_pixmap(hist->pixmap, mask);
    gtk_container_add(GTK_CONTAINER(hist->frame), hist->pixmapwid);
    gdk_draw_rectangle(hist->pixmap, xsane.gc_backg, TRUE, 0, 0, width, height);
@@ -2315,65 +2315,65 @@ void xsane_create_histogram_dialog(const char *devicetext)
   xsane.gc_trans = style->bg_gc[GTK_STATE_NORMAL];
   xsane.bg_trans = &style->bg[GTK_STATE_NORMAL];   
 
-  colormap = gdk_drawable_get_colormap(xsane.histogram_dialog->window);
+  colormap = gdk_drawable_get_colormap(gtk_widget_get_window(xsane.histogram_dialog));
 
-  xsane.gc_black  = gdk_gc_new(xsane.histogram_dialog->window);
+  xsane.gc_black  = gdk_gc_new(gtk_widget_get_window(xsane.histogram_dialog));
   color_black.red   = 0;
   color_black.green = 0;
   color_black.blue  = 0;
   gdk_color_alloc(colormap, &color_black);
   gdk_gc_set_foreground(xsane.gc_black, &color_black);
 
-  xsane.gc_red   = gdk_gc_new(xsane.histogram_dialog->window);
+  xsane.gc_red   = gdk_gc_new(gtk_widget_get_window(xsane.histogram_dialog));
   color_red.red   = 40000;
   color_red.green = 10000;
   color_red.blue  = 10000;
   gdk_color_alloc(colormap, &color_red);
   gdk_gc_set_foreground(xsane.gc_red, &color_red);
 
-  xsane.gc_green = gdk_gc_new(xsane.histogram_dialog->window);
+  xsane.gc_green = gdk_gc_new(gtk_widget_get_window(xsane.histogram_dialog));
   color_green.red   = 10000;
   color_green.green = 40000;
   color_green.blue  = 10000;
   gdk_color_alloc(colormap, &color_green);
   gdk_gc_set_foreground(xsane.gc_green, &color_green);
 
-  xsane.gc_blue  = gdk_gc_new(xsane.histogram_dialog->window);
+  xsane.gc_blue  = gdk_gc_new(gtk_widget_get_window(xsane.histogram_dialog));
   color_blue.red   = 10000;
   color_blue.green = 10000;
   color_blue.blue  = 40000;
   gdk_color_alloc(colormap, &color_blue);
   gdk_gc_set_foreground(xsane.gc_blue, &color_blue);
 
-  xsane.gc_white  = gdk_gc_new(xsane.histogram_dialog->window);
+  xsane.gc_white  = gdk_gc_new(gtk_widget_get_window(xsane.histogram_dialog));
   color_white.red   = 60000;
   color_white.green = 60000;
   color_white.blue  = 60000;
   gdk_color_alloc(colormap, &color_white);
   gdk_gc_set_foreground(xsane.gc_white, &color_white);
 
-  xsane.gc_cyan   = gdk_gc_new(xsane.histogram_dialog->window);
+  xsane.gc_cyan   = gdk_gc_new(gtk_widget_get_window(xsane.histogram_dialog));
   color_cyan.red   = 20000;
   color_cyan.green = 50000;
   color_cyan.blue  = 50000;
   gdk_color_alloc(colormap, &color_cyan);
   gdk_gc_set_foreground(xsane.gc_cyan, &color_cyan);
 
-  xsane.gc_magenta = gdk_gc_new(xsane.histogram_dialog->window);
+  xsane.gc_magenta = gdk_gc_new(gtk_widget_get_window(xsane.histogram_dialog));
   color_magenta.red   = 50000;
   color_magenta.green = 20000;
   color_magenta.blue  = 50000;
   gdk_color_alloc(colormap, &color_magenta);
   gdk_gc_set_foreground(xsane.gc_magenta, &color_magenta);
 
-  xsane.gc_yellow  = gdk_gc_new(xsane.histogram_dialog->window);
+  xsane.gc_yellow  = gdk_gc_new(gtk_widget_get_window(xsane.histogram_dialog));
   color_yellow.red   = 50000;
   color_yellow.green = 50000;
   color_yellow.blue  = 20000;
   gdk_color_alloc(colormap, &color_yellow);
   gdk_gc_set_foreground(xsane.gc_yellow, &color_yellow);
 
-  xsane.gc_backg  = gdk_gc_new(xsane.histogram_dialog->window);
+  xsane.gc_backg  = gdk_gc_new(gtk_widget_get_window(xsane.histogram_dialog));
   color_backg.red   = 50000;
   color_backg.green = 50000;
   color_backg.blue  = 50000;
@@ -2443,27 +2443,27 @@ void xsane_create_histogram_dialog(const char *devicetext)
   gtk_container_add(GTK_CONTAINER(xsane_histogram_vbox), xsane_color_hbox);
   gtk_widget_show(xsane_color_hbox);
 
-  button = xsane_toggle_button_new_with_pixmap(xsane.histogram_dialog->window, xsane_color_hbox, intensity_xpm, DESC_HIST_INTENSITY,
+  button = xsane_toggle_button_new_with_pixmap(gtk_widget_get_window(xsane.histogram_dialog), xsane_color_hbox, intensity_xpm, DESC_HIST_INTENSITY,
                                                &xsane.histogram_int,   xsane_histogram_toggle_button_callback);
   gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_I, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED);
 
-  button = xsane_toggle_button_new_with_pixmap(xsane.histogram_dialog->window, xsane_color_hbox, red_xpm, DESC_HIST_RED,
+  button = xsane_toggle_button_new_with_pixmap(gtk_widget_get_window(xsane.histogram_dialog), xsane_color_hbox, red_xpm, DESC_HIST_RED,
                                                &xsane.histogram_red,   xsane_histogram_toggle_button_callback);
   gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_R, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED);
 
-  button = xsane_toggle_button_new_with_pixmap(xsane.histogram_dialog->window, xsane_color_hbox, green_xpm, DESC_HIST_GREEN,
+  button = xsane_toggle_button_new_with_pixmap(gtk_widget_get_window(xsane.histogram_dialog), xsane_color_hbox, green_xpm, DESC_HIST_GREEN,
                                                &xsane.histogram_green, xsane_histogram_toggle_button_callback);
   gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_G, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED);
 
-  button = xsane_toggle_button_new_with_pixmap(xsane.histogram_dialog->window, xsane_color_hbox, blue_xpm, DESC_HIST_BLUE,
+  button = xsane_toggle_button_new_with_pixmap(gtk_widget_get_window(xsane.histogram_dialog), xsane_color_hbox, blue_xpm, DESC_HIST_BLUE,
                                                &xsane.histogram_blue,  xsane_histogram_toggle_button_callback);
   gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_B, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED);
 
-  button = xsane_toggle_button_new_with_pixmap(xsane.histogram_dialog->window, xsane_color_hbox, pixel_xpm, DESC_HIST_PIXEL,
+  button = xsane_toggle_button_new_with_pixmap(gtk_widget_get_window(xsane.histogram_dialog), xsane_color_hbox, pixel_xpm, DESC_HIST_PIXEL,
                                                &xsane.histogram_lines, xsane_histogram_toggle_button_callback);
   gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_M, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED);
 
-  button = xsane_toggle_button_new_with_pixmap(xsane.histogram_dialog->window, xsane_color_hbox, log_xpm, DESC_HIST_LOG,
+  button = xsane_toggle_button_new_with_pixmap(gtk_widget_get_window(xsane.histogram_dialog), xsane_color_hbox, log_xpm, DESC_HIST_LOG,
                                                &xsane.histogram_log, xsane_histogram_toggle_button_callback);
   gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_L, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED);
 
