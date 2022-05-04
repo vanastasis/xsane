@@ -740,7 +740,7 @@ gint xsane_back_gtk_decision(const gchar *title, gchar **xpm_d, const gchar *mes
 
   /* if rejectbutton is available then the following command is valid for the reject button */
   /* otherwise it is valid for the ok button */
-  gtk_widget_add_accelerator(button, "clicked", accelerator_group, GDK_Escape, 0, DEF_GTK_ACCEL_LOCKED);
+  gtk_widget_add_accelerator(button, "clicked", accelerator_group, GDK_KEY_Escape, 0, DEF_GTK_ACCEL_LOCKED);
 
   gtk_widget_show(hbox);
   gtk_widget_show(decision_dialog);
@@ -1632,7 +1632,7 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
 
   g_signal_connect(GTK_OBJECT(GTK_FILE_SELECTION(fileselection)->cancel_button), "clicked", (GtkSignalFunc) xsane_back_gtk_get_filename_button_clicked, &cancel);
   gtk_widget_add_accelerator(GTK_FILE_SELECTION(fileselection)->cancel_button, "clicked",
-                              accelerator_group, GDK_Escape, 0, DEF_GTK_ACCEL_LOCKED);
+                              accelerator_group, GDK_KEY_Escape, 0, DEF_GTK_ACCEL_LOCKED);
 
   g_signal_connect(GTK_OBJECT(GTK_FILE_SELECTION(fileselection)->ok_button), "clicked", (GtkSignalFunc) xsane_back_gtk_get_filename_button_clicked, &ok);
 
