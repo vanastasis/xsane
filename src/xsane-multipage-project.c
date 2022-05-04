@@ -423,8 +423,8 @@ static void xsane_multipage_project_load()
         }
                                                                                                                                 
         list_item = gtk_list_item_new_with_label(page);
-        gtk_object_set_data(GTK_OBJECT(list_item), "list_item_data", strdup(page));
-        gtk_object_set_data(GTK_OBJECT(list_item), "list_item_type", type);
+        g_object_set_data(G_OBJECT(list_item), "list_item_data", strdup(page));
+        g_object_set_data(G_OBJECT(list_item), "list_item_type", type);
         gtk_container_add(GTK_CONTAINER(xsane.project_list), list_item);
         gtk_widget_show(list_item);
       }

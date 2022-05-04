@@ -769,7 +769,7 @@ void xsane_progress_new(const char *bar_text, const char *info, GtkSignalFunc ca
   gtk_progress_set_format_string(GTK_PROGRESS(xsane.progress_bar), bar_text); 
   gtk_progress_bar_update(GTK_PROGRESS_BAR(xsane.progress_bar), 0.0);
   gtk_widget_set_sensitive(GTK_WIDGET(xsane.cancel_button), TRUE);
-  gtk_object_set_data(GTK_OBJECT(xsane.cancel_button), "progress-cancel-data-pointer", cancel_data_pointer);
+  g_object_set_data(G_OBJECT(xsane.cancel_button), "progress-cancel-data-pointer", cancel_data_pointer);
   g_signal_connect(GTK_OBJECT(xsane.cancel_button), "clicked", (GtkSignalFunc) xsane_progress_cancel, callback);
   xsane.cancel_callback = callback;
 }
@@ -1124,7 +1124,7 @@ void xsane_range_new(GtkBox *parent, const char *labeltext, const char *desc,
     gtk_box_pack_end(GTK_BOX(hbox), value_label, FALSE, FALSE, 1);
     
     g_signal_connect(*data, "value_changed", (GtkSignalFunc) xsane_range_display_value_right_callback, GINT_TO_POINTER(digits));
-    gtk_object_set_data(GTK_OBJECT(*data), "value-label", value_label); 
+    g_object_set_data(G_OBJECT(*data), "value-label", value_label); 
     g_signal_emit_by_name(GTK_OBJECT(*data), "value_changed"); /* update value */
     gtk_widget_show(value_label);
     gtk_widget_set_sensitive(value_label, settable);  
@@ -1218,7 +1218,7 @@ void xsane_range_new_with_pixmap(GdkWindow *window, GtkBox *parent, const char *
     gtk_box_pack_end(GTK_BOX(hbox), value_label, FALSE, FALSE, 1);
     
     g_signal_connect(*data, "value_changed", (GtkSignalFunc) xsane_range_display_value_right_callback, GINT_TO_POINTER(digits));
-    gtk_object_set_data(GTK_OBJECT(*data), "value-label", value_label); 
+    g_object_set_data(G_OBJECT(*data), "value-label", value_label); 
     g_signal_emit_by_name(GTK_OBJECT(*data), "value_changed"); /* update value */
     gtk_widget_show(value_label);
     gtk_widget_set_sensitive(value_label, settable);  
@@ -2524,10 +2524,10 @@ void xsane_front_gtk_list_entries_swap(GtkWidget *list_item_1, GtkWidget *list_i
 
   gtk_label_set(GTK_LABEL(gtk_container_children(GTK_CONTAINER(list_item_1))->data), page2);
   gtk_label_set(GTK_LABEL(gtk_container_children(GTK_CONTAINER(list_item_2))->data), page1);
-  gtk_object_set_data(GTK_OBJECT(list_item_1), "list_item_data", page2);
-  gtk_object_set_data(GTK_OBJECT(list_item_1), "list_item_type", type2);
-  gtk_object_set_data(GTK_OBJECT(list_item_2), "list_item_data", page1);
-  gtk_object_set_data(GTK_OBJECT(list_item_2), "list_item_type", type1);
+  g_object_set_data(G_OBJECT(list_item_1), "list_item_data", page2);
+  g_object_set_data(G_OBJECT(list_item_1), "list_item_type", type2);
+  g_object_set_data(G_OBJECT(list_item_2), "list_item_data", page1);
+  g_object_set_data(G_OBJECT(list_item_2), "list_item_type", type1);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */

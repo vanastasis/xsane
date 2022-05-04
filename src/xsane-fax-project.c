@@ -386,8 +386,8 @@ static void xsane_fax_project_load()
         }
 
         list_item = gtk_list_item_new_with_label(page);
-        gtk_object_set_data(GTK_OBJECT(list_item), "list_item_data", strdup(page));
-        gtk_object_set_data(GTK_OBJECT(list_item), "list_item_type", type);
+        g_object_set_data(G_OBJECT(list_item), "list_item_data", strdup(page));
+        g_object_set_data(G_OBJECT(list_item), "list_item_type", type);
         gtk_container_add(GTK_CONTAINER(xsane.project_list), list_item);
         gtk_widget_show(list_item);
       }
@@ -849,7 +849,7 @@ static void xsane_fax_entry_rename_callback(GtkWidget *widget, gpointer list)
     if (xsane_fax_entry_rename == 1)
     {
       gtk_label_set(GTK_LABEL(gtk_container_children(GTK_CONTAINER(list_item))->data), newpage);
-      gtk_object_set_data(GTK_OBJECT(list_item), "list_item_data", strdup(newpage));
+      g_object_set_data(G_OBJECT(list_item), "list_item_data", strdup(newpage));
 
       xsane_convert_text_to_filename(&oldpage);
       xsane_convert_text_to_filename(&newpage);
@@ -957,8 +957,8 @@ static void xsane_fax_entry_insert_callback(GtkWidget *widget, gpointer list)
 			{
 			  /* add filename to fax page list */
 			  list_item = gtk_list_item_new_with_label(destfilename);
-			  gtk_object_set_data(GTK_OBJECT(list_item), "list_item_data", strdup(destfilename));
-			  gtk_object_set_data(GTK_OBJECT(list_item), "list_item_type", strdup(destfiletype));
+			  g_object_set_data(G_OBJECT(list_item), "list_item_data", strdup(destfilename));
+			  g_object_set_data(G_OBJECT(list_item), "list_item_type", strdup(destfiletype));
 			  gtk_container_add(GTK_CONTAINER(xsane.project_list), list_item);
 			  gtk_widget_show(list_item);
 

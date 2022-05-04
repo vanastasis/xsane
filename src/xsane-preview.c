@@ -3700,8 +3700,8 @@ static void preview_create_preset_area_menu(Preview *p, int selection)
     gtk_container_add(GTK_CONTAINER(preset_area_menu), preset_area_item);
     g_signal_connect(GTK_OBJECT(preset_area_item), "button_press_event", (GtkSignalFunc) preview_preset_area_context_menu_callback, p);
     g_signal_connect(GTK_OBJECT(preset_area_item), "activate", (GtkSignalFunc) preview_preset_area_callback, p);
-    gtk_object_set_data(GTK_OBJECT(preset_area_item), "Selection", GINT_TO_POINTER(i));
-    gtk_object_set_data(GTK_OBJECT(preset_area_item), "Preview", (void *) p);  
+    g_object_set_data(G_OBJECT(preset_area_item), "Selection", GINT_TO_POINTER(i));
+    g_object_set_data(G_OBJECT(preset_area_item), "Preview", (void *) p);
 
     gtk_widget_show(preset_area_item);
   }                  
@@ -4039,7 +4039,7 @@ Preview *preview_new(void)
     rotation_item = gtk_menu_item_new_with_label(buf);
     gtk_container_add(GTK_CONTAINER(rotation_menu), rotation_item);
     g_signal_connect(GTK_OBJECT(rotation_item), "activate", (GtkSignalFunc) preview_rotation_callback, p);
-    gtk_object_set_data(GTK_OBJECT(rotation_item), "Selection", GINT_TO_POINTER(rot));
+    g_object_set_data(G_OBJECT(rotation_item), "Selection", GINT_TO_POINTER(rot));
 
     gtk_widget_show(rotation_item);
   }                  
@@ -4070,7 +4070,7 @@ Preview *preview_new(void)
     ratio_item = gtk_menu_item_new_with_label(ratio_string[i]);
     gtk_container_add(GTK_CONTAINER(ratio_menu), ratio_item);
     g_signal_connect(GTK_OBJECT(ratio_item), "activate", (GtkSignalFunc) preview_ratio_callback, p);
-    gtk_object_set_data(GTK_OBJECT(ratio_item), "Selection", &ratio_value[i]);  
+    g_object_set_data(G_OBJECT(ratio_item), "Selection", &ratio_value[i]);
 
     gtk_widget_show(ratio_item);
 

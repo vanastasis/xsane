@@ -702,7 +702,7 @@ static GtkWidget *xsane_batch_scan_create_list_entry(Batch_Scan_Parameters *para
   gtk_widget_show(parameters->label);
   xsane_batch_scan_update_label(parameters);
 
-  gtk_object_set_data(GTK_OBJECT(list_item), "parameters", parameters);
+  g_object_set_data(G_OBJECT(list_item), "parameters", parameters);
   g_signal_connect(GTK_OBJECT(list_item), "select", (GtkSignalFunc) xsane_batch_scan_list_item_activated_callback, NULL);
   gtk_container_add(GTK_CONTAINER(xsane.batch_scan_list), list_item);
   gtk_widget_show(list_item);
