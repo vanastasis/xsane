@@ -966,7 +966,7 @@ static void preview_display_partial_image(Preview *p)
 
   preview_paint_image(p);
 
-  if (GTK_WIDGET_DRAWABLE(p->window))
+  if (gtk_widget_is_drawable(p->window))
   {
     GtkPreview *preview = GTK_PREVIEW(p->window);
     int src_x, src_y;
