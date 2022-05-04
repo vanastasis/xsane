@@ -1188,7 +1188,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
  GtkWidget *pixmapwidget;
  GdkBitmap *mask;
  GdkPixmap *pixmap;
- GtkObject *adjustment;
+ GObject *adjustment;
  const SANE_Option_Descriptor *opt;
  int i;
 
@@ -5333,7 +5333,7 @@ static void xsane_device_dialog(void)
   gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_KEY_Return, GDK_CONTROL_MASK, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_scan_callback), NULL);
   gtk_widget_show(button);
-  xsane.start_button = GTK_OBJECT(button);
+  xsane.start_button = G_OBJECT(button);
   gtk_table_attach_defaults(GTK_TABLE(table), button, 1, 2, 0, 1);
 
 
@@ -5347,7 +5347,7 @@ static void xsane_device_dialog(void)
   gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_KEY_Escape, 0, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
   gtk_widget_show(button);
   gtk_widget_set_sensitive(GTK_WIDGET(button), FALSE); 
-  xsane.cancel_button = GTK_OBJECT(button);
+  xsane.cancel_button = G_OBJECT(button);
   gtk_table_attach_defaults(GTK_TABLE(table), button, 1, 2, 1, 2);
 
 

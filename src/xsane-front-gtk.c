@@ -886,7 +886,7 @@ GtkWidget *xsane_toggle_button_new_with_pixmap(GdkWindow *window, GtkWidget *par
   gdk_drawable_unref(mask);
 
   gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(button), *state);
-  g_signal_connect(G_OBJECT(button), "toggled", G_CALLBACK(xsane_toggle_button_callback), (GtkObject *) state);
+  g_signal_connect(G_OBJECT(button), "toggled", G_CALLBACK(xsane_toggle_button_callback), (GObject *) state);
   gtk_box_pack_start(GTK_BOX(parent), button, FALSE, FALSE, 0);
   gtk_widget_show(button);
 
@@ -1278,7 +1278,7 @@ void xsane_range_new_with_pixmap(GdkWindow *window, GtkBox *parent, const char *
    DialogElement *elem;
 
     elem=xsane.element + option;
-    elem->data    = (GtkObject *) *data;
+    elem->data    = (GObject *) *data;
     elem->widget  = slider;
   }
 }

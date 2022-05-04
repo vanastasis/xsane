@@ -386,7 +386,7 @@ typedef struct DialogElement
   {
     GtkWidget *widget;
     GtkWidget *widget2;
-    GtkObject *data;
+    GObject *data;
     int menu_size;		/* # of items in menu (if any) */
     MenuItem *menu;
   }
@@ -738,8 +738,8 @@ typedef struct Xsane
     GtkWidget *hruler;
     GtkWidget *vruler;
     GtkWidget *info_label;
-    GtkObject *start_button;
-    GtkObject *cancel_button;
+    GObject *start_button;
+    GObject *cancel_button;
     GtkSignalFunc cancel_callback;
     Viewer    *viewer_list;
     Preview   *preview;

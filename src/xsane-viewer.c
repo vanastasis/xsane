@@ -826,7 +826,7 @@ static void xsane_viewer_scale_callback(GtkWidget *window, gpointer data)
   button = gtk_button_new_with_label(BUTTON_APPLY);
   gtk_widget_set_can_default(button, TRUE);
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_viewer_scale_image), (void *) v);
-  g_signal_connect_swapped(G_OBJECT(button), "clicked", G_CALLBACK(gtk_widget_destroy), (GtkObject *) selection_dialog);
+  g_signal_connect_swapped(G_OBJECT(button), "clicked", G_CALLBACK(gtk_widget_destroy), (GObject *) selection_dialog);
 
   gtk_container_add(GTK_CONTAINER(hbox), button);
   gtk_widget_grab_default(button);
@@ -834,7 +834,7 @@ static void xsane_viewer_scale_callback(GtkWidget *window, gpointer data)
 
   button = gtk_button_new_with_label(BUTTON_CANCEL);
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_viewer_dialog_cancel), (void *) v);
-  g_signal_connect_swapped(G_OBJECT(button), "clicked", G_CALLBACK(gtk_widget_destroy), (GtkObject *) selection_dialog);
+  g_signal_connect_swapped(G_OBJECT(button), "clicked", G_CALLBACK(gtk_widget_destroy), (GObject *) selection_dialog);
   gtk_container_add(GTK_CONTAINER(hbox), button);
   gtk_widget_show(button);
 
@@ -921,14 +921,14 @@ static void xsane_viewer_despeckle_callback(GtkWidget *window, gpointer data)
   button = gtk_button_new_with_label(BUTTON_APPLY);
   gtk_widget_set_can_default(button, TRUE);
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_viewer_despeckle_image), (void *) v);
-  g_signal_connect_swapped(G_OBJECT(button), "clicked", G_CALLBACK(gtk_widget_destroy), (GtkObject *) selection_dialog);
+  g_signal_connect_swapped(G_OBJECT(button), "clicked", G_CALLBACK(gtk_widget_destroy), (GObject *) selection_dialog);
   gtk_container_add(GTK_CONTAINER(hbox), button);
   gtk_widget_grab_default(button);
   gtk_widget_show(button);
 
   button = gtk_button_new_with_label(BUTTON_CANCEL);
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_viewer_dialog_cancel), (void *) v);
-  g_signal_connect_swapped(G_OBJECT(button), "clicked", G_CALLBACK(gtk_widget_destroy), (GtkObject *) selection_dialog);
+  g_signal_connect_swapped(G_OBJECT(button), "clicked", G_CALLBACK(gtk_widget_destroy), (GObject *) selection_dialog);
   gtk_container_add(GTK_CONTAINER(hbox), button);
   gtk_widget_show(button);
 
@@ -1022,7 +1022,7 @@ static void xsane_viewer_blur_callback(GtkWidget *window, gpointer data)
 
   button = gtk_button_new_with_label(BUTTON_CANCEL);
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_viewer_dialog_cancel), (void *) v);
-  g_signal_connect_swapped(G_OBJECT(button), "clicked", G_CALLBACK(gtk_widget_destroy), (GtkObject *) selection_dialog);
+  g_signal_connect_swapped(G_OBJECT(button), "clicked", G_CALLBACK(gtk_widget_destroy), (GObject *) selection_dialog);
   gtk_container_add(GTK_CONTAINER(hbox), button);
   gtk_widget_show(button);
 

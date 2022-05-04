@@ -189,7 +189,7 @@ void xsane_batch_scan_establish_parameters(Batch_Scan_Parameters *parameters, in
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static int xsane_batch_scan_list_item_activated_callback(GtkObject *list_item, gpointer data)
+static int xsane_batch_scan_list_item_activated_callback(GObject *list_item, gpointer data)
 {
  Batch_Scan_Parameters *parameters;
 
