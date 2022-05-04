@@ -656,7 +656,7 @@ static void xsane_resolution_scale_update(GtkAdjustment *adj, double *val)
 
   DBG(DBG_proc, "xsane_resolution_scale_update\n");
 
-  quant = adj->step_increment;
+  quant = gtk_adjustment_get_step_increment(adj);
 
   if (quant != 0)
   {

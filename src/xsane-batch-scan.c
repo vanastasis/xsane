@@ -321,7 +321,7 @@ int xsane_batch_scan_load_list_from_file(char *filename)
     close(fd);
 
     /* scroll list to beginning */
-    gtk_adjustment_set_value(xsane.batch_scan_vadjustment, xsane.batch_scan_vadjustment->lower);
+    gtk_adjustment_set_value(xsane.batch_scan_vadjustment, gtk_adjustment_get_lower(xsane.batch_scan_vadjustment));
     gtk_adjustment_value_changed(xsane.batch_scan_vadjustment);
 
    return 0;
@@ -744,7 +744,7 @@ void xsane_batch_scan_add()
   }
 
   /* scroll list to end */
-  gtk_adjustment_set_value(xsane.batch_scan_vadjustment, xsane.batch_scan_vadjustment->upper);
+  gtk_adjustment_set_value(xsane.batch_scan_vadjustment, gtk_adjustment_get_upper(xsane.batch_scan_vadjustment));
   gtk_adjustment_value_changed(xsane.batch_scan_vadjustment);
 }
 
