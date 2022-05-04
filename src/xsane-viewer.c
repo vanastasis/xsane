@@ -1757,9 +1757,9 @@ static void xsane_viewer_set_cms_proofing_callback(GtkWidget *widget, gpointer d
   v->cms_proofing = val;
   gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(v->cms_proofing_widget[v->cms_proofing]), TRUE);
 
-  g_signal_handlers_unblock_by_func(GTK_OBJECT(v->cms_proofing_widget[0]), (GtkSignalFunc) xsane_viewer_set_cms_proofing_callback, v);
-  g_signal_handlers_unblock_by_func(GTK_OBJECT(v->cms_proofing_widget[1]), (GtkSignalFunc) xsane_viewer_set_cms_proofing_callback, v);
-  g_signal_handlers_unblock_by_func(GTK_OBJECT(v->cms_proofing_widget[2]), (GtkSignalFunc) xsane_viewer_set_cms_proofing_callback, v);
+  g_signal_handlers_unblock_by_func(G_OBJECT(v->cms_proofing_widget[0]), G_CALLBACK(xsane_viewer_set_cms_proofing_callback), v);
+  g_signal_handlers_unblock_by_func(G_OBJECT(v->cms_proofing_widget[1]), G_CALLBACK(xsane_viewer_set_cms_proofing_callback), v);
+  g_signal_handlers_unblock_by_func(G_OBJECT(v->cms_proofing_widget[2]), G_CALLBACK(xsane_viewer_set_cms_proofing_callback), v);
 
   xsane_viewer_read_image(v);
 }
@@ -1784,10 +1784,10 @@ static void xsane_viewer_set_cms_intent_callback(GtkWidget *widget, gpointer dat
   v->cms_intent = val;
   gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(v->cms_intent_widget[v->cms_intent]), TRUE);
 
-  g_signal_handlers_unblock_by_func(GTK_OBJECT(v->cms_intent_widget[0]), (GtkSignalFunc) xsane_viewer_set_cms_intent_callback, v);
-  g_signal_handlers_unblock_by_func(GTK_OBJECT(v->cms_intent_widget[1]), (GtkSignalFunc) xsane_viewer_set_cms_intent_callback, v);
-  g_signal_handlers_unblock_by_func(GTK_OBJECT(v->cms_intent_widget[2]), (GtkSignalFunc) xsane_viewer_set_cms_intent_callback, v);
-  g_signal_handlers_unblock_by_func(GTK_OBJECT(v->cms_intent_widget[3]), (GtkSignalFunc) xsane_viewer_set_cms_intent_callback, v);
+  g_signal_handlers_unblock_by_func(G_OBJECT(v->cms_intent_widget[0]), G_CALLBACK(xsane_viewer_set_cms_intent_callback), v);
+  g_signal_handlers_unblock_by_func(G_OBJECT(v->cms_intent_widget[1]), G_CALLBACK(xsane_viewer_set_cms_intent_callback), v);
+  g_signal_handlers_unblock_by_func(G_OBJECT(v->cms_intent_widget[2]), G_CALLBACK(xsane_viewer_set_cms_intent_callback), v);
+  g_signal_handlers_unblock_by_func(G_OBJECT(v->cms_intent_widget[3]), G_CALLBACK(xsane_viewer_set_cms_intent_callback), v);
 
   xsane_viewer_read_image(v);
 }
@@ -1811,8 +1811,8 @@ static void xsane_viewer_set_cms_proofing_intent_callback(GtkWidget *widget, gpo
   v->cms_proofing_intent = val;
   gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(v->cms_proofing_intent_widget[(v->cms_proofing_intent-1)/2]), TRUE);
 
-  g_signal_handlers_unblock_by_func(GTK_OBJECT(v->cms_proofing_intent_widget[0]), (GtkSignalFunc) xsane_viewer_set_cms_proofing_intent_callback, v);
-  g_signal_handlers_unblock_by_func(GTK_OBJECT(v->cms_proofing_intent_widget[1]), (GtkSignalFunc) xsane_viewer_set_cms_proofing_intent_callback, v);
+  g_signal_handlers_unblock_by_func(G_OBJECT(v->cms_proofing_intent_widget[0]), G_CALLBACK(xsane_viewer_set_cms_proofing_intent_callback), v);
+  g_signal_handlers_unblock_by_func(G_OBJECT(v->cms_proofing_intent_widget[1]), G_CALLBACK(xsane_viewer_set_cms_proofing_intent_callback), v);
 
   xsane_viewer_read_image(v);
 }
@@ -1914,12 +1914,12 @@ static void xsane_viewer_set_cms_gamut_alarm_color_callback(GtkWidget *widget, g
   }
 #endif
 
-  g_signal_handlers_unblock_by_func(GTK_OBJECT(v->cms_gamut_alarm_color_widget[0]), (GtkSignalFunc) xsane_viewer_set_cms_gamut_alarm_color_callback, v);
-  g_signal_handlers_unblock_by_func(GTK_OBJECT(v->cms_gamut_alarm_color_widget[1]), (GtkSignalFunc) xsane_viewer_set_cms_gamut_alarm_color_callback, v);
-  g_signal_handlers_unblock_by_func(GTK_OBJECT(v->cms_gamut_alarm_color_widget[2]), (GtkSignalFunc) xsane_viewer_set_cms_gamut_alarm_color_callback, v);
-  g_signal_handlers_unblock_by_func(GTK_OBJECT(v->cms_gamut_alarm_color_widget[3]), (GtkSignalFunc) xsane_viewer_set_cms_gamut_alarm_color_callback, v);
-  g_signal_handlers_unblock_by_func(GTK_OBJECT(v->cms_gamut_alarm_color_widget[4]), (GtkSignalFunc) xsane_viewer_set_cms_gamut_alarm_color_callback, v);
-  g_signal_handlers_unblock_by_func(GTK_OBJECT(v->cms_gamut_alarm_color_widget[5]), (GtkSignalFunc) xsane_viewer_set_cms_gamut_alarm_color_callback, v);
+  g_signal_handlers_unblock_by_func(G_OBJECT(v->cms_gamut_alarm_color_widget[0]), G_CALLBACK(xsane_viewer_set_cms_gamut_alarm_color_callback), v);
+  g_signal_handlers_unblock_by_func(G_OBJECT(v->cms_gamut_alarm_color_widget[1]), G_CALLBACK(xsane_viewer_set_cms_gamut_alarm_color_callback), v);
+  g_signal_handlers_unblock_by_func(G_OBJECT(v->cms_gamut_alarm_color_widget[2]), G_CALLBACK(xsane_viewer_set_cms_gamut_alarm_color_callback), v);
+  g_signal_handlers_unblock_by_func(G_OBJECT(v->cms_gamut_alarm_color_widget[3]), G_CALLBACK(xsane_viewer_set_cms_gamut_alarm_color_callback), v);
+  g_signal_handlers_unblock_by_func(G_OBJECT(v->cms_gamut_alarm_color_widget[4]), G_CALLBACK(xsane_viewer_set_cms_gamut_alarm_color_callback), v);
+  g_signal_handlers_unblock_by_func(G_OBJECT(v->cms_gamut_alarm_color_widget[5]), G_CALLBACK(xsane_viewer_set_cms_gamut_alarm_color_callback), v);
 
   if (v->cms_gamut_check)
   {

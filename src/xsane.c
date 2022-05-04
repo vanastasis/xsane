@@ -2986,9 +2986,9 @@ static void xsane_set_pref_unit_callback(GtkWidget *widget, gpointer data)
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(xsane.length_unit_in), TRUE);
   }
 
-  g_signal_handlers_unblock_by_func(GTK_OBJECT(xsane.length_unit_mm), (GtkSignalFunc) xsane_set_pref_unit_callback, "mm");
-  g_signal_handlers_unblock_by_func(GTK_OBJECT(xsane.length_unit_cm), (GtkSignalFunc) xsane_set_pref_unit_callback, "cm");
-  g_signal_handlers_unblock_by_func(GTK_OBJECT(xsane.length_unit_in), (GtkSignalFunc) xsane_set_pref_unit_callback, "in");
+  g_signal_handlers_unblock_by_func(G_OBJECT(xsane.length_unit_mm), G_CALLBACK(xsane_set_pref_unit_callback), "mm");
+  g_signal_handlers_unblock_by_func(G_OBJECT(xsane.length_unit_cm), G_CALLBACK(xsane_set_pref_unit_callback), "cm");
+  g_signal_handlers_unblock_by_func(G_OBJECT(xsane.length_unit_in), G_CALLBACK(xsane_set_pref_unit_callback), "in");
 
   preferences.length_unit = unit_conversion_factor;
 
@@ -3132,11 +3132,11 @@ static void xsane_set_update_policy_callback(GtkWidget *widget, gpointer data)
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(xsane.update_policy_delayed), TRUE);
   }
 
-  g_signal_handlers_unblock_by_func(GTK_OBJECT(xsane.update_policy_continu), (GtkSignalFunc) xsane_set_update_policy_callback,
+  g_signal_handlers_unblock_by_func(G_OBJECT(xsane.update_policy_continu), G_CALLBACK(xsane_set_update_policy_callback),
                                      (void *) GTK_UPDATE_CONTINUOUS);
-  g_signal_handlers_unblock_by_func(GTK_OBJECT(xsane.update_policy_discont), (GtkSignalFunc) xsane_set_update_policy_callback,
+  g_signal_handlers_unblock_by_func(G_OBJECT(xsane.update_policy_discont), G_CALLBACK(xsane_set_update_policy_callback),
                                      (void *) GTK_UPDATE_DISCONTINUOUS);
-  g_signal_handlers_unblock_by_func(GTK_OBJECT(xsane.update_policy_delayed), (GtkSignalFunc) xsane_set_update_policy_callback,
+  g_signal_handlers_unblock_by_func(G_OBJECT(xsane.update_policy_delayed), G_CALLBACK(xsane_set_update_policy_callback),
                                      (void *) GTK_UPDATE_DELAYED);
 
   preferences.gtk_update_policy = policy;
