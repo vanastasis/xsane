@@ -692,7 +692,7 @@ static void xsane_resolution_list_callback(GtkWidget *widget, gpointer data)
 {
  MenuItem *menu_item = data;
  SANE_Word val;
- const gchar *name = gtk_widget_get_name(widget->parent);
+ const gchar *name = gtk_widget_get_name(gtk_widget_get_parent(widget));
  int printer_resolution; 
 
   DBG(DBG_proc, "xsane_resolution_list_callback\n");
@@ -4626,7 +4626,7 @@ void xsane_panel_build()
             goto get_value_failed;
           }
           xsane_back_gtk_button_new(parent, title, val, elem, xsane.tooltips, _BGT(opt->desc), SANE_OPTION_IS_SETTABLE(opt->cap));
-          gtk_widget_show(parent->parent);
+          gtk_widget_show(gtk_widget_get_parent(parent));
         }
        break;
 
@@ -4656,7 +4656,7 @@ void xsane_panel_build()
           case SANE_CONSTRAINT_NONE:
             xsane_back_gtk_value_new(parent, title, val, 1,
                       (opt->cap & SANE_CAP_AUTOMATIC), elem, xsane.tooltips, _BGT(opt->desc), SANE_OPTION_IS_SETTABLE(opt->cap));
-            gtk_widget_show(parent->parent);
+            gtk_widget_show(gtk_widget_get_parent(parent));
            break;
 
           case SANE_CONSTRAINT_RANGE:
@@ -4673,7 +4673,7 @@ void xsane_panel_build()
 
               xsane_back_gtk_range_new(parent, title, val, opt->constraint.range->min, opt->constraint.range->max, quant,
                         (opt->cap & SANE_CAP_AUTOMATIC), elem, xsane.tooltips, _BGT(opt->desc), SANE_OPTION_IS_SETTABLE(opt->cap));
-              gtk_widget_show(parent->parent);
+              gtk_widget_show(gtk_widget_get_parent(parent));
             }
            break;
 
@@ -4695,7 +4695,7 @@ void xsane_panel_build()
               xsane_back_gtk_option_menu_new(parent, title, str_list, str, opt->constraint_type, elem, xsane.tooltips, _BGT(opt->desc),
                                   SANE_OPTION_IS_SETTABLE(opt->cap));
               free(str_list);
-              gtk_widget_show(parent->parent);
+              gtk_widget_show(gtk_widget_get_parent(parent));
             }
            break;
 
@@ -4738,7 +4738,7 @@ void xsane_panel_build()
 
             xsane_back_gtk_value_new(parent, title, dval, 0.001, (opt->cap & SANE_CAP_AUTOMATIC), elem,
                                      xsane.tooltips, _BGT(opt->desc), SANE_OPTION_IS_SETTABLE(opt->cap));
-            gtk_widget_show(parent->parent);
+            gtk_widget_show(gtk_widget_get_parent(parent));
            break;
 
           case SANE_CONSTRAINT_RANGE:
@@ -4771,7 +4771,7 @@ void xsane_panel_build()
 
               xsane_back_gtk_range_new(parent, title, dval, dmin, dmax, dquant, (opt->cap & SANE_CAP_AUTOMATIC), elem,
                                        xsane.tooltips, _BGT(opt->desc), SANE_OPTION_IS_SETTABLE(opt->cap));
-              gtk_widget_show(parent->parent);
+              gtk_widget_show(gtk_widget_get_parent(parent));
             }
            break;
 
@@ -4792,7 +4792,7 @@ void xsane_panel_build()
               sprintf(str, "%g", SANE_UNFIX(val));
               xsane_back_gtk_option_menu_new(parent, title, str_list, str, opt->constraint_type, elem, xsane.tooltips, _BGT(opt->desc), SANE_OPTION_IS_SETTABLE(opt->cap));
               free (str_list);
-              gtk_widget_show(parent->parent);
+              gtk_widget_show(gtk_widget_get_parent(parent));
             }
            break;
 
@@ -4837,13 +4837,13 @@ void xsane_panel_build()
               /* use a "list-selection" widget */
               xsane_back_gtk_option_menu_new(parent, title, (char **) opt->constraint.string_list, buf, opt->constraint_type,
                                   elem, xsane.tooltips, _BGT(opt->desc), SANE_OPTION_IS_SETTABLE(opt->cap));
-              gtk_widget_show (parent->parent);
+              gtk_widget_show (gtk_widget_get_parent(parent));
             }
            break;
 
           case SANE_CONSTRAINT_NONE:
             xsane_back_gtk_text_entry_new(parent, title, buf, elem, xsane.tooltips, _BGT(opt->desc), SANE_OPTION_IS_SETTABLE(opt->cap));
-            gtk_widget_show (parent->parent);
+            gtk_widget_show (gtk_widget_get_parent(parent));
            break;
 
           default:
@@ -4878,7 +4878,7 @@ void xsane_panel_build()
         gtk_widget_set_sensitive(button, SANE_OPTION_IS_SETTABLE(opt->cap));
 
         elem->widget = button;
-        gtk_widget_show(parent->parent);
+        gtk_widget_show(gtk_widget_get_parent(parent));
        break;
 
       default:
