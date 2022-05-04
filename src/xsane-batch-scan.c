@@ -195,7 +195,7 @@ static int xsane_batch_scan_list_item_activated_callback(GtkObject *list_item, g
 
   if (list_item)
   {
-    parameters = gtk_object_get_data(list_item, "parameters");
+    parameters = g_object_get_data(G_OBJECT(list_item), "parameters");
 
     if (parameters)
     {
@@ -218,7 +218,7 @@ static void xsane_batch_scan_empty_list(void)
   {
     list_item = GTK_OBJECT(list->data);
 
-    parameters = gtk_object_get_data(list_item, "parameters");
+    parameters = g_object_get_data(G_OBJECT(list_item), "parameters");
 
     if (parameters)
     {
@@ -411,7 +411,7 @@ static void xsane_batch_scan_save_list(void)
       {
         list_item = GTK_OBJECT(list->data);
 
-        parameters = gtk_object_get_data(list_item, "parameters");
+        parameters = g_object_get_data(G_OBJECT(list_item), "parameters");
 
         if (parameters)
         {
@@ -468,7 +468,7 @@ static void xsane_batch_scan_scan_list(void)
     }
     else /* not last scan */
     {
-      parameters = gtk_object_get_data(GTK_OBJECT(list->next->data), "parameters");
+      parameters = g_object_get_data(G_OBJECT(list->next->data), "parameters");
       if (parameters)
       {
         val_next_tl_y = SANE_FIX(parameters->tl_y);
@@ -488,7 +488,7 @@ static void xsane_batch_scan_scan_list(void)
     gtk_list_select_child(GTK_LIST(xsane.batch_scan_list), GTK_WIDGET(list_item));
     /* selecting the child normally does establish the parameters, but not always for the first element! */
 
-    parameters = gtk_object_get_data(list_item, "parameters");
+    parameters = g_object_get_data(G_OBJECT(list_item), "parameters");
 
     if (parameters)
     {
@@ -553,7 +553,7 @@ static void xsane_batch_scan_scan_selected(void)
   {
     list_item = GTK_OBJECT(selection->data);
 
-    parameters = gtk_object_get_data(list_item, "parameters");
+    parameters = g_object_get_data(G_OBJECT(list_item), "parameters");
 
     if (parameters)
     {
@@ -583,7 +583,7 @@ static void xsane_batch_scan_delete(void)
   {
     list_item = GTK_OBJECT(selection->data);
 
-    parameters = gtk_object_get_data(list_item, "parameters");
+    parameters = g_object_get_data(G_OBJECT(list_item), "parameters");
 
     if (parameters)
     {
@@ -760,7 +760,7 @@ void xsane_batch_scan_update_label_list(void)
   {
     list_item = GTK_OBJECT(list->data);
 
-    parameters = gtk_object_get_data(list_item, "parameters");
+    parameters = g_object_get_data(G_OBJECT(list_item), "parameters");
 
     if (parameters)
     {
@@ -785,7 +785,7 @@ void xsane_batch_scan_update_icon_list(void)
   {
     list_item = GTK_OBJECT(list->data);
 
-    parameters = gtk_object_get_data(list_item, "parameters");
+    parameters = g_object_get_data(G_OBJECT(list_item), "parameters");
 
     if (parameters)
     {
@@ -815,7 +815,7 @@ static void xsane_batch_scan_rotate_mirror(GtkWidget *widget, gpointer data)
   {
     list_item = GTK_OBJECT(selection->data);
 
-    parameters = gtk_object_get_data(list_item, "parameters");
+    parameters = g_object_get_data(G_OBJECT(list_item), "parameters");
 
     if (parameters)
     {
@@ -865,7 +865,7 @@ static void xsane_batch_scan_rename_callback(GtkWidget *widget, gpointer data)
   {
     list_item = GTK_OBJECT(selection->data);
 
-    parameters = gtk_object_get_data(list_item, "parameters");
+    parameters = g_object_get_data(G_OBJECT(list_item), "parameters");
 
     if (parameters)
     {

@@ -2599,7 +2599,7 @@ static gint xsane_medium_move_up_callback(GtkWidget *widget, GtkWidget *medium_w
   
   DBG(DBG_proc, "xsane_medium_move_up_callback\n");
   
-  selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(medium_widget), "Selection"));
+  selection = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(medium_widget), "Selection"));
 
   if (selection > 1) /* make sure "full range" stays at top */
   {
@@ -2634,7 +2634,7 @@ static gint xsane_medium_move_down_callback(GtkWidget *widget, GtkWidget *medium
   
   DBG(DBG_proc, "xsane_medium_move_up_callback\n");
   
-  selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(medium_widget), "Selection"));
+  selection = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(medium_widget), "Selection"));
 
   if ((selection) && (selection < preferences.medium_definitions-1))
   {
@@ -2673,7 +2673,7 @@ static gint xsane_medium_rename_callback(GtkWidget *widget, GtkWidget *medium_wi
 
   DBG(DBG_proc, "xsane_medium_rename_callback\n");
 
-  selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(medium_widget), "Selection"));
+  selection = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(medium_widget), "Selection"));
 
   oldname = strdup(preferences.medium[selection]->name);
 
@@ -2681,7 +2681,7 @@ static gint xsane_medium_rename_callback(GtkWidget *widget, GtkWidget *medium_wi
 
   /* set menu in correct state, is a bit strange this way but I do not have a better idea */
   old_medium_menu = gtk_option_menu_get_menu(GTK_OPTION_MENU(xsane.medium_widget));
-  old_selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(gtk_menu_get_active(GTK_MENU(old_medium_menu))), "Selection"));
+  old_selection = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(gtk_menu_get_active(GTK_MENU(old_medium_menu))), "Selection"));
   gtk_menu_popdown(GTK_MENU(old_medium_menu));
   gtk_option_menu_set_history(GTK_OPTION_MENU(xsane.medium_widget), old_selection);
 
@@ -2716,13 +2716,13 @@ static gint xsane_medium_add_callback(GtkWidget *widget, GtkWidget *medium_widge
   DBG(DBG_proc, "xsane_medium_add_callback\n");
 
   /* add new item after selected item */
-  selection = 1 + GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(medium_widget), "Selection"));
+  selection = 1 + GPOINTER_TO_INT(g_object_get_data(G_OBJECT(medium_widget), "Selection"));
 
   oldname = strdup(TEXT_NEW_MEDIA_NAME);
 
   /* set menu in correct state, is a bit strange this way but I do not have a better idea */
   old_medium_menu = gtk_option_menu_get_menu(GTK_OPTION_MENU(xsane.medium_widget));
-  old_selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(gtk_menu_get_active(GTK_MENU(old_medium_menu))), "Selection"));
+  old_selection = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(gtk_menu_get_active(GTK_MENU(old_medium_menu))), "Selection"));
   gtk_menu_popdown(GTK_MENU(old_medium_menu));
   gtk_option_menu_set_history(GTK_OPTION_MENU(xsane.medium_widget), old_selection);
 
@@ -2797,7 +2797,7 @@ static gint xsane_medium_delete_callback(GtkWidget *widget, GtkWidget *medium_wi
 
   DBG(DBG_proc, "xsane_medium_delete_callback\n");
 
-  selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(medium_widget), "Selection"));
+  selection = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(medium_widget), "Selection"));
 
   if (selection) /* full range can not be deleted */
   {
@@ -2853,7 +2853,7 @@ static gint xsane_medium_context_menu_callback(GtkWidget *widget, GdkEvent *even
                                                                                                 
   DBG(DBG_proc, "xsane_medium_context_menu_callback\n");
                                                                                                 
-  selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(widget), "Selection"));
+  selection = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(widget), "Selection"));
                                                                                                 
   if (event->type == GDK_BUTTON_PRESS)
   {

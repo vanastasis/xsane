@@ -471,8 +471,8 @@ static void xsane_multipage_project_delete()
   while (list)
   {
     list_item = GTK_OBJECT(list->data);
-    page = strdup((char *) gtk_object_get_data(list_item, "list_item_data"));
-    type = strdup((char *) gtk_object_get_data(list_item, "list_item_type"));
+    page = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
+    type = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
     xsane_convert_text_to_filename(&page);
     snprintf(file, sizeof(file), "%s/%s%s", preferences.multipage_project, page, type);
     free(page);
@@ -545,8 +545,8 @@ void xsane_multipage_project_save()
   while (list)
   {
     list_item = GTK_OBJECT(list->data);
-    page = (char *) gtk_object_get_data(list_item, "list_item_data");
-    type = (char *) gtk_object_get_data(list_item, "list_item_type");
+    page = (char *) g_object_get_data(G_OBJECT(list_item), "list_item_data");
+    type = (char *) g_object_get_data(G_OBJECT(list_item), "list_item_type");
     fprintf(projectfile, "%s%s\n", page, type);
     list = list->next;
   }
@@ -758,8 +758,8 @@ static void xsane_multipage_entry_delete_callback(GtkWidget *widget, gpointer li
   if (selection)
   {
     list_item = GTK_OBJECT(selection->data);
-    page = strdup((char *) gtk_object_get_data(list_item, "list_item_data"));
-    type = strdup((char *) gtk_object_get_data(list_item, "list_item_type"));
+    page = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
+    type = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
     xsane_convert_text_to_filename(&page);
     snprintf(file, sizeof(file), "%s/%s%s", preferences.multipage_project, page, type);
     free(page);
@@ -792,8 +792,8 @@ static void xsane_multipage_show_callback(GtkWidget *widget, gpointer list)
   if (selection)
   {
     list_item = GTK_OBJECT(selection->data);
-    page = strdup((char *) gtk_object_get_data(list_item, "list_item_data"));
-    type = strdup((char *) gtk_object_get_data(list_item, "list_item_type"));
+    page = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
+    type = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
     xsane_convert_text_to_filename(&page);
     snprintf(filename, sizeof(filename), "%s/%s%s", preferences.multipage_project, page, type);
     free(page);
@@ -821,8 +821,8 @@ static void xsane_multipage_edit_callback(GtkWidget *widget, gpointer list)
   if (selection)
   {
     list_item = GTK_OBJECT(selection->data);
-    page = strdup((char *) gtk_object_get_data(list_item, "list_item_data"));
-    type = strdup((char *) gtk_object_get_data(list_item, "list_item_type"));
+    page = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
+    type = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
     xsane_convert_text_to_filename(&page);
     snprintf(filename, sizeof(filename), "%s/%s%s", preferences.multipage_project, page, type);
     free(page);
@@ -892,8 +892,8 @@ static void xsane_multipage_save_file()
   while (list)
   {
     list_item = GTK_OBJECT(list->data);
-    image = strdup((char *) gtk_object_get_data(list_item, "list_item_data"));
-    type  = strdup((char *) gtk_object_get_data(list_item, "list_item_type"));
+    image = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
+    type  = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
     xsane_convert_text_to_filename(&image);
     snprintf(source_filename, sizeof(source_filename), "%s/%s%s", preferences.multipage_project, image, type);
     free(image);
@@ -1024,8 +1024,8 @@ static void xsane_multipage_save_file()
   while (list)
   {
     list_item = GTK_OBJECT(list->data);
-    image = strdup((char *) gtk_object_get_data(list_item, "list_item_data"));
-    type  = strdup((char *) gtk_object_get_data(list_item, "list_item_type"));
+    image = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
+    type  = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
     xsane_convert_text_to_filename(&image);
     snprintf(source_filename, sizeof(source_filename), "%s/%s%s", preferences.multipage_project, image, type);
     free(image);

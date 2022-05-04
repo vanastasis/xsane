@@ -754,7 +754,7 @@ void xsane_progress_cancel(GtkWidget *widget, gpointer data)
 
   DBG(DBG_proc, "xsane_progress_cancel\n");
 
-  cancel_data_pointer = gtk_object_get_data(GTK_OBJECT(widget), "progress-cancel-data-pointer");
+  cancel_data_pointer = g_object_get_data(G_OBJECT(widget), "progress-cancel-data-pointer");
 
   (callback)(cancel_data_pointer);
 }
@@ -1090,7 +1090,7 @@ static void xsane_range_display_value_right_callback(GtkAdjustment *adjust, gpoi
  GtkLabel *label;
 
   snprintf(buf, sizeof(buf), "%1.*f", digits, gtk_adjustment_get_value(adjust));
-  label = (GtkLabel *) gtk_object_get_data(GTK_OBJECT(adjust), "value-label"); 
+  label = (GtkLabel *) g_object_get_data(G_OBJECT(adjust), "value-label"); 
   gtk_label_set_text(label, buf);
 }
 
@@ -2517,10 +2517,10 @@ void xsane_front_gtk_list_entries_swap(GtkWidget *list_item_1, GtkWidget *list_i
 
   DBG(DBG_proc, "xsane_front_gtk_list_entries_swap\n");
 
-  page1 = (char *) gtk_object_get_data(GTK_OBJECT(list_item_1), "list_item_data");
-  type1 = (char *) gtk_object_get_data(GTK_OBJECT(list_item_1), "list_item_type");
-  page2 = (char *) gtk_object_get_data(GTK_OBJECT(list_item_2), "list_item_data");
-  type2 = (char *) gtk_object_get_data(GTK_OBJECT(list_item_2), "list_item_type");
+  page1 = (char *) g_object_get_data(G_OBJECT(list_item_1), "list_item_data");
+  type1 = (char *) g_object_get_data(G_OBJECT(list_item_1), "list_item_type");
+  page2 = (char *) g_object_get_data(G_OBJECT(list_item_2), "list_item_data");
+  type2 = (char *) g_object_get_data(G_OBJECT(list_item_2), "list_item_type");
 
   gtk_label_set(GTK_LABEL(gtk_container_children(GTK_CONTAINER(list_item_1))->data), page2);
   gtk_label_set(GTK_LABEL(gtk_container_children(GTK_CONTAINER(list_item_2))->data), page1);

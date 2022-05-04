@@ -153,7 +153,7 @@ static gint xsane_viewer_close_callback(GtkWidget *widget, gpointer data)
 
   DBG(DBG_proc, "xsane_viewer_close_callback\n");
 
-  v = (Viewer*) gtk_object_get_data(GTK_OBJECT(widget), "Viewer");
+  v = (Viewer*) g_object_get_data(G_OBJECT(widget), "Viewer");
 
   if (v->block_actions) /* actions blocked: return */
   {
@@ -507,16 +507,16 @@ static void xsane_viewer_scale_set_scale_value_and_adjustments(GtkAdjustment *ad
 
   *scale_val = gtk_adjustment_get_value(adj_data);
 
-  image_width  = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(adj_data), "image_width"));
-  image_height = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(adj_data), "image_height"));
+  image_width  = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(adj_data), "image_width"));
+  image_height = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(adj_data), "image_height"));
 
-  adj = (GtkAdjustment*) gtk_object_get_data(GTK_OBJECT(adj_data), "size-x-adjustment");
+  adj = (GtkAdjustment*) g_object_get_data(G_OBJECT(adj_data), "size-x-adjustment");
   if ((adj) && (image_width))
   {
     gtk_adjustment_set_value(adj, (*scale_val) * image_width);
   }
 
-  adj = (GtkAdjustment*) gtk_object_get_data(GTK_OBJECT(adj_data), "size-y-adjustment");
+  adj = (GtkAdjustment*) g_object_get_data(G_OBJECT(adj_data), "size-y-adjustment");
   if ((adj) && (image_height))
   {
     gtk_adjustment_set_value(adj, (*scale_val) * image_height);
@@ -530,7 +530,7 @@ static void xsane_viewer_scale_set_size_x_value_and_adjustments(GtkAdjustment *a
  GtkAdjustment *adj;
  int image_width;
 
-  image_width  = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(adj_data), "image_width"));
+  image_width  = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(adj_data), "image_width"));
 
   if (!image_width)
   {
@@ -539,7 +539,7 @@ static void xsane_viewer_scale_set_size_x_value_and_adjustments(GtkAdjustment *a
 
   *scale_val = gtk_adjustment_get_value(adj_data) / image_width;
 
-  adj = (GtkAdjustment*) gtk_object_get_data(GTK_OBJECT(adj_data), "scale-adjustment");
+  adj = (GtkAdjustment*) g_object_get_data(G_OBJECT(adj_data), "scale-adjustment");
   if (adj)
   {
     gtk_adjustment_set_value(adj, *scale_val);
@@ -553,7 +553,7 @@ static void xsane_viewer_scale_set_size_y_value_and_adjustments(GtkAdjustment *a
  GtkAdjustment *adj;
  int image_height;
 
-  image_height = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(adj_data), "image_height"));
+  image_height = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(adj_data), "image_height"));
 
   if (!image_height)
   {
@@ -562,7 +562,7 @@ static void xsane_viewer_scale_set_size_y_value_and_adjustments(GtkAdjustment *a
 
   *scale_val = gtk_adjustment_get_value(adj_data) / image_height;
 
-  adj = (GtkAdjustment*) gtk_object_get_data(GTK_OBJECT(adj_data), "scale-adjustment");
+  adj = (GtkAdjustment*) g_object_get_data(G_OBJECT(adj_data), "scale-adjustment");
   if (adj)
   {
     gtk_adjustment_set_value(adj, *scale_val);
@@ -1472,7 +1472,7 @@ static void xsane_viewer_zoom_callback(GtkWidget *widget, gpointer data)
 
   DBG(DBG_proc, "xsane_viewer_zoom_callback\n");
 
-  val = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(widget), "Selection"));
+  val = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(widget), "Selection"));
   v->zoom = (float) val / 100;
   DBG(DBG_info, "setting zoom factor to %f\n", v->zoom);
   xsane_viewer_read_image(v);
@@ -1749,7 +1749,7 @@ static void xsane_viewer_set_cms_proofing_callback(GtkWidget *widget, gpointer d
   g_signal_handlers_block_by_func(GTK_OBJECT(v->cms_proofing_widget[1]), (GtkSignalFunc) xsane_viewer_set_cms_proofing_callback, v);
   g_signal_handlers_block_by_func(GTK_OBJECT(v->cms_proofing_widget[2]), (GtkSignalFunc) xsane_viewer_set_cms_proofing_callback, v);
 
-  val = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(widget), "Selection"));
+  val = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(widget), "Selection"));
 
   DBG(DBG_proc, "xsane_viewer_set_cms_proofing_callback (%d)\n", val);
 
@@ -1776,7 +1776,7 @@ static void xsane_viewer_set_cms_intent_callback(GtkWidget *widget, gpointer dat
   g_signal_handlers_block_by_func(GTK_OBJECT(v->cms_intent_widget[2]), (GtkSignalFunc) xsane_viewer_set_cms_intent_callback, v);
   g_signal_handlers_block_by_func(GTK_OBJECT(v->cms_intent_widget[3]), (GtkSignalFunc) xsane_viewer_set_cms_intent_callback, v);
 
-  val = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(widget), "Selection"));
+  val = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(widget), "Selection"));
 
   DBG(DBG_proc, "xsane_viewer_set_cms_intent_callback (%d)\n", val);
 
@@ -1802,7 +1802,7 @@ static void xsane_viewer_set_cms_proofing_intent_callback(GtkWidget *widget, gpo
   g_signal_handlers_block_by_func(GTK_OBJECT(v->cms_proofing_intent_widget[0]), (GtkSignalFunc) xsane_viewer_set_cms_proofing_intent_callback, v);
   g_signal_handlers_block_by_func(GTK_OBJECT(v->cms_proofing_intent_widget[1]), (GtkSignalFunc) xsane_viewer_set_cms_proofing_intent_callback, v);
 
-  val = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(widget), "Selection"));
+  val = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(widget), "Selection"));
 
   DBG(DBG_proc, "xsane_viewer_set_cms_proofing_intent_callback (%d)\n", val);
 
@@ -1834,7 +1834,7 @@ static void xsane_viewer_set_cms_gamut_alarm_color_callback(GtkWidget *widget, g
   g_signal_handlers_block_by_func(GTK_OBJECT(v->cms_gamut_alarm_color_widget[4]), (GtkSignalFunc) xsane_viewer_set_cms_gamut_alarm_color_callback, v);
   g_signal_handlers_block_by_func(GTK_OBJECT(v->cms_gamut_alarm_color_widget[5]), (GtkSignalFunc) xsane_viewer_set_cms_gamut_alarm_color_callback, v);
 
-  val = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(widget), "Selection"));
+  val = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(widget), "Selection"));
 
   DBG(DBG_proc, "xsane_viewer_set_cms_gamut_alarm_color_callback (%d)\n", val);
 

@@ -868,8 +868,8 @@ static void xsane_email_project_delete()
   while (list)
   {
     list_item = GTK_OBJECT(list->data);
-    page = strdup((char *) gtk_object_get_data(list_item, "list_item_data"));
-    type = strdup((char *) gtk_object_get_data(list_item, "list_item_type"));
+    page = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
+    type = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
     xsane_convert_text_to_filename(&page);
     snprintf(file, sizeof(file), "%s/%s%s", preferences.email_project, page, type);
     free(page);
@@ -988,8 +988,8 @@ void xsane_email_project_save()
   while (list)
   {
     list_item = GTK_OBJECT(list->data);
-    page = (char *) gtk_object_get_data(list_item, "list_item_data");
-    type = (char *) gtk_object_get_data(list_item, "list_item_type");
+    page = (char *) g_object_get_data(G_OBJECT(list_item), "list_item_data");
+    type = (char *) g_object_get_data(G_OBJECT(list_item), "list_item_type");
     fprintf(projectfile, "%s%s\n", page, type);
     list = list->next;
   }
@@ -1298,8 +1298,8 @@ static void xsane_email_entry_rename_callback(GtkWidget *widget, gpointer list)
    char filename[PATH_MAX]; 
 
     list_item = selection->data;
-    oldpage = strdup((char *) gtk_object_get_data(GTK_OBJECT(list_item), "list_item_data"));
-    type    = strdup((char *) gtk_object_get_data(GTK_OBJECT(list_item), "list_item_type"));
+    oldpage = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
+    type    = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
 
     xsane_set_sensitivity(FALSE);
 
@@ -1411,8 +1411,8 @@ static void xsane_email_entry_delete_callback(GtkWidget *widget, gpointer list)
   if (selection)
   {
     list_item = GTK_OBJECT(selection->data);
-    page = strdup((char *) gtk_object_get_data(list_item, "list_item_data"));
-    type = strdup((char *) gtk_object_get_data(list_item, "list_item_type"));
+    page = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
+    type = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
     xsane_convert_text_to_filename(&page);
     snprintf(file, sizeof(file), "%s/%s%s", preferences.email_project, page, type);
     free(page);
@@ -1445,8 +1445,8 @@ static void xsane_email_show_callback(GtkWidget *widget, gpointer list)
   if (selection)
   {
     list_item = GTK_OBJECT(selection->data);
-    page = strdup((char *) gtk_object_get_data(list_item, "list_item_data"));
-    type = strdup((char *) gtk_object_get_data(list_item, "list_item_type"));
+    page = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
+    type = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
     xsane_convert_text_to_filename(&page);
     snprintf(filename, sizeof(filename), "%s/%s%s", preferences.email_project, page, type);
     free(page);
@@ -1476,8 +1476,8 @@ static void xsane_email_edit_callback(GtkWidget *widget, gpointer list)
   if (selection)
   {
     list_item = GTK_OBJECT(selection->data);
-    page = strdup((char *) gtk_object_get_data(list_item, "list_item_data"));
-    type = strdup((char *) gtk_object_get_data(list_item, "list_item_type"));
+    page = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
+    type = strdup((char *) g_object_get_data(list_item, "list_item_type"));
     xsane_convert_text_to_filename(&page);
     snprintf(filename, sizeof(filename), "%s/%s%s", preferences.email_project, page, type);
     free(page);
@@ -2036,8 +2036,8 @@ static void xsane_email_send()
   while (list)
   {
     list_item = GTK_OBJECT(list->data);
-    image = strdup((char *) gtk_object_get_data(list_item, "list_item_data"));
-    type  = strdup((char *) gtk_object_get_data(list_item, "list_item_type"));
+    image = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
+    type  = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
     xsane_convert_text_to_filename(&image);
     snprintf(source_filename, sizeof(source_filename), "%s/%s%s", preferences.email_project, image, type);
     snprintf(email_filename, sizeof(email_filename), "%s/mail-%s%s", preferences.email_project, image, preferences.email_filetype);

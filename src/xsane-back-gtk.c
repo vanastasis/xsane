@@ -1983,7 +1983,7 @@ static void xsane_back_gtk_range_display_value_right_callback(GtkAdjustment *adj
  GtkLabel *label;
  
   snprintf(buf, sizeof(buf), "%1.*f", digits, gtk_adjustment_get_value(adjust));
-  label = (GtkLabel *) gtk_object_get_data(GTK_OBJECT(adjust), "value-label");
+  label = (GtkLabel *) g_object_get_data(G_OBJECT(adjust), "value-label");
   gtk_label_set_text(label, buf);
 }                                                                                                                                
 /* ----------------------------------------------------------------------------------------------------------------- */
