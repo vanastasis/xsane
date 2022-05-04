@@ -115,7 +115,7 @@ void xsane_multipage_dialog()
 
   snprintf(buf, sizeof(buf), "%s %s", xsane.prog_name, WINDOW_MULTIPAGE_PROJECT);
   gtk_window_set_title(GTK_WINDOW(multipage_dialog), buf);
-  g_signal_connect(GTK_OBJECT(multipage_dialog), "delete_event", (GtkSignalFunc) xsane_multipage_dialog_delete, NULL);
+  g_signal_connect(G_OBJECT(multipage_dialog), "delete_event", G_CALLBACK(xsane_multipage_dialog_delete), NULL);
   xsane_set_window_icon(multipage_dialog, 0);
   gtk_window_add_accel_group(GTK_WINDOW(multipage_dialog), xsane.accelerator_group); 
 
@@ -139,7 +139,7 @@ void xsane_multipage_dialog()
   gtk_entry_set_max_length(GTK_ENTRY(text), 128);
   gtk_entry_set_text(GTK_ENTRY(text), (char *) preferences.multipage_project);
   gtk_box_pack_start(GTK_BOX(hbox), text, TRUE, TRUE, 4);
-  g_signal_connect(GTK_OBJECT(text), "changed", (GtkSignalFunc) xsane_multipage_project_changed_callback, NULL);
+  g_signal_connect(G_OBJECT(text), "changed", G_CALLBACK(xsane_multipage_project_changed_callback), NULL);
 
   xsane.project_entry = text;
   xsane.project_entry_box = hbox;
@@ -167,7 +167,7 @@ void xsane_multipage_dialog()
 
   filetype_item = gtk_menu_item_new_with_label(MENU_ITEM_FILETYPE_PDF);
   gtk_container_add(GTK_CONTAINER(filetype_menu), filetype_item);
-  g_signal_connect(GTK_OBJECT(filetype_item), "activate", (GtkSignalFunc) xsane_multipage_filetype_callback, (void *) XSANE_FILETYPE_PDF);
+  g_signal_connect(G_OBJECT(filetype_item), "activate", G_CALLBACK(xsane_multipage_filetype_callback), (void *) XSANE_FILETYPE_PDF);
   gtk_widget_show(filetype_item);
   filetype_nr++;
   if ( (preferences.multipage_filetype) && (!strcasecmp(preferences.multipage_filetype, XSANE_FILETYPE_PDF)) )
@@ -178,7 +178,7 @@ void xsane_multipage_dialog()
 
   filetype_item = gtk_menu_item_new_with_label(MENU_ITEM_FILETYPE_PS);
   gtk_container_add(GTK_CONTAINER(filetype_menu), filetype_item);
-  g_signal_connect(GTK_OBJECT(filetype_item), "activate", (GtkSignalFunc) xsane_multipage_filetype_callback, (void *) XSANE_FILETYPE_PS);
+  g_signal_connect(G_OBJECT(filetype_item), "activate", G_CALLBACK(xsane_multipage_filetype_callback), (void *) XSANE_FILETYPE_PS);
   gtk_widget_show(filetype_item);
   filetype_nr++;
   if ( (preferences.multipage_filetype) && (!strcasecmp(preferences.multipage_filetype, XSANE_FILETYPE_PS)) )
@@ -190,7 +190,7 @@ void xsane_multipage_dialog()
 #ifdef HAVE_LIBTIFF
   filetype_item = gtk_menu_item_new_with_label(MENU_ITEM_FILETYPE_TIFF);
   gtk_container_add(GTK_CONTAINER(filetype_menu), filetype_item);
-  g_signal_connect(GTK_OBJECT(filetype_item), "activate", (GtkSignalFunc) xsane_multipage_filetype_callback, (void *) XSANE_FILETYPE_TIFF);
+  g_signal_connect(G_OBJECT(filetype_item), "activate", G_CALLBACK(xsane_multipage_filetype_callback), (void *) XSANE_FILETYPE_TIFF);
   gtk_widget_show(filetype_item);
   filetype_nr++;
   if ( (preferences.multipage_filetype) && (!strcasecmp(preferences.multipage_filetype, XSANE_FILETYPE_TIFF)) )
@@ -240,17 +240,17 @@ void xsane_multipage_dialog()
   gtk_box_pack_start(GTK_BOX(multipage_project_vbox), hbox, FALSE, FALSE, 1);
 
   button = gtk_button_new_with_label(BUTTON_IMAGE_SHOW);
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_multipage_show_callback, list);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_multipage_show_callback), list);
   gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
   gtk_widget_show(button);
 
   button = gtk_button_new_with_label(BUTTON_IMAGE_EDIT);
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_multipage_edit_callback, list);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_multipage_edit_callback), list);
   gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
   gtk_widget_show(button);
 
   button = gtk_button_new_with_label(BUTTON_IMAGE_DELETE);
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_multipage_entry_delete_callback, list);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_multipage_entry_delete_callback), list);
   gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
   gtk_widget_show(button);
 
@@ -273,12 +273,12 @@ void xsane_multipage_dialog()
   gtk_box_pack_start(GTK_BOX(hbox), multipage_project_exists_hbox, TRUE, TRUE, 0);
 
   button = gtk_button_new_with_label(BUTTON_SAVE_MULTIPAGE);
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_multipage_save_file, NULL);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_multipage_save_file), NULL);
   gtk_box_pack_start(GTK_BOX(multipage_project_exists_hbox), button, TRUE, TRUE, 0);
   gtk_widget_show(button);
 
   button = gtk_button_new_with_label(BUTTON_DELETE_PROJECT);
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_multipage_project_delete, NULL);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_multipage_project_delete), NULL);
   gtk_box_pack_start(GTK_BOX(multipage_project_exists_hbox), button, TRUE, TRUE, 0);
   gtk_widget_show(button);
 
@@ -286,7 +286,7 @@ void xsane_multipage_dialog()
   xsane.project_exists = multipage_project_exists_hbox;
 
   button = gtk_button_new_with_label(BUTTON_CREATE_PROJECT);
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_multipage_project_create, NULL);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_multipage_project_create), NULL);
   gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
   xsane.project_not_exists = button;
 

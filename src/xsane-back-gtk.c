@@ -673,7 +673,7 @@ gint xsane_back_gtk_decision(const gchar *title, gchar **xpm_d, const gchar *mes
   decision_dialog = gtk_window_new(GTK_WINDOW_TOPLEVEL);
   gtk_window_set_position(GTK_WINDOW(decision_dialog), GTK_WIN_POS_MOUSE);
   gtk_window_set_title(GTK_WINDOW(decision_dialog), title);
-  g_signal_connect(GTK_OBJECT(decision_dialog), "delete_event", GTK_SIGNAL_FUNC(xsane_back_gtk_decision_delete_event), (void *) decision_flag_ptr);
+  g_signal_connect(G_OBJECT(decision_dialog), "delete_event", G_CALLBACK(xsane_back_gtk_decision_delete_event), (void *) decision_flag_ptr);
 
   xsane_set_window_icon(decision_dialog, 0);
 
@@ -724,7 +724,7 @@ gint xsane_back_gtk_decision(const gchar *title, gchar **xpm_d, const gchar *mes
   /* the confirmation button */
   button = gtk_button_new_with_label(oktext);
   gtk_widget_set_can_default(button, TRUE);
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_back_gtk_decision_ok_callback, (void *) decision_flag_ptr);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_back_gtk_decision_ok_callback), (void *) decision_flag_ptr);
   gtk_box_pack_end(GTK_BOX(hbox), button, TRUE, TRUE, 5);
   gtk_widget_grab_default(button);
   gtk_widget_show(button);
@@ -733,7 +733,7 @@ gint xsane_back_gtk_decision(const gchar *title, gchar **xpm_d, const gchar *mes
   if (rejecttext) /* the rejection button */
   {
     button = gtk_button_new_with_label(rejecttext);
-    g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_back_gtk_decision_reject_callback, (void *) decision_flag_ptr);
+    g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_back_gtk_decision_reject_callback), (void *) decision_flag_ptr);
     gtk_box_pack_end(GTK_BOX(hbox), button, TRUE, TRUE, 5);
     gtk_widget_show(button);
   }
@@ -944,7 +944,7 @@ GtkWidget *xsane_back_gtk_filetype_menu_new(const char *filetype, GtkSignalFunc 
 
   xsane_filetype_item = gtk_menu_item_new_with_label(MENU_ITEM_FILETYPE_BY_EXT);
   gtk_container_add(GTK_CONTAINER(xsane_filetype_menu), xsane_filetype_item);
-  g_signal_connect(GTK_OBJECT(xsane_filetype_item), "activate", filetype_callback, (void *) XSANE_FILETYPE_BY_EXT);
+  g_signal_connect(G_OBJECT(xsane_filetype_item), "activate", G_CALLBACK(filetype_callback), (void *) XSANE_FILETYPE_BY_EXT);
   gtk_widget_show(xsane_filetype_item);
 
   filetype_nr = 0;
@@ -953,7 +953,7 @@ GtkWidget *xsane_back_gtk_filetype_menu_new(const char *filetype, GtkSignalFunc 
 #ifdef HAVE_LIBJPEG
   xsane_filetype_item = gtk_menu_item_new_with_label(MENU_ITEM_FILETYPE_JPEG);
   gtk_container_add(GTK_CONTAINER(xsane_filetype_menu), xsane_filetype_item);
-  g_signal_connect(GTK_OBJECT(xsane_filetype_item), "activate", filetype_callback, (void *) XSANE_FILETYPE_JPEG);
+  g_signal_connect(G_OBJECT(xsane_filetype_item), "activate", G_CALLBACK(filetype_callback), (void *) XSANE_FILETYPE_JPEG);
   gtk_widget_show(xsane_filetype_item);
   filetype_nr++;
   if ( (filetype) && (!strcasecmp(filetype, XSANE_FILETYPE_JPEG)) )
@@ -964,7 +964,7 @@ GtkWidget *xsane_back_gtk_filetype_menu_new(const char *filetype, GtkSignalFunc 
 
   xsane_filetype_item = gtk_menu_item_new_with_label(MENU_ITEM_FILETYPE_PDF);
   gtk_container_add(GTK_CONTAINER(xsane_filetype_menu), xsane_filetype_item);
-  g_signal_connect(GTK_OBJECT(xsane_filetype_item), "activate", filetype_callback, (void *) XSANE_FILETYPE_PDF);
+  g_signal_connect(G_OBJECT(xsane_filetype_item), "activate", G_CALLBACK(filetype_callback), (void *) XSANE_FILETYPE_PDF);
   gtk_widget_show(xsane_filetype_item);
   filetype_nr++;
   if ( (filetype) && (!strcasecmp(filetype, XSANE_FILETYPE_PDF)) )
@@ -976,7 +976,7 @@ GtkWidget *xsane_back_gtk_filetype_menu_new(const char *filetype, GtkSignalFunc 
 #ifdef HAVE_LIBZ
   xsane_filetype_item = gtk_menu_item_new_with_label(MENU_ITEM_FILETYPE_PNG);
   gtk_container_add(GTK_CONTAINER(xsane_filetype_menu), xsane_filetype_item);
-  g_signal_connect(GTK_OBJECT(xsane_filetype_item), "activate", filetype_callback, (void *) XSANE_FILETYPE_PNG);
+  g_signal_connect(G_OBJECT(xsane_filetype_item), "activate", G_CALLBACK(filetype_callback), (void *) XSANE_FILETYPE_PNG);
   gtk_widget_show(xsane_filetype_item);
   filetype_nr++;
   if ( (filetype) && (!strcasecmp(filetype, XSANE_FILETYPE_PNG)) )
@@ -988,7 +988,7 @@ GtkWidget *xsane_back_gtk_filetype_menu_new(const char *filetype, GtkSignalFunc 
 
   xsane_filetype_item = gtk_menu_item_new_with_label(MENU_ITEM_FILETYPE_PNM);
   gtk_container_add(GTK_CONTAINER(xsane_filetype_menu), xsane_filetype_item);
-  g_signal_connect(GTK_OBJECT(xsane_filetype_item), "activate", filetype_callback, (void *) XSANE_FILETYPE_PNM);
+  g_signal_connect(G_OBJECT(xsane_filetype_item), "activate", G_CALLBACK(filetype_callback), (void *) XSANE_FILETYPE_PNM);
   gtk_widget_show(xsane_filetype_item);
   filetype_nr++;
   if ( (filetype) && (!strcasecmp(filetype, XSANE_FILETYPE_PNM)) )
@@ -998,7 +998,7 @@ GtkWidget *xsane_back_gtk_filetype_menu_new(const char *filetype, GtkSignalFunc 
 
   xsane_filetype_item = gtk_menu_item_new_with_label(MENU_ITEM_FILETYPE_PS);
   gtk_container_add(GTK_CONTAINER(xsane_filetype_menu), xsane_filetype_item);
-  g_signal_connect(GTK_OBJECT(xsane_filetype_item), "activate", filetype_callback, (void *) XSANE_FILETYPE_PS);
+  g_signal_connect(G_OBJECT(xsane_filetype_item), "activate", G_CALLBACK(filetype_callback), (void *) XSANE_FILETYPE_PS);
   gtk_widget_show(xsane_filetype_item);
   filetype_nr++;
   if ( (filetype) && (!strcasecmp(filetype, XSANE_FILETYPE_PS)) )
@@ -1009,7 +1009,7 @@ GtkWidget *xsane_back_gtk_filetype_menu_new(const char *filetype, GtkSignalFunc 
 #ifdef SUPPORT_RGBA
   xsane_filetype_item = gtk_menu_item_new_with_label(MENU_ITEM_FILETYPE_RGBA);
   gtk_container_add(GTK_CONTAINER(xsane_filetype_menu), xsane_filetype_item);
-  g_signal_connect(GTK_OBJECT(xsane_filetype_item), "activate", filetype_callback, (void *) XSANE_FILETYPE_RGBA);
+  g_signal_connect(G_OBJECT(xsane_filetype_item), "activate", G_CALLBACK(filetype_callback), (void *) XSANE_FILETYPE_RGBA);
   gtk_widget_show(xsane_filetype_item);
   filetype_nr++;
   if ( (filetype) && (!strcasecmp(filetype, XSANE_FILETYPE_RGBA)) )
@@ -1020,7 +1020,7 @@ GtkWidget *xsane_back_gtk_filetype_menu_new(const char *filetype, GtkSignalFunc 
 
   xsane_filetype_item = gtk_menu_item_new_with_label(MENU_ITEM_FILETYPE_TEXT);
   gtk_container_add(GTK_CONTAINER(xsane_filetype_menu), xsane_filetype_item);
-  g_signal_connect(GTK_OBJECT(xsane_filetype_item), "activate", filetype_callback, (void *) XSANE_FILETYPE_TEXT);
+  g_signal_connect(G_OBJECT(xsane_filetype_item), "activate", G_CALLBACK(filetype_callback), (void *) XSANE_FILETYPE_TEXT);
   gtk_widget_show(xsane_filetype_item);
   filetype_nr++;
   if ( (filetype) && (!strcasecmp(filetype, XSANE_FILETYPE_TEXT)) )
@@ -1031,7 +1031,7 @@ GtkWidget *xsane_back_gtk_filetype_menu_new(const char *filetype, GtkSignalFunc 
 #ifdef HAVE_LIBTIFF
   xsane_filetype_item = gtk_menu_item_new_with_label(MENU_ITEM_FILETYPE_TIFF);
   gtk_container_add(GTK_CONTAINER(xsane_filetype_menu), xsane_filetype_item);
-  g_signal_connect(GTK_OBJECT(xsane_filetype_item), "activate", filetype_callback, (void *) XSANE_FILETYPE_TIFF);
+  g_signal_connect(G_OBJECT(xsane_filetype_item), "activate", G_CALLBACK(filetype_callback), (void *) XSANE_FILETYPE_TIFF);
   gtk_widget_show(xsane_filetype_item);
   filetype_nr++;
   if ( (filetype) && (!strcasecmp(filetype, XSANE_FILETYPE_TIFF)) )
@@ -1060,7 +1060,7 @@ GtkWidget *xsane_back_gtk_cms_function_menu_new(int select_cms_function, GtkSign
   xsane_cms_function_item = gtk_menu_item_new_with_label(MENU_ITEM_CMS_FUNCTION_EMBED_SCANNER_ICM_PROFILE);
   if (cms_function_menu_callback)
   {
-    g_signal_connect(GTK_OBJECT(xsane_cms_function_item), "activate", (GtkSignalFunc) cms_function_menu_callback, (void *) XSANE_CMS_FUNCTION_EMBED_SCANNER_ICM_PROFILE);
+    g_signal_connect(G_OBJECT(xsane_cms_function_item), "activate", G_CALLBACK(cms_function_menu_callback), (void *) XSANE_CMS_FUNCTION_EMBED_SCANNER_ICM_PROFILE);
   }
   gtk_container_add(GTK_CONTAINER(xsane_cms_function_menu), xsane_cms_function_item);
   gtk_widget_show(xsane_cms_function_item);
@@ -1068,7 +1068,7 @@ GtkWidget *xsane_back_gtk_cms_function_menu_new(int select_cms_function, GtkSign
   xsane_cms_function_item = gtk_menu_item_new_with_label(MENU_ITEM_CMS_FUNCTION_CONVERT_TO_SRGB);
   if (cms_function_menu_callback)
   {
-    g_signal_connect(GTK_OBJECT(xsane_cms_function_item), "activate", (GtkSignalFunc) cms_function_menu_callback, (void *) XSANE_CMS_FUNCTION_CONVERT_TO_SRGB);
+    g_signal_connect(G_OBJECT(xsane_cms_function_item), "activate", G_CALLBACK(cms_function_menu_callback), (void *) XSANE_CMS_FUNCTION_CONVERT_TO_SRGB);
   }
   gtk_container_add(GTK_CONTAINER(xsane_cms_function_menu), xsane_cms_function_item);
   gtk_widget_show(xsane_cms_function_item);
@@ -1076,7 +1076,7 @@ GtkWidget *xsane_back_gtk_cms_function_menu_new(int select_cms_function, GtkSign
   xsane_cms_function_item = gtk_menu_item_new_with_label(MENU_ITEM_FUNCTION_CONVERT_TO_WORKING_CS);
   if (cms_function_menu_callback)
   {
-    g_signal_connect(GTK_OBJECT(xsane_cms_function_item), "activate", (GtkSignalFunc) cms_function_menu_callback, (void *) XSANE_CMS_FUNCTION_CONVERT_TO_WORKING_CS);
+    g_signal_connect(G_OBJECT(xsane_cms_function_item), "activate", G_CALLBACK(cms_function_menu_callback), (void *) XSANE_CMS_FUNCTION_CONVERT_TO_WORKING_CS);
   }
   gtk_container_add(GTK_CONTAINER(xsane_cms_function_menu), xsane_cms_function_item);
   gtk_widget_show(xsane_cms_function_item);
@@ -1628,13 +1628,13 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
   accelerator_group = gtk_accel_group_new();
   gtk_window_add_accel_group(GTK_WINDOW(fileselection), accelerator_group);
 
-  g_signal_connect(GTK_OBJECT(fileselection), "destroy", GTK_SIGNAL_FUNC(xsane_back_gtk_get_filename_button_clicked), &destroy);
+  g_signal_connect(G_OBJECT(fileselection), "destroy", G_CALLBACK(xsane_back_gtk_get_filename_button_clicked), &destroy);
 
-  g_signal_connect(GTK_OBJECT(GTK_FILE_SELECTION(fileselection)->cancel_button), "clicked", (GtkSignalFunc) xsane_back_gtk_get_filename_button_clicked, &cancel);
+  g_signal_connect(G_OBJECT(GTK_FILE_SELECTION(fileselection)->cancel_button), "clicked", G_CALLBACK(xsane_back_gtk_get_filename_button_clicked), &cancel);
   gtk_widget_add_accelerator(GTK_FILE_SELECTION(fileselection)->cancel_button, "clicked",
                               accelerator_group, GDK_KEY_Escape, 0, DEF_GTK_ACCEL_LOCKED);
 
-  g_signal_connect(GTK_OBJECT(GTK_FILE_SELECTION(fileselection)->ok_button), "clicked", (GtkSignalFunc) xsane_back_gtk_get_filename_button_clicked, &ok);
+  g_signal_connect(G_OBJECT(GTK_FILE_SELECTION(fileselection)->ok_button), "clicked", G_CALLBACK(xsane_back_gtk_get_filename_button_clicked), &ok);
 
   if (select_directory)
   {
@@ -1833,7 +1833,7 @@ static void xsane_back_gtk_autobutton_new(GtkWidget *parent, DialogElement *elem
   button = gtk_check_button_new();
   gtk_container_set_border_width(GTK_CONTAINER(button), 0);
   gtk_widget_set_size_request(button, 20, 20);
-  g_signal_connect(GTK_OBJECT(button), "toggled", (GtkSignalFunc) xsane_back_gtk_autobutton_update, elem);
+  g_signal_connect(G_OBJECT(button), "toggled", G_CALLBACK(xsane_back_gtk_autobutton_update), elem);
   xsane_back_gtk_set_tooltip(tooltips, button, DESC_AUTOMATIC);
 
   gtk_box_pack_end(GTK_BOX(parent), button, FALSE, FALSE, 2);
@@ -1870,7 +1870,7 @@ void xsane_back_gtk_button_new(GtkWidget * parent, const char *name, SANE_Word v
 
   button = gtk_check_button_new_with_label((char *) name);
   gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(button), val);
-  g_signal_connect(GTK_OBJECT(button), "toggled", (GtkSignalFunc) xsane_back_gtk_button_update, elem);
+  g_signal_connect(G_OBJECT(button), "toggled", G_CALLBACK(xsane_back_gtk_button_update), elem);
   gtk_box_pack_start(GTK_BOX(parent), button, FALSE, TRUE, 0);
   gtk_widget_show(button);
   xsane_back_gtk_set_tooltip(tooltips, button, desc);
@@ -2028,7 +2028,7 @@ void xsane_back_gtk_range_new(GtkWidget *parent, const char *name, gfloat val,
     gtk_widget_set_size_request(value_label, 45, -1);
     gtk_box_pack_end(GTK_BOX(hbox), value_label, FALSE, FALSE, 1);
  
-    g_signal_connect(elem->data, "value_changed", (GtkSignalFunc) xsane_back_gtk_range_display_value_right_callback, GINT_TO_POINTER(digits));
+    g_signal_connect(G_OBJECT(elem->data), "value_changed", G_CALLBACK(xsane_back_gtk_range_display_value_right_callback), GINT_TO_POINTER(digits));
     g_object_set_data(G_OBJECT(elem->data), "value-label", value_label);
     g_signal_emit_by_name(GTK_OBJECT(elem->data), "value_changed"); /* update value */
     gtk_widget_show(value_label);
@@ -2090,7 +2090,7 @@ void xsane_back_gtk_range_new(GtkWidget *parent, const char *name, gfloat val,
     xsane_back_gtk_autobutton_new(hbox, elem, tooltips);
   }
 
-  g_signal_connect(elem->data, "value_changed", (GtkSignalFunc) xsane_back_gtk_value_update, elem);
+  g_signal_connect(G_OBJECT(elem->data), "value_changed", G_CALLBACK(xsane_back_gtk_value_update), elem);
 
   gtk_widget_show(label);
   gtk_widget_show(hbox);
@@ -2171,7 +2171,7 @@ void xsane_back_gtk_value_new(GtkWidget *parent, const char *name, gfloat val,
     xsane_back_gtk_autobutton_new(hbox, elem, tooltips);
   }
 
-  g_signal_connect(elem->data, "value_changed", (GtkSignalFunc) xsane_back_gtk_value_update, elem);
+  g_signal_connect(G_OBJECT(elem->data), "value_changed", G_CALLBACK(xsane_back_gtk_value_update), elem);
 
   gtk_widget_show(label);
   gtk_widget_show(hbox);
@@ -2280,7 +2280,7 @@ void xsane_back_gtk_option_menu_new(GtkWidget *parent, const char *name, char *s
 
     item = gtk_menu_item_new_with_label(_BGT(strval));
     gtk_container_add(GTK_CONTAINER(menu), item);
-    g_signal_connect(GTK_OBJECT(item), "activate", (GtkSignalFunc) xsane_back_gtk_option_menu_callback, menu_items + i);
+    g_signal_connect(G_OBJECT(item), "activate", G_CALLBACK(xsane_back_gtk_option_menu_callback), menu_items + i);
 
     gtk_widget_show(item);
 
@@ -2364,7 +2364,7 @@ void xsane_back_gtk_text_entry_new(GtkWidget * parent, const char *name, const c
   gtk_entry_set_text(GTK_ENTRY(text), (char *) val);
 /*  gtk_box_pack_start(GTK_BOX(hbox), text, FALSE, TRUE, 0); */ /* text entry fixed */
   gtk_box_pack_start(GTK_BOX(hbox), text, TRUE, TRUE, 0); /* text entry sizeable */
-  g_signal_connect(GTK_OBJECT(text), "changed", (GtkSignalFunc) xsane_back_gtk_text_entry_callback, elem);
+  g_signal_connect(G_OBJECT(text), "changed", G_CALLBACK(xsane_back_gtk_text_entry_callback), elem);
   xsane_back_gtk_set_tooltip(tooltips, text, desc);
 
   gtk_widget_show(hbox);

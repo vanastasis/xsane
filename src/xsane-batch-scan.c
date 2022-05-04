@@ -703,7 +703,7 @@ static GtkWidget *xsane_batch_scan_create_list_entry(Batch_Scan_Parameters *para
   xsane_batch_scan_update_label(parameters);
 
   g_object_set_data(G_OBJECT(list_item), "parameters", parameters);
-  g_signal_connect(GTK_OBJECT(list_item), "select", (GtkSignalFunc) xsane_batch_scan_list_item_activated_callback, NULL);
+  g_signal_connect(G_OBJECT(list_item), "select", G_CALLBACK(xsane_batch_scan_list_item_activated_callback), NULL);
   gtk_container_add(GTK_CONTAINER(xsane.batch_scan_list), list_item);
   gtk_widget_show(list_item);
 
@@ -890,7 +890,7 @@ static void xsane_batch_scan_rename_callback(GtkWidget *widget, gpointer data)
       gtk_window_set_resizable(GTK_WINDOW(rename_dialog), FALSE);
       snprintf(buf, sizeof(buf), "%s %s", xsane.prog_name, WINDOW_BATCH_RENAME);
       gtk_window_set_title(GTK_WINDOW(rename_dialog), buf);
-      g_signal_connect(GTK_OBJECT(rename_dialog), "delete_event", (GtkSignalFunc) xsane_batch_scan_rename_button_callback, GINT_TO_POINTER(-1));
+      g_signal_connect(G_OBJECT(rename_dialog), "delete_event", G_CALLBACK(xsane_batch_scan_rename_button_callback), GINT_TO_POINTER(-1));
       gtk_widget_show(rename_dialog);
 
       text = gtk_entry_new();
@@ -907,7 +907,7 @@ static void xsane_batch_scan_rename_callback(GtkWidget *widget, gpointer data)
 #else
       button = gtk_button_new_with_label(BUTTON_CANCEL);
 #endif
-      g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_batch_scan_rename_button_callback, GINT_TO_POINTER(-1));
+      g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_batch_scan_rename_button_callback), GINT_TO_POINTER(-1));
       gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
       gtk_widget_show(button);
 
@@ -918,7 +918,7 @@ static void xsane_batch_scan_rename_callback(GtkWidget *widget, gpointer data)
       button = gtk_button_new_with_label(BUTTON_OK);
 #endif
       gtk_widget_set_can_default(button, TRUE);
-      g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_batch_scan_rename_button_callback, GINT_TO_POINTER(1));
+      g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_batch_scan_rename_button_callback), GINT_TO_POINTER(1));
       gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
       gtk_widget_grab_default(button);
       gtk_widget_show(button);
@@ -982,7 +982,7 @@ void xsane_create_batch_scan_dialog(const char *devicetext)
   gtk_window_set_title(GTK_WINDOW(xsane.batch_scan_dialog), buf);
   gtk_widget_set_size_request(xsane.batch_scan_dialog, 400, -1);
 
-  g_signal_connect(GTK_OBJECT(xsane.batch_scan_dialog), "delete_event", GTK_SIGNAL_FUNC(xsane_batch_scan_win_delete), NULL);
+  g_signal_connect(G_OBJECT(xsane.batch_scan_dialog), "delete_event", G_CALLBACK(xsane_batch_scan_win_delete), NULL);
 
   /* set the main vbox */
   batch_scan_vbox = gtk_vbox_new(FALSE, 0);
@@ -1043,12 +1043,12 @@ void xsane_create_batch_scan_dialog(const char *devicetext)
   gtk_widget_show(xsane.batch_scan_action_box); 
 
   button = gtk_button_new_with_label(BUTTON_BATCH_LIST_SCAN);
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_batch_scan_scan_list, NULL);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_batch_scan_scan_list), NULL);
   gtk_box_pack_start(GTK_BOX(xsane.batch_scan_action_box), button, TRUE, TRUE, 0);
   gtk_widget_show(button);
 
   button = gtk_button_new_with_label(BUTTON_BATCH_AREA_SCAN);
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_batch_scan_scan_selected, NULL);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_batch_scan_scan_selected), NULL);
   gtk_box_pack_start(GTK_BOX(xsane.batch_scan_action_box), button, TRUE, TRUE, 0);
   gtk_widget_show(button);
 

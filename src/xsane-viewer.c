@@ -646,7 +646,7 @@ static void xsane_viewer_scale_callback(GtkWidget *window, gpointer data)
     gtk_window_set_position(GTK_WINDOW(selection_dialog), GTK_WIN_POS_MOUSE);
     gtk_window_set_title(GTK_WINDOW(selection_dialog), buf);
     xsane_set_window_icon(selection_dialog, 0);
-    g_signal_connect(GTK_OBJECT(selection_dialog), "destroy", (GtkSignalFunc) xsane_viewer_dialog_cancel, (void *) v);
+    g_signal_connect(G_OBJECT(selection_dialog), "destroy", G_CALLBACK(xsane_viewer_dialog_cancel), (void *) v);
 
     v->active_dialog = selection_dialog;
     v->x_scale_factor = 1.0;
@@ -669,7 +669,7 @@ static void xsane_viewer_scale_callback(GtkWidget *window, gpointer data)
   button = gtk_check_button_new_with_label(BUTTON_SCALE_BIND);
   gtk_box_pack_start(GTK_BOX(vbox), button, FALSE, FALSE, 5);
   gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(button), v->bind_scale);
-  g_signal_connect(GTK_OBJECT(button), "toggled", (GtkSignalFunc) xsane_viewer_button_changed, (void *) &v->bind_scale);
+  g_signal_connect(G_OBJECT(button), "toggled", G_CALLBACK(xsane_viewer_button_changed), (void *) &v->bind_scale);
   g_signal_connect_after(GTK_OBJECT(button), "toggled", (GtkSignalFunc) xsane_viewer_scale_callback, (void *) v);
   gtk_widget_show(button);
 
@@ -697,7 +697,7 @@ static void xsane_viewer_scale_callback(GtkWidget *window, gpointer data)
 
     adjustment_size_x = (GtkAdjustment *) gtk_adjustment_new(v->x_scale_factor * image_info.image_width , 0.01 * image_info.image_width, 4.0 * image_info.image_width, 1.0, 5.0, 0.0);
     spinbutton = gtk_spin_button_new(adjustment_size_x, 0, 0);
-    g_signal_connect(GTK_OBJECT(adjustment_size_x), "value_changed", (GtkSignalFunc) xsane_viewer_scale_set_size_x_value_and_adjustments, (void *) &v->x_scale_factor);
+    g_signal_connect(G_OBJECT(adjustment_size_x), "value_changed", G_CALLBACK(xsane_viewer_scale_set_size_x_value_and_adjustments), (void *) &v->x_scale_factor);
     gtk_spin_button_set_wrap(GTK_SPIN_BUTTON(spinbutton), FALSE);
     gtk_widget_set_size_request(spinbutton, 80, -1);
     gtk_box_pack_start(GTK_BOX(hbox), spinbutton, FALSE, FALSE, 0);
@@ -714,7 +714,7 @@ static void xsane_viewer_scale_callback(GtkWidget *window, gpointer data)
 
     adjustment_size_y = (GtkAdjustment *) gtk_adjustment_new(v->x_scale_factor * image_info.image_height , 0.01 * image_info.image_height, 4.0 * image_info.image_height, 1.0, 5.0, 0.0);
     spinbutton = gtk_spin_button_new(adjustment_size_y, 0, 0);
-    g_signal_connect(GTK_OBJECT(adjustment_size_y), "value_changed", (GtkSignalFunc) xsane_viewer_scale_set_size_y_value_and_adjustments, (void *) &v->x_scale_factor);
+    g_signal_connect(G_OBJECT(adjustment_size_y), "value_changed", G_CALLBACK(xsane_viewer_scale_set_size_y_value_and_adjustments), (void *) &v->x_scale_factor);
     gtk_spin_button_set_wrap(GTK_SPIN_BUTTON(spinbutton), FALSE);
     gtk_widget_set_size_request(spinbutton, 80, -1);
     gtk_box_pack_start(GTK_BOX(hbox), spinbutton, FALSE, FALSE, 0);
@@ -761,7 +761,7 @@ static void xsane_viewer_scale_callback(GtkWidget *window, gpointer data)
 
     adjustment_size_x = (GtkAdjustment *) gtk_adjustment_new(v->x_scale_factor * image_info.image_width , 0.01 * image_info.image_width, 4.0 * image_info.image_width, 1.0, 5.0, 0.0);
     spinbutton = gtk_spin_button_new(adjustment_size_x, 0, 0);
-    g_signal_connect(GTK_OBJECT(adjustment_size_x), "value_changed", (GtkSignalFunc) xsane_viewer_scale_set_size_x_value_and_adjustments, (void *) &v->x_scale_factor);
+    g_signal_connect(G_OBJECT(adjustment_size_x), "value_changed", G_CALLBACK(xsane_viewer_scale_set_size_x_value_and_adjustments), (void *) &v->x_scale_factor);
     gtk_spin_button_set_wrap(GTK_SPIN_BUTTON(spinbutton), FALSE);
     gtk_widget_set_size_request(spinbutton, 80, -1);
     gtk_box_pack_start(GTK_BOX(hbox), spinbutton, FALSE, FALSE, 0);
@@ -800,7 +800,7 @@ static void xsane_viewer_scale_callback(GtkWidget *window, gpointer data)
 
     adjustment_size_y = (GtkAdjustment *) gtk_adjustment_new(v->y_scale_factor * image_info.image_height , 0.01 * image_info.image_height, 4.0 * image_info.image_height, 1.0, 5.0, 0.0);
     spinbutton = gtk_spin_button_new(adjustment_size_y, 0, 0);
-    g_signal_connect(GTK_OBJECT(adjustment_size_y), "value_changed", (GtkSignalFunc) xsane_viewer_scale_set_size_y_value_and_adjustments, (void *) &v->y_scale_factor);
+    g_signal_connect(G_OBJECT(adjustment_size_y), "value_changed", G_CALLBACK(xsane_viewer_scale_set_size_y_value_and_adjustments), (void *) &v->y_scale_factor);
     gtk_spin_button_set_wrap(GTK_SPIN_BUTTON(spinbutton), FALSE);
     gtk_widget_set_size_request(spinbutton, 80, -1);
     gtk_box_pack_start(GTK_BOX(hbox), spinbutton, FALSE, FALSE, 0);
@@ -825,7 +825,7 @@ static void xsane_viewer_scale_callback(GtkWidget *window, gpointer data)
 
   button = gtk_button_new_with_label(BUTTON_APPLY);
   gtk_widget_set_can_default(button, TRUE);
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_viewer_scale_image, (void *) v);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_viewer_scale_image), (void *) v);
   g_signal_connect_swapped(GTK_OBJECT(button), "clicked", (GtkSignalFunc) gtk_widget_destroy, (GtkObject *) selection_dialog);
 
   gtk_container_add(GTK_CONTAINER(hbox), button);
@@ -833,7 +833,7 @@ static void xsane_viewer_scale_callback(GtkWidget *window, gpointer data)
   gtk_widget_show(button);
 
   button = gtk_button_new_with_label(BUTTON_CANCEL);
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_viewer_dialog_cancel, (void *) v);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_viewer_dialog_cancel), (void *) v);
   g_signal_connect_swapped(GTK_OBJECT(button), "clicked", (GtkSignalFunc) gtk_widget_destroy, (GtkObject *) selection_dialog);
   gtk_container_add(GTK_CONTAINER(hbox), button);
   gtk_widget_show(button);
@@ -877,7 +877,7 @@ static void xsane_viewer_despeckle_callback(GtkWidget *window, gpointer data)
   gtk_window_set_position(GTK_WINDOW(selection_dialog), GTK_WIN_POS_MOUSE);
   gtk_window_set_title(GTK_WINDOW(selection_dialog), buf);
   xsane_set_window_icon(selection_dialog, 0);
-  g_signal_connect(GTK_OBJECT(selection_dialog), "destroy", (GtkSignalFunc) xsane_viewer_dialog_cancel, (void *) v);
+  g_signal_connect(G_OBJECT(selection_dialog), "destroy", G_CALLBACK(xsane_viewer_dialog_cancel), (void *) v);
 
   v->active_dialog = selection_dialog;
 
@@ -906,7 +906,7 @@ static void xsane_viewer_despeckle_callback(GtkWidget *window, gpointer data)
 
   adjustment = (GtkAdjustment *) gtk_adjustment_new(2.0, 2.0, 10.0, 1.0, 5.0, 0.0);
   spinbutton = gtk_spin_button_new(adjustment, 0, 0);
-  g_signal_connect(GTK_OBJECT(adjustment), "value_changed", (GtkSignalFunc) xsane_viewer_adjustment_int_changed, (void *) &v->despeckle_radius);
+  g_signal_connect(G_OBJECT(adjustment), "value_changed", G_CALLBACK(xsane_viewer_adjustment_int_changed), (void *) &v->despeckle_radius);
   gtk_spin_button_set_wrap(GTK_SPIN_BUTTON(spinbutton), TRUE);
   gtk_box_pack_end(GTK_BOX(hbox), spinbutton, FALSE, FALSE, 10);
   gtk_widget_show(spinbutton);
@@ -920,14 +920,14 @@ static void xsane_viewer_despeckle_callback(GtkWidget *window, gpointer data)
 
   button = gtk_button_new_with_label(BUTTON_APPLY);
   gtk_widget_set_can_default(button, TRUE);
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_viewer_despeckle_image, (void *) v);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_viewer_despeckle_image), (void *) v);
   g_signal_connect_swapped(GTK_OBJECT(button), "clicked", (GtkSignalFunc) gtk_widget_destroy, (GtkObject *) selection_dialog);
   gtk_container_add(GTK_CONTAINER(hbox), button);
   gtk_widget_grab_default(button);
   gtk_widget_show(button);
 
   button = gtk_button_new_with_label(BUTTON_CANCEL);
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_viewer_dialog_cancel, (void *) v);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_viewer_dialog_cancel), (void *) v);
   g_signal_connect_swapped(GTK_OBJECT(button), "clicked", (GtkSignalFunc) gtk_widget_destroy, (GtkObject *) selection_dialog);
   gtk_container_add(GTK_CONTAINER(hbox), button);
   gtk_widget_show(button);
@@ -971,7 +971,7 @@ static void xsane_viewer_blur_callback(GtkWidget *window, gpointer data)
   gtk_window_set_position(GTK_WINDOW(selection_dialog), GTK_WIN_POS_MOUSE);
   gtk_window_set_title(GTK_WINDOW(selection_dialog), buf);
   xsane_set_window_icon(selection_dialog, 0);
-  g_signal_connect(GTK_OBJECT(selection_dialog), "destroy", (GtkSignalFunc) xsane_viewer_dialog_cancel, (void *) v);
+  g_signal_connect(G_OBJECT(selection_dialog), "destroy", G_CALLBACK(xsane_viewer_dialog_cancel), (void *) v);
 
   v->active_dialog = selection_dialog;
 
@@ -1001,7 +1001,7 @@ static void xsane_viewer_blur_callback(GtkWidget *window, gpointer data)
 
   adjustment = (GtkAdjustment *) gtk_adjustment_new(1.0, 1.0, 20.0, 0.1, 1.0, 0.0);
   spinbutton = gtk_spin_button_new(adjustment, 0, 2);
-  g_signal_connect(GTK_OBJECT(adjustment), "value_changed", (GtkSignalFunc) xsane_viewer_adjustment_float_changed, (void *) &v->blur_radius);
+  g_signal_connect(G_OBJECT(adjustment), "value_changed", G_CALLBACK(xsane_viewer_adjustment_float_changed), (void *) &v->blur_radius);
   gtk_spin_button_set_wrap(GTK_SPIN_BUTTON(spinbutton), TRUE);
   gtk_box_pack_end(GTK_BOX(hbox), spinbutton, FALSE, FALSE, 10);
   gtk_widget_show(spinbutton);
@@ -1015,13 +1015,13 @@ static void xsane_viewer_blur_callback(GtkWidget *window, gpointer data)
 
   button = gtk_button_new_with_label(BUTTON_APPLY);
   gtk_widget_set_can_default(button, TRUE);
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_viewer_blur_image, (void *) v);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_viewer_blur_image), (void *) v);
   gtk_container_add(GTK_CONTAINER(hbox), button);
   gtk_widget_grab_default(button);
   gtk_widget_show(button);
 
   button = gtk_button_new_with_label(BUTTON_CANCEL);
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_viewer_dialog_cancel, (void *) v);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_viewer_dialog_cancel), (void *) v);
   g_signal_connect_swapped(GTK_OBJECT(button), "clicked", (GtkSignalFunc) gtk_widget_destroy, (GtkObject *) selection_dialog);
   gtk_container_add(GTK_CONTAINER(hbox), button);
   gtk_widget_show(button);
@@ -1496,7 +1496,7 @@ static GtkWidget *xsane_viewer_file_build_menu(Viewer *v)
   gtk_widget_add_accelerator(item, "activate", xsane.accelerator_group, GDK_KEY_I, GDK_CONTROL_MASK, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
 #endif
   gtk_menu_append(GTK_MENU(menu), item);
-  g_signal_connect(GTK_OBJECT(item), "activate", (GtkSignalFunc) xsane_viewer_save_callback, v);
+  g_signal_connect(G_OBJECT(item), "activate", G_CALLBACK(xsane_viewer_save_callback), v);
   gtk_widget_show(item);
   v->save_menu_item = item;
 
@@ -1507,7 +1507,7 @@ static GtkWidget *xsane_viewer_file_build_menu(Viewer *v)
   gtk_widget_add_accelerator(item, "activate", xsane.accelerator_group, GDK_KEY_I, GDK_CONTROL_MASK, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
 #endif
   gtk_menu_append(GTK_MENU(menu), item);
-  g_signal_connect(GTK_OBJECT(item), "activate", (GtkSignalFunc) xsane_viewer_ocr_callback, v);
+  g_signal_connect(G_OBJECT(item), "activate", G_CALLBACK(xsane_viewer_ocr_callback), v);
   gtk_widget_show(item);
   v->ocr_menu_item = item;
 
@@ -1518,7 +1518,7 @@ static GtkWidget *xsane_viewer_file_build_menu(Viewer *v)
   gtk_widget_add_accelerator(item, "activate", xsane.accelerator_group, GDK_KEY_I, GDK_CONTROL_MASK, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
 #endif
   gtk_menu_append(GTK_MENU(menu), item);
-  g_signal_connect(GTK_OBJECT(item), "activate", (GtkSignalFunc) xsane_viewer_clone_callback, v);
+  g_signal_connect(G_OBJECT(item), "activate", G_CALLBACK(xsane_viewer_clone_callback), v);
   gtk_widget_show(item);
   v->clone_menu_item = item;
 
@@ -1531,7 +1531,7 @@ static GtkWidget *xsane_viewer_file_build_menu(Viewer *v)
 #endif
   gtk_container_add(GTK_CONTAINER(menu), item);
   g_object_set_data(G_OBJECT(item), "Viewer", (void *) v);
-  g_signal_connect(GTK_OBJECT(item), "activate", (GtkSignalFunc) xsane_viewer_close_callback, v);
+  g_signal_connect(G_OBJECT(item), "activate", G_CALLBACK(xsane_viewer_close_callback), v);
   gtk_widget_show(item);
  
   return menu;    
@@ -1555,7 +1555,7 @@ static GtkWidget *xsane_viewer_edit_build_menu(Viewer *v)
   gtk_widget_add_accelerator(item, "activate", xsane.accelerator_group, GDK_KEY_I, GDK_CONTROL_MASK, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
 #endif
   gtk_menu_append(GTK_MENU(menu), item);
-  g_signal_connect(GTK_OBJECT(item), "activate", (GtkSignalFunc) xsane_viewer_undo_callback, v);
+  g_signal_connect(G_OBJECT(item), "activate", G_CALLBACK(xsane_viewer_undo_callback), v);
   gtk_widget_show(item);
   v->undo_menu_item = item;
 
@@ -1580,7 +1580,7 @@ static GtkWidget *xsane_viewer_filters_build_menu(Viewer *v)
   gtk_widget_add_accelerator(item, "activate", xsane.accelerator_group, GDK_KEY_I, GDK_CONTROL_MASK, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
 #endif
   gtk_menu_append(GTK_MENU(menu), item);
-  g_signal_connect(GTK_OBJECT(item), "activate", (GtkSignalFunc) xsane_viewer_despeckle_callback, v);
+  g_signal_connect(G_OBJECT(item), "activate", G_CALLBACK(xsane_viewer_despeckle_callback), v);
   gtk_widget_show(item);
   v->despeckle_menu_item = item;
  
@@ -1592,7 +1592,7 @@ static GtkWidget *xsane_viewer_filters_build_menu(Viewer *v)
   gtk_widget_add_accelerator(item, "activate", xsane.accelerator_group, GDK_KEY_Q, GDK_CONTROL_MASK, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
 #endif
   gtk_container_add(GTK_CONTAINER(menu), item);
-  g_signal_connect(GTK_OBJECT(item), "activate", (GtkSignalFunc) xsane_viewer_blur_callback, v);
+  g_signal_connect(G_OBJECT(item), "activate", G_CALLBACK(xsane_viewer_blur_callback), v);
   gtk_widget_show(item);
   v->blur_menu_item = item;
  
@@ -1618,7 +1618,7 @@ static GtkWidget *xsane_viewer_geometry_build_menu(Viewer *v)
   gtk_widget_add_accelerator(item, "activate", xsane.accelerator_group, GDK_KEY_I, GDK_CONTROL_MASK, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
 #endif
   gtk_menu_append(GTK_MENU(menu), item);
-  g_signal_connect(GTK_OBJECT(item), "activate", (GtkSignalFunc) xsane_viewer_scale_callback, v);
+  g_signal_connect(G_OBJECT(item), "activate", G_CALLBACK(xsane_viewer_scale_callback), v);
   gtk_widget_show(item);
 
 
@@ -1636,7 +1636,7 @@ static GtkWidget *xsane_viewer_geometry_build_menu(Viewer *v)
   gtk_widget_add_accelerator(item, "activate", xsane.accelerator_group, GDK_KEY_1, GDK_CONTROL_MASK, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
 #endif
   gtk_menu_append(GTK_MENU(menu), item);
-  g_signal_connect(GTK_OBJECT(item), "activate", (GtkSignalFunc) xsane_viewer_rotate90_callback, v);
+  g_signal_connect(G_OBJECT(item), "activate", G_CALLBACK(xsane_viewer_rotate90_callback), v);
   gtk_widget_show(item);
  
  
@@ -1647,7 +1647,7 @@ static GtkWidget *xsane_viewer_geometry_build_menu(Viewer *v)
   gtk_widget_add_accelerator(item, "activate", xsane.accelerator_group, GDK_KEY_2, GDK_CONTROL_MASK, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
 #endif
   gtk_container_add(GTK_CONTAINER(menu), item);
-  g_signal_connect(GTK_OBJECT(item), "activate", (GtkSignalFunc) xsane_viewer_rotate180_callback, v);
+  g_signal_connect(G_OBJECT(item), "activate", G_CALLBACK(xsane_viewer_rotate180_callback), v);
   gtk_widget_show(item);
 
  
@@ -1658,7 +1658,7 @@ static GtkWidget *xsane_viewer_geometry_build_menu(Viewer *v)
   gtk_widget_add_accelerator(item, "activate", xsane.accelerator_group, GDK_KEY_3, GDK_CONTROL_MASK, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
 #endif
   gtk_container_add(GTK_CONTAINER(menu), item);
-  g_signal_connect(GTK_OBJECT(item), "activate", (GtkSignalFunc) xsane_viewer_rotate270_callback, v);
+  g_signal_connect(G_OBJECT(item), "activate", G_CALLBACK(xsane_viewer_rotate270_callback), v);
   gtk_widget_show(item);
 
 
@@ -1676,7 +1676,7 @@ static GtkWidget *xsane_viewer_geometry_build_menu(Viewer *v)
   gtk_widget_add_accelerator(item, "activate", xsane.accelerator_group, GDK_KEY_X, GDK_CONTROL_MASK, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
 #endif
   gtk_container_add(GTK_CONTAINER(menu), item);
-  g_signal_connect(GTK_OBJECT(item), "activate", (GtkSignalFunc) xsane_viewer_mirror_x_callback, v);
+  g_signal_connect(G_OBJECT(item), "activate", G_CALLBACK(xsane_viewer_mirror_x_callback), v);
   gtk_widget_show(item);
  
  
@@ -1687,7 +1687,7 @@ static GtkWidget *xsane_viewer_geometry_build_menu(Viewer *v)
   gtk_widget_add_accelerator(item, "activate", xsane.accelerator_group, GDK_KEY_Y, GDK_CONTROL_MASK, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
 #endif
   gtk_container_add(GTK_CONTAINER(menu), item);
-  g_signal_connect(GTK_OBJECT(item), "activate", (GtkSignalFunc) xsane_viewer_mirror_y_callback, v);
+  g_signal_connect(G_OBJECT(item), "activate", G_CALLBACK(xsane_viewer_mirror_y_callback), v);
   gtk_widget_show(item);
 
  
@@ -1942,7 +1942,7 @@ static GtkWidget *xsane_viewer_color_management_build_menu(Viewer *v)
   item = gtk_check_menu_item_new_with_label(MENU_ITEM_CMS_ENABLE_COLOR_MANAGEMENT);
   gtk_menu_append(GTK_MENU(menu), item);
   gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(item), v->cms_enable);
-  g_signal_connect(GTK_OBJECT(item), "toggled", (GtkSignalFunc) xsane_viewer_set_cms_enable_callback, v);
+  g_signal_connect(G_OBJECT(item), "toggled", G_CALLBACK(xsane_viewer_set_cms_enable_callback), v);
   gtk_widget_show(item);
 
   /* black point compensation */
@@ -1952,7 +1952,7 @@ static GtkWidget *xsane_viewer_color_management_build_menu(Viewer *v)
   {
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(item), TRUE);
   }
-  g_signal_connect(GTK_OBJECT(item), "toggled", (GtkSignalFunc) xsane_viewer_set_cms_black_point_compensation_callback, v);
+  g_signal_connect(G_OBJECT(item), "toggled", G_CALLBACK(xsane_viewer_set_cms_black_point_compensation_callback), v);
   gtk_widget_show(item);
 
 
@@ -1969,7 +1969,7 @@ static GtkWidget *xsane_viewer_color_management_build_menu(Viewer *v)
   {
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(subitem), TRUE);
   }
-  g_signal_connect(GTK_OBJECT(subitem), "toggled", (GtkSignalFunc) xsane_viewer_set_cms_proofing_callback, v);
+  g_signal_connect(G_OBJECT(subitem), "toggled", G_CALLBACK(xsane_viewer_set_cms_proofing_callback), v);
   g_object_set_data(G_OBJECT(subitem), "Selection", (void *) 0);
   gtk_widget_show(subitem);
   v->cms_proofing_widget[0] = subitem;
@@ -1980,7 +1980,7 @@ static GtkWidget *xsane_viewer_color_management_build_menu(Viewer *v)
   {
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(subitem), TRUE);
   }
-  g_signal_connect(GTK_OBJECT(subitem), "toggled", (GtkSignalFunc) xsane_viewer_set_cms_proofing_callback, v);
+  g_signal_connect(G_OBJECT(subitem), "toggled", G_CALLBACK(xsane_viewer_set_cms_proofing_callback), v);
   g_object_set_data(G_OBJECT(subitem), "Selection", (void *) 1);
   gtk_widget_show(subitem);
   v->cms_proofing_widget[1] = subitem;
@@ -1991,7 +1991,7 @@ static GtkWidget *xsane_viewer_color_management_build_menu(Viewer *v)
   {
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(subitem), TRUE);
   }
-  g_signal_connect(GTK_OBJECT(subitem), "toggled", (GtkSignalFunc) xsane_viewer_set_cms_proofing_callback, v);
+  g_signal_connect(G_OBJECT(subitem), "toggled", G_CALLBACK(xsane_viewer_set_cms_proofing_callback), v);
   g_object_set_data(G_OBJECT(subitem), "Selection", (void *) 2);
   gtk_widget_show(subitem);
   v->cms_proofing_widget[2] = subitem;
@@ -2012,7 +2012,7 @@ static GtkWidget *xsane_viewer_color_management_build_menu(Viewer *v)
   {
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(subitem), TRUE);
   }
-  g_signal_connect(GTK_OBJECT(subitem), "toggled", (GtkSignalFunc) xsane_viewer_set_cms_intent_callback, v);
+  g_signal_connect(G_OBJECT(subitem), "toggled", G_CALLBACK(xsane_viewer_set_cms_intent_callback), v);
   g_object_set_data(G_OBJECT(subitem), "Selection", (void *) INTENT_PERCEPTUAL);
   gtk_widget_show(subitem);
   v->cms_intent_widget[INTENT_PERCEPTUAL] = subitem;
@@ -2023,7 +2023,7 @@ static GtkWidget *xsane_viewer_color_management_build_menu(Viewer *v)
   {
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(subitem), TRUE);
   }
-  g_signal_connect(GTK_OBJECT(subitem), "toggled", (GtkSignalFunc) xsane_viewer_set_cms_intent_callback, v);
+  g_signal_connect(G_OBJECT(subitem), "toggled", G_CALLBACK(xsane_viewer_set_cms_intent_callback), v);
   g_object_set_data(G_OBJECT(subitem), "Selection", (void *) INTENT_RELATIVE_COLORIMETRIC);
   gtk_widget_show(subitem);
   v->cms_intent_widget[INTENT_RELATIVE_COLORIMETRIC] = subitem;
@@ -2034,7 +2034,7 @@ static GtkWidget *xsane_viewer_color_management_build_menu(Viewer *v)
   {
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(subitem), TRUE);
   }
-  g_signal_connect(GTK_OBJECT(subitem), "toggled", (GtkSignalFunc) xsane_viewer_set_cms_intent_callback, v);
+  g_signal_connect(G_OBJECT(subitem), "toggled", G_CALLBACK(xsane_viewer_set_cms_intent_callback), v);
   g_object_set_data(G_OBJECT(subitem), "Selection", (void *) INTENT_ABSOLUTE_COLORIMETRIC);
   gtk_widget_show(subitem);
   v->cms_intent_widget[INTENT_ABSOLUTE_COLORIMETRIC] = subitem;
@@ -2045,7 +2045,7 @@ static GtkWidget *xsane_viewer_color_management_build_menu(Viewer *v)
   {
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(subitem), TRUE);
   }
-  g_signal_connect(GTK_OBJECT(subitem), "toggled", (GtkSignalFunc) xsane_viewer_set_cms_intent_callback, v);
+  g_signal_connect(G_OBJECT(subitem), "toggled", G_CALLBACK(xsane_viewer_set_cms_intent_callback), v);
   g_object_set_data(G_OBJECT(subitem), "Selection", (void *) INTENT_SATURATION);
   gtk_widget_show(subitem);
   v->cms_intent_widget[INTENT_SATURATION] = subitem;
@@ -2066,7 +2066,7 @@ static GtkWidget *xsane_viewer_color_management_build_menu(Viewer *v)
   {
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(subitem), TRUE);
   }
-  g_signal_connect(GTK_OBJECT(subitem), "toggled", (GtkSignalFunc) xsane_viewer_set_cms_proofing_intent_callback, v);
+  g_signal_connect(G_OBJECT(subitem), "toggled", G_CALLBACK(xsane_viewer_set_cms_proofing_intent_callback), v);
   g_object_set_data(G_OBJECT(subitem), "Selection", (void *) INTENT_RELATIVE_COLORIMETRIC);
   gtk_widget_show(subitem);
   v->cms_proofing_intent_widget[0] = subitem;
@@ -2077,7 +2077,7 @@ static GtkWidget *xsane_viewer_color_management_build_menu(Viewer *v)
   {
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(subitem), TRUE);
   }
-  g_signal_connect(GTK_OBJECT(subitem), "toggled", (GtkSignalFunc) xsane_viewer_set_cms_proofing_intent_callback, v);
+  g_signal_connect(G_OBJECT(subitem), "toggled", G_CALLBACK(xsane_viewer_set_cms_proofing_intent_callback), v);
   g_object_set_data(G_OBJECT(subitem), "Selection", (void *) INTENT_ABSOLUTE_COLORIMETRIC);
   gtk_widget_show(subitem);
   v->cms_proofing_intent_widget[1] = subitem;
@@ -2088,7 +2088,7 @@ static GtkWidget *xsane_viewer_color_management_build_menu(Viewer *v)
   /* cms gamut check */
   item = gtk_check_menu_item_new_with_label(MENU_ITEM_CMS_GAMUT_CHECK);
   gtk_menu_append(GTK_MENU(menu), item);
-  g_signal_connect(GTK_OBJECT(item), "toggled", (GtkSignalFunc) xsane_viewer_set_cms_gamut_check_callback, v);
+  g_signal_connect(G_OBJECT(item), "toggled", G_CALLBACK(xsane_viewer_set_cms_gamut_check_callback), v);
   gtk_widget_show(item);
 
 
@@ -2105,7 +2105,7 @@ static GtkWidget *xsane_viewer_color_management_build_menu(Viewer *v)
   {
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(subitem), TRUE);
   }
-  g_signal_connect(GTK_OBJECT(subitem), "toggled", (GtkSignalFunc) xsane_viewer_set_cms_gamut_alarm_color_callback, v);
+  g_signal_connect(G_OBJECT(subitem), "toggled", G_CALLBACK(xsane_viewer_set_cms_gamut_alarm_color_callback), v);
   g_object_set_data(G_OBJECT(subitem), "Selection", (void *) 0);
   gtk_widget_show(subitem);
   v->cms_gamut_alarm_color_widget[0] = subitem;
@@ -2116,7 +2116,7 @@ static GtkWidget *xsane_viewer_color_management_build_menu(Viewer *v)
   {
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(subitem), TRUE);
   }
-  g_signal_connect(GTK_OBJECT(subitem), "toggled", (GtkSignalFunc) xsane_viewer_set_cms_gamut_alarm_color_callback, v);
+  g_signal_connect(G_OBJECT(subitem), "toggled", G_CALLBACK(xsane_viewer_set_cms_gamut_alarm_color_callback), v);
   g_object_set_data(G_OBJECT(subitem), "Selection", (void *) 1);
   gtk_widget_show(subitem);
   v->cms_gamut_alarm_color_widget[1] = subitem;
@@ -2127,7 +2127,7 @@ static GtkWidget *xsane_viewer_color_management_build_menu(Viewer *v)
   {
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(subitem), TRUE);
   }
-  g_signal_connect(GTK_OBJECT(subitem), "toggled", (GtkSignalFunc) xsane_viewer_set_cms_gamut_alarm_color_callback, v);
+  g_signal_connect(G_OBJECT(subitem), "toggled", G_CALLBACK(xsane_viewer_set_cms_gamut_alarm_color_callback), v);
   g_object_set_data(G_OBJECT(subitem), "Selection", (void *) 2);
   gtk_widget_show(subitem);
   v->cms_gamut_alarm_color_widget[2] = subitem;
@@ -2138,7 +2138,7 @@ static GtkWidget *xsane_viewer_color_management_build_menu(Viewer *v)
   {
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(subitem), TRUE);
   }
-  g_signal_connect(GTK_OBJECT(subitem), "toggled", (GtkSignalFunc) xsane_viewer_set_cms_gamut_alarm_color_callback, v);
+  g_signal_connect(G_OBJECT(subitem), "toggled", G_CALLBACK(xsane_viewer_set_cms_gamut_alarm_color_callback), v);
   g_object_set_data(G_OBJECT(subitem), "Selection", (void *) 3);
   gtk_widget_show(subitem);
   v->cms_gamut_alarm_color_widget[3] = subitem;
@@ -2149,7 +2149,7 @@ static GtkWidget *xsane_viewer_color_management_build_menu(Viewer *v)
   {
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(subitem), TRUE);
   }
-  g_signal_connect(GTK_OBJECT(subitem), "toggled", (GtkSignalFunc) xsane_viewer_set_cms_gamut_alarm_color_callback, v);
+  g_signal_connect(G_OBJECT(subitem), "toggled", G_CALLBACK(xsane_viewer_set_cms_gamut_alarm_color_callback), v);
   g_object_set_data(G_OBJECT(subitem), "Selection", (void *) 4);
   gtk_widget_show(subitem);
   v->cms_gamut_alarm_color_widget[4] = subitem;
@@ -2160,7 +2160,7 @@ static GtkWidget *xsane_viewer_color_management_build_menu(Viewer *v)
   {
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(subitem), TRUE);
   }
-  g_signal_connect(GTK_OBJECT(subitem), "toggled", (GtkSignalFunc) xsane_viewer_set_cms_gamut_alarm_color_callback, v);
+  g_signal_connect(G_OBJECT(subitem), "toggled", G_CALLBACK(xsane_viewer_set_cms_gamut_alarm_color_callback), v);
   g_object_set_data(G_OBJECT(subitem), "Selection", (void *) 5);
   gtk_widget_show(subitem);
   v->cms_gamut_alarm_color_widget[5] = subitem;
@@ -2987,7 +2987,7 @@ Viewer *xsane_viewer_new(const char *filename, const char *selection_filetype, i
   xsane_set_window_icon(v->top, 0);
   gtk_window_add_accel_group(GTK_WINDOW(v->top), xsane.accelerator_group);
   g_object_set_data(G_OBJECT(v->top), "Viewer", (void *) v);
-  g_signal_connect(GTK_OBJECT(v->top), "delete_event", GTK_SIGNAL_FUNC(xsane_viewer_close_callback), NULL);
+  g_signal_connect(G_OBJECT(v->top), "delete_event", G_CALLBACK(xsane_viewer_close_callback), NULL);
 
   /* set the main vbox */
   vbox = gtk_vbox_new(FALSE, 0);
@@ -3118,7 +3118,7 @@ Viewer *xsane_viewer_new(const char *filename, const char *selection_filetype, i
     snprintf(buf, sizeof(buf), "%d %%", xsane_viewer_zoom[i]);
     zoom_menu_item = gtk_menu_item_new_with_label(buf);
     gtk_menu_append(GTK_MENU(zoom_menu), zoom_menu_item);
-    g_signal_connect(GTK_OBJECT(zoom_menu_item), "activate", (GtkSignalFunc) xsane_viewer_zoom_callback, v);
+    g_signal_connect(G_OBJECT(zoom_menu_item), "activate", G_CALLBACK(xsane_viewer_zoom_callback), v);
     g_object_set_data(G_OBJECT(zoom_menu_item), "Selection", GINT_TO_POINTER(xsane_viewer_zoom[i]));
     gtk_widget_show(zoom_menu_item);
     if (v->zoom*100 == xsane_viewer_zoom[i])
