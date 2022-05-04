@@ -3762,7 +3762,7 @@ void preview_generate_preview_filenames(Preview *p)
 Preview *preview_new(void)
 {
  GtkWidget *table, *frame;
- GtkSignalFunc signal_func;
+ GCallback signal_func;
  GtkWidgetClass *class;
  GtkWidget *vbox, *action_box;
  GtkWidget *outer_hbox, *middle_vbox;
@@ -3948,7 +3948,7 @@ Preview *preview_new(void)
   class = GTK_WIDGET_CLASS(GTK_OBJECT(p->hruler)->klass);
 #endif
 
-  signal_func = (GtkSignalFunc) class->motion_notify_event;
+  signal_func = G_CALLBACK(class->motion_notify_event);
   g_signal_connect_swapped(G_OBJECT(p->window), "motion_notify_event", G_CALLBACK(signal_func), G_OBJECT(p->hruler));
 
 #ifdef HAVE_GTK2
@@ -3957,7 +3957,7 @@ Preview *preview_new(void)
   class = GTK_WIDGET_CLASS(GTK_OBJECT(p->vruler)->klass);
 #endif
 
-  signal_func = (GtkSignalFunc) class->motion_notify_event;
+  signal_func = G_CALLBACK(class->motion_notify_event);
   g_signal_connect_swapped(G_OBJECT(p->window), "motion_notify_event", G_CALLBACK(signal_func), G_OBJECT(p->vruler));
 
 

@@ -1465,7 +1465,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
       gdk_drawable_unref(mask);
       gtk_widget_show(pixmapwidget);
   
-      xsane.cms_function_option_menu = xsane_back_gtk_cms_function_menu_new(preferences.cms_function, (GtkSignalFunc) xsane_cms_function_menu_callback);
+      xsane.cms_function_option_menu = xsane_back_gtk_cms_function_menu_new(preferences.cms_function, G_CALLBACK(xsane_cms_function_menu_callback));
       gtk_box_pack_end(GTK_BOX(hbox), xsane.cms_function_option_menu, TRUE, TRUE, 5);
       gtk_widget_show(xsane.cms_function_option_menu);
     }

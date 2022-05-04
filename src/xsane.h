@@ -740,7 +740,7 @@ typedef struct Xsane
     GtkWidget *info_label;
     GObject *start_button;
     GObject *cancel_button;
-    GtkSignalFunc cancel_callback;
+    GCallback cancel_callback;
     Viewer    *viewer_list;
     Preview   *preview;
     int preview_gamma_size;

@@ -1050,7 +1050,7 @@ GtkWidget *xsane_back_gtk_filetype_menu_new(const char *filetype, GCallback file
 
 /* ----------------------------------------------------------------------------------------------------------------- */
 
-GtkWidget *xsane_back_gtk_cms_function_menu_new(int select_cms_function, GtkSignalFunc cms_function_menu_callback)
+GtkWidget *xsane_back_gtk_cms_function_menu_new(int select_cms_function, GCallback cms_function_menu_callback)
 {
  GtkWidget *xsane_cms_function_menu, *xsane_cms_function_item;
  GtkWidget *xsane_cms_function_option_menu;
