@@ -787,7 +787,7 @@ void xsane_progress_clear()
 
   if (xsane.cancel_callback)
   {
-    g_signal_handlers_disconnect_by_func(GTK_OBJECT(xsane.cancel_button), (GtkSignalFunc) xsane_progress_cancel, xsane.cancel_callback);
+    g_signal_handlers_disconnect_by_func(G_OBJECT(xsane.cancel_button), G_CALLBACK(xsane_progress_cancel), xsane.cancel_callback);
     xsane.cancel_callback = 0;
   }
 }

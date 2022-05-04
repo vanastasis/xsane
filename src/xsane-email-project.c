@@ -642,9 +642,9 @@ static void xsane_email_project_load()
     xsane.email_subject = NULL;
   }
 
-  g_signal_handlers_disconnect_by_func(GTK_OBJECT(xsane.email_receiver_entry), GTK_SIGNAL_FUNC(xsane_email_receiver_changed_callback), 0);
-  g_signal_handlers_disconnect_by_func(GTK_OBJECT(xsane.email_subject_entry), GTK_SIGNAL_FUNC(xsane_email_subject_changed_callback), 0);
-  g_signal_handlers_disconnect_by_func(GTK_OBJECT(xsane.email_html_mode_widget), GTK_SIGNAL_FUNC(xsane_email_html_mode_callback), 0);
+  g_signal_handlers_disconnect_by_func(G_OBJECT(xsane.email_receiver_entry), G_CALLBACK(xsane_email_receiver_changed_callback), 0);
+  g_signal_handlers_disconnect_by_func(G_OBJECT(xsane.email_subject_entry), G_CALLBACK(xsane_email_subject_changed_callback), 0);
+  g_signal_handlers_disconnect_by_func(G_OBJECT(xsane.email_html_mode_widget), G_CALLBACK(xsane_email_html_mode_callback), 0);
 
 #ifdef HAVE_GTK_TEXT_VIEW_H
   gtk_text_buffer_set_text(GTK_TEXT_BUFFER(xsane.email_text_widget), "", 0);

@@ -294,7 +294,7 @@ static void xsane_fax_project_load()
     xsane.fax_receiver = NULL;
   }
 
-  g_signal_handlers_disconnect_by_func(GTK_OBJECT(xsane.fax_receiver_entry), GTK_SIGNAL_FUNC(xsane_fax_receiver_changed_callback), 0);
+  g_signal_handlers_disconnect_by_func(G_OBJECT(xsane.fax_receiver_entry), G_CALLBACK(xsane_fax_receiver_changed_callback), 0);
   gtk_list_remove_items(GTK_LIST(xsane.project_list), GTK_LIST(xsane.project_list)->children);
 
   snprintf(filename, sizeof(filename), "%s/xsane-fax-list", preferences.fax_project);

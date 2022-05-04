@@ -5423,7 +5423,7 @@ static void xsane_choose_dialog_ok_callback(void)
 {
   DBG(DBG_proc, "xsane_choose_dialog_ok_callback\n");
 
-  g_signal_handlers_disconnect_by_func(GTK_OBJECT(xsane.choose_device_dialog), GTK_SIGNAL_FUNC(xsane_exit), 0);
+  g_signal_handlers_disconnect_by_func(G_OBJECT(xsane.choose_device_dialog), G_CALLBACK(xsane_exit), 0);
   gtk_widget_destroy(xsane.choose_device_dialog);
   xsane_device_dialog();
 }
