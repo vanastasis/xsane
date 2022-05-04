@@ -481,14 +481,14 @@ static void xsane_viewer_clone_callback(GtkWidget *window, gpointer data)
 
 static void xsane_viewer_adjustment_float_changed(GtkAdjustment *adj_data, float *val)
 {
-  *val = (float) adj_data->value;
+  *val = (float) gtk_adjustment_get_value(adj_data);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 static void xsane_viewer_adjustment_int_changed(GtkAdjustment *adj_data, int *val)
 {
-  *val = (int) adj_data->value;
+  *val = (int) gtk_adjustment_get_value(adj_data);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -505,7 +505,7 @@ static void xsane_viewer_scale_set_scale_value_and_adjustments(GtkAdjustment *ad
  GtkAdjustment *adj;
  int image_width, image_height;
 
-  *scale_val = adj_data->value;
+  *scale_val = gtk_adjustment_get_value(adj_data);
 
   image_width  = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(adj_data), "image_width"));
   image_height = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(adj_data), "image_height"));
@@ -537,7 +537,7 @@ static void xsane_viewer_scale_set_size_x_value_and_adjustments(GtkAdjustment *a
     return; /* we are not able to calculate the scale value */
   }
 
-  *scale_val = adj_data->value / image_width;
+  *scale_val = gtk_adjustment_get_value(adj_data) / image_width;
 
   adj = (GtkAdjustment*) gtk_object_get_data(GTK_OBJECT(adj_data), "scale-adjustment");
   if (adj)
@@ -560,7 +560,7 @@ static void xsane_viewer_scale_set_size_y_value_and_adjustments(GtkAdjustment *a
     return; /* we are not able to calculate the scale value */
   }
 
-  *scale_val = adj_data->value / image_height;
+  *scale_val = gtk_adjustment_get_value(adj_data) / image_height;
 
   adj = (GtkAdjustment*) gtk_object_get_data(GTK_OBJECT(adj_data), "scale-adjustment");
   if (adj)

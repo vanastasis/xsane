@@ -1897,11 +1897,11 @@ static void xsane_back_gtk_value_update(GtkAdjustment *adj_data, DialogElement *
   switch(opt->type)
   {
     case SANE_TYPE_INT:
-     val = adj_data->value; /* OLD:  + 0.5 but this mad problems with negative values */
+     val = gtk_adjustment_get_value(adj_data); /* OLD:  + 0.5 but this mad problems with negative values */
      break;
 
     case SANE_TYPE_FIXED:
-      d = adj_data->value;
+      d = gtk_adjustment_get_value(adj_data);
       if (opt->unit == SANE_UNIT_MM)
       {
 	d *= preferences.length_unit;
@@ -1923,7 +1923,7 @@ static void xsane_back_gtk_value_update(GtkAdjustment *adj_data, DialogElement *
     case SANE_TYPE_INT:
       if (new_val != val)
       {
-        adj_data->value = val;
+        gtk_adjustment_set_value(adj_data,val);
         g_signal_emit_by_name(GTK_OBJECT(adj_data), "value_changed");
       }
      break;
@@ -1936,7 +1936,7 @@ static void xsane_back_gtk_value_update(GtkAdjustment *adj_data, DialogElement *
         {
           d /= preferences.length_unit;
         }
-        adj_data->value = d;
+        gtk_adjustment_set_value(adj_data,d);
         g_signal_emit_by_name(GTK_OBJECT(adj_data), "value_changed");
       }
      break;
@@ -1982,7 +1982,7 @@ static void xsane_back_gtk_range_display_value_right_callback(GtkAdjustment *adj
  int digits = GPOINTER_TO_INT(data);
  GtkLabel *label;
  
-  snprintf(buf, sizeof(buf), "%1.*f", digits, adjust->value);
+  snprintf(buf, sizeof(buf), "%1.*f", digits, gtk_adjustment_get_value(adjust));
   label = (GtkLabel *) gtk_object_get_data(GTK_OBJECT(adjust), "value-label");
   gtk_label_set_text(label, buf);
 }                                                                                                                                
@@ -2509,19 +2509,19 @@ void xsane_back_gtk_update_scan_window(void)
         case SANE_CONSTRAINT_RANGE:
           if (opt->type == SANE_TYPE_INT)
           {
-            old_val = GTK_ADJUSTMENT(elem->data)->value;
+            old_val = gtk_adjustment_get_value(GTK_ADJUSTMENT(elem->data));
             new_val = word;
-            GTK_ADJUSTMENT(elem->data)->value = new_val;
+            gtk_adjustment_set_value(GTK_ADJUSTMENT(elem->data),new_val);
           }
           else
           {
-            old_val = GTK_ADJUSTMENT(elem->data)->value;
+            old_val = gtk_adjustment_get_value(GTK_ADJUSTMENT(elem->data));
             new_val = SANE_UNFIX(word);
 	    if (opt->unit == SANE_UNIT_MM)
             {
               new_val /= preferences.length_unit;
             }
-            GTK_ADJUSTMENT(elem->data)->value = new_val;
+            gtk_adjustment_set_value(GTK_ADJUSTMENT(elem->data),new_val);
           }
 
           if (old_val != new_val) /* XXX dangerous comparison of doubles, we should allow tiny differences */

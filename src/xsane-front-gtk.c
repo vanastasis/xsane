@@ -1089,7 +1089,7 @@ static void xsane_range_display_value_right_callback(GtkAdjustment *adjust, gpoi
  int digits = GPOINTER_TO_INT(data);
  GtkLabel *label;
 
-  snprintf(buf, sizeof(buf), "%1.*f", digits, adjust->value);
+  snprintf(buf, sizeof(buf), "%1.*f", digits, gtk_adjustment_get_value(adjust));
   label = (GtkLabel *) gtk_object_get_data(GTK_OBJECT(adjust), "value-label"); 
   gtk_label_set_text(label, buf);
 }

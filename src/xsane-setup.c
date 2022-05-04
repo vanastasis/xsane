@@ -201,7 +201,7 @@ static void xsane_update_scale(GtkWidget *widget, double *val)
 {
   DBG(DBG_proc, "xsane_update_scale\n");
 
-  *val = GTK_ADJUSTMENT(widget)->value;
+  *val = gtk_adjustment_get_value(GTK_ADJUSTMENT(widget));
 }
 #endif
 

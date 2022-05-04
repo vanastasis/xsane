@@ -251,7 +251,7 @@ static void xsane_gamma_changed(GtkAdjustment *adj_data, double *val)
 {
   DBG(DBG_proc, "xsane_gamma_changed\n");
 
-  *val = adj_data->value;
+  *val = gtk_adjustment_get_value(adj_data);
 
   if (!xsane.block_enhancement_update)
   {
@@ -635,9 +635,9 @@ static gint xsane_resolution_timer_callback(GtkAdjustment *adj)
 {
   if ((adj) && (!preferences.show_resolution_list)) /* make sure adjustment is valid */
   {
-   float val = adj->value;
+   float val = gtk_adjustment_get_value(adj);
 
-    adj->value += 1.0; /* we need this to make sure that set_value really redraws the widgets */
+    gtk_adjustment_set_value(adj, gtk_adjustment_get_value(adj) + 1.0); /* we need this to make sure that set_value really redraws the widgets */
     gtk_adjustment_set_value(adj, val);
   }
 
@@ -660,12 +660,12 @@ static void xsane_resolution_scale_update(GtkAdjustment *adj, double *val)
 
   if (quant != 0)
   {
-    new = adj->value;
+    new = gtk_adjustment_get_value(adj);
     old = *val;
     diff = quant*((int) ((new - old)/quant));
 
     *val = old + diff;
-    adj->value = *val;
+    gtk_adjustment_set_value(adj, *val);
 
 #ifndef _WIN32
     /* the resolution slider gets almost unusable when we do this with win32 */
@@ -679,7 +679,7 @@ static void xsane_resolution_scale_update(GtkAdjustment *adj, double *val)
   }
   else
   {
-    *val = adj->value;
+    *val = gtk_adjustment_get_value(adj);
   }
 
   xsane_set_all_resolutions();
@@ -960,7 +960,7 @@ static void xsane_zoom_update(GtkAdjustment *adj, double *val)
 
   DBG(DBG_proc, "xsane_zoom_update\n");
 
-  *val=adj->value;
+  *val=gtk_adjustment_get_value(adj);
 
   switch (xsane.param.format)
   {
