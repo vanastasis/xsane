@@ -3936,9 +3936,9 @@ Preview *preview_new(void)
   g_signal_connect(G_OBJECT(p->window), "motion_notify_event",  G_CALLBACK(preview_motion_event_handler), p);
   g_signal_connect(G_OBJECT(p->window), "button_release_event", G_CALLBACK(preview_button_release_event_handler), p);
 
-  g_signal_connect_after(GTK_OBJECT(p->window), "size_allocate", (GtkSignalFunc) preview_area_resize_handler, p);
+  g_signal_connect_after(G_OBJECT(p->window), "size_allocate", G_CALLBACK(preview_area_resize_handler), p);
   /* the second expose_event is responsible to redraw the selection frame */
-  g_signal_connect_after(GTK_OBJECT(p->window), "expose_event",  (GtkSignalFunc) preview_expose_event_handler_end, p);
+  g_signal_connect_after(G_OBJECT(p->window), "expose_event",  G_CALLBACK(preview_expose_event_handler_end), p);
 
   /* Connect the motion-notify events of the preview area with the rulers.  Nifty stuff!  */
 

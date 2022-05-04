@@ -670,7 +670,7 @@ static void xsane_viewer_scale_callback(GtkWidget *window, gpointer data)
   gtk_box_pack_start(GTK_BOX(vbox), button, FALSE, FALSE, 5);
   gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(button), v->bind_scale);
   g_signal_connect(G_OBJECT(button), "toggled", G_CALLBACK(xsane_viewer_button_changed), (void *) &v->bind_scale);
-  g_signal_connect_after(GTK_OBJECT(button), "toggled", (GtkSignalFunc) xsane_viewer_scale_callback, (void *) v);
+  g_signal_connect_after(G_OBJECT(button), "toggled", G_CALLBACK(xsane_viewer_scale_callback), (void *) v);
   gtk_widget_show(button);
 
   if (v->bind_scale)
