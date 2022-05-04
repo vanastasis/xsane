@@ -1157,7 +1157,7 @@ static void xsane_email_html_mode_callback(GtkWidget * widget)
 {
   DBG(DBG_proc, "xsane_email_html_mode_callback\n");
 
-  xsane.email_html_mode = (GTK_TOGGLE_BUTTON(widget)->active != 0);
+  xsane.email_html_mode = (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(widget)) != 0);
 
   /* we can save it because this routine is only called when the project already exists */
   if (xsane.email_status)

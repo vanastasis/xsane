@@ -1790,7 +1790,7 @@ static gint xsane_back_gtk_autobutton_update(GtkWidget *widget, DialogElement *e
   DBG(DBG_proc, "xsane_back_gtk_autobutton_update\n");
 
   opt = xsane_get_option_descriptor(xsane.dev, opt_num);
-  if (GTK_TOGGLE_BUTTON(widget)->active)
+  if (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(widget)))
   {
     xsane_back_gtk_set_option(opt_num, 0, SANE_ACTION_SET_AUTO);
 
@@ -1849,7 +1849,7 @@ static gint xsane_back_gtk_button_update(GtkWidget * widget, DialogElement * ele
 
   DBG(DBG_proc, "xsane_back_gtk_button_update\n");
 
-  if (GTK_TOGGLE_BUTTON(widget)->active)
+  if (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(widget)))
   {
     val = SANE_TRUE;
   }

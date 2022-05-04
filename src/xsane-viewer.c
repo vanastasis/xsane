@@ -495,7 +495,7 @@ static void xsane_viewer_adjustment_int_changed(GtkAdjustment *adj_data, int *va
 
 static void xsane_viewer_button_changed(GtkWidget *button, int *val)
 {
-  *val = GTK_TOGGLE_BUTTON(button)->active;
+  *val = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(button));
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */

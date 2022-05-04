@@ -191,7 +191,7 @@ static void xsane_update_bool(GtkWidget *widget, int *val)
 {
   DBG(DBG_proc, "xsane_update_bool\n");
 
-  *val = (GTK_TOGGLE_BUTTON(widget)->active != 0);
+  *val = (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(widget)) != 0);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -871,7 +871,7 @@ static void xsane_permission_toggled(GtkWidget *widget, gpointer data)
 
   if (permission)
   {
-    if (GTK_TOGGLE_BUTTON(widget)->active) /* set bit */
+    if (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(widget))) /* set bit */
     {
       *permission = *permission | mask;
     }

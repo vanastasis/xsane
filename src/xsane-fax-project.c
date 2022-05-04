@@ -658,7 +658,7 @@ static void xsane_fax_fine_mode_callback(GtkWidget * widget)
 {
   DBG(DBG_proc, "xsane_fax_fine_mode_callback\n");
 
-  preferences.fax_fine_mode = (GTK_TOGGLE_BUTTON(widget)->active != 0);
+  preferences.fax_fine_mode = (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(widget)) != 0);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
