@@ -761,7 +761,7 @@ void xsane_progress_cancel(GtkWidget *widget, gpointer data)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void xsane_progress_new(const char *bar_text, const char *info, GtkSignalFunc callback, int *cancel_data_pointer)
+void xsane_progress_new(const char *bar_text, const char *info, GCallback callback, int *cancel_data_pointer)
 {
   DBG(DBG_proc, "xsane_progress_new\n");
 
