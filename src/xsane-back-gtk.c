@@ -933,7 +933,7 @@ void xsane_back_gtk_filetype_menu_set_history(GtkWidget *xsane_filetype_option_m
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-GtkWidget *xsane_back_gtk_filetype_menu_new(const char *filetype, GtkSignalFunc filetype_callback)
+GtkWidget *xsane_back_gtk_filetype_menu_new(const char *filetype, GCallback filetype_callback)
 {
  GtkWidget *xsane_filetype_menu, *xsane_filetype_item;
  GtkWidget *xsane_filetype_option_menu;
@@ -1449,7 +1449,7 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
       gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 0);
       gtk_widget_show(label);
   
-      xsane_filetype_option_menu = xsane_back_gtk_filetype_menu_new(filechooser_filetype, (GtkSignalFunc) xsane_back_gtk_filetype2_callback);
+      xsane_filetype_option_menu = xsane_back_gtk_filetype_menu_new(filechooser_filetype, G_CALLBACK(xsane_back_gtk_filetype2_callback));
       gtk_box_pack_start(GTK_BOX(hbox), xsane_filetype_option_menu, TRUE, TRUE, 2);
       gtk_widget_show(xsane_filetype_option_menu);
     }
@@ -1706,7 +1706,7 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
     gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 0);
     gtk_widget_show(label);
 
-    xsane_filetype_option_menu = xsane_back_gtk_filetype_menu_new(fileselection_filetype, (GtkSignalFunc) xsane_back_gtk_filetype_callback);
+    xsane_filetype_option_menu = xsane_back_gtk_filetype_menu_new(fileselection_filetype, G_CALLBACK(xsane_back_gtk_filetype_callback));
     gtk_box_pack_start(GTK_BOX(hbox), xsane_filetype_option_menu, TRUE, TRUE, 2);
     gtk_widget_show(xsane_filetype_option_menu);
   }
