@@ -1924,7 +1924,7 @@ static void xsane_back_gtk_value_update(GtkAdjustment *adj_data, DialogElement *
       if (new_val != val)
       {
         gtk_adjustment_set_value(adj_data,val);
-        g_signal_emit_by_name(GTK_OBJECT(adj_data), "value_changed");
+        g_signal_emit_by_name(G_OBJECT(adj_data), "value_changed");
       }
      break;
 
@@ -1937,7 +1937,7 @@ static void xsane_back_gtk_value_update(GtkAdjustment *adj_data, DialogElement *
           d /= preferences.length_unit;
         }
         gtk_adjustment_set_value(adj_data,d);
-        g_signal_emit_by_name(GTK_OBJECT(adj_data), "value_changed");
+        g_signal_emit_by_name(G_OBJECT(adj_data), "value_changed");
       }
      break;
 
@@ -1967,7 +1967,7 @@ static void xsane_back_gtk_value_update(GtkAdjustment *adj_data, DialogElement *
       default:
        break;
     }
-    g_signal_emit_by_name(GTK_OBJECT(adj_data), "value_changed");
+    g_signal_emit_by_name(G_OBJECT(adj_data), "value_changed");
   }
 #endif
 
@@ -2030,7 +2030,7 @@ void xsane_back_gtk_range_new(GtkWidget *parent, const char *name, gfloat val,
  
     g_signal_connect(G_OBJECT(elem->data), "value_changed", G_CALLBACK(xsane_back_gtk_range_display_value_right_callback), GINT_TO_POINTER(digits));
     g_object_set_data(G_OBJECT(elem->data), "value-label", value_label);
-    g_signal_emit_by_name(GTK_OBJECT(elem->data), "value_changed"); /* update value */
+    g_signal_emit_by_name(G_OBJECT(elem->data), "value_changed"); /* update value */
     gtk_widget_show(value_label);
     gtk_widget_set_sensitive(value_label, settable);
   }
@@ -2526,7 +2526,7 @@ void xsane_back_gtk_update_scan_window(void)
 
           if (old_val != new_val) /* XXX dangerous comparison of doubles, we should allow tiny differences */
           {
-	      g_signal_emit_by_name(GTK_OBJECT(elem->data), "value_changed");
+	      g_signal_emit_by_name(G_OBJECT(elem->data), "value_changed");
           }
          break;
 

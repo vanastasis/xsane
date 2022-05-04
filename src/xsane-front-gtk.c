@@ -1125,7 +1125,7 @@ void xsane_range_new(GtkBox *parent, const char *labeltext, const char *desc,
     
     g_signal_connect(G_OBJECT(*data), "value_changed", G_CALLBACK(xsane_range_display_value_right_callback), GINT_TO_POINTER(digits));
     g_object_set_data(G_OBJECT(*data), "value-label", value_label); 
-    g_signal_emit_by_name(GTK_OBJECT(*data), "value_changed"); /* update value */
+    g_signal_emit_by_name(G_OBJECT(*data), "value_changed"); /* update value */
     gtk_widget_show(value_label);
     gtk_widget_set_sensitive(value_label, settable);  
   }
@@ -1219,7 +1219,7 @@ void xsane_range_new_with_pixmap(GdkWindow *window, GtkBox *parent, const char *
     
     g_signal_connect(G_OBJECT(*data), "value_changed", G_CALLBACK(xsane_range_display_value_right_callback), GINT_TO_POINTER(digits));
     g_object_set_data(G_OBJECT(*data), "value-label", value_label); 
-    g_signal_emit_by_name(GTK_OBJECT(*data), "value_changed"); /* update value */
+    g_signal_emit_by_name(G_OBJECT(*data), "value_changed"); /* update value */
     gtk_widget_show(value_label);
     gtk_widget_set_sensitive(value_label, settable);  
   }
