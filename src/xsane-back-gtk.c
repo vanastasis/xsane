@@ -723,7 +723,7 @@ gint xsane_back_gtk_decision(const gchar *title, gchar **xpm_d, const gchar *mes
 
   /* the confirmation button */
   button = gtk_button_new_with_label(oktext);
-  GTK_WIDGET_SET_FLAGS(button, GTK_CAN_DEFAULT);
+  gtk_widget_set_can_default(button, TRUE);
   g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_back_gtk_decision_ok_callback, (void *) decision_flag_ptr);
   gtk_box_pack_end(GTK_BOX(hbox), button, TRUE, TRUE, 5);
   gtk_widget_grab_default(button);

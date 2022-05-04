@@ -824,7 +824,7 @@ static void xsane_viewer_scale_callback(GtkWidget *window, gpointer data)
   gtk_widget_show(hbox);
 
   button = gtk_button_new_with_label(BUTTON_APPLY);
-  GTK_WIDGET_SET_FLAGS(button, GTK_CAN_DEFAULT);
+  gtk_widget_set_can_default(button, TRUE);
   g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_viewer_scale_image, (void *) v);
   g_signal_connect_swapped(GTK_OBJECT(button), "clicked", (GtkSignalFunc) gtk_widget_destroy, (GtkObject *) selection_dialog);
 
@@ -919,7 +919,7 @@ static void xsane_viewer_despeckle_callback(GtkWidget *window, gpointer data)
   gtk_widget_show(hbox);
 
   button = gtk_button_new_with_label(BUTTON_APPLY);
-  GTK_WIDGET_SET_FLAGS(button, GTK_CAN_DEFAULT);
+  gtk_widget_set_can_default(button, TRUE);
   g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_viewer_despeckle_image, (void *) v);
   g_signal_connect_swapped(GTK_OBJECT(button), "clicked", (GtkSignalFunc) gtk_widget_destroy, (GtkObject *) selection_dialog);
   gtk_container_add(GTK_CONTAINER(hbox), button);
@@ -1014,7 +1014,7 @@ static void xsane_viewer_blur_callback(GtkWidget *window, gpointer data)
   gtk_widget_show(hbox);
 
   button = gtk_button_new_with_label(BUTTON_APPLY);
-  GTK_WIDGET_SET_FLAGS(button, GTK_CAN_DEFAULT);
+  gtk_widget_set_can_default(button, TRUE);
   g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_viewer_blur_image, (void *) v);
   gtk_container_add(GTK_CONTAINER(hbox), button);
   gtk_widget_grab_default(button);

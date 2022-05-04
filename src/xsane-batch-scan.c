@@ -917,7 +917,7 @@ static void xsane_batch_scan_rename_callback(GtkWidget *widget, gpointer data)
 #else
       button = gtk_button_new_with_label(BUTTON_OK);
 #endif
-      GTK_WIDGET_SET_FLAGS(button, GTK_CAN_DEFAULT);
+      gtk_widget_set_can_default(button, TRUE);
       g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_batch_scan_rename_button_callback, GINT_TO_POINTER(1));
       gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
       gtk_widget_grab_default(button);
