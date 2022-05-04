@@ -1708,7 +1708,7 @@ static void xsane_viewer_set_cms_enable_callback(GtkWidget *widget, gpointer dat
 {
  Viewer *v = (Viewer *) data;
 
-  v->cms_enable = (GTK_CHECK_MENU_ITEM(widget)->active != 0);
+  v->cms_enable = (gtk_check_menu_item_get_active(GTK_CHECK_MENU_ITEM(widget)) != 0);
   DBG(DBG_proc, "xsane_viewer_set_cms_enable_callback (%d)\n", v->cms_enable);
 
   xsane_viewer_read_image(v);
@@ -1720,7 +1720,7 @@ static void xsane_viewer_set_cms_black_point_compensation_callback(GtkWidget *wi
 {
  Viewer *v = (Viewer *) data;
 
-  v->cms_bpc = (GTK_CHECK_MENU_ITEM(widget)->active != 0);
+  v->cms_bpc = (gtk_check_menu_item_get_active(GTK_CHECK_MENU_ITEM(widget)) != 0);
   DBG(DBG_proc, "xsane_viewer_set_cms_black_point_compensation_callback (%d)\n", v->cms_bpc);
 
   xsane_viewer_read_image(v);
@@ -1732,7 +1732,7 @@ static void xsane_viewer_set_cms_gamut_check_callback(GtkWidget *widget, gpointe
 {
  Viewer *v = (Viewer *) data;
 
-  v->cms_gamut_check = (GTK_CHECK_MENU_ITEM(widget)->active != 0);
+  v->cms_gamut_check = (gtk_check_menu_item_get_active(GTK_CHECK_MENU_ITEM(widget)) != 0);
   DBG(DBG_proc, "xsane_viewer_set_cms_gamut_check_callback (%d)\n", v->cms_gamut_check);
 
   xsane_viewer_read_image(v);

@@ -482,7 +482,7 @@ static void xsane_show_standard_options_callback(GtkWidget * widget)
 {
   DBG(DBG_proc, "xsane_show_standard_options_callback\n");
 
-  preferences.show_standard_options = (GTK_CHECK_MENU_ITEM(widget)->active != 0);
+  preferences.show_standard_options = (gtk_check_menu_item_get_active(GTK_CHECK_MENU_ITEM(widget)) != 0);
   if (preferences.show_standard_options)
   {
     gtk_widget_show(xsane.standard_options_dialog);
@@ -499,7 +499,7 @@ static void xsane_show_advanced_options_callback(GtkWidget * widget)
 {
   DBG(DBG_proc, "xsane_show_advanced_options_callback\n");
 
-  preferences.show_advanced_options = (GTK_CHECK_MENU_ITEM(widget)->active != 0);
+  preferences.show_advanced_options = (gtk_check_menu_item_get_active(GTK_CHECK_MENU_ITEM(widget)) != 0);
   if (preferences.show_advanced_options)
   {
     gtk_widget_show(xsane.advanced_options_dialog);
@@ -516,7 +516,7 @@ static void xsane_show_resolution_list_callback(GtkWidget *widget)
 {
   DBG(DBG_proc, "xsane_show_resolution_list_callback\n");
 
-  preferences.show_resolution_list = (GTK_CHECK_MENU_ITEM(widget)->active != 0);
+  preferences.show_resolution_list = (gtk_check_menu_item_get_active(GTK_CHECK_MENU_ITEM(widget)) != 0);
 
   xsane_refresh_dialog();
 }
@@ -527,7 +527,7 @@ static void xsane_show_histogram_callback(GtkWidget * widget)
 {
   DBG(DBG_proc, "xsane_show_histogram_callback\n");
 
-  preferences.show_histogram = (GTK_CHECK_MENU_ITEM(widget)->active != 0);
+  preferences.show_histogram = (gtk_check_menu_item_get_active(GTK_CHECK_MENU_ITEM(widget)) != 0);
   if (preferences.show_histogram)
   {
     xsane_update_histogram(TRUE /* update raw */);
@@ -565,7 +565,7 @@ static void xsane_show_batch_scan_callback(GtkWidget * widget)
 {
   DBG(DBG_proc, "xsane_show_batch_scan_callback\n");
 
-  preferences.show_batch_scan = (GTK_CHECK_MENU_ITEM(widget)->active != 0);
+  preferences.show_batch_scan = (gtk_check_menu_item_get_active(GTK_CHECK_MENU_ITEM(widget)) != 0);
   if (preferences.show_batch_scan)
   {
     gtk_widget_show(xsane.batch_scan_dialog);
@@ -2548,7 +2548,7 @@ static void xsane_show_preview_callback(GtkWidget * widget, gpointer call_data)
 {
   DBG(DBG_proc, "xsane_show_preview_callback\n");
 
-  if (GTK_CHECK_MENU_ITEM(widget)->active)
+  if (gtk_check_menu_item_get_active(GTK_CHECK_MENU_ITEM(widget)))
   {
     gtk_widget_show(xsane.preview->top);
     xsane.show_preview = TRUE;
@@ -3010,7 +3010,7 @@ static void xsane_enable_color_management_callback(GtkWidget *widget, gpointer d
 {
   DBG(DBG_proc, "xsane_enable_color_management_callback\n");
 
-  xsane.enable_color_management = (GTK_CHECK_MENU_ITEM(widget)->active);
+  xsane.enable_color_management = (gtk_check_menu_item_get_active(GTK_CHECK_MENU_ITEM(widget)));
 
   gtk_widget_set_sensitive(xsane.edit_medium_definition_widget, (xsane.enable_color_management) == 0);
 
@@ -3059,7 +3059,7 @@ static void xsane_edit_medium_definition_callback(GtkWidget *widget, gpointer da
 {
   DBG(DBG_proc, "xsane_edit_medium_definition_callback\n");
 
-  if (GTK_CHECK_MENU_ITEM(widget)->active) /* enable edit mode */
+  if (gtk_check_menu_item_get_active(GTK_CHECK_MENU_ITEM(widget))) /* enable edit mode */
   {
     DBG(DBG_info2, "enabling edit mode\n");
 
@@ -3675,7 +3675,7 @@ static void xsane_pref_toggle_tooltips(GtkWidget *widget, gpointer data)
 {
   DBG(DBG_proc, "xsane_pref_toggle_tooltips\n");
 
-  preferences.tooltips_enabled = (GTK_CHECK_MENU_ITEM(widget)->active != 0);
+  preferences.tooltips_enabled = (gtk_check_menu_item_get_active(GTK_CHECK_MENU_ITEM(widget)) != 0);
   xsane_back_gtk_set_tooltips(preferences.tooltips_enabled);
   xsane_pref_save();
 }
