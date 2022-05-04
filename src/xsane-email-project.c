@@ -861,13 +861,13 @@ static void xsane_email_project_delete()
  char *type;
  char file[PATH_MAX];
  GList *list = (GList *) GTK_LIST(xsane.project_list)->children;
- GtkObject *list_item;
+ GObject *list_item;
 
   DBG(DBG_proc, "xsane_email_project_delete\n");
 
   while (list)
   {
-    list_item = GTK_OBJECT(list->data);
+    list_item = G_OBJECT(list->data);
     page = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
     type = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
     xsane_convert_text_to_filename(&page);
@@ -908,7 +908,7 @@ void xsane_email_project_save()
 {
  FILE *projectfile;
  GList *list = (GList *) GTK_LIST(xsane.project_list)->children;
- GtkObject *list_item;
+ GObject *list_item;
  char *page;
  char *type;
  gchar *email_text;
@@ -987,7 +987,7 @@ void xsane_email_project_save()
 
   while (list)
   {
-    list_item = GTK_OBJECT(list->data);
+    list_item = G_OBJECT(list->data);
     page = (char *) g_object_get_data(G_OBJECT(list_item), "list_item_data");
     type = (char *) g_object_get_data(G_OBJECT(list_item), "list_item_type");
     fprintf(projectfile, "%s%s\n", page, type);
@@ -1399,7 +1399,7 @@ static void xsane_email_entry_rename_callback(GtkWidget *widget, gpointer list)
 
 static void xsane_email_entry_delete_callback(GtkWidget *widget, gpointer list)
 {
- GtkObject *list_item;
+ GObject *list_item;
  GList *selection;
  char *page;
  char *type;
@@ -1410,7 +1410,7 @@ static void xsane_email_entry_delete_callback(GtkWidget *widget, gpointer list)
   selection = GTK_LIST(list)->selection;
   if (selection)
   {
-    list_item = GTK_OBJECT(selection->data);
+    list_item = G_OBJECT(selection->data);
     page = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
     type = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
     xsane_convert_text_to_filename(&page);
@@ -1433,7 +1433,7 @@ static void xsane_email_entry_delete_callback(GtkWidget *widget, gpointer list)
 
 static void xsane_email_show_callback(GtkWidget *widget, gpointer list)
 {
- GtkObject *list_item;
+ GObject *list_item;
  GList *selection;
  char *page;
  char *type;
@@ -1444,7 +1444,7 @@ static void xsane_email_show_callback(GtkWidget *widget, gpointer list)
   selection = GTK_LIST(list)->selection;
   if (selection)
   {
-    list_item = GTK_OBJECT(selection->data);
+    list_item = G_OBJECT(selection->data);
     page = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
     type = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
     xsane_convert_text_to_filename(&page);
@@ -1461,7 +1461,7 @@ static void xsane_email_show_callback(GtkWidget *widget, gpointer list)
 #if 0
 static void xsane_email_edit_callback(GtkWidget *widget, gpointer list)
 {
- GtkObject *list_item;
+ GObject *list_item;
  GList *selection;
  char *page;
  char *type;
@@ -1475,7 +1475,7 @@ static void xsane_email_edit_callback(GtkWidget *widget, gpointer list)
   selection = GTK_LIST(list)->selection;
   if (selection)
   {
-    list_item = GTK_OBJECT(selection->data);
+    list_item = G_OBJECT(selection->data);
     page = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
     type = strdup((char *) g_object_get_data(list_item, "list_item_type"));
     xsane_convert_text_to_filename(&page);
@@ -2008,7 +2008,7 @@ static void xsane_email_send()
  char *image;
  char *type;
  GList *list = (GList *) GTK_LIST(xsane.project_list)->children;
- GtkObject *list_item;
+ GObject *list_item;
  char source_filename[PATH_MAX];
  char email_filename[PATH_MAX];
  int output_format;
@@ -2035,7 +2035,7 @@ static void xsane_email_send()
 
   while (list)
   {
-    list_item = GTK_OBJECT(list->data);
+    list_item = G_OBJECT(list->data);
     image = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
     type  = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
     xsane_convert_text_to_filename(&image);

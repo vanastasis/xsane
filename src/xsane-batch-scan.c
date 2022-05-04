@@ -210,13 +210,13 @@ static int xsane_batch_scan_list_item_activated_callback(GtkObject *list_item, g
 
 static void xsane_batch_scan_empty_list(void)
 {
- GtkObject *list_item;
+ GObject *list_item;
  GList *list = GTK_LIST(xsane.batch_scan_list)->children;
  Batch_Scan_Parameters *parameters = NULL;
 
   while (list)
   {
-    list_item = GTK_OBJECT(list->data);
+    list_item = G_OBJECT(list->data);
 
     parameters = g_object_get_data(G_OBJECT(list_item), "parameters");
 
@@ -380,7 +380,7 @@ static void xsane_batch_scan_write_parameters(Wire *w, Batch_Scan_Parameters *pa
 
 static void xsane_batch_scan_save_list(void)
 {
- GtkObject *list_item;
+ GObject *list_item;
  GList *list = GTK_LIST(xsane.batch_scan_list)->children;
  Batch_Scan_Parameters *parameters = NULL;
  int fd;
@@ -409,7 +409,7 @@ static void xsane_batch_scan_save_list(void)
 
       while (list)
       {
-        list_item = GTK_OBJECT(list->data);
+        list_item = G_OBJECT(list->data);
 
         parameters = g_object_get_data(G_OBJECT(list_item), "parameters");
 
@@ -442,7 +442,7 @@ static void xsane_batch_scan_save_list(void)
 
 static void xsane_batch_scan_scan_list(void)
 {
- GtkObject *list_item;
+ GObject *list_item;
  GList *list = GTK_LIST(xsane.batch_scan_list)->children;
  Batch_Scan_Parameters *parameters = NULL;
  SANE_Int val_start = SANE_TRUE;
@@ -483,7 +483,7 @@ static void xsane_batch_scan_scan_list(void)
 
     xsane.batch_loop = val_loop; /* tell scanning routine if we have more scans */
 
-    list_item = GTK_OBJECT(list->data);
+    list_item = G_OBJECT(list->data);
 
     gtk_list_select_child(GTK_LIST(xsane.batch_scan_list), GTK_WIDGET(list_item));
     /* selecting the child normally does establish the parameters, but not always for the first element! */
@@ -545,13 +545,13 @@ static void xsane_batch_scan_scan_list(void)
 static void xsane_batch_scan_scan_selected(void)
 {
  GList *selection;
- GtkObject *list_item;
+ GObject *list_item;
  Batch_Scan_Parameters *parameters = NULL;
 
  selection = GTK_LIST(xsane.batch_scan_list)->selection;
   if (selection)
   {
-    list_item = GTK_OBJECT(selection->data);
+    list_item = G_OBJECT(selection->data);
 
     parameters = g_object_get_data(G_OBJECT(list_item), "parameters");
 
@@ -573,7 +573,7 @@ static void xsane_batch_scan_scan_selected(void)
 static void xsane_batch_scan_delete(void)
 {
  GList *selection;
- GtkObject *list_item;
+ GObject *list_item;
  Batch_Scan_Parameters *parameters = NULL;
 
   DBG(DBG_proc, "xsane_batch_scan_delete\n");
@@ -581,7 +581,7 @@ static void xsane_batch_scan_delete(void)
   selection = GTK_LIST(xsane.batch_scan_list)->selection;
   if (selection)
   {
-    list_item = GTK_OBJECT(selection->data);
+    list_item = G_OBJECT(selection->data);
 
     parameters = g_object_get_data(G_OBJECT(list_item), "parameters");
 
@@ -752,13 +752,13 @@ void xsane_batch_scan_add()
 
 void xsane_batch_scan_update_label_list(void)
 {
- GtkObject *list_item;
+ GObject *list_item;
  GList *list = GTK_LIST(xsane.batch_scan_list)->children;
  Batch_Scan_Parameters *parameters = NULL;
 
   while (list)
   {
-    list_item = GTK_OBJECT(list->data);
+    list_item = G_OBJECT(list->data);
 
     parameters = g_object_get_data(G_OBJECT(list_item), "parameters");
 
@@ -777,13 +777,13 @@ void xsane_batch_scan_update_label_list(void)
 
 void xsane_batch_scan_update_icon_list(void)
 {
- GtkObject *list_item;
+ GObject *list_item;
  GList *list = GTK_LIST(xsane.batch_scan_list)->children;
  Batch_Scan_Parameters *parameters = NULL;
 
   while (list)
   {
-    list_item = GTK_OBJECT(list->data);
+    list_item = G_OBJECT(list->data);
 
     parameters = g_object_get_data(G_OBJECT(list_item), "parameters");
 
@@ -803,7 +803,7 @@ void xsane_batch_scan_update_icon_list(void)
 static void xsane_batch_scan_rotate_mirror(GtkWidget *widget, gpointer data)
 {
  GList *selection;
- GtkObject *list_item;
+ GObject *list_item;
  Batch_Scan_Parameters *parameters = NULL;
  int rotate_info = GPOINTER_TO_INT(data);
  int rotate, mirror;
@@ -813,7 +813,7 @@ static void xsane_batch_scan_rotate_mirror(GtkWidget *widget, gpointer data)
   selection = GTK_LIST(xsane.batch_scan_list)->selection;
   if (selection)
   {
-    list_item = GTK_OBJECT(selection->data);
+    list_item = G_OBJECT(selection->data);
 
     parameters = g_object_get_data(G_OBJECT(list_item), "parameters");
 
@@ -850,7 +850,7 @@ static void xsane_batch_scan_rename_button_callback(GtkWidget *widget, gpointer 
 static void xsane_batch_scan_rename_callback(GtkWidget *widget, gpointer data)
 {
  GList *selection;
- GtkObject *list_item;
+ GObject *list_item;
  Batch_Scan_Parameters *parameters = NULL;
  GtkWidget *rename_dialog;
  GtkWidget *text;
@@ -863,7 +863,7 @@ static void xsane_batch_scan_rename_callback(GtkWidget *widget, gpointer data)
   selection = GTK_LIST(xsane.batch_scan_list)->selection;
   if (selection)
   {
-    list_item = GTK_OBJECT(selection->data);
+    list_item = G_OBJECT(selection->data);
 
     parameters = g_object_get_data(G_OBJECT(list_item), "parameters");
 

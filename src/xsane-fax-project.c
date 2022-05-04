@@ -416,13 +416,13 @@ static void xsane_fax_project_delete()
  char *page;
  char file[PATH_MAX];
  GList *list = (GList *) GTK_LIST(xsane.project_list)->children;
- GtkObject *list_item;
+ GObject *list_item;
 
   DBG(DBG_proc, "xsane_fax_project_delete\n");
 
   while (list)
   {
-    list_item = GTK_OBJECT(list->data);
+    list_item = G_OBJECT(list->data);
     page = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
     xsane_convert_text_to_filename(&page);
     snprintf(file, sizeof(file), "%s/%s.pnm", preferences.fax_project, page);
@@ -464,7 +464,7 @@ void xsane_fax_project_save()
  const char *type;
  char filename[PATH_MAX];
  GList *list = (GList *) GTK_LIST(xsane.project_list)->children;
- GtkObject *list_item;
+ GObject *list_item;
 
   DBG(DBG_proc, "xsane_fax_project_save\n");
 
@@ -528,7 +528,7 @@ void xsane_fax_project_save()
 
   while (list)
   {
-    list_item = GTK_OBJECT(list->data);
+    list_item = G_OBJECT(list->data);
     page = (const char *) g_object_get_data(G_OBJECT(list_item), "list_item_data");
     type = (const char *) g_object_get_data(G_OBJECT(list_item), "list_item_type");
     fprintf(projectfile, "%s%s\n", page, type);
@@ -1010,7 +1010,7 @@ static void xsane_fax_entry_insert_callback(GtkWidget *widget, gpointer list)
 
 static void xsane_fax_entry_delete_callback(GtkWidget *widget, gpointer list)
 {
- GtkObject *list_item;
+ GObject *list_item;
  GList *selection;
  char *page;
  char *type;
@@ -1021,7 +1021,7 @@ static void xsane_fax_entry_delete_callback(GtkWidget *widget, gpointer list)
   selection = GTK_LIST(list)->selection;
   if (selection)
   {
-    list_item = GTK_OBJECT(selection->data);
+    list_item = G_OBJECT(selection->data);
     page = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
     type = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
     xsane_convert_text_to_filename(&page);
@@ -1038,7 +1038,7 @@ static void xsane_fax_entry_delete_callback(GtkWidget *widget, gpointer list)
 
 static void xsane_fax_show_callback(GtkWidget *widget, gpointer list)
 {
- GtkObject *list_item;
+ GObject *list_item;
  GList *selection;
  char *page;
  char *type;
@@ -1049,7 +1049,7 @@ static void xsane_fax_show_callback(GtkWidget *widget, gpointer list)
   selection = GTK_LIST(list)->selection;
   if (selection)
   {
-    list_item = GTK_OBJECT(selection->data);
+    list_item = G_OBJECT(selection->data);
     page = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
     type = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
     xsane_convert_text_to_filename(&page);
@@ -1222,7 +1222,7 @@ static void xsane_fax_send()
  char *type;
  const char *fax_type=".ps";
  GList *list = (GList *) GTK_LIST(xsane.project_list)->children;
- GtkObject *list_item;
+ GObject *list_item;
  pid_t pid;
  char *arg[1000];
  char buf[TEXTBUFSIZE];
@@ -1275,7 +1275,7 @@ static void xsane_fax_send()
 
     while ((list) && (argnr<999))	/* add pages to options */
     {
-      list_item = GTK_OBJECT(list->data);
+      list_item = G_OBJECT(list->data);
       page = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
       type = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
       xsane_convert_text_to_filename(&page);
@@ -1390,7 +1390,7 @@ static void xsane_fax_send()
     list = (GList *) GTK_LIST(xsane.project_list)->children;
     while (list)
     {
-      list_item = GTK_OBJECT(list->data);
+      list_item = G_OBJECT(list->data);
       page = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
       xsane_convert_text_to_filename(&page);
       snprintf(fax_filename, sizeof(fax_filename), "%s/%s-fax%s", preferences.fax_project, page, fax_type);
