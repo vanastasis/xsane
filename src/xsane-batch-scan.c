@@ -189,13 +189,13 @@ void xsane_batch_scan_establish_parameters(Batch_Scan_Parameters *parameters, in
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static int xsane_batch_scan_list_item_activated_callback(GtkObject *list_item, gpointer data)
+static int xsane_batch_scan_list_item_activated_callback(GObject *list_item, gpointer data)
 {
  Batch_Scan_Parameters *parameters;
 
   if (list_item)
   {
-    parameters = gtk_object_get_data(list_item, "parameters");
+    parameters = g_object_get_data(G_OBJECT(list_item), "parameters");
 
     if (parameters)
     {
@@ -210,15 +210,15 @@ static int xsane_batch_scan_list_item_activated_callback(GtkObject *list_item, g
 
 static void xsane_batch_scan_empty_list(void)
 {
- GtkObject *list_item;
+ GObject *list_item;
  GList *list = GTK_LIST(xsane.batch_scan_list)->children;
  Batch_Scan_Parameters *parameters = NULL;
 
   while (list)
   {
-    list_item = GTK_OBJECT(list->data);
+    list_item = G_OBJECT(list->data);
 
-    parameters = gtk_object_get_data(list_item, "parameters");
+    parameters = g_object_get_data(G_OBJECT(list_item), "parameters");
 
     if (parameters)
     {
@@ -380,7 +380,7 @@ static void xsane_batch_scan_write_parameters(Wire *w, Batch_Scan_Parameters *pa
 
 static void xsane_batch_scan_save_list(void)
 {
- GtkObject *list_item;
+ GObject *list_item;
  GList *list = GTK_LIST(xsane.batch_scan_list)->children;
  Batch_Scan_Parameters *parameters = NULL;
  int fd;
@@ -409,9 +409,9 @@ static void xsane_batch_scan_save_list(void)
 
       while (list)
       {
-        list_item = GTK_OBJECT(list->data);
+        list_item = G_OBJECT(list->data);
 
-        parameters = gtk_object_get_data(list_item, "parameters");
+        parameters = g_object_get_data(G_OBJECT(list_item), "parameters");
 
         if (parameters)
         {
@@ -442,7 +442,7 @@ static void xsane_batch_scan_save_list(void)
 
 static void xsane_batch_scan_scan_list(void)
 {
- GtkObject *list_item;
+ GObject *list_item;
  GList *list = GTK_LIST(xsane.batch_scan_list)->children;
  Batch_Scan_Parameters *parameters = NULL;
  SANE_Int val_start = SANE_TRUE;
@@ -468,7 +468,7 @@ static void xsane_batch_scan_scan_list(void)
     }
     else /* not last scan */
     {
-      parameters = gtk_object_get_data(GTK_OBJECT(list->next->data), "parameters");
+      parameters = g_object_get_data(G_OBJECT(list->next->data), "parameters");
       if (parameters)
       {
         val_next_tl_y = SANE_FIX(parameters->tl_y);
@@ -483,12 +483,12 @@ static void xsane_batch_scan_scan_list(void)
 
     xsane.batch_loop = val_loop; /* tell scanning routine if we have more scans */
 
-    list_item = GTK_OBJECT(list->data);
+    list_item = G_OBJECT(list->data);
 
     gtk_list_select_child(GTK_LIST(xsane.batch_scan_list), GTK_WIDGET(list_item));
     /* selecting the child normally does establish the parameters, but not always for the first element! */
 
-    parameters = gtk_object_get_data(list_item, "parameters");
+    parameters = g_object_get_data(G_OBJECT(list_item), "parameters");
 
     if (parameters)
     {
@@ -545,15 +545,15 @@ static void xsane_batch_scan_scan_list(void)
 static void xsane_batch_scan_scan_selected(void)
 {
  GList *selection;
- GtkObject *list_item;
+ GObject *list_item;
  Batch_Scan_Parameters *parameters = NULL;
 
  selection = GTK_LIST(xsane.batch_scan_list)->selection;
   if (selection)
   {
-    list_item = GTK_OBJECT(selection->data);
+    list_item = G_OBJECT(selection->data);
 
-    parameters = gtk_object_get_data(list_item, "parameters");
+    parameters = g_object_get_data(G_OBJECT(list_item), "parameters");
 
     if (parameters)
     {
@@ -573,7 +573,7 @@ static void xsane_batch_scan_scan_selected(void)
 static void xsane_batch_scan_delete(void)
 {
  GList *selection;
- GtkObject *list_item;
+ GObject *list_item;
  Batch_Scan_Parameters *parameters = NULL;
 
   DBG(DBG_proc, "xsane_batch_scan_delete\n");
@@ -581,9 +581,9 @@ static void xsane_batch_scan_delete(void)
   selection = GTK_LIST(xsane.batch_scan_list)->selection;
   if (selection)
   {
-    list_item = GTK_OBJECT(selection->data);
+    list_item = G_OBJECT(selection->data);
 
-    parameters = gtk_object_get_data(list_item, "parameters");
+    parameters = g_object_get_data(G_OBJECT(list_item), "parameters");
 
     if (parameters)
     {
@@ -702,8 +702,8 @@ static GtkWidget *xsane_batch_scan_create_list_entry(Batch_Scan_Parameters *para
   gtk_widget_show(parameters->label);
   xsane_batch_scan_update_label(parameters);
 
-  gtk_object_set_data(GTK_OBJECT(list_item), "parameters", parameters);
-  g_signal_connect(GTK_OBJECT(list_item), "select", (GtkSignalFunc) xsane_batch_scan_list_item_activated_callback, NULL);
+  g_object_set_data(G_OBJECT(list_item), "parameters", parameters);
+  g_signal_connect(G_OBJECT(list_item), "select", G_CALLBACK(xsane_batch_scan_list_item_activated_callback), NULL);
   gtk_container_add(GTK_CONTAINER(xsane.batch_scan_list), list_item);
   gtk_widget_show(list_item);
 
@@ -752,15 +752,15 @@ void xsane_batch_scan_add()
 
 void xsane_batch_scan_update_label_list(void)
 {
- GtkObject *list_item;
+ GObject *list_item;
  GList *list = GTK_LIST(xsane.batch_scan_list)->children;
  Batch_Scan_Parameters *parameters = NULL;
 
   while (list)
   {
-    list_item = GTK_OBJECT(list->data);
+    list_item = G_OBJECT(list->data);
 
-    parameters = gtk_object_get_data(list_item, "parameters");
+    parameters = g_object_get_data(G_OBJECT(list_item), "parameters");
 
     if (parameters)
     {
@@ -777,15 +777,15 @@ void xsane_batch_scan_update_label_list(void)
 
 void xsane_batch_scan_update_icon_list(void)
 {
- GtkObject *list_item;
+ GObject *list_item;
  GList *list = GTK_LIST(xsane.batch_scan_list)->children;
  Batch_Scan_Parameters *parameters = NULL;
 
   while (list)
   {
-    list_item = GTK_OBJECT(list->data);
+    list_item = G_OBJECT(list->data);
 
-    parameters = gtk_object_get_data(list_item, "parameters");
+    parameters = g_object_get_data(G_OBJECT(list_item), "parameters");
 
     if (parameters)
     {
@@ -803,7 +803,7 @@ void xsane_batch_scan_update_icon_list(void)
 static void xsane_batch_scan_rotate_mirror(GtkWidget *widget, gpointer data)
 {
  GList *selection;
- GtkObject *list_item;
+ GObject *list_item;
  Batch_Scan_Parameters *parameters = NULL;
  int rotate_info = GPOINTER_TO_INT(data);
  int rotate, mirror;
@@ -813,9 +813,9 @@ static void xsane_batch_scan_rotate_mirror(GtkWidget *widget, gpointer data)
   selection = GTK_LIST(xsane.batch_scan_list)->selection;
   if (selection)
   {
-    list_item = GTK_OBJECT(selection->data);
+    list_item = G_OBJECT(selection->data);
 
-    parameters = gtk_object_get_data(list_item, "parameters");
+    parameters = g_object_get_data(G_OBJECT(list_item), "parameters");
 
     if (parameters)
     {
@@ -850,7 +850,7 @@ static void xsane_batch_scan_rename_button_callback(GtkWidget *widget, gpointer 
 static void xsane_batch_scan_rename_callback(GtkWidget *widget, gpointer data)
 {
  GList *selection;
- GtkObject *list_item;
+ GObject *list_item;
  Batch_Scan_Parameters *parameters = NULL;
  GtkWidget *rename_dialog;
  GtkWidget *text;
@@ -863,9 +863,9 @@ static void xsane_batch_scan_rename_callback(GtkWidget *widget, gpointer data)
   selection = GTK_LIST(xsane.batch_scan_list)->selection;
   if (selection)
   {
-    list_item = GTK_OBJECT(selection->data);
+    list_item = G_OBJECT(selection->data);
 
-    parameters = gtk_object_get_data(list_item, "parameters");
+    parameters = g_object_get_data(G_OBJECT(list_item), "parameters");
 
     if (parameters)
     {
@@ -890,7 +890,7 @@ static void xsane_batch_scan_rename_callback(GtkWidget *widget, gpointer data)
       gtk_window_set_resizable(GTK_WINDOW(rename_dialog), FALSE);
       snprintf(buf, sizeof(buf), "%s %s", xsane.prog_name, WINDOW_BATCH_RENAME);
       gtk_window_set_title(GTK_WINDOW(rename_dialog), buf);
-      g_signal_connect(GTK_OBJECT(rename_dialog), "delete_event", (GtkSignalFunc) xsane_batch_scan_rename_button_callback, GINT_TO_POINTER(-1));
+      g_signal_connect(G_OBJECT(rename_dialog), "delete_event", G_CALLBACK(xsane_batch_scan_rename_button_callback), GINT_TO_POINTER(-1));
       gtk_widget_show(rename_dialog);
 
       text = gtk_entry_new();
@@ -907,7 +907,7 @@ static void xsane_batch_scan_rename_callback(GtkWidget *widget, gpointer data)
 #else
       button = gtk_button_new_with_label(BUTTON_CANCEL);
 #endif
-      g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_batch_scan_rename_button_callback, GINT_TO_POINTER(-1));
+      g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_batch_scan_rename_button_callback), GINT_TO_POINTER(-1));
       gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
       gtk_widget_show(button);
 
@@ -918,7 +918,7 @@ static void xsane_batch_scan_rename_callback(GtkWidget *widget, gpointer data)
       button = gtk_button_new_with_label(BUTTON_OK);
 #endif
       gtk_widget_set_can_default(button, TRUE);
-      g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_batch_scan_rename_button_callback, GINT_TO_POINTER(1));
+      g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_batch_scan_rename_button_callback), GINT_TO_POINTER(1));
       gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
       gtk_widget_grab_default(button);
       gtk_widget_show(button);
@@ -982,7 +982,7 @@ void xsane_create_batch_scan_dialog(const char *devicetext)
   gtk_window_set_title(GTK_WINDOW(xsane.batch_scan_dialog), buf);
   gtk_widget_set_size_request(xsane.batch_scan_dialog, 400, -1);
 
-  g_signal_connect(GTK_OBJECT(xsane.batch_scan_dialog), "delete_event", GTK_SIGNAL_FUNC(xsane_batch_scan_win_delete), NULL);
+  g_signal_connect(G_OBJECT(xsane.batch_scan_dialog), "delete_event", G_CALLBACK(xsane_batch_scan_win_delete), NULL);
 
   /* set the main vbox */
   batch_scan_vbox = gtk_vbox_new(FALSE, 0);
@@ -996,24 +996,24 @@ void xsane_create_batch_scan_dialog(const char *devicetext)
   gtk_container_set_border_width(GTK_CONTAINER(xsane.batch_scan_button_box), 0);
   gtk_widget_show(xsane.batch_scan_button_box); 
 
-  xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, empty_batch_xpm, DESC_BATCH_LIST_EMPTY, (GtkSignalFunc) xsane_batch_scan_empty_list, NULL);
-  xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, load_xpm,        DESC_BATCH_LIST_LOAD,  (GtkSignalFunc) xsane_batch_scan_load_list,  NULL);
-  xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, save_xpm,        DESC_BATCH_LIST_SAVE,  (GtkSignalFunc) xsane_batch_scan_save_list,  NULL);
+  xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, empty_batch_xpm, DESC_BATCH_LIST_EMPTY, G_CALLBACK(xsane_batch_scan_empty_list), NULL);
+  xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, load_xpm,        DESC_BATCH_LIST_LOAD,  G_CALLBACK(xsane_batch_scan_load_list),  NULL);
+  xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, save_xpm,        DESC_BATCH_LIST_SAVE,  G_CALLBACK(xsane_batch_scan_save_list),  NULL);
 
   xsane_vseparator_new(xsane.batch_scan_button_box, 3);
 
-  xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, add_batch_xpm,   DESC_BATCH_ADD, (GtkSignalFunc) xsane_batch_scan_add,    NULL);
+  xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, add_batch_xpm,   DESC_BATCH_ADD, G_CALLBACK(xsane_batch_scan_add),    NULL);
 
   xsane_vseparator_new(xsane.batch_scan_button_box, 3);
 
-  xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, del_batch_xpm,   DESC_BATCH_DEL, (GtkSignalFunc) xsane_batch_scan_delete, NULL);
+  xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, del_batch_xpm,   DESC_BATCH_DEL, G_CALLBACK(xsane_batch_scan_delete), NULL);
 
-  xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, ascii_xpm,       DESC_BATCH_RENAME, (GtkSignalFunc) xsane_batch_scan_rename_callback, NULL);
-  xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, rotate90_xpm,    DESC_ROTATE90,     (GtkSignalFunc) xsane_batch_scan_rotate_mirror, GINT_TO_POINTER(1));
-  xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, rotate180_xpm,   DESC_ROTATE180,    (GtkSignalFunc) xsane_batch_scan_rotate_mirror, GINT_TO_POINTER(2));
-  xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, rotate270_xpm,   DESC_ROTATE270,    (GtkSignalFunc) xsane_batch_scan_rotate_mirror, GINT_TO_POINTER(3));
-  xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, mirror_x_xpm,    DESC_MIRROR_X,     (GtkSignalFunc) xsane_batch_scan_rotate_mirror, GINT_TO_POINTER(4));
-  xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, mirror_y_xpm,    DESC_MIRROR_Y,     (GtkSignalFunc) xsane_batch_scan_rotate_mirror, GINT_TO_POINTER(6));
+  xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, ascii_xpm,       DESC_BATCH_RENAME, G_CALLBACK(xsane_batch_scan_rename_callback), NULL);
+  xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, rotate90_xpm,    DESC_ROTATE90,     G_CALLBACK(xsane_batch_scan_rotate_mirror), GINT_TO_POINTER(1));
+  xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, rotate180_xpm,   DESC_ROTATE180,    G_CALLBACK(xsane_batch_scan_rotate_mirror), GINT_TO_POINTER(2));
+  xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, rotate270_xpm,   DESC_ROTATE270,    G_CALLBACK(xsane_batch_scan_rotate_mirror), GINT_TO_POINTER(3));
+  xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, mirror_x_xpm,    DESC_MIRROR_X,     G_CALLBACK(xsane_batch_scan_rotate_mirror), GINT_TO_POINTER(4));
+  xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, mirror_y_xpm,    DESC_MIRROR_Y,     G_CALLBACK(xsane_batch_scan_rotate_mirror), GINT_TO_POINTER(6));
 
 
   /* the scolled window with the list */
@@ -1043,12 +1043,12 @@ void xsane_create_batch_scan_dialog(const char *devicetext)
   gtk_widget_show(xsane.batch_scan_action_box); 
 
   button = gtk_button_new_with_label(BUTTON_BATCH_LIST_SCAN);
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_batch_scan_scan_list, NULL);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_batch_scan_scan_list), NULL);
   gtk_box_pack_start(GTK_BOX(xsane.batch_scan_action_box), button, TRUE, TRUE, 0);
   gtk_widget_show(button);
 
   button = gtk_button_new_with_label(BUTTON_BATCH_AREA_SCAN);
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_batch_scan_scan_selected, NULL);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_batch_scan_scan_selected), NULL);
   gtk_box_pack_start(GTK_BOX(xsane.batch_scan_action_box), button, TRUE, TRUE, 0);
   gtk_widget_show(button);
 

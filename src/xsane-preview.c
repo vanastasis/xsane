@@ -3698,10 +3698,10 @@ static void preview_create_preset_area_menu(Preview *p, int selection)
   {
     preset_area_item = gtk_menu_item_new_with_label(preferences.preset_area[i]->name);
     gtk_container_add(GTK_CONTAINER(preset_area_menu), preset_area_item);
-    g_signal_connect(GTK_OBJECT(preset_area_item), "button_press_event", (GtkSignalFunc) preview_preset_area_context_menu_callback, p);
-    g_signal_connect(GTK_OBJECT(preset_area_item), "activate", (GtkSignalFunc) preview_preset_area_callback, p);
-    gtk_object_set_data(GTK_OBJECT(preset_area_item), "Selection", GINT_TO_POINTER(i));
-    gtk_object_set_data(GTK_OBJECT(preset_area_item), "Preview", (void *) p);  
+    g_signal_connect(G_OBJECT(preset_area_item), "button_press_event", G_CALLBACK(preview_preset_area_context_menu_callback), p);
+    g_signal_connect(G_OBJECT(preset_area_item), "activate", G_CALLBACK(preview_preset_area_callback), p);
+    g_object_set_data(G_OBJECT(preset_area_item), "Selection", GINT_TO_POINTER(i));
+    g_object_set_data(G_OBJECT(preset_area_item), "Preview", (void *) p);
 
     gtk_widget_show(preset_area_item);
   }                  
@@ -3762,7 +3762,7 @@ void preview_generate_preview_filenames(Preview *p)
 Preview *preview_new(void)
 {
  GtkWidget *table, *frame;
- GtkSignalFunc signal_func;
+ GCallback signal_func;
  GtkWidgetClass *class;
  GtkWidget *vbox, *action_box;
  GtkWidget *outer_hbox, *middle_vbox;
@@ -3847,44 +3847,44 @@ Preview *preview_new(void)
 
 
   /* add new selection for batch scanning */
-  p->add_batch  = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, add_batch_xpm, DESC_ADD_BATCH, (GtkSignalFunc) preview_add_batch, p);
+  p->add_batch  = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, add_batch_xpm, DESC_ADD_BATCH, G_CALLBACK(preview_add_batch), p);
 
   xsane_vseparator_new(p->button_box, 3);
 
   /* White, gray and black pipette button */
-  p->pipette_white = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, pipette_white_xpm, DESC_PIPETTE_WHITE, (GtkSignalFunc) preview_pipette_white, p);
-  p->pipette_gray  = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, pipette_gray_xpm,  DESC_PIPETTE_GRAY,  (GtkSignalFunc) preview_pipette_gray,  p);
-  p->pipette_black = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, pipette_black_xpm, DESC_PIPETTE_BLACK, (GtkSignalFunc) preview_pipette_black, p);
+  p->pipette_white = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, pipette_white_xpm, DESC_PIPETTE_WHITE, G_CALLBACK(preview_pipette_white), p);
+  p->pipette_gray  = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, pipette_gray_xpm,  DESC_PIPETTE_GRAY,  G_CALLBACK(preview_pipette_gray),  p);
+  p->pipette_black = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, pipette_black_xpm, DESC_PIPETTE_BLACK, G_CALLBACK(preview_pipette_black), p);
 
   xsane_vseparator_new(p->button_box, 3);
 
   /* Zoom not, zoom out and zoom in button */
-  p->zoom_not    = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, zoom_not_xpm,  DESC_ZOOM_FULL, (GtkSignalFunc) preview_zoom_not,  p);
-  p->zoom_out    = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, zoom_out_xpm,  DESC_ZOOM_OUT,  (GtkSignalFunc) preview_zoom_out,  p);
-  p->zoom_in     = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, zoom_in_xpm,   DESC_ZOOM_IN,   (GtkSignalFunc) preview_zoom_in,   p);
-  p->zoom_area   = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, zoom_area_xpm, DESC_ZOOM_AREA, (GtkSignalFunc) preview_zoom_area, p);
-  p->zoom_undo   = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, zoom_undo_xpm, DESC_ZOOM_UNDO, (GtkSignalFunc) preview_zoom_undo, p);
+  p->zoom_not    = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, zoom_not_xpm,  DESC_ZOOM_FULL, G_CALLBACK(preview_zoom_not),  p);
+  p->zoom_out    = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, zoom_out_xpm,  DESC_ZOOM_OUT,  G_CALLBACK(preview_zoom_out),  p);
+  p->zoom_in     = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, zoom_in_xpm,   DESC_ZOOM_IN,   G_CALLBACK(preview_zoom_in),   p);
+  p->zoom_area   = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, zoom_area_xpm, DESC_ZOOM_AREA, G_CALLBACK(preview_zoom_area), p);
+  p->zoom_undo   = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, zoom_undo_xpm, DESC_ZOOM_UNDO, G_CALLBACK(preview_zoom_undo), p);
 
   xsane_vseparator_new(p->button_box, 3);
 
-  p->full_area   = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, auto_select_preview_area_xpm, DESC_AUTOSELECT_SCAN_AREA, (GtkSignalFunc) preview_autoselect_scan_area_callback, p);
-  p->autoraise   = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, auto_raise_preview_area_xpm,  DESC_AUTORAISE_SCAN_AREA,  (GtkSignalFunc) preview_init_autoraise_scan_area,      p);
-  p->autoselect  = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, full_preview_area_xpm,        DESC_FULL_PREVIEW_AREA,    (GtkSignalFunc) preview_full_preview_area_callback,   p);
+  p->full_area   = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, auto_select_preview_area_xpm, DESC_AUTOSELECT_SCAN_AREA, G_CALLBACK(preview_autoselect_scan_area_callback), p);
+  p->autoraise   = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, auto_raise_preview_area_xpm,  DESC_AUTORAISE_SCAN_AREA,  G_CALLBACK(preview_init_autoraise_scan_area),      p);
+  p->autoselect  = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, full_preview_area_xpm,        DESC_FULL_PREVIEW_AREA,    G_CALLBACK(preview_full_preview_area_callback),    p);
 
-  p->autoselect  = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, area_135_film_half_frame_xpm, DESC_135_FILM_HALF_FRAME_AREA,   (GtkSignalFunc) preview_135_film_half_frame_area_callback,   p);
+  p->autoselect  = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, area_135_film_half_frame_xpm, DESC_135_FILM_HALF_FRAME_AREA, G_CALLBACK(preview_135_film_half_frame_area_callback),   p);
 
   xsane_vseparator_new(p->button_box, 3);
 
-  delete_images  = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, delete_images_xpm,            DESC_DELETE_IMAGES,       (GtkSignalFunc) preview_delete_images_callback,       p);
+  delete_images  = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, delete_images_xpm,            DESC_DELETE_IMAGES,        G_CALLBACK(preview_delete_images_callback),        p);
 
-  gtk_widget_add_accelerator(p->zoom_not,   "clicked", xsane.accelerator_group, GDK_KP_Multiply, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED); /* Alt keypad_* */
-  gtk_widget_add_accelerator(p->zoom_out,   "clicked", xsane.accelerator_group, GDK_KP_Subtract, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED); /* Alt keypad_- */
-  gtk_widget_add_accelerator(p->zoom_in,    "clicked", xsane.accelerator_group, GDK_KP_Add,      GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED); /* Alt keypad_+ */
-  gtk_widget_add_accelerator(p->zoom_area,  "clicked", xsane.accelerator_group, GDK_KP_Enter,    GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED); /* Alt keypad_Enter */
-  gtk_widget_add_accelerator(p->zoom_undo,  "clicked", xsane.accelerator_group, GDK_KP_Divide,   GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED); /* Alt keypad_/ */
-  gtk_widget_add_accelerator(p->full_area,  "clicked", xsane.accelerator_group, GDK_A, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED); /* Alt keypad_* */
-  gtk_widget_add_accelerator(p->autoselect, "clicked", xsane.accelerator_group, GDK_V, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED); /* Alt keypad_* */
-  gtk_widget_add_accelerator(delete_images, "clicked", xsane.accelerator_group, GDK_KP_Delete, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED); /* Alt keypad_* */
+  gtk_widget_add_accelerator(p->zoom_not,   "clicked", xsane.accelerator_group, GDK_KEY_KP_Multiply, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED); /* Alt keypad_* */
+  gtk_widget_add_accelerator(p->zoom_out,   "clicked", xsane.accelerator_group, GDK_KEY_KP_Subtract, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED); /* Alt keypad_- */
+  gtk_widget_add_accelerator(p->zoom_in,    "clicked", xsane.accelerator_group, GDK_KEY_KP_Add,      GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED); /* Alt keypad_+ */
+  gtk_widget_add_accelerator(p->zoom_area,  "clicked", xsane.accelerator_group, GDK_KEY_KP_Enter,    GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED); /* Alt keypad_Enter */
+  gtk_widget_add_accelerator(p->zoom_undo,  "clicked", xsane.accelerator_group, GDK_KEY_KP_Divide,   GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED); /* Alt keypad_/ */
+  gtk_widget_add_accelerator(p->full_area,  "clicked", xsane.accelerator_group, GDK_KEY_A, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED); /* Alt keypad_* */
+  gtk_widget_add_accelerator(p->autoselect, "clicked", xsane.accelerator_group, GDK_KEY_V, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED); /* Alt keypad_* */
+  gtk_widget_add_accelerator(delete_images, "clicked", xsane.accelerator_group, GDK_KEY_KP_Delete, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED); /* Alt keypad_* */
 
   gtk_widget_set_sensitive(p->full_area,  FALSE); /* no selection */
   gtk_widget_set_sensitive(p->autoselect, FALSE); /* no selection */
@@ -3931,14 +3931,14 @@ Preview *preview_new(void)
 			GDK_BUTTON_PRESS_MASK | GDK_BUTTON_RELEASE_MASK);
 
   /* the first expose_event is responsible to undraw the selection frame */
-  g_signal_connect(GTK_OBJECT(p->window), "expose_event",         (GtkSignalFunc) preview_expose_event_handler_start, p);
-  g_signal_connect(GTK_OBJECT(p->window), "button_press_event",   (GtkSignalFunc) preview_button_press_event_handler, p);
-  g_signal_connect(GTK_OBJECT(p->window), "motion_notify_event",  (GtkSignalFunc) preview_motion_event_handler, p);
-  g_signal_connect(GTK_OBJECT(p->window), "button_release_event", (GtkSignalFunc) preview_button_release_event_handler, p);
+  g_signal_connect(G_OBJECT(p->window), "expose_event",         G_CALLBACK(preview_expose_event_handler_start), p);
+  g_signal_connect(G_OBJECT(p->window), "button_press_event",   G_CALLBACK(preview_button_press_event_handler), p);
+  g_signal_connect(G_OBJECT(p->window), "motion_notify_event",  G_CALLBACK(preview_motion_event_handler), p);
+  g_signal_connect(G_OBJECT(p->window), "button_release_event", G_CALLBACK(preview_button_release_event_handler), p);
 
-  g_signal_connect_after(GTK_OBJECT(p->window), "size_allocate", (GtkSignalFunc) preview_area_resize_handler, p);
+  g_signal_connect_after(G_OBJECT(p->window), "size_allocate", G_CALLBACK(preview_area_resize_handler), p);
   /* the second expose_event is responsible to redraw the selection frame */
-  g_signal_connect_after(GTK_OBJECT(p->window), "expose_event",  (GtkSignalFunc) preview_expose_event_handler_end, p);
+  g_signal_connect_after(G_OBJECT(p->window), "expose_event",  G_CALLBACK(preview_expose_event_handler_end), p);
 
   /* Connect the motion-notify events of the preview area with the rulers.  Nifty stuff!  */
 
@@ -3948,8 +3948,8 @@ Preview *preview_new(void)
   class = GTK_WIDGET_CLASS(GTK_OBJECT(p->hruler)->klass);
 #endif
 
-  signal_func = (GtkSignalFunc) class->motion_notify_event;
-  g_signal_connect_swapped(GTK_OBJECT(p->window), "motion_notify_event", signal_func, GTK_OBJECT(p->hruler));
+  signal_func = G_CALLBACK(class->motion_notify_event);
+  g_signal_connect_swapped(G_OBJECT(p->window), "motion_notify_event", G_CALLBACK(signal_func), G_OBJECT(p->hruler));
 
 #ifdef HAVE_GTK2
   class = (GtkWidgetClass *) GTK_VSCROLLBAR_GET_CLASS(p->vruler);
@@ -3957,8 +3957,8 @@ Preview *preview_new(void)
   class = GTK_WIDGET_CLASS(GTK_OBJECT(p->vruler)->klass);
 #endif
 
-  signal_func = (GtkSignalFunc) class->motion_notify_event;
-  g_signal_connect_swapped(GTK_OBJECT(p->window), "motion_notify_event", signal_func, GTK_OBJECT(p->vruler));
+  signal_func = G_CALLBACK(class->motion_notify_event);
+  g_signal_connect_swapped(G_OBJECT(p->window), "motion_notify_event", G_CALLBACK(signal_func), G_OBJECT(p->vruler));
 
 
   p->viewport = gtk_frame_new(/* label */ 0);
@@ -4038,8 +4038,8 @@ Preview *preview_new(void)
     }
     rotation_item = gtk_menu_item_new_with_label(buf);
     gtk_container_add(GTK_CONTAINER(rotation_menu), rotation_item);
-    g_signal_connect(GTK_OBJECT(rotation_item), "activate", (GtkSignalFunc) preview_rotation_callback, p);
-    gtk_object_set_data(GTK_OBJECT(rotation_item), "Selection", GINT_TO_POINTER(rot));
+    g_signal_connect(G_OBJECT(rotation_item), "activate", G_CALLBACK(preview_rotation_callback), p);
+    g_object_set_data(G_OBJECT(rotation_item), "Selection", GINT_TO_POINTER(rot));
 
     gtk_widget_show(rotation_item);
   }                  
@@ -4069,8 +4069,8 @@ Preview *preview_new(void)
   {
     ratio_item = gtk_menu_item_new_with_label(ratio_string[i]);
     gtk_container_add(GTK_CONTAINER(ratio_menu), ratio_item);
-    g_signal_connect(GTK_OBJECT(ratio_item), "activate", (GtkSignalFunc) preview_ratio_callback, p);
-    gtk_object_set_data(GTK_OBJECT(ratio_item), "Selection", &ratio_value[i]);  
+    g_signal_connect(G_OBJECT(ratio_item), "activate", G_CALLBACK(preview_ratio_callback), p);
+    g_object_set_data(G_OBJECT(ratio_item), "Selection", &ratio_value[i]);
 
     gtk_widget_show(ratio_item);
 
@@ -4141,17 +4141,17 @@ Preview *preview_new(void)
   /* Start button */
   p->start = gtk_button_new_with_label(BUTTON_PREVIEW_ACQUIRE);
   xsane_back_gtk_set_tooltip(xsane.tooltips, p->start, DESC_PREVIEW_ACQUIRE);
-  g_signal_connect(GTK_OBJECT(p->start), "clicked", (GtkSignalFunc) preview_start_button_clicked, p);
+  g_signal_connect(G_OBJECT(p->start), "clicked", G_CALLBACK(preview_start_button_clicked), p);
   gtk_box_pack_start(GTK_BOX(action_box), p->start, TRUE, TRUE, 5);
-  gtk_widget_add_accelerator(p->start, "clicked", xsane.accelerator_group, GDK_P, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED); /* Alt P */
+  gtk_widget_add_accelerator(p->start, "clicked", xsane.accelerator_group, GDK_KEY_P, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED); /* Alt P */
   gtk_widget_show(p->start);
 
   /* Cancel button */
   p->cancel = gtk_button_new_with_label(BUTTON_PREVIEW_CANCEL);
   xsane_back_gtk_set_tooltip(xsane.tooltips, p->cancel, DESC_PREVIEW_CANCEL);
-  g_signal_connect(GTK_OBJECT(p->cancel), "clicked", (GtkSignalFunc) preview_cancel_button_clicked, p);
+  g_signal_connect(G_OBJECT(p->cancel), "clicked", G_CALLBACK(preview_cancel_button_clicked), p);
   gtk_box_pack_start(GTK_BOX(action_box), p->cancel, TRUE, TRUE, 5);
-  gtk_widget_add_accelerator(p->cancel, "clicked", xsane.accelerator_group, GDK_Escape, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED); /* Alt ESC */
+  gtk_widget_add_accelerator(p->cancel, "clicked", xsane.accelerator_group, GDK_KEY_Escape, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED); /* Alt ESC */
   gtk_widget_show(p->cancel);
   gtk_widget_set_sensitive(p->cancel, FALSE);
 
@@ -5360,14 +5360,14 @@ static gint preview_preset_area_rename_callback(GtkWidget *widget, GtkWidget *pr
 
   DBG(DBG_proc, "preview_preset_area_rename_callback\n");
 
-  selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(preset_area_widget), "Selection"));
-  p = (Preview *) gtk_object_get_data(GTK_OBJECT(preset_area_widget), "Preview"); 
+  selection = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(preset_area_widget), "Selection"));
+  p = (Preview *) g_object_get_data(G_OBJECT(preset_area_widget), "Preview");
 
   DBG(DBG_info ,"rename %s\n", preferences.preset_area[selection]->name);
 
   /* set menu in correct state, is a bit strange this way but I do not have a better idea */
   old_preset_area_menu = gtk_option_menu_get_menu(GTK_OPTION_MENU(p->preset_area_option_menu));
-  old_selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(gtk_menu_get_active(GTK_MENU(old_preset_area_menu))), "Selection"));
+  old_selection = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(gtk_menu_get_active(GTK_MENU(old_preset_area_menu))), "Selection"));
   gtk_menu_popdown(GTK_MENU(old_preset_area_menu));
   gtk_option_menu_set_history(GTK_OPTION_MENU(p->preset_area_option_menu), old_selection);
 
@@ -5410,12 +5410,12 @@ static gint preview_preset_area_add_callback(GtkWidget *widget, GtkWidget *prese
 
   DBG(DBG_proc, "preview_preset_area_add_callback\n");
 
-  selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(preset_area_widget), "Selection"));
-  p = (Preview *) gtk_object_get_data(GTK_OBJECT(preset_area_widget), "Preview"); 
+  selection = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(preset_area_widget), "Selection"));
+  p = (Preview *) g_object_get_data(G_OBJECT(preset_area_widget), "Preview");
 
   /* set menu in correct state, is a bit strange this way but I do not have a better idea */
   old_preset_area_menu = gtk_option_menu_get_menu(GTK_OPTION_MENU(p->preset_area_option_menu));
-  old_selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(gtk_menu_get_active(GTK_MENU(old_preset_area_menu))), "Selection"));
+  old_selection = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(gtk_menu_get_active(GTK_MENU(old_preset_area_menu))), "Selection"));
   gtk_menu_popdown(GTK_MENU(old_preset_area_menu));
   gtk_option_menu_set_history(GTK_OPTION_MENU(p->preset_area_option_menu), old_selection);
 
@@ -5461,8 +5461,8 @@ static gint preview_preset_area_delete_callback(GtkWidget *widget, GtkWidget *pr
 
   DBG(DBG_proc, "preview_preset_area_delete_callback\n");
 
-  selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(preset_area_widget), "Selection"));
-  p = (Preview *) gtk_object_get_data(GTK_OBJECT(preset_area_widget), "Preview"); 
+  selection = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(preset_area_widget), "Selection"));
+  p = (Preview *) g_object_get_data(G_OBJECT(preset_area_widget), "Preview");
 
 
   if (selection) /* full size can not be deleted */
@@ -5481,7 +5481,7 @@ static gint preview_preset_area_delete_callback(GtkWidget *widget, GtkWidget *pr
     old_preset_area_menu = gtk_option_menu_get_menu(GTK_OPTION_MENU(p->preset_area_option_menu));
 
     gtk_option_menu_remove_menu(GTK_OPTION_MENU(p->preset_area_option_menu));
-    old_selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(gtk_menu_get_active(GTK_MENU(old_preset_area_menu))), "Selection"));
+    old_selection = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(gtk_menu_get_active(GTK_MENU(old_preset_area_menu))), "Selection"));
 
     if (old_selection == selection) /* we are deleting the selected surface */
     {
@@ -5510,8 +5510,8 @@ static gint preview_preset_area_move_up_callback(GtkWidget *widget, GtkWidget *p
 
   DBG(DBG_proc, "preview_preset_area_move_up_callback\n");
 
-  selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(preset_area_widget), "Selection"));
-  p = (Preview *) gtk_object_get_data(GTK_OBJECT(preset_area_widget), "Preview"); 
+  selection = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(preset_area_widget), "Selection"));
+  p = (Preview *) g_object_get_data(G_OBJECT(preset_area_widget), "Preview");
 
   if (selection > 1) /* make sure "full area" stays at top */
   {
@@ -5526,7 +5526,7 @@ static gint preview_preset_area_move_up_callback(GtkWidget *widget, GtkWidget *p
     old_preset_area_menu = gtk_option_menu_get_menu(GTK_OPTION_MENU(p->preset_area_option_menu));
 
     gtk_option_menu_remove_menu(GTK_OPTION_MENU(p->preset_area_option_menu));
-    old_selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(gtk_menu_get_active(GTK_MENU(old_preset_area_menu))), "Selection"));
+    old_selection = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(gtk_menu_get_active(GTK_MENU(old_preset_area_menu))), "Selection"));
 
     if (old_selection == selection)
     {
@@ -5555,8 +5555,8 @@ static gint preview_preset_area_move_down_callback(GtkWidget *widget, GtkWidget 
 
   DBG(DBG_proc, "preview_preset_area_move_down_callback\n");
 
-  selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(preset_area_widget), "Selection"));
-  p = (Preview *) gtk_object_get_data(GTK_OBJECT(preset_area_widget), "Preview"); 
+  selection = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(preset_area_widget), "Selection"));
+  p = (Preview *) g_object_get_data(G_OBJECT(preset_area_widget), "Preview");
 
   /* full size can not moved down */
   if ((selection) && (selection < preferences.preset_area_definitions-1))
@@ -5572,7 +5572,7 @@ static gint preview_preset_area_move_down_callback(GtkWidget *widget, GtkWidget 
     old_preset_area_menu = gtk_option_menu_get_menu(GTK_OPTION_MENU(p->preset_area_option_menu));
 
     gtk_option_menu_remove_menu(GTK_OPTION_MENU(p->preset_area_option_menu));
-    old_selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(gtk_menu_get_active(GTK_MENU(old_preset_area_menu))), "Selection"));
+    old_selection = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(gtk_menu_get_active(GTK_MENU(old_preset_area_menu))), "Selection"));
 
     if (old_selection == selection)
     {
@@ -5603,7 +5603,7 @@ static gint preview_preset_area_context_menu_callback(GtkWidget *widget, GdkEven
 
   DBG(DBG_proc, "preview_preset_area_context_menu_callback\n");
 
-  selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(widget), "Selection"));
+  selection = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(widget), "Selection"));
 
   if (event->type == GDK_BUTTON_PRESS)
   {
@@ -5617,7 +5617,7 @@ static gint preview_preset_area_context_menu_callback(GtkWidget *widget, GdkEven
       menu_item = gtk_menu_item_new_with_label(MENU_ITEM_PRESET_AREA_ADD_SEL);
       gtk_widget_show(menu_item);
       gtk_container_add(GTK_CONTAINER(menu), menu_item);
-      g_signal_connect(GTK_OBJECT(menu_item), "activate", (GtkSignalFunc) preview_preset_area_add_callback, widget);
+      g_signal_connect(G_OBJECT(menu_item), "activate", G_CALLBACK(preview_preset_area_add_callback), widget);
 
       /* add separator */
       menu_item = gtk_menu_item_new();
@@ -5629,7 +5629,7 @@ static gint preview_preset_area_context_menu_callback(GtkWidget *widget, GdkEven
       menu_item = gtk_menu_item_new_with_label(buf);
       gtk_widget_show(menu_item);
       gtk_container_add(GTK_CONTAINER(menu), menu_item);
-      g_signal_connect(GTK_OBJECT(menu_item), "activate", (GtkSignalFunc) preview_preset_area_rename_callback, widget);
+      g_signal_connect(G_OBJECT(menu_item), "activate", G_CALLBACK(preview_preset_area_rename_callback), widget);
 
       if (selection) /* not available for "full area" */
       {
@@ -5638,7 +5638,7 @@ static gint preview_preset_area_context_menu_callback(GtkWidget *widget, GdkEven
         menu_item = gtk_menu_item_new_with_label(buf);
         gtk_widget_show(menu_item);
         gtk_container_add(GTK_CONTAINER(menu), menu_item);
-        g_signal_connect(GTK_OBJECT(menu_item), "activate", (GtkSignalFunc) preview_preset_area_delete_callback, widget);
+        g_signal_connect(G_OBJECT(menu_item), "activate", G_CALLBACK(preview_preset_area_delete_callback), widget);
       }
 
       if (selection>1) /* available from 3rd item */
@@ -5648,7 +5648,7 @@ static gint preview_preset_area_context_menu_callback(GtkWidget *widget, GdkEven
         menu_item = gtk_menu_item_new_with_label(buf);
         gtk_widget_show(menu_item);
         gtk_container_add(GTK_CONTAINER(menu), menu_item);
-        g_signal_connect(GTK_OBJECT(menu_item), "activate", (GtkSignalFunc) preview_preset_area_move_up_callback, widget);
+        g_signal_connect(G_OBJECT(menu_item), "activate", G_CALLBACK(preview_preset_area_move_up_callback), widget);
       }
 
       if ((selection) && (selection < preferences.preset_area_definitions-1))
@@ -5658,7 +5658,7 @@ static gint preview_preset_area_context_menu_callback(GtkWidget *widget, GdkEven
         menu_item = gtk_menu_item_new_with_label(buf);
         gtk_widget_show(menu_item);
         gtk_container_add(GTK_CONTAINER(menu), menu_item);
-        g_signal_connect(GTK_OBJECT(menu_item), "activate", (GtkSignalFunc) preview_preset_area_move_down_callback, widget);
+        g_signal_connect(G_OBJECT(menu_item), "activate", G_CALLBACK(preview_preset_area_move_down_callback), widget);
       }
 
 /*      gtk_widget_show(menu); */
@@ -5680,7 +5680,7 @@ static void preview_preset_area_callback(GtkWidget *widget, gpointer data)
 
   DBG(DBG_proc, "preview_preset_area_callback\n");
 
-  selection = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(widget), "Selection"));
+  selection = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(widget), "Selection"));
 
   p->preset_surface[0] = preferences.preset_area[selection]->xoffset;
   p->preset_surface[1] = preferences.preset_area[selection]->yoffset;
@@ -5698,7 +5698,7 @@ static void preview_rotation_callback(GtkWidget *widget, gpointer data)
 
   Preview *p = data;
 
-  int new_rotation = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(widget), "Selection"));
+  int new_rotation = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(widget), "Selection"));
 
   if(new_rotation == p->rotation)
   {
@@ -5768,7 +5768,7 @@ static void preview_ratio_callback(GtkWidget *widget, gpointer data)
 
   DBG(DBG_proc, "preview_ratio_callback\n");
 
-  ratio = (float *) gtk_object_get_data(GTK_OBJECT(widget), "Selection");
+  ratio = (float *) g_object_get_data(G_OBJECT(widget), "Selection");
 
   p->ratio = *ratio;
 

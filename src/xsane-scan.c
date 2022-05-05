@@ -955,7 +955,7 @@ static int xsane_reduce_to_lineart()
  int abort = 0;
 
   /* open progressbar */
-  xsane_progress_new(PROGRESS_PACKING_DATA, PROGRESS_TRANSFERRING_DATA, (GtkSignalFunc) xsane_cancel_save, &xsane.cancel_save);
+  xsane_progress_new(PROGRESS_PACKING_DATA, PROGRESS_TRANSFERRING_DATA, G_CALLBACK(xsane_cancel_save), &xsane.cancel_save);
   while (gtk_events_pending())
   {
     gtk_main_iteration();
@@ -1143,7 +1143,7 @@ void xsane_scan_done(SANE_Status status)
         {
 
           /* open progressbar */
-          xsane_progress_new(PROGRESS_ROTATING_DATA, PROGRESS_TRANSFERRING_DATA, (GtkSignalFunc) xsane_cancel_save, &xsane.cancel_save);
+          xsane_progress_new(PROGRESS_ROTATING_DATA, PROGRESS_TRANSFERRING_DATA, G_CALLBACK(xsane_cancel_save), &xsane.cancel_save);
           while (gtk_events_pending())
           {
             gtk_main_iteration();
@@ -1264,7 +1264,7 @@ void xsane_scan_done(SANE_Status status)
       { /* ok, we have to do a transformation */
 
         /* open progressbar */
-        xsane_progress_new(PROGRESS_CONVERTING_DATA, PROGRESS_TRANSFERRING_DATA, (GtkSignalFunc) xsane_cancel_save, &xsane.cancel_save);
+        xsane_progress_new(PROGRESS_CONVERTING_DATA, PROGRESS_TRANSFERRING_DATA, G_CALLBACK(xsane_cancel_save), &xsane.cancel_save);
         while (gtk_events_pending())
         {
           gtk_main_iteration();
@@ -1323,7 +1323,7 @@ void xsane_scan_done(SANE_Status status)
       }
 
       /* open progressbar */
-      xsane_progress_new(PROGRESS_CONVERTING_DATA, PROGRESS_TRANSFERRING_DATA, (GtkSignalFunc) xsane_cancel_save, &xsane.cancel_save);
+      xsane_progress_new(PROGRESS_CONVERTING_DATA, PROGRESS_TRANSFERRING_DATA, G_CALLBACK(xsane_cancel_save), &xsane.cancel_save);
 
       while (gtk_events_pending())
       {
@@ -1485,8 +1485,8 @@ void xsane_scan_done(SANE_Status status)
       }
 
       list_item = gtk_list_item_new_with_label(page);
-      gtk_object_set_data(GTK_OBJECT(list_item), "list_item_data", page);
-      gtk_object_set_data(GTK_OBJECT(list_item), "list_item_type", type);
+      g_object_set_data(G_OBJECT(list_item), "list_item_data", page);
+      g_object_set_data(G_OBJECT(list_item), "list_item_type", type);
       gtk_container_add(GTK_CONTAINER(xsane.project_list), list_item);
       gtk_widget_show(list_item);
 
@@ -1524,8 +1524,8 @@ void xsane_scan_done(SANE_Status status)
       }
 
       list_item = gtk_list_item_new_with_label(page);
-      gtk_object_set_data(GTK_OBJECT(list_item), "list_item_data", page);
-      gtk_object_set_data(GTK_OBJECT(list_item), "list_item_type", type);
+      g_object_set_data(G_OBJECT(list_item), "list_item_data", page);
+      g_object_set_data(G_OBJECT(list_item), "list_item_type", type);
       gtk_container_add(GTK_CONTAINER(xsane.project_list), list_item);
       gtk_widget_show(list_item);
 
@@ -1564,8 +1564,8 @@ void xsane_scan_done(SANE_Status status)
       }
 
       list_item = gtk_list_item_new_with_label(page);
-      gtk_object_set_data(GTK_OBJECT(list_item), "list_item_data", page);
-      gtk_object_set_data(GTK_OBJECT(list_item), "list_item_type", type);
+      g_object_set_data(G_OBJECT(list_item), "list_item_data", page);
+      g_object_set_data(G_OBJECT(list_item), "list_item_type", type);
       gtk_container_add(GTK_CONTAINER(xsane.project_list), list_item);
       gtk_widget_show(list_item);
 
@@ -1858,11 +1858,11 @@ static void xsane_start_scan(void)
     {
       snprintf(buf2, sizeof(buf2), "%s (%d)", PROGRESS_SCANNING, xsane.adf_page_counter+1);
     }
-    xsane_progress_new(buf, buf2, (GtkSignalFunc) xsane_cancel, NULL);
+    xsane_progress_new(buf, buf2, G_CALLBACK(xsane_cancel), NULL);
   }
   else
   {
-    xsane_progress_new(buf, PROGRESS_SCANNING, (GtkSignalFunc) xsane_cancel, NULL);
+    xsane_progress_new(buf, PROGRESS_SCANNING, G_CALLBACK(xsane_cancel), NULL);
   }
 
   while (gtk_events_pending())

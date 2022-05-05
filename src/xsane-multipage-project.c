@@ -115,7 +115,7 @@ void xsane_multipage_dialog()
 
   snprintf(buf, sizeof(buf), "%s %s", xsane.prog_name, WINDOW_MULTIPAGE_PROJECT);
   gtk_window_set_title(GTK_WINDOW(multipage_dialog), buf);
-  g_signal_connect(GTK_OBJECT(multipage_dialog), "delete_event", (GtkSignalFunc) xsane_multipage_dialog_delete, NULL);
+  g_signal_connect(G_OBJECT(multipage_dialog), "delete_event", G_CALLBACK(xsane_multipage_dialog_delete), NULL);
   xsane_set_window_icon(multipage_dialog, 0);
   gtk_window_add_accel_group(GTK_WINDOW(multipage_dialog), xsane.accelerator_group); 
 
@@ -132,14 +132,14 @@ void xsane_multipage_dialog()
   gtk_box_pack_start(GTK_BOX(multipage_scan_vbox), hbox, FALSE, FALSE, 1);
 
   xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.dialog), hbox, multipage_xpm, DESC_MULTIPAGE_PROJECT_BROWSE,
-                              (GtkSignalFunc) xsane_multipage_project_browse_filename_callback, NULL);
+                              G_CALLBACK(xsane_multipage_project_browse_filename_callback), NULL);
 
   text = gtk_entry_new();
   xsane_back_gtk_set_tooltip(xsane.tooltips, text, DESC_MULTIPAGE_PROJECT);
   gtk_entry_set_max_length(GTK_ENTRY(text), 128);
   gtk_entry_set_text(GTK_ENTRY(text), (char *) preferences.multipage_project);
   gtk_box_pack_start(GTK_BOX(hbox), text, TRUE, TRUE, 4);
-  g_signal_connect(GTK_OBJECT(text), "changed", (GtkSignalFunc) xsane_multipage_project_changed_callback, NULL);
+  g_signal_connect(G_OBJECT(text), "changed", G_CALLBACK(xsane_multipage_project_changed_callback), NULL);
 
   xsane.project_entry = text;
   xsane.project_entry_box = hbox;
@@ -167,7 +167,7 @@ void xsane_multipage_dialog()
 
   filetype_item = gtk_menu_item_new_with_label(MENU_ITEM_FILETYPE_PDF);
   gtk_container_add(GTK_CONTAINER(filetype_menu), filetype_item);
-  g_signal_connect(GTK_OBJECT(filetype_item), "activate", (GtkSignalFunc) xsane_multipage_filetype_callback, (void *) XSANE_FILETYPE_PDF);
+  g_signal_connect(G_OBJECT(filetype_item), "activate", G_CALLBACK(xsane_multipage_filetype_callback), (void *) XSANE_FILETYPE_PDF);
   gtk_widget_show(filetype_item);
   filetype_nr++;
   if ( (preferences.multipage_filetype) && (!strcasecmp(preferences.multipage_filetype, XSANE_FILETYPE_PDF)) )
@@ -178,7 +178,7 @@ void xsane_multipage_dialog()
 
   filetype_item = gtk_menu_item_new_with_label(MENU_ITEM_FILETYPE_PS);
   gtk_container_add(GTK_CONTAINER(filetype_menu), filetype_item);
-  g_signal_connect(GTK_OBJECT(filetype_item), "activate", (GtkSignalFunc) xsane_multipage_filetype_callback, (void *) XSANE_FILETYPE_PS);
+  g_signal_connect(G_OBJECT(filetype_item), "activate", G_CALLBACK(xsane_multipage_filetype_callback), (void *) XSANE_FILETYPE_PS);
   gtk_widget_show(filetype_item);
   filetype_nr++;
   if ( (preferences.multipage_filetype) && (!strcasecmp(preferences.multipage_filetype, XSANE_FILETYPE_PS)) )
@@ -190,7 +190,7 @@ void xsane_multipage_dialog()
 #ifdef HAVE_LIBTIFF
   filetype_item = gtk_menu_item_new_with_label(MENU_ITEM_FILETYPE_TIFF);
   gtk_container_add(GTK_CONTAINER(filetype_menu), filetype_item);
-  g_signal_connect(GTK_OBJECT(filetype_item), "activate", (GtkSignalFunc) xsane_multipage_filetype_callback, (void *) XSANE_FILETYPE_TIFF);
+  g_signal_connect(G_OBJECT(filetype_item), "activate", G_CALLBACK(xsane_multipage_filetype_callback), (void *) XSANE_FILETYPE_TIFF);
   gtk_widget_show(filetype_item);
   filetype_nr++;
   if ( (preferences.multipage_filetype) && (!strcasecmp(preferences.multipage_filetype, XSANE_FILETYPE_TIFF)) )
@@ -240,22 +240,22 @@ void xsane_multipage_dialog()
   gtk_box_pack_start(GTK_BOX(multipage_project_vbox), hbox, FALSE, FALSE, 1);
 
   button = gtk_button_new_with_label(BUTTON_IMAGE_SHOW);
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_multipage_show_callback, list);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_multipage_show_callback), list);
   gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
   gtk_widget_show(button);
 
   button = gtk_button_new_with_label(BUTTON_IMAGE_EDIT);
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_multipage_edit_callback, list);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_multipage_edit_callback), list);
   gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
   gtk_widget_show(button);
 
   button = gtk_button_new_with_label(BUTTON_IMAGE_DELETE);
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_multipage_entry_delete_callback, list);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_multipage_entry_delete_callback), list);
   gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
   gtk_widget_show(button);
 
-  xsane_button_new_with_pixmap(gtk_widget_get_window(multipage_dialog), hbox, move_up_xpm,   0, (GtkSignalFunc) xsane_multipage_entry_move_up_callback,   list);
-  xsane_button_new_with_pixmap(gtk_widget_get_window(multipage_dialog), hbox, move_down_xpm, 0, (GtkSignalFunc) xsane_multipage_entry_move_down_callback, list);
+  xsane_button_new_with_pixmap(gtk_widget_get_window(multipage_dialog), hbox, move_up_xpm,   0, G_CALLBACK(xsane_multipage_entry_move_up_callback),   list);
+  xsane_button_new_with_pixmap(gtk_widget_get_window(multipage_dialog), hbox, move_down_xpm, 0, G_CALLBACK(xsane_multipage_entry_move_down_callback), list);
 
   gtk_widget_show(hbox);
 
@@ -273,12 +273,12 @@ void xsane_multipage_dialog()
   gtk_box_pack_start(GTK_BOX(hbox), multipage_project_exists_hbox, TRUE, TRUE, 0);
 
   button = gtk_button_new_with_label(BUTTON_SAVE_MULTIPAGE);
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_multipage_save_file, NULL);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_multipage_save_file), NULL);
   gtk_box_pack_start(GTK_BOX(multipage_project_exists_hbox), button, TRUE, TRUE, 0);
   gtk_widget_show(button);
 
   button = gtk_button_new_with_label(BUTTON_DELETE_PROJECT);
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_multipage_project_delete, NULL);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_multipage_project_delete), NULL);
   gtk_box_pack_start(GTK_BOX(multipage_project_exists_hbox), button, TRUE, TRUE, 0);
   gtk_widget_show(button);
 
@@ -286,7 +286,7 @@ void xsane_multipage_dialog()
   xsane.project_exists = multipage_project_exists_hbox;
 
   button = gtk_button_new_with_label(BUTTON_CREATE_PROJECT);
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_multipage_project_create, NULL);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_multipage_project_create), NULL);
   gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
   xsane.project_not_exists = button;
 
@@ -423,8 +423,8 @@ static void xsane_multipage_project_load()
         }
                                                                                                                                 
         list_item = gtk_list_item_new_with_label(page);
-        gtk_object_set_data(GTK_OBJECT(list_item), "list_item_data", strdup(page));
-        gtk_object_set_data(GTK_OBJECT(list_item), "list_item_type", type);
+        g_object_set_data(G_OBJECT(list_item), "list_item_data", strdup(page));
+        g_object_set_data(G_OBJECT(list_item), "list_item_type", type);
         gtk_container_add(GTK_CONTAINER(xsane.project_list), list_item);
         gtk_widget_show(list_item);
       }
@@ -464,15 +464,15 @@ static void xsane_multipage_project_delete()
  char *type;
  char file[PATH_MAX];
  GList *list = (GList *) GTK_LIST(xsane.project_list)->children;
- GtkObject *list_item;
+ GObject *list_item;
 
   DBG(DBG_proc, "xsane_multipage_project_delete\n");
 
   while (list)
   {
-    list_item = GTK_OBJECT(list->data);
-    page = strdup((char *) gtk_object_get_data(list_item, "list_item_data"));
-    type = strdup((char *) gtk_object_get_data(list_item, "list_item_type"));
+    list_item = G_OBJECT(list->data);
+    page = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
+    type = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
     xsane_convert_text_to_filename(&page);
     snprintf(file, sizeof(file), "%s/%s%s", preferences.multipage_project, page, type);
     free(page);
@@ -494,7 +494,7 @@ void xsane_multipage_project_save()
 {
  FILE *projectfile;
  GList *list = (GList *) GTK_LIST(xsane.project_list)->children;
- GtkObject *list_item;
+ GObject *list_item;
  char *page;
  char *type;
  char filename[PATH_MAX];
@@ -544,9 +544,9 @@ void xsane_multipage_project_save()
 
   while (list)
   {
-    list_item = GTK_OBJECT(list->data);
-    page = (char *) gtk_object_get_data(list_item, "list_item_data");
-    type = (char *) gtk_object_get_data(list_item, "list_item_type");
+    list_item = G_OBJECT(list->data);
+    page = (char *) g_object_get_data(G_OBJECT(list_item), "list_item_data");
+    type = (char *) g_object_get_data(G_OBJECT(list_item), "list_item_type");
     fprintf(projectfile, "%s%s\n", page, type);
     list = list->next;
   }
@@ -576,11 +576,11 @@ static void xsane_multipage_project_create()
 
 void xsane_multipage_project_set_filename(gchar *filename)
 {
-  g_signal_handlers_block_by_func(GTK_OBJECT(xsane.project_entry), (GtkSignalFunc) xsane_multipage_project_changed_callback, NULL);
+  g_signal_handlers_block_by_func(G_OBJECT(xsane.project_entry), G_CALLBACK(xsane_multipage_project_changed_callback), NULL);
   gtk_entry_set_text(GTK_ENTRY(xsane.project_entry), (char *) filename); /* update filename in entry */
   gtk_entry_set_position(GTK_ENTRY(xsane.project_entry), strlen(filename)); /* set cursor to right position of filename */
 
-  g_signal_handlers_unblock_by_func(GTK_OBJECT(xsane.project_entry), (GtkSignalFunc) xsane_multipage_project_changed_callback, NULL);
+  g_signal_handlers_unblock_by_func(G_OBJECT(xsane.project_entry), G_CALLBACK(xsane_multipage_project_changed_callback), NULL);
 }
 
 /* ----------------------------------------------------------------------------------------------------------------- */
@@ -746,7 +746,7 @@ static void xsane_multipage_entry_move_down_callback(GtkWidget *widget, gpointer
 
 static void xsane_multipage_entry_delete_callback(GtkWidget *widget, gpointer list)
 {
- GtkObject *list_item;
+ GObject *list_item;
  GList *selection;
  char *page;
  char *type;
@@ -757,9 +757,9 @@ static void xsane_multipage_entry_delete_callback(GtkWidget *widget, gpointer li
   selection = GTK_LIST(list)->selection;
   if (selection)
   {
-    list_item = GTK_OBJECT(selection->data);
-    page = strdup((char *) gtk_object_get_data(list_item, "list_item_data"));
-    type = strdup((char *) gtk_object_get_data(list_item, "list_item_type"));
+    list_item = G_OBJECT(selection->data);
+    page = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
+    type = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
     xsane_convert_text_to_filename(&page);
     snprintf(file, sizeof(file), "%s/%s%s", preferences.multipage_project, page, type);
     free(page);
@@ -780,7 +780,7 @@ static void xsane_multipage_entry_delete_callback(GtkWidget *widget, gpointer li
 
 static void xsane_multipage_show_callback(GtkWidget *widget, gpointer list)
 {
- GtkObject *list_item;
+ GObject *list_item;
  GList *selection;
  char *page;
  char *type;
@@ -791,9 +791,9 @@ static void xsane_multipage_show_callback(GtkWidget *widget, gpointer list)
   selection = GTK_LIST(list)->selection;
   if (selection)
   {
-    list_item = GTK_OBJECT(selection->data);
-    page = strdup((char *) gtk_object_get_data(list_item, "list_item_data"));
-    type = strdup((char *) gtk_object_get_data(list_item, "list_item_type"));
+    list_item = G_OBJECT(selection->data);
+    page = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
+    type = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
     xsane_convert_text_to_filename(&page);
     snprintf(filename, sizeof(filename), "%s/%s%s", preferences.multipage_project, page, type);
     free(page);
@@ -807,7 +807,7 @@ static void xsane_multipage_show_callback(GtkWidget *widget, gpointer list)
 
 static void xsane_multipage_edit_callback(GtkWidget *widget, gpointer list)
 {
- GtkObject *list_item;
+ GObject *list_item;
  GList *selection;
  char *page;
  char *type;
@@ -820,9 +820,9 @@ static void xsane_multipage_edit_callback(GtkWidget *widget, gpointer list)
   selection = GTK_LIST(list)->selection;
   if (selection)
   {
-    list_item = GTK_OBJECT(selection->data);
-    page = strdup((char *) gtk_object_get_data(list_item, "list_item_data"));
-    type = strdup((char *) gtk_object_get_data(list_item, "list_item_type"));
+    list_item = G_OBJECT(selection->data);
+    page = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
+    type = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
     xsane_convert_text_to_filename(&page);
     snprintf(filename, sizeof(filename), "%s/%s%s", preferences.multipage_project, page, type);
     free(page);
@@ -848,7 +848,7 @@ static void xsane_multipage_save_file()
  char *image;
  char *type;
  GList *list = (GList *) GTK_LIST(xsane.project_list)->children;
- GtkObject *list_item;
+ GObject *list_item;
  char source_filename[PATH_MAX];
  char multipage_filename[PATH_MAX];
  int output_format;
@@ -891,9 +891,9 @@ static void xsane_multipage_save_file()
 
   while (list)
   {
-    list_item = GTK_OBJECT(list->data);
-    image = strdup((char *) gtk_object_get_data(list_item, "list_item_data"));
-    type  = strdup((char *) gtk_object_get_data(list_item, "list_item_type"));
+    list_item = G_OBJECT(list->data);
+    image = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
+    type  = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
     xsane_convert_text_to_filename(&image);
     snprintf(source_filename, sizeof(source_filename), "%s/%s%s", preferences.multipage_project, image, type);
     free(image);
@@ -1023,9 +1023,9 @@ static void xsane_multipage_save_file()
   page = 1;
   while (list)
   {
-    list_item = GTK_OBJECT(list->data);
-    image = strdup((char *) gtk_object_get_data(list_item, "list_item_data"));
-    type  = strdup((char *) gtk_object_get_data(list_item, "list_item_type"));
+    list_item = G_OBJECT(list->data);
+    image = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
+    type  = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
     xsane_convert_text_to_filename(&image);
     snprintf(source_filename, sizeof(source_filename), "%s/%s%s", preferences.multipage_project, image, type);
     free(image);

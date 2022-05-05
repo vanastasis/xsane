@@ -132,7 +132,7 @@ void xsane_email_dialog()
 
   snprintf(buf, sizeof(buf), "%s %s", xsane.prog_name, WINDOW_EMAIL_PROJECT);
   gtk_window_set_title(GTK_WINDOW(email_dialog), buf);
-  g_signal_connect(GTK_OBJECT(email_dialog), "delete_event", (GtkSignalFunc) xsane_email_dialog_delete, NULL);
+  g_signal_connect(G_OBJECT(email_dialog), "delete_event", G_CALLBACK(xsane_email_dialog_delete), NULL);
   xsane_set_window_icon(email_dialog, 0);
   gtk_window_add_accel_group(GTK_WINDOW(email_dialog), xsane.accelerator_group); 
 
@@ -149,14 +149,14 @@ void xsane_email_dialog()
   gtk_box_pack_start(GTK_BOX(email_scan_vbox), hbox, FALSE, FALSE, 1);
 
   xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.dialog), hbox, email_xpm, DESC_EMAIL_PROJECT_BROWSE,
-	                                                      (GtkSignalFunc) xsane_email_project_browse_filename_callback, NULL);
+                               G_CALLBACK(xsane_email_project_browse_filename_callback), NULL);
 
   text = gtk_entry_new();
   xsane_back_gtk_set_tooltip(xsane.tooltips, text, DESC_EMAIL_PROJECT);
   gtk_entry_set_max_length(GTK_ENTRY(text), 128);
   gtk_entry_set_text(GTK_ENTRY(text), (char *) preferences.email_project);
   gtk_box_pack_start(GTK_BOX(hbox), text, TRUE, TRUE, 4);
-  g_signal_connect(GTK_OBJECT(text), "changed", (GtkSignalFunc) xsane_email_project_changed_callback, NULL);
+  g_signal_connect(G_OBJECT(text), "changed", G_CALLBACK(xsane_email_project_changed_callback), NULL);
 
   xsane.project_entry = text;
   xsane.project_entry_box = hbox;
@@ -186,7 +186,7 @@ void xsane_email_dialog()
   gtk_entry_set_max_length(GTK_ENTRY(text), 128);
   xsane_back_gtk_set_tooltip(xsane.tooltips, text, DESC_EMAIL_RECEIVER);
   gtk_box_pack_start(GTK_BOX(hbox), text, TRUE, TRUE, 4);
-  g_signal_connect(GTK_OBJECT(text), "changed", (GtkSignalFunc) xsane_email_receiver_changed_callback, NULL);
+  g_signal_connect(G_OBJECT(text), "changed", G_CALLBACK(xsane_email_receiver_changed_callback), NULL);
 
   xsane.email_receiver_entry = text;
 
@@ -212,7 +212,7 @@ void xsane_email_dialog()
   xsane_back_gtk_set_tooltip(xsane.tooltips, text, DESC_EMAIL_SUBJECT);
   gtk_entry_set_max_length(GTK_ENTRY(text), 128);
   gtk_box_pack_start(GTK_BOX(hbox), text, TRUE, TRUE, 4);
-  g_signal_connect(GTK_OBJECT(text), "changed", (GtkSignalFunc) xsane_email_subject_changed_callback, NULL);
+  g_signal_connect(G_OBJECT(text), "changed", G_CALLBACK(xsane_email_subject_changed_callback), NULL);
 
   xsane.email_subject_entry = text;
 
@@ -280,7 +280,7 @@ void xsane_email_dialog()
   gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(button), xsane.email_html_mode);
   gtk_box_pack_start(GTK_BOX(email_project_vbox), button, FALSE, FALSE, 2);
   gtk_widget_show(button);
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_email_html_mode_callback, NULL);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_email_html_mode_callback), NULL);
   xsane.email_html_mode_widget = button;
 
   /* FILETYPE MENU */
@@ -298,7 +298,7 @@ void xsane_email_dialog()
 #ifdef HAVE_LIBJPEG
   filetype_item = gtk_menu_item_new_with_label(MENU_ITEM_FILETYPE_JPEG);
   gtk_container_add(GTK_CONTAINER(filetype_menu), filetype_item);
-  g_signal_connect(GTK_OBJECT(filetype_item), "activate", (GtkSignalFunc) xsane_email_filetype_callback, (void *) XSANE_FILETYPE_JPEG);
+  g_signal_connect(G_OBJECT(filetype_item), "activate", G_CALLBACK(xsane_email_filetype_callback), (void *) XSANE_FILETYPE_JPEG);
   gtk_widget_show(filetype_item);
   filetype_nr++;
   if ( (preferences.email_filetype) && (!strcasecmp(preferences.email_filetype, XSANE_FILETYPE_JPEG)) )
@@ -310,7 +310,7 @@ void xsane_email_dialog()
 
   filetype_item = gtk_menu_item_new_with_label(MENU_ITEM_FILETYPE_PDF);
   gtk_container_add(GTK_CONTAINER(filetype_menu), filetype_item);
-  g_signal_connect(GTK_OBJECT(filetype_item), "activate", (GtkSignalFunc) xsane_email_filetype_callback, (void *) XSANE_FILETYPE_PDF);
+  g_signal_connect(G_OBJECT(filetype_item), "activate", G_CALLBACK(xsane_email_filetype_callback), (void *) XSANE_FILETYPE_PDF);
   gtk_widget_show(filetype_item);
   filetype_nr++;
   if ( (preferences.email_filetype) && (!strcasecmp(preferences.email_filetype, XSANE_FILETYPE_PDF)) )
@@ -323,7 +323,7 @@ void xsane_email_dialog()
 #ifdef HAVE_LIBZ
   filetype_item = gtk_menu_item_new_with_label(MENU_ITEM_FILETYPE_PNG);
   gtk_container_add(GTK_CONTAINER(filetype_menu), filetype_item);
-  g_signal_connect(GTK_OBJECT(filetype_item), "activate", (GtkSignalFunc) xsane_email_filetype_callback, (void *) XSANE_FILETYPE_PNG);
+  g_signal_connect(G_OBJECT(filetype_item), "activate", G_CALLBACK(xsane_email_filetype_callback), (void *) XSANE_FILETYPE_PNG);
   gtk_widget_show(filetype_item);
   filetype_nr++;
   if ( (preferences.email_filetype) && (!strcasecmp(preferences.email_filetype, XSANE_FILETYPE_PNG)) )
@@ -335,7 +335,7 @@ void xsane_email_dialog()
 
   filetype_item = gtk_menu_item_new_with_label(MENU_ITEM_FILETYPE_PS);
   gtk_container_add(GTK_CONTAINER(filetype_menu), filetype_item);
-  g_signal_connect(GTK_OBJECT(filetype_item), "activate", (GtkSignalFunc) xsane_email_filetype_callback, (void *) XSANE_FILETYPE_PS);
+  g_signal_connect(G_OBJECT(filetype_item), "activate", G_CALLBACK(xsane_email_filetype_callback), (void *) XSANE_FILETYPE_PS);
   gtk_widget_show(filetype_item);
   filetype_nr++;
   if ( (preferences.email_filetype) && (!strcasecmp(preferences.email_filetype, XSANE_FILETYPE_PS)) )
@@ -347,7 +347,7 @@ void xsane_email_dialog()
 #ifdef HAVE_LIBTIFF
   filetype_item = gtk_menu_item_new_with_label(MENU_ITEM_FILETYPE_TIFF);
   gtk_container_add(GTK_CONTAINER(filetype_menu), filetype_item);
-  g_signal_connect(GTK_OBJECT(filetype_item), "activate", (GtkSignalFunc) xsane_email_filetype_callback, (void *) XSANE_FILETYPE_TIFF);
+  g_signal_connect(G_OBJECT(filetype_item), "activate", G_CALLBACK(xsane_email_filetype_callback), (void *) XSANE_FILETYPE_TIFF);
   gtk_widget_show(filetype_item);
   filetype_nr++;
   if ( (preferences.email_filetype) && (!strcasecmp(preferences.email_filetype, XSANE_FILETYPE_TIFF)) )
@@ -397,7 +397,7 @@ void xsane_email_dialog()
   gtk_box_pack_start(GTK_BOX(email_project_vbox), hbox, FALSE, FALSE, 1);
 
   button = gtk_button_new_with_label(BUTTON_IMAGE_SHOW);
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_email_show_callback, list);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_email_show_callback), list);
   gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
   gtk_widget_show(button);
 
@@ -405,23 +405,23 @@ void xsane_email_dialog()
   /* before we enable the edit function we have to make sure that the rename function
      does also rename the image name of the opened viewer */
   button = gtk_button_new_with_label(BUTTON_IMAGE_EDIT);
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_email_edit_callback, list);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_email_edit_callback), list);
   gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
   gtk_widget_show(button);
 #endif
 
   button = gtk_button_new_with_label(BUTTON_IMAGE_RENAME);
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_email_entry_rename_callback, list);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_email_entry_rename_callback), list);
   gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
   gtk_widget_show(button);
 
   button = gtk_button_new_with_label(BUTTON_IMAGE_DELETE);
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_email_entry_delete_callback, list);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_email_entry_delete_callback), list);
   gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
   gtk_widget_show(button);
 
-  xsane_button_new_with_pixmap(gtk_widget_get_window(email_dialog), hbox, move_up_xpm,   0, (GtkSignalFunc) xsane_email_entry_move_up_callback,   list);
-  xsane_button_new_with_pixmap(gtk_widget_get_window(email_dialog), hbox, move_down_xpm, 0, (GtkSignalFunc) xsane_email_entry_move_down_callback, list);
+  xsane_button_new_with_pixmap(gtk_widget_get_window(email_dialog), hbox, move_up_xpm,   0, G_CALLBACK(xsane_email_entry_move_up_callback),   list);
+  xsane_button_new_with_pixmap(gtk_widget_get_window(email_dialog), hbox, move_down_xpm, 0, G_CALLBACK(xsane_email_entry_move_down_callback), list);
 
   gtk_widget_show(hbox);
 
@@ -440,12 +440,12 @@ void xsane_email_dialog()
   gtk_box_pack_start(GTK_BOX(hbox), email_project_exists_hbox, TRUE, TRUE, 0);
 
   button = gtk_button_new_with_label(BUTTON_SEND_PROJECT);
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_email_send, NULL);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_email_send), NULL);
   gtk_box_pack_start(GTK_BOX(email_project_exists_hbox), button, TRUE, TRUE, 0);
   gtk_widget_show(button);
 
   button = gtk_button_new_with_label(BUTTON_DELETE_PROJECT);
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_email_project_delete, NULL);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_email_project_delete), NULL);
   gtk_box_pack_start(GTK_BOX(email_project_exists_hbox), button, TRUE, TRUE, 0);
   gtk_widget_show(button);
 
@@ -453,7 +453,7 @@ void xsane_email_dialog()
   xsane.project_exists = email_project_exists_hbox;
 
   button = gtk_button_new_with_label(BUTTON_CREATE_PROJECT);
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_email_project_create, NULL);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_email_project_create), NULL);
   gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
   xsane.project_not_exists = button;
 
@@ -642,9 +642,9 @@ static void xsane_email_project_load()
     xsane.email_subject = NULL;
   }
 
-  g_signal_handlers_disconnect_by_func(GTK_OBJECT(xsane.email_receiver_entry), GTK_SIGNAL_FUNC(xsane_email_receiver_changed_callback), 0);
-  g_signal_handlers_disconnect_by_func(GTK_OBJECT(xsane.email_subject_entry), GTK_SIGNAL_FUNC(xsane_email_subject_changed_callback), 0);
-  g_signal_handlers_disconnect_by_func(GTK_OBJECT(xsane.email_html_mode_widget), GTK_SIGNAL_FUNC(xsane_email_html_mode_callback), 0);
+  g_signal_handlers_disconnect_by_func(G_OBJECT(xsane.email_receiver_entry), G_CALLBACK(xsane_email_receiver_changed_callback), 0);
+  g_signal_handlers_disconnect_by_func(G_OBJECT(xsane.email_subject_entry), G_CALLBACK(xsane_email_subject_changed_callback), 0);
+  g_signal_handlers_disconnect_by_func(G_OBJECT(xsane.email_html_mode_widget), G_CALLBACK(xsane_email_html_mode_callback), 0);
 
 #ifdef HAVE_GTK_TEXT_VIEW_H
   gtk_text_buffer_set_text(GTK_TEXT_BUFFER(xsane.email_text_widget), "", 0);
@@ -796,8 +796,8 @@ static void xsane_email_project_load()
       if (c > 1)
       {
         list_item = gtk_list_item_new_with_label(page);
-        gtk_object_set_data(GTK_OBJECT(list_item), "list_item_data", strdup(page));
-        gtk_object_set_data(GTK_OBJECT(list_item), "list_item_type", type);
+        g_object_set_data(G_OBJECT(list_item), "list_item_data", strdup(page));
+        g_object_set_data(G_OBJECT(list_item), "list_item_type", type);
         gtk_container_add(GTK_CONTAINER(xsane.project_list), list_item);
         gtk_widget_show(list_item);
       }
@@ -848,9 +848,9 @@ static void xsane_email_project_load()
 
   xsane_email_project_display_status();
 
-  g_signal_connect(GTK_OBJECT(xsane.email_html_mode_widget), "clicked", (GtkSignalFunc) xsane_email_html_mode_callback, NULL);
-  g_signal_connect(GTK_OBJECT(xsane.email_receiver_entry), "changed", (GtkSignalFunc) xsane_email_receiver_changed_callback, NULL);
-  g_signal_connect(GTK_OBJECT(xsane.email_subject_entry), "changed", (GtkSignalFunc) xsane_email_subject_changed_callback, NULL);
+  g_signal_connect(G_OBJECT(xsane.email_html_mode_widget), "clicked", G_CALLBACK(xsane_email_html_mode_callback), NULL);
+  g_signal_connect(G_OBJECT(xsane.email_receiver_entry), "changed", G_CALLBACK(xsane_email_receiver_changed_callback), NULL);
+  g_signal_connect(G_OBJECT(xsane.email_subject_entry), "changed", G_CALLBACK(xsane_email_subject_changed_callback), NULL);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -861,15 +861,15 @@ static void xsane_email_project_delete()
  char *type;
  char file[PATH_MAX];
  GList *list = (GList *) GTK_LIST(xsane.project_list)->children;
- GtkObject *list_item;
+ GObject *list_item;
 
   DBG(DBG_proc, "xsane_email_project_delete\n");
 
   while (list)
   {
-    list_item = GTK_OBJECT(list->data);
-    page = strdup((char *) gtk_object_get_data(list_item, "list_item_data"));
-    type = strdup((char *) gtk_object_get_data(list_item, "list_item_type"));
+    list_item = G_OBJECT(list->data);
+    page = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
+    type = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
     xsane_convert_text_to_filename(&page);
     snprintf(file, sizeof(file), "%s/%s%s", preferences.email_project, page, type);
     free(page);
@@ -908,7 +908,7 @@ void xsane_email_project_save()
 {
  FILE *projectfile;
  GList *list = (GList *) GTK_LIST(xsane.project_list)->children;
- GtkObject *list_item;
+ GObject *list_item;
  char *page;
  char *type;
  gchar *email_text;
@@ -987,9 +987,9 @@ void xsane_email_project_save()
 
   while (list)
   {
-    list_item = GTK_OBJECT(list->data);
-    page = (char *) gtk_object_get_data(list_item, "list_item_data");
-    type = (char *) gtk_object_get_data(list_item, "list_item_type");
+    list_item = G_OBJECT(list->data);
+    page = (char *) g_object_get_data(G_OBJECT(list_item), "list_item_data");
+    type = (char *) g_object_get_data(G_OBJECT(list_item), "list_item_type");
     fprintf(projectfile, "%s%s\n", page, type);
     list = list->next;
   }
@@ -1076,11 +1076,11 @@ static void xsane_email_subject_changed_callback(GtkWidget *widget, gpointer dat
 
 void xsane_email_project_set_filename(const gchar *filename)
 {
-  g_signal_handlers_block_by_func(GTK_OBJECT(xsane.project_entry), (GtkSignalFunc) xsane_email_project_changed_callback, NULL);
+  g_signal_handlers_block_by_func(G_OBJECT(xsane.project_entry), G_CALLBACK(xsane_email_project_changed_callback), NULL);
   gtk_entry_set_text(GTK_ENTRY(xsane.project_entry), (const char *) filename); /* update filename in entry */
   gtk_entry_set_position(GTK_ENTRY(xsane.project_entry), strlen(filename)); /* set cursor to right position of filename */
 
-  g_signal_handlers_unblock_by_func(GTK_OBJECT(xsane.project_entry), (GtkSignalFunc) xsane_email_project_changed_callback, NULL);
+  g_signal_handlers_unblock_by_func(G_OBJECT(xsane.project_entry), G_CALLBACK(xsane_email_project_changed_callback), NULL);
 }
 
 /* ----------------------------------------------------------------------------------------------------------------- */
@@ -1298,8 +1298,8 @@ static void xsane_email_entry_rename_callback(GtkWidget *widget, gpointer list)
    char filename[PATH_MAX]; 
 
     list_item = selection->data;
-    oldpage = strdup((char *) gtk_object_get_data(GTK_OBJECT(list_item), "list_item_data"));
-    type    = strdup((char *) gtk_object_get_data(GTK_OBJECT(list_item), "list_item_type"));
+    oldpage = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
+    type    = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
 
     xsane_set_sensitivity(FALSE);
 
@@ -1322,7 +1322,7 @@ static void xsane_email_entry_rename_callback(GtkWidget *widget, gpointer list)
     gtk_window_set_resizable(GTK_WINDOW(rename_dialog), FALSE);
     snprintf(filename, sizeof(filename), "%s %s", xsane.prog_name, WINDOW_EMAIL_RENAME);
     gtk_window_set_title(GTK_WINDOW(rename_dialog), filename);
-    g_signal_connect(GTK_OBJECT(rename_dialog), "delete_event", (GtkSignalFunc) xsane_email_entry_rename_button_callback, GINT_TO_POINTER(-1));
+    g_signal_connect(G_OBJECT(rename_dialog), "delete_event", G_CALLBACK(xsane_email_entry_rename_button_callback), GINT_TO_POINTER(-1));
     gtk_widget_show(rename_dialog);
 
     text = gtk_entry_new();
@@ -1339,7 +1339,7 @@ static void xsane_email_entry_rename_callback(GtkWidget *widget, gpointer list)
 #else
   button = gtk_button_new_with_label(BUTTON_CANCEL);
 #endif
-    g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_email_entry_rename_button_callback, GINT_TO_POINTER(-1));
+    g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_email_entry_rename_button_callback), GINT_TO_POINTER(-1));
     gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
     gtk_widget_show(button);
 
@@ -1348,7 +1348,7 @@ static void xsane_email_entry_rename_callback(GtkWidget *widget, gpointer list)
 #else
     button = gtk_button_new_with_label(BUTTON_OK);
 #endif
-    g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_email_entry_rename_button_callback, GINT_TO_POINTER(1));
+    g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_email_entry_rename_button_callback), GINT_TO_POINTER(1));
     gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
     gtk_widget_show(button);
 
@@ -1368,7 +1368,7 @@ static void xsane_email_entry_rename_callback(GtkWidget *widget, gpointer list)
     if (xsane_email_entry_rename == 1)
     {
       gtk_label_set(GTK_LABEL(gtk_container_children(GTK_CONTAINER(list_item))->data), newpage);
-      gtk_object_set_data(GTK_OBJECT(list_item), "list_item_data", strdup(newpage));
+      g_object_set_data(G_OBJECT(list_item), "list_item_data", strdup(newpage));
 
       xsane_convert_text_to_filename(&oldpage);
       xsane_convert_text_to_filename(&newpage);
@@ -1399,7 +1399,7 @@ static void xsane_email_entry_rename_callback(GtkWidget *widget, gpointer list)
 
 static void xsane_email_entry_delete_callback(GtkWidget *widget, gpointer list)
 {
- GtkObject *list_item;
+ GObject *list_item;
  GList *selection;
  char *page;
  char *type;
@@ -1410,9 +1410,9 @@ static void xsane_email_entry_delete_callback(GtkWidget *widget, gpointer list)
   selection = GTK_LIST(list)->selection;
   if (selection)
   {
-    list_item = GTK_OBJECT(selection->data);
-    page = strdup((char *) gtk_object_get_data(list_item, "list_item_data"));
-    type = strdup((char *) gtk_object_get_data(list_item, "list_item_type"));
+    list_item = G_OBJECT(selection->data);
+    page = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
+    type = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
     xsane_convert_text_to_filename(&page);
     snprintf(file, sizeof(file), "%s/%s%s", preferences.email_project, page, type);
     free(page);
@@ -1433,7 +1433,7 @@ static void xsane_email_entry_delete_callback(GtkWidget *widget, gpointer list)
 
 static void xsane_email_show_callback(GtkWidget *widget, gpointer list)
 {
- GtkObject *list_item;
+ GObject *list_item;
  GList *selection;
  char *page;
  char *type;
@@ -1444,9 +1444,9 @@ static void xsane_email_show_callback(GtkWidget *widget, gpointer list)
   selection = GTK_LIST(list)->selection;
   if (selection)
   {
-    list_item = GTK_OBJECT(selection->data);
-    page = strdup((char *) gtk_object_get_data(list_item, "list_item_data"));
-    type = strdup((char *) gtk_object_get_data(list_item, "list_item_type"));
+    list_item = G_OBJECT(selection->data);
+    page = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
+    type = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
     xsane_convert_text_to_filename(&page);
     snprintf(filename, sizeof(filename), "%s/%s%s", preferences.email_project, page, type);
     free(page);
@@ -1461,7 +1461,7 @@ static void xsane_email_show_callback(GtkWidget *widget, gpointer list)
 #if 0
 static void xsane_email_edit_callback(GtkWidget *widget, gpointer list)
 {
- GtkObject *list_item;
+ GObject *list_item;
  GList *selection;
  char *page;
  char *type;
@@ -1475,9 +1475,9 @@ static void xsane_email_edit_callback(GtkWidget *widget, gpointer list)
   selection = GTK_LIST(list)->selection;
   if (selection)
   {
-    list_item = GTK_OBJECT(selection->data);
-    page = strdup((char *) gtk_object_get_data(list_item, "list_item_data"));
-    type = strdup((char *) gtk_object_get_data(list_item, "list_item_type"));
+    list_item = G_OBJECT(selection->data);
+    page = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
+    type = strdup((char *) g_object_get_data(list_item, "list_item_type"));
     xsane_convert_text_to_filename(&page);
     snprintf(filename, sizeof(filename), "%s/%s%s", preferences.email_project, page, type);
     free(page);
@@ -2008,7 +2008,7 @@ static void xsane_email_send()
  char *image;
  char *type;
  GList *list = (GList *) GTK_LIST(xsane.project_list)->children;
- GtkObject *list_item;
+ GObject *list_item;
  char source_filename[PATH_MAX];
  char email_filename[PATH_MAX];
  int output_format;
@@ -2035,9 +2035,9 @@ static void xsane_email_send()
 
   while (list)
   {
-    list_item = GTK_OBJECT(list->data);
-    image = strdup((char *) gtk_object_get_data(list_item, "list_item_data"));
-    type  = strdup((char *) gtk_object_get_data(list_item, "list_item_type"));
+    list_item = G_OBJECT(list->data);
+    image = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
+    type  = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
     xsane_convert_text_to_filename(&image);
     snprintf(source_filename, sizeof(source_filename), "%s/%s%s", preferences.email_project, image, type);
     snprintf(email_filename, sizeof(email_filename), "%s/mail-%s%s", preferences.email_project, image, preferences.email_filetype);

@@ -798,7 +798,7 @@ void xsane_create_slider(XsaneSlider *slider)
   slider->preview = gtk_preview_new(GTK_PREVIEW_COLOR);
   gtk_preview_size(GTK_PREVIEW(slider->preview), XSANE_SLIDER_WIDTH, XSANE_SLIDER_HEIGHT);
   gtk_widget_set_events(slider->preview, XSANE_SLIDER_EVENTS);
-  g_signal_connect(GTK_OBJECT(slider->preview), "event", GTK_SIGNAL_FUNC(xsane_slider_callback), slider);
+  g_signal_connect(G_OBJECT(slider->preview), "event", G_CALLBACK(xsane_slider_callback), slider);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -2291,7 +2291,7 @@ void xsane_create_histogram_dialog(const char *devicetext)
   xsane.histogram_dialog = gtk_window_new(GTK_WINDOW_TOPLEVEL);
   gtk_window_set_resizable(GTK_WINDOW(xsane.histogram_dialog), FALSE);
   gtk_window_move(GTK_WINDOW(xsane.histogram_dialog), XSANE_HISTOGRAM_DIALOG_POS_X, XSANE_HISTOGRAM_DIALOG_POS_Y);
-  g_signal_connect(GTK_OBJECT(xsane.histogram_dialog), "delete_event", GTK_SIGNAL_FUNC(xsane_histogram_win_delete), NULL);
+  g_signal_connect(G_OBJECT(xsane.histogram_dialog), "delete_event", G_CALLBACK(xsane_histogram_win_delete), NULL);
   sprintf(windowname, "%s %s", WINDOW_HISTOGRAM, devicetext);
   gtk_window_set_title(GTK_WINDOW(xsane.histogram_dialog), windowname);
   xsane_set_window_icon(xsane.histogram_dialog, 0);
@@ -2445,27 +2445,27 @@ void xsane_create_histogram_dialog(const char *devicetext)
 
   button = xsane_toggle_button_new_with_pixmap(gtk_widget_get_window(xsane.histogram_dialog), xsane_color_hbox, intensity_xpm, DESC_HIST_INTENSITY,
                                                &xsane.histogram_int,   xsane_histogram_toggle_button_callback);
-  gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_I, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED);
+  gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_KEY_I, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED);
 
   button = xsane_toggle_button_new_with_pixmap(gtk_widget_get_window(xsane.histogram_dialog), xsane_color_hbox, red_xpm, DESC_HIST_RED,
                                                &xsane.histogram_red,   xsane_histogram_toggle_button_callback);
-  gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_R, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED);
+  gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_KEY_R, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED);
 
   button = xsane_toggle_button_new_with_pixmap(gtk_widget_get_window(xsane.histogram_dialog), xsane_color_hbox, green_xpm, DESC_HIST_GREEN,
                                                &xsane.histogram_green, xsane_histogram_toggle_button_callback);
-  gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_G, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED);
+  gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_KEY_G, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED);
 
   button = xsane_toggle_button_new_with_pixmap(gtk_widget_get_window(xsane.histogram_dialog), xsane_color_hbox, blue_xpm, DESC_HIST_BLUE,
                                                &xsane.histogram_blue,  xsane_histogram_toggle_button_callback);
-  gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_B, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED);
+  gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_KEY_B, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED);
 
   button = xsane_toggle_button_new_with_pixmap(gtk_widget_get_window(xsane.histogram_dialog), xsane_color_hbox, pixel_xpm, DESC_HIST_PIXEL,
                                                &xsane.histogram_lines, xsane_histogram_toggle_button_callback);
-  gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_M, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED);
+  gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_KEY_M, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED);
 
   button = xsane_toggle_button_new_with_pixmap(gtk_widget_get_window(xsane.histogram_dialog), xsane_color_hbox, log_xpm, DESC_HIST_LOG,
                                                &xsane.histogram_log, xsane_histogram_toggle_button_callback);
-  gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_L, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED);
+  gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_KEY_L, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED);
 
   gtk_widget_show(xsane_color_hbox);
 }
@@ -2640,7 +2640,7 @@ void xsane_create_gamma_dialog(const char *devicetext)
   xsane.gamma_dialog = gtk_window_new(GTK_WINDOW_TOPLEVEL);
   gtk_window_set_resizable(GTK_WINDOW(xsane.gamma_dialog), FALSE);
   gtk_window_move(GTK_WINDOW(xsane.gamma_dialog), XSANE_GAMMA_POS_X, XSANE_GAMMA_POS_Y);
-  g_signal_connect(GTK_OBJECT(xsane.gamma_dialog), "delete_event", GTK_SIGNAL_FUNC(xsane_gamma_win_delete), NULL);
+  g_signal_connect(G_OBJECT(xsane.gamma_dialog), "delete_event", G_CALLBACK(xsane_gamma_win_delete), NULL);
   sprintf(windowname, "%s %s", WINDOW_GAMMA, devicetext);
   gtk_window_set_title(GTK_WINDOW(xsane.gamma_dialog), windowname);
   xsane_set_window_icon(xsane.gamma_dialog, 0);

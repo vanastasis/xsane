@@ -339,7 +339,7 @@ static void xsane_setup_printer_menu_build(GtkWidget *option_menu)
   {
     printer_item = gtk_menu_item_new_with_label(preferences.printer[i]->name);
     gtk_container_add(GTK_CONTAINER(printer_menu), printer_item);
-    g_signal_connect(GTK_OBJECT(printer_item), "activate", (GtkSignalFunc) xsane_setup_printer_callback, GINT_TO_POINTER(i));
+    g_signal_connect(G_OBJECT(printer_item), "activate", G_CALLBACK(xsane_setup_printer_callback), GINT_TO_POINTER(i));
     gtk_widget_show(printer_item);
   }
 
@@ -580,7 +580,7 @@ static void xsane_setup_color_management_apply_changes(GtkWidget *widget, gpoint
 {
   DBG(DBG_proc, "xsane_setup_colormagaement_apply_changes\n");
 
-  preferences.cms_intent = GPOINTER_TO_INT(gtk_object_get_data(GTK_OBJECT(gtk_menu_get_active(GTK_MENU(gtk_option_menu_get_menu(GTK_OPTION_MENU(xsane_setup.cms_intent_option_menu))))), "Selection"));
+  preferences.cms_intent = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(gtk_menu_get_active(GTK_MENU(gtk_option_menu_get_menu(GTK_OPTION_MENU(xsane_setup.cms_intent_option_menu))))), "Selection"));
   xsane_update_bool(xsane_setup.cms_bpc_button, &preferences.cms_bpc);
 
   if (xsane.scanner_default_color_icm_profile)
@@ -922,7 +922,7 @@ static void xsane_permission_box(GtkWidget *parent, const gchar *name, const gch
   xsane_back_gtk_set_tooltip(xsane.tooltips, button, DESC_PERMISSION_READ);
   gtk_widget_set_size_request(button, 26, -1);
   gtk_widget_set_name(button, name);
-  g_signal_connect(GTK_OBJECT(button), "toggled", (GtkSignalFunc) xsane_permission_toggled, GINT_TO_POINTER(256));
+  g_signal_connect(G_OBJECT(button), "toggled", G_CALLBACK(xsane_permission_toggled), GINT_TO_POINTER(256));
   gtk_box_pack_start(GTK_BOX(hbox), button, FALSE, FALSE, 1);
   gtk_widget_show(button);
   gtk_widget_set_sensitive(button, user_sensitivity);
@@ -932,7 +932,7 @@ static void xsane_permission_box(GtkWidget *parent, const gchar *name, const gch
   xsane_back_gtk_set_tooltip(xsane.tooltips, button, DESC_PERMISSION_WRITE);
   gtk_widget_set_size_request(button, 26, -1);
   gtk_widget_set_name(button, name);
-  g_signal_connect(GTK_OBJECT(button), "toggled", (GtkSignalFunc) xsane_permission_toggled, GINT_TO_POINTER(128));
+  g_signal_connect(G_OBJECT(button), "toggled", G_CALLBACK(xsane_permission_toggled), GINT_TO_POINTER(128));
   gtk_box_pack_start(GTK_BOX(hbox), button, FALSE, FALSE, 1);
   gtk_widget_show(button);
   gtk_widget_set_sensitive(button, user_sensitivity);
@@ -942,7 +942,7 @@ static void xsane_permission_box(GtkWidget *parent, const gchar *name, const gch
   xsane_back_gtk_set_tooltip(xsane.tooltips, button, DESC_PERMISSION_SEARCH);
   gtk_widget_set_size_request(button, 26, -1);
   gtk_widget_set_name(button, name);
-  g_signal_connect(GTK_OBJECT(button), "toggled", (GtkSignalFunc) xsane_permission_toggled, GINT_TO_POINTER(64));
+  g_signal_connect(G_OBJECT(button), "toggled", G_CALLBACK(xsane_permission_toggled), GINT_TO_POINTER(64));
   gtk_box_pack_start(GTK_BOX(hbox), button, FALSE, FALSE, 1);
   gtk_widget_show(button);
   gtk_widget_set_sensitive(button, x_sensitivity & user_sensitivity);
@@ -956,7 +956,7 @@ static void xsane_permission_box(GtkWidget *parent, const gchar *name, const gch
   xsane_back_gtk_set_tooltip(xsane.tooltips, button, DESC_PERMISSION_READ);
   gtk_widget_set_size_request(button, 26, -1);
   gtk_widget_set_name(button, name);
-  g_signal_connect(GTK_OBJECT(button), "toggled", (GtkSignalFunc) xsane_permission_toggled, GINT_TO_POINTER(32));
+  g_signal_connect(G_OBJECT(button), "toggled", G_CALLBACK(xsane_permission_toggled), GINT_TO_POINTER(32));
   gtk_box_pack_start(GTK_BOX(hbox), button, FALSE, FALSE, 1);
   gtk_widget_show(button);
 
@@ -965,7 +965,7 @@ static void xsane_permission_box(GtkWidget *parent, const gchar *name, const gch
   xsane_back_gtk_set_tooltip(xsane.tooltips, button, DESC_PERMISSION_WRITE);
   gtk_widget_set_size_request(button, 26, -1);
   gtk_widget_set_name(button, name);
-  g_signal_connect(GTK_OBJECT(button), "toggled", (GtkSignalFunc) xsane_permission_toggled, GINT_TO_POINTER(16));
+  g_signal_connect(G_OBJECT(button), "toggled", G_CALLBACK(xsane_permission_toggled), GINT_TO_POINTER(16));
   gtk_box_pack_start(GTK_BOX(hbox), button, FALSE, FALSE, 1);
   gtk_widget_show(button);
 
@@ -974,7 +974,7 @@ static void xsane_permission_box(GtkWidget *parent, const gchar *name, const gch
   xsane_back_gtk_set_tooltip(xsane.tooltips, button, DESC_PERMISSION_SEARCH);
   gtk_widget_set_size_request(button, 26, -1);
   gtk_widget_set_name(button, name);
-  g_signal_connect(GTK_OBJECT(button), "toggled", (GtkSignalFunc) xsane_permission_toggled, GINT_TO_POINTER(8));
+  g_signal_connect(G_OBJECT(button), "toggled", G_CALLBACK(xsane_permission_toggled), GINT_TO_POINTER(8));
   gtk_box_pack_start(GTK_BOX(hbox), button, FALSE, FALSE, 1);
   gtk_widget_show(button);
   gtk_widget_set_sensitive(button, x_sensitivity);
@@ -988,7 +988,7 @@ static void xsane_permission_box(GtkWidget *parent, const gchar *name, const gch
   xsane_back_gtk_set_tooltip(xsane.tooltips, button, DESC_PERMISSION_READ);
   gtk_widget_set_size_request(button, 26, -1);
   gtk_widget_set_name(button, name);
-  g_signal_connect(GTK_OBJECT(button), "toggled", (GtkSignalFunc) xsane_permission_toggled, GINT_TO_POINTER(4));
+  g_signal_connect(G_OBJECT(button), "toggled", G_CALLBACK(xsane_permission_toggled), GINT_TO_POINTER(4));
   gtk_box_pack_start(GTK_BOX(hbox), button, FALSE, FALSE, 1);
   gtk_widget_show(button);
 
@@ -997,7 +997,7 @@ static void xsane_permission_box(GtkWidget *parent, const gchar *name, const gch
   xsane_back_gtk_set_tooltip(xsane.tooltips, button, DESC_PERMISSION_WRITE);
   gtk_widget_set_size_request(button, 26, -1);
   gtk_widget_set_name(button, name);
-  g_signal_connect(GTK_OBJECT(button), "toggled", (GtkSignalFunc) xsane_permission_toggled, GINT_TO_POINTER(2));
+  g_signal_connect(G_OBJECT(button), "toggled", G_CALLBACK(xsane_permission_toggled), GINT_TO_POINTER(2));
   gtk_box_pack_start(GTK_BOX(hbox), button, FALSE, FALSE, 1);
   gtk_widget_show(button);
 
@@ -1006,7 +1006,7 @@ static void xsane_permission_box(GtkWidget *parent, const gchar *name, const gch
   xsane_back_gtk_set_tooltip(xsane.tooltips, button, DESC_PERMISSION_SEARCH);
   gtk_widget_set_size_request(button, 26, -1);
   gtk_widget_set_name(button, name);
-  g_signal_connect(GTK_OBJECT(button), "toggled", (GtkSignalFunc) xsane_permission_toggled, GINT_TO_POINTER(1));
+  g_signal_connect(G_OBJECT(button), "toggled", G_CALLBACK(xsane_permission_toggled), GINT_TO_POINTER(1));
   gtk_box_pack_start(GTK_BOX(hbox), button, FALSE, FALSE, 1);
   gtk_widget_show(button);
   gtk_widget_set_sensitive(button, x_sensitivity);
@@ -1410,7 +1410,7 @@ static void xsane_printer_notebook(GtkWidget *notebook)
   xsane_setup.printer_icm_profile_entry = text;
 
   button = gtk_button_new_with_label(BUTTON_BROWSE); 
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_setup_browse_printer_icm_profile_callback, NULL);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_browse_printer_icm_profile_callback), NULL);
   gtk_box_pack_start(GTK_BOX(hbox), button, FALSE, FALSE, 2);
   xsane_back_gtk_set_tooltip(xsane.tooltips, button, DESC_BUTTON_PRINTER_ICM_PROFILE_BROWSE);
   gtk_widget_show(button);
@@ -1479,12 +1479,12 @@ static void xsane_printer_notebook(GtkWidget *notebook)
   gtk_widget_show(button_box);
 
   button = gtk_button_new_with_label(BUTTON_ADD_PRINTER);
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_setup_printer_new, printer_option_menu);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_printer_new), printer_option_menu);
   gtk_box_pack_start(GTK_BOX(button_box), button, TRUE, TRUE, 0);
   gtk_widget_show(button);
 
   button = gtk_button_new_with_label(BUTTON_DELETE_PRINTER);
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_setup_printer_delete, printer_option_menu);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_printer_delete), printer_option_menu);
   gtk_box_pack_start(GTK_BOX(button_box), button, TRUE, TRUE, 8);
   gtk_widget_show(button);
 
@@ -1493,7 +1493,7 @@ static void xsane_printer_notebook(GtkWidget *notebook)
 #else
   button = gtk_button_new_with_label(BUTTON_APPLY);
 #endif
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_setup_printer_apply_changes, printer_option_menu);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_printer_apply_changes), printer_option_menu);
   gtk_box_pack_start(GTK_BOX(button_box), button, TRUE, TRUE, 0);
   gtk_widget_show(button);
 }
@@ -1654,7 +1654,7 @@ static void xsane_saving_notebook(GtkWidget *notebook)
   xsane_setup.tmp_path_entry = text;
 
   button = gtk_button_new_with_label(BUTTON_BROWSE); 
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_setup_browse_tmp_path_callback, NULL);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_browse_tmp_path_callback), NULL);
   gtk_box_pack_start(GTK_BOX(hbox), button, FALSE, FALSE, 2);
   xsane_back_gtk_set_tooltip(xsane.tooltips, button, DESC_BUTTON_TMP_PATH_BROWSE);
   gtk_widget_show(button);
@@ -1725,7 +1725,7 @@ static void xsane_saving_notebook(GtkWidget *notebook)
     }
     filename_counter_len_item = gtk_menu_item_new_with_label(buf);
     gtk_container_add(GTK_CONTAINER(filename_counter_len_menu), filename_counter_len_item);
-    g_signal_connect(GTK_OBJECT(filename_counter_len_item), "activate", (GtkSignalFunc) xsane_setup_filename_counter_len_callback, GINT_TO_POINTER(i));
+    g_signal_connect(G_OBJECT(filename_counter_len_item), "activate", G_CALLBACK(xsane_setup_filename_counter_len_callback), GINT_TO_POINTER(i));
     gtk_widget_show(filename_counter_len_item);
     if (preferences.filename_counter_len == i)
     {
@@ -1762,7 +1762,7 @@ static void xsane_saving_notebook(GtkWidget *notebook)
 #else
   button = gtk_button_new_with_label(BUTTON_APPLY);
 #endif
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_setup_saving_apply_changes, NULL);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_saving_apply_changes), NULL);
   gtk_box_pack_end(GTK_BOX(hbox), button, FALSE, FALSE, 0);
   gtk_widget_show(button);
 
@@ -1945,7 +1945,7 @@ static void xsane_filetype_notebook(GtkWidget *notebook)
   {
     tiff_compression_item = gtk_menu_item_new_with_label(tiff_compression16_strings[i-1].name);
     gtk_container_add(GTK_CONTAINER(tiff_compression_menu), tiff_compression_item);
-    g_signal_connect(GTK_OBJECT(tiff_compression_item), "activate", (GtkSignalFunc) xsane_setup_tiff_compression16_callback, GINT_TO_POINTER(tiff_compression16_strings[i-1].number));
+    g_signal_connect(G_OBJECT(tiff_compression_item), "activate", G_CALLBACK(xsane_setup_tiff_compression16_callback), GINT_TO_POINTER(tiff_compression16_strings[i-1].number));
     gtk_widget_show(tiff_compression_item);
     if (tiff_compression16_strings[i-1].number == preferences.tiff_compression16_nr)
     {
@@ -1980,7 +1980,7 @@ static void xsane_filetype_notebook(GtkWidget *notebook)
   {
     tiff_compression_item = gtk_menu_item_new_with_label(tiff_compression8_strings[i-1].name);
     gtk_container_add(GTK_CONTAINER(tiff_compression_menu), tiff_compression_item);
-    g_signal_connect(GTK_OBJECT(tiff_compression_item), "activate", (GtkSignalFunc) xsane_setup_tiff_compression8_callback, GINT_TO_POINTER(tiff_compression8_strings[i-1].number));
+    g_signal_connect(G_OBJECT(tiff_compression_item), "activate", G_CALLBACK(xsane_setup_tiff_compression8_callback), GINT_TO_POINTER(tiff_compression8_strings[i-1].number));
     gtk_widget_show(tiff_compression_item);
     if (tiff_compression8_strings[i-1].number == preferences.tiff_compression8_nr)
     {
@@ -2015,7 +2015,7 @@ static void xsane_filetype_notebook(GtkWidget *notebook)
   {
     tiff_compression_item = gtk_menu_item_new_with_label(tiff_compression1_strings[i-1].name);
     gtk_container_add(GTK_CONTAINER(tiff_compression_menu), tiff_compression_item);
-    g_signal_connect(GTK_OBJECT(tiff_compression_item), "activate", (GtkSignalFunc) xsane_setup_tiff_compression1_callback, GINT_TO_POINTER(tiff_compression1_strings[i-1].number));
+    g_signal_connect(G_OBJECT(tiff_compression_item), "activate", G_CALLBACK(xsane_setup_tiff_compression1_callback), GINT_TO_POINTER(tiff_compression1_strings[i-1].number));
     gtk_widget_show(tiff_compression_item);
     if (tiff_compression1_strings[i-1].number == preferences.tiff_compression1_nr)
     {
@@ -2040,7 +2040,7 @@ static void xsane_filetype_notebook(GtkWidget *notebook)
 #else
   button = gtk_button_new_with_label(BUTTON_APPLY);
 #endif
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_setup_image_apply_changes, NULL);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_image_apply_changes), NULL);
   gtk_box_pack_end(GTK_BOX(hbox), button, FALSE, FALSE, 0);
   gtk_widget_show(button);
 
@@ -2203,7 +2203,7 @@ static void xsane_fax_notebook(GtkWidget *notebook)
   for (i=0; i < sizeof(fax_program)/sizeof(FaxProgramOptionsType); i++)
   {
     button = gtk_button_new_with_label(fax_program[i].identifier);
-    g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_fax_notebook_set_faxprogram_default_callback, GINT_TO_POINTER(i));
+    g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_fax_notebook_set_faxprogram_default_callback), GINT_TO_POINTER(i));
     gtk_box_pack_end(GTK_BOX(hbox), button, FALSE, FALSE, 10);
     gtk_widget_show(button);
   }
@@ -2339,7 +2339,7 @@ static void xsane_fax_notebook(GtkWidget *notebook)
 #else
   button = gtk_button_new_with_label(BUTTON_APPLY);
 #endif
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_setup_fax_apply_changes, NULL);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_fax_apply_changes), NULL);
   gtk_box_pack_end(GTK_BOX(hbox), button, FALSE, FALSE, 0);
   gtk_widget_show(button);
 
@@ -2494,7 +2494,7 @@ static void xsane_email_notebook(GtkWidget *notebook)
   {
     authentication_menu_item = gtk_menu_item_new_with_label(authentication_strings[i-1].name);
     gtk_container_add(GTK_CONTAINER(authentication_menu), authentication_menu_item);
-    g_signal_connect(GTK_OBJECT(authentication_menu_item), "activate", (GtkSignalFunc) xsane_setup_authentication_type_callback, GINT_TO_POINTER(authentication_strings[i-1].number));
+    g_signal_connect(G_OBJECT(authentication_menu_item), "activate", G_CALLBACK(xsane_setup_authentication_type_callback), GINT_TO_POINTER(authentication_strings[i-1].number));
     gtk_widget_show(authentication_menu_item);
     if (authentication_strings[i-1].number == preferences.email_authentication)
     {
@@ -2604,7 +2604,7 @@ static void xsane_email_notebook(GtkWidget *notebook)
 #else
   button = gtk_button_new_with_label(BUTTON_APPLY);
 #endif
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_setup_email_apply_changes, NULL);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_email_apply_changes), NULL);
   gtk_box_pack_end(GTK_BOX(hbox), button, FALSE, FALSE, 0);
   gtk_widget_show(button);
 
@@ -2747,7 +2747,7 @@ static void xsane_ocr_notebook(GtkWidget *notebook)
 #else
   button = gtk_button_new_with_label(BUTTON_APPLY);
 #endif
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_setup_ocr_apply_changes, NULL);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_ocr_apply_changes), NULL);
   gtk_box_pack_end(GTK_BOX(hbox), button, FALSE, FALSE, 0);
   gtk_widget_show(button);
   gtk_widget_show(hbox);
@@ -2850,7 +2850,7 @@ static void xsane_display_notebook(GtkWidget *notebook)
   {
     show_range_mode_item = gtk_menu_item_new_with_label(show_range_mode_strings[i-1].name);
     gtk_container_add(GTK_CONTAINER(show_range_mode_menu), show_range_mode_item);
-    g_signal_connect(GTK_OBJECT(show_range_mode_item), "activate", (GtkSignalFunc) xsane_setup_show_range_mode_callback, GINT_TO_POINTER(show_range_mode_strings[i-1].number));
+    g_signal_connect(G_OBJECT(show_range_mode_item), "activate", G_CALLBACK(xsane_setup_show_range_mode_callback), GINT_TO_POINTER(show_range_mode_strings[i-1].number));
     gtk_widget_show(show_range_mode_item);
     if (show_range_mode_strings[i-1].number == preferences.show_range_mode)
     {
@@ -3005,7 +3005,7 @@ static void xsane_display_notebook(GtkWidget *notebook)
 #else
   button = gtk_button_new_with_label(BUTTON_APPLY);
 #endif
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_setup_display_apply_changes, NULL);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_display_apply_changes), NULL);
   gtk_box_pack_end(GTK_BOX(hbox), button, FALSE, FALSE, 0);
   gtk_widget_show(button);
 
@@ -3154,7 +3154,7 @@ static void xsane_enhance_notebook(GtkWidget *notebook)
   {
     lineart_mode_item = gtk_menu_item_new_with_label(lineart_mode_strings[i-1].name);
     gtk_container_add(GTK_CONTAINER(lineart_mode_menu), lineart_mode_item);
-    g_signal_connect(GTK_OBJECT(lineart_mode_item), "activate", (GtkSignalFunc) xsane_setup_lineart_mode_callback, GINT_TO_POINTER(lineart_mode_strings[i-1].number));
+    g_signal_connect(G_OBJECT(lineart_mode_item), "activate", G_CALLBACK(xsane_setup_lineart_mode_callback), GINT_TO_POINTER(lineart_mode_strings[i-1].number));
     gtk_widget_show(lineart_mode_item);
     if (lineart_mode_strings[i-1].number == xsane.lineart_mode)
     {
@@ -3282,8 +3282,8 @@ static void xsane_enhance_notebook(GtkWidget *notebook)
               {
                 gray_item = gtk_menu_item_new_with_label(_BGT(opt->constraint.string_list[i]));
                 gtk_container_add(GTK_CONTAINER(gray_menu), gray_item);
-                g_signal_connect(GTK_OBJECT(gray_item), "activate",
-                                (GtkSignalFunc) xsane_setup_grayscale_mode_callback,
+                g_signal_connect(G_OBJECT(gray_item), "activate",
+                                G_CALLBACK(xsane_setup_grayscale_mode_callback),
                                 (void *)opt->constraint.string_list[i]);
                 gtk_widget_show(gray_item);
 
@@ -3382,7 +3382,7 @@ static void xsane_enhance_notebook(GtkWidget *notebook)
     snprintf(buf, sizeof(buf), "%d x %d pixel", j, j);
     preview_pipette_range_item = gtk_menu_item_new_with_label(buf);
     gtk_container_add(GTK_CONTAINER(preview_pipette_range_menu), preview_pipette_range_item);
-    g_signal_connect(GTK_OBJECT(preview_pipette_range_item), "activate", (GtkSignalFunc) xsane_setup_preview_pipette_range_callback, GINT_TO_POINTER(j));
+    g_signal_connect(G_OBJECT(preview_pipette_range_item), "activate", G_CALLBACK(xsane_setup_preview_pipette_range_callback), GINT_TO_POINTER(j));
     gtk_widget_show(preview_pipette_range_item);
     if (preferences.preview_pipette_range == j)
     {
@@ -3407,7 +3407,7 @@ static void xsane_enhance_notebook(GtkWidget *notebook)
 #else
   button = gtk_button_new_with_label(BUTTON_APPLY);
 #endif
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_setup_enhance_apply_changes, NULL);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_enhance_apply_changes), NULL);
   gtk_box_pack_end(GTK_BOX(hbox), button, FALSE, FALSE, 0);
   gtk_widget_show(button);
 
@@ -3469,22 +3469,22 @@ static void xsane_color_management_notebook(GtkWidget *notebook)
   menu = gtk_menu_new();
 
   menu_item = gtk_menu_item_new_with_label(SUBMENU_ITEM_CMS_INTENT_PERCEPTUAL);
-  gtk_object_set_data(GTK_OBJECT(menu_item), "Selection", (void *) INTENT_PERCEPTUAL);
+  g_object_set_data(G_OBJECT(menu_item), "Selection", (void *) INTENT_PERCEPTUAL);
   gtk_container_add(GTK_CONTAINER(menu), menu_item);
   gtk_widget_show(menu_item);
 
   menu_item = gtk_menu_item_new_with_label(SUBMENU_ITEM_CMS_INTENT_RELATIVE_COLORIMETRIC);
-  gtk_object_set_data(GTK_OBJECT(menu_item), "Selection", (void *) INTENT_RELATIVE_COLORIMETRIC);
+  g_object_set_data(G_OBJECT(menu_item), "Selection", (void *) INTENT_RELATIVE_COLORIMETRIC);
   gtk_container_add(GTK_CONTAINER(menu), menu_item);
   gtk_widget_show(menu_item);
 
   menu_item = gtk_menu_item_new_with_label(SUBMENU_ITEM_CMS_INTENT_ABSOLUTE_COLORIMETRIC);
-  gtk_object_set_data(GTK_OBJECT(menu_item), "Selection", (void *) INTENT_ABSOLUTE_COLORIMETRIC);
+  g_object_set_data(G_OBJECT(menu_item), "Selection", (void *) INTENT_ABSOLUTE_COLORIMETRIC);
   gtk_container_add(GTK_CONTAINER(menu), menu_item);
   gtk_widget_show(menu_item);
 
   menu_item = gtk_menu_item_new_with_label(SUBMENU_ITEM_CMS_INTENT_SATURATION);
-  gtk_object_set_data(GTK_OBJECT(menu_item), "Selection", (void *) INTENT_SATURATION);
+  g_object_set_data(G_OBJECT(menu_item), "Selection", (void *) INTENT_SATURATION);
   gtk_container_add(GTK_CONTAINER(menu), menu_item);
   gtk_widget_show(menu_item);
 
@@ -3520,7 +3520,7 @@ static void xsane_color_management_notebook(GtkWidget *notebook)
   gtk_widget_show(label);
 
   button = gtk_button_new_with_label(BUTTON_BROWSE); 
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_setup_browse_scanner_default_color_icm_profile_callback, NULL);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_browse_scanner_default_color_icm_profile_callback), NULL);
   gtk_box_pack_end(GTK_BOX(hbox), button, FALSE, FALSE, 2);
   xsane_back_gtk_set_tooltip(xsane.tooltips, button, DESC_BUTTON_SCANNER_DEFAULT_COLOR_ICM_PROFILE_BROWSE);
   gtk_widget_show(button);
@@ -3549,7 +3549,7 @@ static void xsane_color_management_notebook(GtkWidget *notebook)
   gtk_widget_show(label);
 
   button = gtk_button_new_with_label(BUTTON_BROWSE); 
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_setup_browse_scanner_default_gray_icm_profile_callback, NULL);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_browse_scanner_default_gray_icm_profile_callback), NULL);
   gtk_box_pack_end(GTK_BOX(hbox), button, FALSE, FALSE, 2);
   xsane_back_gtk_set_tooltip(xsane.tooltips, button, DESC_BUTTON_SCANNER_DEFAULT_GRAY_ICM_PROFILE_BROWSE);
   gtk_widget_show(button);
@@ -3582,7 +3582,7 @@ static void xsane_color_management_notebook(GtkWidget *notebook)
   gtk_widget_show(label);
 
   button = gtk_button_new_with_label(BUTTON_BROWSE); 
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_setup_browse_scanner_tran_icm_profile_callback, NULL);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_browse_scanner_tran_icm_profile_callback), NULL);
   gtk_box_pack_end(GTK_BOX(hbox), button, FALSE, FALSE, 2);
   xsane_back_gtk_set_tooltip(xsane.tooltips, button, DESC_BUTTON_SCANNER_TRAN_ICM_PROFILE_BROWSE);
   gtk_widget_show(button);
@@ -3611,7 +3611,7 @@ static void xsane_color_management_notebook(GtkWidget *notebook)
   gtk_widget_show(label);
 
   button = gtk_button_new_with_label(BUTTON_BROWSE); 
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_setup_browse_scanner_tran_gray_icm_profile_callback, NULL);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_browse_scanner_tran_gray_icm_profile_callback), NULL);
   gtk_box_pack_end(GTK_BOX(hbox), button, FALSE, FALSE, 2);
   xsane_back_gtk_set_tooltip(xsane.tooltips, button, DESC_BUTTON_SCANNER_TRAN_GRAY_ICM_PROFILE_BROWSE);
   gtk_widget_show(button);
@@ -3643,7 +3643,7 @@ static void xsane_color_management_notebook(GtkWidget *notebook)
   gtk_widget_show(label);
 
   button = gtk_button_new_with_label(BUTTON_BROWSE); 
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_setup_browse_display_icm_profile_callback, NULL);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_browse_display_icm_profile_callback), NULL);
   gtk_box_pack_end(GTK_BOX(hbox), button, FALSE, FALSE, 2);
   xsane_back_gtk_set_tooltip(xsane.tooltips, button, DESC_BUTTON_DISPLAY_ICM_PROFILE_BROWSE);
   gtk_widget_show(button);
@@ -3672,7 +3672,7 @@ static void xsane_color_management_notebook(GtkWidget *notebook)
   gtk_widget_show(label);
 
   button = gtk_button_new_with_label(BUTTON_BROWSE); 
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_setup_browse_custom_proofing_icm_profile_callback, NULL);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_browse_custom_proofing_icm_profile_callback), NULL);
   gtk_box_pack_end(GTK_BOX(hbox), button, FALSE, FALSE, 2);
   xsane_back_gtk_set_tooltip(xsane.tooltips, button, DESC_BUTTON_CUSTOM_PROOFING_ICM_PROFILE_BROWSE);
   gtk_widget_show(button);
@@ -3703,7 +3703,7 @@ static void xsane_color_management_notebook(GtkWidget *notebook)
   gtk_widget_show(label);
 
   button = gtk_button_new_with_label(BUTTON_BROWSE); 
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_setup_browse_working_color_space_icm_profile_callback, NULL);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_browse_working_color_space_icm_profile_callback), NULL);
   gtk_box_pack_end(GTK_BOX(hbox), button, FALSE, FALSE, 2);
   xsane_back_gtk_set_tooltip(xsane.tooltips, button, DESC_BUTTON_WORKING_COLOR_SPACE_ICM_PROFILE_BROWSE);
   gtk_widget_show(button);
@@ -3735,7 +3735,7 @@ static void xsane_color_management_notebook(GtkWidget *notebook)
 #else
   button = gtk_button_new_with_label(BUTTON_APPLY);
 #endif
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_setup_color_management_apply_changes, NULL);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_color_management_apply_changes), NULL);
   gtk_box_pack_end(GTK_BOX(hbox), button, FALSE, FALSE, 0);
   gtk_widget_show(button);
 
@@ -3763,7 +3763,7 @@ void xsane_setup_dialog(GtkWidget *widget, gpointer data)
 
   snprintf(buf, sizeof(buf), "%s %s", xsane.prog_name, WINDOW_SETUP);
   gtk_window_set_title(GTK_WINDOW(setup_dialog), buf);
-  g_signal_connect(GTK_OBJECT(setup_dialog), "destroy", (GtkSignalFunc) xsane_destroy_setup_dialog_callback, setup_dialog);
+  g_signal_connect(G_OBJECT(setup_dialog), "destroy", G_CALLBACK(xsane_destroy_setup_dialog_callback), setup_dialog);
   xsane_set_window_icon(setup_dialog, 0);
 
   /* set the main vbox */
@@ -3807,7 +3807,7 @@ void xsane_setup_dialog(GtkWidget *widget, gpointer data)
 #else
   button = gtk_button_new_with_label(BUTTON_CANCEL);
 #endif
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_close_setup_dialog_callback, setup_dialog);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_close_setup_dialog_callback), setup_dialog);
   gtk_box_pack_start(GTK_BOX(button_box), button, TRUE, TRUE, 8);
   gtk_widget_show(button);
 
@@ -3817,7 +3817,7 @@ void xsane_setup_dialog(GtkWidget *widget, gpointer data)
   button = gtk_button_new_with_label(BUTTON_OK);
 #endif
   gtk_widget_set_can_default(button, TRUE);
-  g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_setup_options_ok_callback, setup_dialog);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_options_ok_callback), setup_dialog);
   gtk_box_pack_start(GTK_BOX(button_box), button, TRUE, TRUE, 0);
   gtk_widget_grab_default(button);
   gtk_widget_show(button);
