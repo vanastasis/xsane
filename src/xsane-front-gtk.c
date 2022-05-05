@@ -2522,8 +2522,8 @@ void xsane_front_gtk_list_entries_swap(GtkWidget *list_item_1, GtkWidget *list_i
   page2 = (char *) g_object_get_data(G_OBJECT(list_item_2), "list_item_data");
   type2 = (char *) g_object_get_data(G_OBJECT(list_item_2), "list_item_type");
 
-  gtk_label_set_text(GTK_LABEL(gtk_container_children(GTK_CONTAINER(list_item_1))->data), page2);
-  gtk_label_set_text(GTK_LABEL(gtk_container_children(GTK_CONTAINER(list_item_2))->data), page1);
+  gtk_label_set_text(GTK_LABEL(gtk_container_get_children(GTK_CONTAINER(list_item_1))->data), page2);
+  gtk_label_set_text(GTK_LABEL(gtk_container_get_children(GTK_CONTAINER(list_item_2))->data), page1);
   g_object_set_data(G_OBJECT(list_item_1), "list_item_data", page2);
   g_object_set_data(G_OBJECT(list_item_1), "list_item_type", type2);
   g_object_set_data(G_OBJECT(list_item_2), "list_item_data", page1);

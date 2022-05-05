@@ -1367,7 +1367,7 @@ static void xsane_email_entry_rename_callback(GtkWidget *widget, gpointer list)
 
     if (xsane_email_entry_rename == 1)
     {
-      gtk_label_set_text(GTK_LABEL(gtk_container_children(GTK_CONTAINER(list_item))->data), newpage);
+      gtk_label_set_text(GTK_LABEL(gtk_container_get_children(GTK_CONTAINER(list_item))->data), newpage);
       g_object_set_data(G_OBJECT(list_item), "list_item_data", strdup(newpage));
 
       xsane_convert_text_to_filename(&oldpage);
