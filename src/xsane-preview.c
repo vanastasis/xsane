@@ -732,12 +732,12 @@ static void preview_draw_selection(Preview *p)
 
   if (p->previous_selection.active)
   {
-    preview_draw_rect(p, p->window->window, p->gc_selection, p->previous_selection.coordinate);
+    preview_draw_rect(p, gtk_widget_get_window(p->window), p->gc_selection, p->previous_selection.coordinate);
   }
 
   if (p->selection.active)
   {
-    preview_draw_rect(p, p->window->window, p->gc_selection, p->selection.coordinate);
+    preview_draw_rect(p, gtk_widget_get_window(p->window), p->gc_selection, p->selection.coordinate);
   }
 
   p->previous_selection = p->selection;
@@ -750,12 +750,12 @@ static void preview_draw_selection(Preview *p)
 
   if (p->previous_selection_maximum.active)
   {
-    preview_draw_rect(p, p->window->window, p->gc_selection_maximum, p->previous_selection_maximum.coordinate);
+    preview_draw_rect(p, gtk_widget_get_window(p->window), p->gc_selection_maximum, p->previous_selection_maximum.coordinate);
   }
 
   if (p->selection_maximum.active)
   {
-    preview_draw_rect(p, p->window->window, p->gc_selection_maximum, p->selection_maximum.coordinate);
+    preview_draw_rect(p, gtk_widget_get_window(p->window), p->gc_selection_maximum, p->selection_maximum.coordinate);
   }
 
   p->previous_selection_maximum = p->selection_maximum;
@@ -966,15 +966,17 @@ static void preview_display_partial_image(Preview *p)
 
   preview_paint_image(p);
 
-  if (GTK_WIDGET_DRAWABLE(p->window))
+  if (gtk_widget_is_drawable(p->window))
   {
     GtkPreview *preview = GTK_PREVIEW(p->window);
+    GtkAllocation alloc;
     int src_x, src_y;
 
-    src_x = (p->window->allocation.width - preview->buffer_width)/2;
-    src_y = (p->window->allocation.height - preview->buffer_height)/2;
+    gtk_widget_get_allocation(p->window, &alloc);
+    src_x = (alloc.width - preview->buffer_width)/2;
+    src_y = (alloc.height - preview->buffer_height)/2;
 
-    gtk_preview_put(preview, p->window->window, p->window->style->black_gc, src_x, src_y,
+    gtk_preview_put(preview, gtk_widget_get_window(p->window), gtk_widget_get_style(p->window)->black_gc, src_x, src_y,
                     0, 0, p->preview_window_width, p->preview_window_height);
   }
 }
@@ -2913,7 +2915,7 @@ static gint preview_motion_event_handler(GtkWidget *window, GdkEvent *event, gpo
         if (cursornr != p->cursornr)
         {
           GdkCursor *cursor = gdk_cursor_new(cursornr); /* set cursor */
-          gdk_window_set_cursor(p->window->window, cursor);
+          gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
           gdk_cursor_unref(cursor);
           p->cursornr = cursornr;
         }
@@ -3052,7 +3054,7 @@ static gint preview_motion_event_handler(GtkWidget *window, GdkEvent *event, gpo
         if (cursornr != p->cursornr)
         {
           GdkCursor *cursor = gdk_cursor_new(cursornr); /* set cursor */
-          gdk_window_set_cursor(p->window->window, cursor);
+          gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
           gdk_cursor_unref(cursor);
           p->cursornr = cursornr;
         }
@@ -3167,7 +3169,7 @@ static gint preview_button_press_event_handler(GtkWidget *window, GdkEvent *even
         p->mode = MODE_NORMAL;
 
         cursor = gdk_cursor_new(XSANE_CURSOR_PREVIEW);
-        gdk_window_set_cursor(p->window->window, cursor);
+        gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
         gdk_cursor_unref(cursor);
         p->cursornr = XSANE_CURSOR_PREVIEW;
       }
@@ -3272,7 +3274,7 @@ static gint preview_button_press_event_handler(GtkWidget *window, GdkEvent *even
         p->mode = MODE_NORMAL;
 
         cursor = gdk_cursor_new(XSANE_CURSOR_PREVIEW);
-        gdk_window_set_cursor(p->window->window, cursor);
+        gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
         gdk_cursor_unref(cursor);
         p->cursornr = XSANE_CURSOR_PREVIEW;
       }
@@ -3362,7 +3364,7 @@ static gint preview_button_press_event_handler(GtkWidget *window, GdkEvent *even
         p->mode = MODE_NORMAL;
 
         cursor = gdk_cursor_new(XSANE_CURSOR_PREVIEW);
-        gdk_window_set_cursor(p->window->window, cursor);
+        gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
         gdk_cursor_unref(cursor);
         p->cursornr = XSANE_CURSOR_PREVIEW;
       }
@@ -3381,7 +3383,7 @@ static gint preview_button_press_event_handler(GtkWidget *window, GdkEvent *even
         p->mode = MODE_NORMAL;
 
         cursor = gdk_cursor_new(XSANE_CURSOR_PREVIEW);
-        gdk_window_set_cursor(p->window->window, cursor);
+        gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
         gdk_cursor_unref(cursor);
         p->cursornr = XSANE_CURSOR_PREVIEW;
       }
@@ -3401,7 +3403,7 @@ static gint preview_button_press_event_handler(GtkWidget *window, GdkEvent *even
           p->mode = MODE_NORMAL;
 
           cursor = gdk_cursor_new(XSANE_CURSOR_PREVIEW);
-          gdk_window_set_cursor(p->window->window, cursor);
+          gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
           gdk_cursor_unref(cursor);
           p->cursornr = XSANE_CURSOR_PREVIEW;
         }
@@ -3482,7 +3484,7 @@ static gint preview_button_press_event_handler(GtkWidget *window, GdkEvent *even
 
                 cursornr = GDK_CROSS;
                 cursor = gdk_cursor_new(cursornr);	/* set cursor */
-                gdk_window_set_cursor(p->window->window, cursor);
+                gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
                 gdk_cursor_unref(cursor);
                 p->cursornr = cursornr;
               }
@@ -3503,7 +3505,7 @@ static gint preview_button_press_event_handler(GtkWidget *window, GdkEvent *even
 
                 cursornr = GDK_HAND2;
                 cursor = gdk_cursor_new(cursornr);	/* set curosr */
-                gdk_window_set_cursor(p->window->window, cursor);
+                gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
                 gdk_cursor_unref(cursor);
                 p->cursornr = cursornr;
               }
@@ -3544,7 +3546,7 @@ static gint preview_button_release_event_handler(GtkWidget *window, GdkEvent *ev
             DBG(DBG_info, "selection finished\n");
             cursornr = XSANE_CURSOR_PREVIEW;
             cursor = gdk_cursor_new(cursornr);	/* set curosr */
-            gdk_window_set_cursor(p->window->window, cursor);
+            gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
             gdk_cursor_unref(cursor);
             p->cursornr = cursornr;
           }
@@ -3581,13 +3583,13 @@ static gint preview_expose_event_handler_start(GtkWidget *window, GdkEvent *even
     if (!p->gc_selection)
     {
       DBG(DBG_info, "defining line styles for selection and page frames\n");
-      colormap = gdk_drawable_get_colormap(p->window->window);
+      colormap = gdk_drawable_get_colormap(gtk_widget_get_window(p->window));
 
-      p->gc_selection = gdk_gc_new(p->window->window);
+      p->gc_selection = gdk_gc_new(gtk_widget_get_window(p->window));
       gdk_gc_set_function(p->gc_selection, GDK_INVERT);
       gdk_gc_set_line_attributes(p->gc_selection, 1, GDK_LINE_ON_OFF_DASH, GDK_CAP_BUTT, GDK_JOIN_MITER);
 
-      p->gc_selection_maximum = gdk_gc_new(p->window->window);
+      p->gc_selection_maximum = gdk_gc_new(gtk_widget_get_window(p->window));
       gdk_gc_set_function(p->gc_selection_maximum, GDK_XOR);
       gdk_gc_set_line_attributes(p->gc_selection_maximum, 1, GDK_LINE_ON_OFF_DASH, GDK_CAP_BUTT, GDK_JOIN_MITER);
 
@@ -3626,13 +3628,13 @@ static gint preview_expose_event_handler_end(GtkWidget *window, GdkEvent *event,
     if (!p->gc_selection)
     {
       DBG(DBG_info, "defining line styles for selection and page frames\n");
-      colormap = gdk_drawable_get_colormap(p->window->window);
+      colormap = gdk_drawable_get_colormap(gtk_widget_get_window(p->window));
 
-      p->gc_selection = gdk_gc_new(p->window->window);
+      p->gc_selection = gdk_gc_new(gtk_widget_get_window(p->window));
       gdk_gc_set_function(p->gc_selection, GDK_INVERT);
       gdk_gc_set_line_attributes(p->gc_selection, 1, GDK_LINE_ON_OFF_DASH, GDK_CAP_BUTT, GDK_JOIN_MITER);
 
-      p->gc_selection_maximum = gdk_gc_new(p->window->window);
+      p->gc_selection_maximum = gdk_gc_new(gtk_widget_get_window(p->window));
       gdk_gc_set_function(p->gc_selection_maximum, GDK_XOR);
       gdk_gc_set_line_attributes(p->gc_selection_maximum, 1, GDK_LINE_ON_OFF_DASH, GDK_CAP_BUTT, GDK_JOIN_MITER);
 
@@ -3845,35 +3847,35 @@ Preview *preview_new(void)
 
 
   /* add new selection for batch scanning */
-  p->add_batch  = xsane_button_new_with_pixmap(p->top->window, p->button_box, add_batch_xpm, DESC_ADD_BATCH, (GtkSignalFunc) preview_add_batch, p);
+  p->add_batch  = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, add_batch_xpm, DESC_ADD_BATCH, (GtkSignalFunc) preview_add_batch, p);
 
   xsane_vseparator_new(p->button_box, 3);
 
   /* White, gray and black pipette button */
-  p->pipette_white = xsane_button_new_with_pixmap(p->top->window, p->button_box, pipette_white_xpm, DESC_PIPETTE_WHITE, (GtkSignalFunc) preview_pipette_white, p);
-  p->pipette_gray  = xsane_button_new_with_pixmap(p->top->window, p->button_box, pipette_gray_xpm,  DESC_PIPETTE_GRAY,  (GtkSignalFunc) preview_pipette_gray,  p);
-  p->pipette_black = xsane_button_new_with_pixmap(p->top->window, p->button_box, pipette_black_xpm, DESC_PIPETTE_BLACK, (GtkSignalFunc) preview_pipette_black, p);
+  p->pipette_white = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, pipette_white_xpm, DESC_PIPETTE_WHITE, (GtkSignalFunc) preview_pipette_white, p);
+  p->pipette_gray  = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, pipette_gray_xpm,  DESC_PIPETTE_GRAY,  (GtkSignalFunc) preview_pipette_gray,  p);
+  p->pipette_black = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, pipette_black_xpm, DESC_PIPETTE_BLACK, (GtkSignalFunc) preview_pipette_black, p);
 
   xsane_vseparator_new(p->button_box, 3);
 
   /* Zoom not, zoom out and zoom in button */
-  p->zoom_not    = xsane_button_new_with_pixmap(p->top->window, p->button_box, zoom_not_xpm,  DESC_ZOOM_FULL, (GtkSignalFunc) preview_zoom_not,  p);
-  p->zoom_out    = xsane_button_new_with_pixmap(p->top->window, p->button_box, zoom_out_xpm,  DESC_ZOOM_OUT,  (GtkSignalFunc) preview_zoom_out,  p);
-  p->zoom_in     = xsane_button_new_with_pixmap(p->top->window, p->button_box, zoom_in_xpm,   DESC_ZOOM_IN,   (GtkSignalFunc) preview_zoom_in,   p);
-  p->zoom_area   = xsane_button_new_with_pixmap(p->top->window, p->button_box, zoom_area_xpm, DESC_ZOOM_AREA, (GtkSignalFunc) preview_zoom_area, p);
-  p->zoom_undo   = xsane_button_new_with_pixmap(p->top->window, p->button_box, zoom_undo_xpm, DESC_ZOOM_UNDO, (GtkSignalFunc) preview_zoom_undo, p);
+  p->zoom_not    = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, zoom_not_xpm,  DESC_ZOOM_FULL, (GtkSignalFunc) preview_zoom_not,  p);
+  p->zoom_out    = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, zoom_out_xpm,  DESC_ZOOM_OUT,  (GtkSignalFunc) preview_zoom_out,  p);
+  p->zoom_in     = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, zoom_in_xpm,   DESC_ZOOM_IN,   (GtkSignalFunc) preview_zoom_in,   p);
+  p->zoom_area   = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, zoom_area_xpm, DESC_ZOOM_AREA, (GtkSignalFunc) preview_zoom_area, p);
+  p->zoom_undo   = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, zoom_undo_xpm, DESC_ZOOM_UNDO, (GtkSignalFunc) preview_zoom_undo, p);
 
   xsane_vseparator_new(p->button_box, 3);
 
-  p->full_area   = xsane_button_new_with_pixmap(p->top->window, p->button_box, auto_select_preview_area_xpm, DESC_AUTOSELECT_SCAN_AREA, (GtkSignalFunc) preview_autoselect_scan_area_callback, p);
-  p->autoraise   = xsane_button_new_with_pixmap(p->top->window, p->button_box, auto_raise_preview_area_xpm,  DESC_AUTORAISE_SCAN_AREA,  (GtkSignalFunc) preview_init_autoraise_scan_area,      p);
-  p->autoselect  = xsane_button_new_with_pixmap(p->top->window, p->button_box, full_preview_area_xpm,        DESC_FULL_PREVIEW_AREA,    (GtkSignalFunc) preview_full_preview_area_callback,   p);
+  p->full_area   = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, auto_select_preview_area_xpm, DESC_AUTOSELECT_SCAN_AREA, (GtkSignalFunc) preview_autoselect_scan_area_callback, p);
+  p->autoraise   = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, auto_raise_preview_area_xpm,  DESC_AUTORAISE_SCAN_AREA,  (GtkSignalFunc) preview_init_autoraise_scan_area,      p);
+  p->autoselect  = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, full_preview_area_xpm,        DESC_FULL_PREVIEW_AREA,    (GtkSignalFunc) preview_full_preview_area_callback,   p);
 
-  p->autoselect  = xsane_button_new_with_pixmap(p->top->window, p->button_box, area_135_film_half_frame_xpm, DESC_135_FILM_HALF_FRAME_AREA,   (GtkSignalFunc) preview_135_film_half_frame_area_callback,   p);
+  p->autoselect  = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, area_135_film_half_frame_xpm, DESC_135_FILM_HALF_FRAME_AREA,   (GtkSignalFunc) preview_135_film_half_frame_area_callback,   p);
 
   xsane_vseparator_new(p->button_box, 3);
 
-  delete_images  = xsane_button_new_with_pixmap(p->top->window, p->button_box, delete_images_xpm,            DESC_DELETE_IMAGES,       (GtkSignalFunc) preview_delete_images_callback,       p);
+  delete_images  = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, delete_images_xpm,            DESC_DELETE_IMAGES,       (GtkSignalFunc) preview_delete_images_callback,       p);
 
   gtk_widget_add_accelerator(p->zoom_not,   "clicked", xsane.accelerator_group, GDK_KP_Multiply, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED); /* Alt keypad_* */
   gtk_widget_add_accelerator(p->zoom_out,   "clicked", xsane.accelerator_group, GDK_KP_Subtract, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED); /* Alt keypad_- */
@@ -3989,7 +3991,7 @@ Preview *preview_new(void)
 
 
   /* select maximum scan area */
-  pixmap = gdk_pixmap_create_from_xpm_d(p->top->window, &mask, xsane.bg_trans, (gchar **) size_xpm);
+  pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(p->top), &mask, xsane.bg_trans, (gchar **) size_xpm);
   pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
   gtk_box_pack_start(GTK_BOX(p->menu_box), pixmapwidget, FALSE, FALSE, 2);
   gtk_widget_show(pixmapwidget);
@@ -4006,7 +4008,7 @@ Preview *preview_new(void)
   xsane_vseparator_new(p->menu_box, 3);
 
   /* select rotation */
-  pixmap = gdk_pixmap_create_from_xpm_d(p->top->window, &mask, xsane.bg_trans, (gchar **) rotation_xpm);
+  pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(p->top), &mask, xsane.bg_trans, (gchar **) rotation_xpm);
   pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
   gtk_box_pack_start(GTK_BOX(p->menu_box), pixmapwidget, FALSE, FALSE, 2);
   gtk_widget_show(pixmapwidget);
@@ -4054,7 +4056,7 @@ Preview *preview_new(void)
   xsane_vseparator_new(p->menu_box, 3);
 
   /* the preview aspect ratio menu */
-  pixmap = gdk_pixmap_create_from_xpm_d(p->top->window, &mask, xsane.bg_trans, (gchar **) aspect_ratio_xpm);
+  pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(p->top), &mask, xsane.bg_trans, (gchar **) aspect_ratio_xpm);
   pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
   gtk_box_pack_start(GTK_BOX(p->menu_box), pixmapwidget, FALSE, FALSE, 2);
   gtk_widget_show(pixmapwidget);
@@ -4108,28 +4110,28 @@ Preview *preview_new(void)
 
 
   /* the (in)valid pixmaps */
-  pixmap = gdk_pixmap_create_from_xpm_d(p->top->window, &mask, xsane.bg_trans, (gchar **) valid_xpm);
+  pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(p->top), &mask, xsane.bg_trans, (gchar **) valid_xpm);
   p->valid_pixmap = gtk_image_new_from_pixmap(pixmap, mask);
   gtk_box_pack_start(GTK_BOX(action_box), p->valid_pixmap, FALSE, FALSE, 0);
   gtk_widget_show(p->valid_pixmap);
   gdk_drawable_unref(pixmap);
   gdk_drawable_unref(mask);
 
-  pixmap = gdk_pixmap_create_from_xpm_d(p->top->window, &mask, xsane.bg_trans, (gchar **) scanning_xpm);
+  pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(p->top), &mask, xsane.bg_trans, (gchar **) scanning_xpm);
   p->scanning_pixmap = gtk_image_new_from_pixmap(pixmap, mask);
   gtk_box_pack_start(GTK_BOX(action_box), p->scanning_pixmap, FALSE, FALSE, 0);
   gtk_widget_show(p->scanning_pixmap);
   gdk_drawable_unref(pixmap);
   gdk_drawable_unref(mask);
 
-  pixmap = gdk_pixmap_create_from_xpm_d(p->top->window, &mask, xsane.bg_trans, (gchar **) incomplete_xpm);
+  pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(p->top), &mask, xsane.bg_trans, (gchar **) incomplete_xpm);
   p->incomplete_pixmap = gtk_image_new_from_pixmap(pixmap, mask);
   gtk_box_pack_start(GTK_BOX(action_box), p->incomplete_pixmap, FALSE, FALSE, 0);
   gtk_widget_show(p->incomplete_pixmap);
   gdk_drawable_unref(pixmap);
   gdk_drawable_unref(mask);
 
-  pixmap = gdk_pixmap_create_from_xpm_d(p->top->window, &mask, xsane.bg_trans, (gchar **) invalid_xpm);
+  pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(p->top), &mask, xsane.bg_trans, (gchar **) invalid_xpm);
   p->invalid_pixmap = gtk_image_new_from_pixmap(pixmap, mask);
   gtk_box_pack_start(GTK_BOX(action_box), p->invalid_pixmap, FALSE, FALSE, 0);
   gtk_widget_show(p->invalid_pixmap);
@@ -4168,7 +4170,7 @@ Preview *preview_new(void)
   gtk_widget_show(p->top);
 
   cursor = gdk_cursor_new(XSANE_CURSOR_PREVIEW);	/* set default cursor */
-  gdk_window_set_cursor(p->window->window, cursor);
+  gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
   gdk_cursor_unref(cursor);
   p->cursornr = XSANE_CURSOR_PREVIEW;
 
@@ -5118,8 +5120,8 @@ static void preview_pipette_white(GtkWidget *window, gpointer data)
 
   p->mode = MODE_PIPETTE_WHITE;
 
-  pixmap = gdk_bitmap_create_from_data(p->top->window, cursor_pipette_white, CURSOR_PIPETTE_WIDTH, CURSOR_PIPETTE_HEIGHT);
-  mask   = gdk_bitmap_create_from_data(p->top->window, cursor_pipette_mask,  CURSOR_PIPETTE_WIDTH, CURSOR_PIPETTE_HEIGHT);
+  pixmap = gdk_bitmap_create_from_data(gtk_widget_get_window(p->top), cursor_pipette_white, CURSOR_PIPETTE_WIDTH, CURSOR_PIPETTE_HEIGHT);
+  mask   = gdk_bitmap_create_from_data(gtk_widget_get_window(p->top), cursor_pipette_mask,  CURSOR_PIPETTE_WIDTH, CURSOR_PIPETTE_HEIGHT);
 
   fg.red   = 0;
   fg.green = 0;
@@ -5131,7 +5133,7 @@ static void preview_pipette_white(GtkWidget *window, gpointer data)
 
   cursor = gdk_cursor_new_from_pixmap(pixmap, mask, &fg, &bg, CURSOR_PIPETTE_HOT_X, CURSOR_PIPETTE_HOT_Y);
 
-  gdk_window_set_cursor(p->window->window, cursor);
+  gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
   gdk_cursor_unref(cursor);
   p->cursornr = -1;
 }
@@ -5151,8 +5153,8 @@ static void preview_pipette_gray(GtkWidget *window, gpointer data)
 
   p->mode = MODE_PIPETTE_GRAY;
 
-  pixmap = gdk_bitmap_create_from_data(p->top->window, cursor_pipette_gray, CURSOR_PIPETTE_WIDTH, CURSOR_PIPETTE_HEIGHT);
-  mask   = gdk_bitmap_create_from_data(p->top->window, cursor_pipette_mask, CURSOR_PIPETTE_WIDTH, CURSOR_PIPETTE_HEIGHT);
+  pixmap = gdk_bitmap_create_from_data(gtk_widget_get_window(p->top), cursor_pipette_gray, CURSOR_PIPETTE_WIDTH, CURSOR_PIPETTE_HEIGHT);
+  mask   = gdk_bitmap_create_from_data(gtk_widget_get_window(p->top), cursor_pipette_mask, CURSOR_PIPETTE_WIDTH, CURSOR_PIPETTE_HEIGHT);
 
   fg.red   = 0;
   fg.green = 0;
@@ -5164,7 +5166,7 @@ static void preview_pipette_gray(GtkWidget *window, gpointer data)
 
   cursor = gdk_cursor_new_from_pixmap(pixmap, mask, &fg, &bg, CURSOR_PIPETTE_HOT_X, CURSOR_PIPETTE_HOT_Y);
 
-  gdk_window_set_cursor(p->window->window, cursor);
+  gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
   gdk_cursor_unref(cursor);
   p->cursornr = -1;
 }
@@ -5184,8 +5186,8 @@ static void preview_pipette_black(GtkWidget *window, gpointer data)
 
   p->mode = MODE_PIPETTE_BLACK;
 
-  pixmap = gdk_bitmap_create_from_data(p->top->window, cursor_pipette_black, CURSOR_PIPETTE_WIDTH, CURSOR_PIPETTE_HEIGHT);
-  mask   = gdk_bitmap_create_from_data(p->top->window, cursor_pipette_mask , CURSOR_PIPETTE_WIDTH, CURSOR_PIPETTE_HEIGHT);
+  pixmap = gdk_bitmap_create_from_data(gtk_widget_get_window(p->top), cursor_pipette_black, CURSOR_PIPETTE_WIDTH, CURSOR_PIPETTE_HEIGHT);
+  mask   = gdk_bitmap_create_from_data(gtk_widget_get_window(p->top), cursor_pipette_mask , CURSOR_PIPETTE_WIDTH, CURSOR_PIPETTE_HEIGHT);
 
   fg.red   = 0;
   fg.green = 0;
@@ -5197,7 +5199,7 @@ static void preview_pipette_black(GtkWidget *window, gpointer data)
 
   cursor = gdk_cursor_new_from_pixmap(pixmap, mask, &fg, &bg, CURSOR_PIPETTE_HOT_X, CURSOR_PIPETTE_HOT_Y);
 
-  gdk_window_set_cursor(p->window->window, cursor);
+  gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
   gdk_cursor_unref(cursor);
   p->cursornr = -1;
 }
@@ -5217,8 +5219,8 @@ static void preview_init_autoraise_scan_area(GtkWidget *window, gpointer data)
 
   p->mode = MODE_AUTORAISE_SCAN_AREA;
 
-  pixmap = gdk_bitmap_create_from_data(p->top->window, cursor_autoraise_scan_area,      CURSOR_AUTORAISE_SCAN_AREA_WIDTH, CURSOR_AUTORAISE_SCAN_AREA_HEIGHT);
-  mask   = gdk_bitmap_create_from_data(p->top->window, cursor_autoraise_scan_area_mask, CURSOR_AUTORAISE_SCAN_AREA_WIDTH, CURSOR_AUTORAISE_SCAN_AREA_HEIGHT);
+  pixmap = gdk_bitmap_create_from_data(gtk_widget_get_window(p->top), cursor_autoraise_scan_area,      CURSOR_AUTORAISE_SCAN_AREA_WIDTH, CURSOR_AUTORAISE_SCAN_AREA_HEIGHT);
+  mask   = gdk_bitmap_create_from_data(gtk_widget_get_window(p->top), cursor_autoraise_scan_area_mask, CURSOR_AUTORAISE_SCAN_AREA_WIDTH, CURSOR_AUTORAISE_SCAN_AREA_HEIGHT);
 
   fg.red   = 0;
   fg.green = 0;
@@ -5230,7 +5232,7 @@ static void preview_init_autoraise_scan_area(GtkWidget *window, gpointer data)
 
   cursor = gdk_cursor_new_from_pixmap(pixmap, mask, &fg, &bg, CURSOR_AUTORAISE_SCAN_AREA_HOT_X, CURSOR_AUTORAISE_SCAN_AREA_HOT_Y);
 
-  gdk_window_set_cursor(p->window->window, cursor);
+  gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
   gdk_cursor_unref(cursor);
   p->cursornr = -1;
 }
@@ -5250,8 +5252,8 @@ static void preview_zoom_in(GtkWidget *window, gpointer data)
 
   p->mode = MODE_ZOOM_IN;
 
-  pixmap = gdk_bitmap_create_from_data(p->top->window, cursor_zoom,      CURSOR_ZOOM_WIDTH, CURSOR_ZOOM_HEIGHT);
-  mask   = gdk_bitmap_create_from_data(p->top->window, cursor_zoom_mask, CURSOR_ZOOM_WIDTH, CURSOR_ZOOM_HEIGHT);
+  pixmap = gdk_bitmap_create_from_data(gtk_widget_get_window(p->top), cursor_zoom,      CURSOR_ZOOM_WIDTH, CURSOR_ZOOM_HEIGHT);
+  mask   = gdk_bitmap_create_from_data(gtk_widget_get_window(p->top), cursor_zoom_mask, CURSOR_ZOOM_WIDTH, CURSOR_ZOOM_HEIGHT);
 
   fg.red   = 0;
   fg.green = 0;
@@ -5263,7 +5265,7 @@ static void preview_zoom_in(GtkWidget *window, gpointer data)
 
   cursor = gdk_cursor_new_from_pixmap(pixmap, mask, &fg, &bg, CURSOR_ZOOM_HOT_X, CURSOR_ZOOM_HOT_Y);
 
-  gdk_window_set_cursor(p->window->window, cursor);
+  gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
   gdk_cursor_unref(cursor);
   p->cursornr = -1;
 }
@@ -6311,10 +6313,12 @@ void preview_redraw_rulers(Preview *p)
 gint preview_area_resize_handler(GtkWidget *widget, GdkEvent *event, gpointer data)
 {
  Preview *p = (Preview *) data;
+ GtkAllocation alloc;
   DBG(DBG_proc, "preview_area_resize_handler\n");
 
-  p->preview_window_width  = p->window->allocation.width;
-  p->preview_window_height = p->window->allocation.height;
+  gtk_widget_get_allocation(p->window, &alloc);
+  p->preview_window_width  = alloc.width;
+  p->preview_window_height = alloc.height;
 
   preview_update_surface(p, 1);
 

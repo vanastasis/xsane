@@ -118,7 +118,7 @@ void xsane_fax_dialog()
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 2);
   gtk_box_pack_start(GTK_BOX(fax_scan_vbox), hbox, FALSE, FALSE, 1);
 
-  xsane_button_new_with_pixmap(xsane.dialog->window, hbox, fax_xpm, DESC_FAX_PROJECT_BROWSE,
+  xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.dialog), hbox, fax_xpm, DESC_FAX_PROJECT_BROWSE,
                               (GtkSignalFunc) xsane_fax_project_browse_filename_callback, NULL);
 
   text = gtk_entry_new();
@@ -146,7 +146,7 @@ void xsane_fax_dialog()
 
   gtk_widget_realize(fax_dialog);
 
-  pixmap = gdk_pixmap_create_from_xpm_d(fax_dialog->window, &mask, xsane.bg_trans, (gchar **) faxreceiver_xpm);
+  pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(fax_dialog), &mask, xsane.bg_trans, (gchar **) faxreceiver_xpm);
   pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
   gtk_box_pack_start(GTK_BOX(hbox), pixmapwidget, FALSE, FALSE, 2);
   gdk_drawable_unref(pixmap);
@@ -217,8 +217,8 @@ void xsane_fax_dialog()
   gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
   gtk_widget_show(button);
 
-  xsane_button_new_with_pixmap(fax_dialog->window, hbox, move_up_xpm,   0, (GtkSignalFunc) xsane_fax_entry_move_up_callback,   list);
-  xsane_button_new_with_pixmap(fax_dialog->window, hbox, move_down_xpm, 0, (GtkSignalFunc) xsane_fax_entry_move_down_callback, list);
+  xsane_button_new_with_pixmap(gtk_widget_get_window(fax_dialog), hbox, move_up_xpm,   0, (GtkSignalFunc) xsane_fax_entry_move_up_callback,   list);
+  xsane_button_new_with_pixmap(gtk_widget_get_window(fax_dialog), hbox, move_down_xpm, 0, (GtkSignalFunc) xsane_fax_entry_move_down_callback, list);
 
   gtk_widget_show(hbox);
 
@@ -658,7 +658,7 @@ static void xsane_fax_fine_mode_callback(GtkWidget * widget)
 {
   DBG(DBG_proc, "xsane_fax_fine_mode_callback\n");
 
-  preferences.fax_fine_mode = (GTK_TOGGLE_BUTTON(widget)->active != 0);
+  preferences.fax_fine_mode = (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(widget)));
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */

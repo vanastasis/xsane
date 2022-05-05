@@ -191,7 +191,7 @@ static void xsane_update_bool(GtkWidget *widget, int *val)
 {
   DBG(DBG_proc, "xsane_update_bool\n");
 
-  *val = (GTK_TOGGLE_BUTTON(widget)->active != 0);
+  *val = (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(widget)));
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -201,7 +201,7 @@ static void xsane_update_scale(GtkWidget *widget, double *val)
 {
   DBG(DBG_proc, "xsane_update_scale\n");
 
-  *val = GTK_ADJUSTMENT(widget)->value;
+  *val = gtk_adjustment_get_value(GTK_ADJUSTMENT(widget));
 }
 #endif
 
@@ -871,7 +871,7 @@ static void xsane_permission_toggled(GtkWidget *widget, gpointer data)
 
   if (permission)
   {
-    if (GTK_TOGGLE_BUTTON(widget)->active) /* set bit */
+    if (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(widget))) /* set bit */
     {
       *permission = *permission | mask;
     }
@@ -3816,7 +3816,7 @@ void xsane_setup_dialog(GtkWidget *widget, gpointer data)
 #else
   button = gtk_button_new_with_label(BUTTON_OK);
 #endif
-  GTK_WIDGET_SET_FLAGS(button, GTK_CAN_DEFAULT);
+  gtk_widget_set_can_default(button, TRUE);
   g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_setup_options_ok_callback, setup_dialog);
   gtk_box_pack_start(GTK_BOX(button_box), button, TRUE, TRUE, 0);
   gtk_widget_grab_default(button);

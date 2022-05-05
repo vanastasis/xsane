@@ -622,7 +622,7 @@ static void xsane_back_gtk_decision_ok_callback(GtkWidget *widget, gpointer data
 
   DBG(DBG_proc, "xsane_back_gtk_decision_ok_callback\n");
 
-  gtk_widget_destroy(widget->parent->parent->parent->parent);
+  gtk_widget_destroy(gtk_widget_get_toplevel(widget));
   xsane.back_gtk_message_dialog_active--;
 
   if (decision_flag)
@@ -639,7 +639,7 @@ static void xsane_back_gtk_decision_reject_callback(GtkWidget *widget, gpointer 
 
   DBG(DBG_proc, "xsane_back_gtk_decision_reject_callback\n");
 
-  gtk_widget_destroy(widget->parent->parent->parent->parent);
+  gtk_widget_destroy(gtk_widget_get_toplevel(widget));
   xsane.back_gtk_message_dialog_active--;
 
   if (decision_flag)
@@ -701,7 +701,7 @@ gint xsane_back_gtk_decision(const gchar *title, gchar **xpm_d, const gchar *mes
   /* the info icon */
   if (xpm_d)
   {
-    pixmap = gdk_pixmap_create_from_xpm_d(decision_dialog->window, &mask, xsane.bg_trans, xpm_d);
+    pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(decision_dialog), &mask, xsane.bg_trans, xpm_d);
     pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
     gtk_box_pack_start(GTK_BOX(hbox), pixmapwidget, FALSE, FALSE, 10);
     gtk_widget_show(pixmapwidget);
@@ -723,7 +723,7 @@ gint xsane_back_gtk_decision(const gchar *title, gchar **xpm_d, const gchar *mes
 
   /* the confirmation button */
   button = gtk_button_new_with_label(oktext);
-  GTK_WIDGET_SET_FLAGS(button, GTK_CAN_DEFAULT);
+  gtk_widget_set_can_default(button, TRUE);
   g_signal_connect(GTK_OBJECT(button), "clicked", (GtkSignalFunc) xsane_back_gtk_decision_ok_callback, (void *) decision_flag_ptr);
   gtk_box_pack_end(GTK_BOX(hbox), button, TRUE, TRUE, 5);
   gtk_widget_grab_default(button);
@@ -1790,7 +1790,7 @@ static gint xsane_back_gtk_autobutton_update(GtkWidget *widget, DialogElement *e
   DBG(DBG_proc, "xsane_back_gtk_autobutton_update\n");
 
   opt = xsane_get_option_descriptor(xsane.dev, opt_num);
-  if (GTK_TOGGLE_BUTTON(widget)->active)
+  if (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(widget)))
   {
     xsane_back_gtk_set_option(opt_num, 0, SANE_ACTION_SET_AUTO);
 
@@ -1849,7 +1849,7 @@ static gint xsane_back_gtk_button_update(GtkWidget * widget, DialogElement * ele
 
   DBG(DBG_proc, "xsane_back_gtk_button_update\n");
 
-  if (GTK_TOGGLE_BUTTON(widget)->active)
+  if (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(widget)))
   {
     val = SANE_TRUE;
   }
@@ -1897,11 +1897,11 @@ static void xsane_back_gtk_value_update(GtkAdjustment *adj_data, DialogElement *
   switch(opt->type)
   {
     case SANE_TYPE_INT:
-     val = adj_data->value; /* OLD:  + 0.5 but this mad problems with negative values */
+     val = gtk_adjustment_get_value(adj_data); /* OLD:  + 0.5 but this mad problems with negative values */
      break;
 
     case SANE_TYPE_FIXED:
-      d = adj_data->value;
+      d = gtk_adjustment_get_value(adj_data);
       if (opt->unit == SANE_UNIT_MM)
       {
 	d *= preferences.length_unit;
@@ -1923,7 +1923,7 @@ static void xsane_back_gtk_value_update(GtkAdjustment *adj_data, DialogElement *
     case SANE_TYPE_INT:
       if (new_val != val)
       {
-        adj_data->value = val;
+        gtk_adjustment_set_value(adj_data,val);
         g_signal_emit_by_name(GTK_OBJECT(adj_data), "value_changed");
       }
      break;
@@ -1936,7 +1936,7 @@ static void xsane_back_gtk_value_update(GtkAdjustment *adj_data, DialogElement *
         {
           d /= preferences.length_unit;
         }
-        adj_data->value = d;
+        gtk_adjustment_set_value(adj_data,d);
         g_signal_emit_by_name(GTK_OBJECT(adj_data), "value_changed");
       }
      break;
@@ -1982,7 +1982,7 @@ static void xsane_back_gtk_range_display_value_right_callback(GtkAdjustment *adj
  int digits = GPOINTER_TO_INT(data);
  GtkLabel *label;
  
-  snprintf(buf, sizeof(buf), "%1.*f", digits, adjust->value);
+  snprintf(buf, sizeof(buf), "%1.*f", digits, gtk_adjustment_get_value(adjust));
   label = (GtkLabel *) gtk_object_get_data(GTK_OBJECT(adjust), "value-label");
   gtk_label_set_text(label, buf);
 }                                                                                                                                
@@ -2509,19 +2509,19 @@ void xsane_back_gtk_update_scan_window(void)
         case SANE_CONSTRAINT_RANGE:
           if (opt->type == SANE_TYPE_INT)
           {
-            old_val = GTK_ADJUSTMENT(elem->data)->value;
+            old_val = gtk_adjustment_get_value(GTK_ADJUSTMENT(elem->data));
             new_val = word;
-            GTK_ADJUSTMENT(elem->data)->value = new_val;
+            gtk_adjustment_set_value(GTK_ADJUSTMENT(elem->data),new_val);
           }
           else
           {
-            old_val = GTK_ADJUSTMENT(elem->data)->value;
+            old_val = gtk_adjustment_get_value(GTK_ADJUSTMENT(elem->data));
             new_val = SANE_UNFIX(word);
 	    if (opt->unit == SANE_UNIT_MM)
             {
               new_val /= preferences.length_unit;
             }
-            GTK_ADJUSTMENT(elem->data)->value = new_val;
+            gtk_adjustment_set_value(GTK_ADJUSTMENT(elem->data),new_val);
           }
 
           if (old_val != new_val) /* XXX dangerous comparison of doubles, we should allow tiny differences */
@@ -2740,7 +2740,7 @@ void xsane_set_window_icon(GtkWidget *gtk_window, gchar **xpm_d)
   gtk_widget_realize(gtk_window);
   if (xpm_d)
   {
-    pixmap = gdk_pixmap_create_from_xpm_d(gtk_window->window, &mask, xsane.bg_trans, xpm_d);
+    pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(gtk_window), &mask, xsane.bg_trans, xpm_d);
   }
   else
   {
@@ -2751,11 +2751,11 @@ void xsane_set_window_icon(GtkWidget *gtk_window, gchar **xpm_d)
     }
     else
     {
-      pixmap = gdk_pixmap_create_from_xpm_d(gtk_window->window, &mask, xsane.bg_trans, (gchar **) xsane_window_icon_xpm);
+      pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(gtk_window), &mask, xsane.bg_trans, (gchar **) xsane_window_icon_xpm);
     }
   }
 
-  gdk_window_set_icon(gtk_window->window, 0, pixmap, mask);
+  gdk_window_set_icon(gtk_widget_get_window(gtk_window), 0, pixmap, mask);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */ 
