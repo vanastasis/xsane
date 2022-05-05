@@ -3446,7 +3446,7 @@ static void xsane_info_dialog(GtkWidget *widget, gpointer data)
 
   (void)xsane_info_table_text_new(table, buf, 1, 1);
 
-/*  gtk_label_set((GtkLabel *)label, "HALLO"); */
+/*  gtk_label_set_text((GtkLabel *)label, "HALLO"); */
 
 #ifdef HAVE_GTK2
   button = gtk_button_new_from_stock(GTK_STOCK_CLOSE);

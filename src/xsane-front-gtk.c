@@ -765,7 +765,7 @@ void xsane_progress_new(const char *bar_text, const char *info, GCallback callba
 {
   DBG(DBG_proc, "xsane_progress_new\n");
 
-  gtk_label_set(GTK_LABEL(xsane.info_label), info);
+  gtk_label_set_text(GTK_LABEL(xsane.info_label), info);
   gtk_progress_set_format_string(GTK_PROGRESS(xsane.progress_bar), bar_text); 
   gtk_progress_bar_update(GTK_PROGRESS_BAR(xsane.progress_bar), 0.0);
   gtk_widget_set_sensitive(GTK_WIDGET(xsane.cancel_button), TRUE);
@@ -1706,7 +1706,7 @@ void xsane_update_param(void *arg)
     snprintf(buf, sizeof(buf), TEXT_INVALID_PARAMS);
   }
 
-  gtk_label_set(GTK_LABEL(xsane.info_label), buf);
+  gtk_label_set_text(GTK_LABEL(xsane.info_label), buf);
 
 
   if (xsane.preview && xsane.preview->surface_unit == SANE_UNIT_MM)
@@ -2522,8 +2522,8 @@ void xsane_front_gtk_list_entries_swap(GtkWidget *list_item_1, GtkWidget *list_i
   page2 = (char *) g_object_get_data(G_OBJECT(list_item_2), "list_item_data");
   type2 = (char *) g_object_get_data(G_OBJECT(list_item_2), "list_item_type");
 
-  gtk_label_set(GTK_LABEL(gtk_container_children(GTK_CONTAINER(list_item_1))->data), page2);
-  gtk_label_set(GTK_LABEL(gtk_container_children(GTK_CONTAINER(list_item_2))->data), page1);
+  gtk_label_set_text(GTK_LABEL(gtk_container_children(GTK_CONTAINER(list_item_1))->data), page2);
+  gtk_label_set_text(GTK_LABEL(gtk_container_children(GTK_CONTAINER(list_item_2))->data), page1);
   g_object_set_data(G_OBJECT(list_item_1), "list_item_data", page2);
   g_object_set_data(G_OBJECT(list_item_1), "list_item_type", type2);
   g_object_set_data(G_OBJECT(list_item_2), "list_item_data", page1);

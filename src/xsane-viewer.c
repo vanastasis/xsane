@@ -2630,7 +2630,7 @@ static int xsane_viewer_read_image(Viewer *v)
     snprintf(buf, sizeof(buf), TEXT_VIEWER_IMAGE_INFO, image_info.image_width, image_info.image_height, image_info.depth, image_info.channels,
              image_info.resolution_x, image_info.resolution_y, size, size_unit);
   }
-  gtk_label_set(GTK_LABEL(v->image_info_label), buf);
+  gtk_label_set_text(GTK_LABEL(v->image_info_label), buf);
 
   width = image_info.image_width * v->zoom + 26;
   height = image_info.image_height * v->zoom + 136;
@@ -2857,7 +2857,7 @@ static int xsane_viewer_read_image(Viewer *v)
     snprintf(buf, sizeof(buf), TEXT_VIEWER_IMAGE_INFO, image_info.image_width, image_info.image_height, image_info.depth, image_info.channels,
              image_info.resolution_x, image_info.resolution_y, size, size_unit);
   }
-  gtk_label_set(GTK_LABEL(v->image_info_label), buf);
+  gtk_label_set_text(GTK_LABEL(v->image_info_label), buf);
 
   width = image_info.image_width * v->zoom + 26;
   height = image_info.image_height * v->zoom + 136;
