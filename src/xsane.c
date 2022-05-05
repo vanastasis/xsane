@@ -5684,9 +5684,6 @@ static int xsane_init(int argc, char **argv)
 
   DBG(DBG_proc, "xsane_init\n");
 
-#ifndef _WIN32
-  gtk_set_locale();
-#endif
   gtk_init(&argc, &argv);
   setlocale(LC_NUMERIC, "");
 
