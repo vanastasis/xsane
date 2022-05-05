@@ -603,7 +603,8 @@ gint xsane_authorization_callback(SANE_String_Const resource,
     gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 10); /* x-space around label */
     gtk_widget_show(label);
 
-    username_widget = gtk_entry_new_with_max_length(SANE_MAX_USERNAME_LEN-1);
+    username_widget = gtk_entry_new();
+    gtk_entry_set_max_length(GTK_ENTRY(username_widget), SANE_MAX_USERNAME_LEN-1);
     gtk_widget_set_size_request(username_widget, 250, -1);
     gtk_entry_set_text(GTK_ENTRY(username_widget), "");
     gtk_box_pack_end(GTK_BOX(hbox), username_widget, FALSE, FALSE, 10); /* x-space around input filed */
@@ -619,7 +620,8 @@ gint xsane_authorization_callback(SANE_String_Const resource,
     gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 10); /* x-space around label */
     gtk_widget_show(label);
 
-    password_widget = gtk_entry_new_with_max_length(SANE_MAX_PASSWORD_LEN-1);
+    password_widget = gtk_entry_new();
+    gtk_entry_set_max_length(GTK_ENTRY(password_widget), SANE_MAX_PASSWORD_LEN-1);
     gtk_entry_set_visibility(GTK_ENTRY(password_widget), FALSE); /* make entered text invisible */
     gtk_widget_set_size_request(password_widget, 250, -1);
     gtk_entry_set_text(GTK_ENTRY(password_widget), "");
@@ -2450,7 +2452,8 @@ int xsane_front_gtk_getname_dialog(const char *dialog_title, const char *desc_te
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 5);
   gtk_widget_show(hbox);
                                                                                                                                  
-  text = gtk_entry_new_with_max_length(64);
+  text = gtk_entry_new();
+  gtk_entry_set_max_length(GTK_ENTRY(text), 64);
   xsane_back_gtk_set_tooltip(xsane.tooltips, text, desc_text);
   gtk_entry_set_text(GTK_ENTRY(text), oldname);
   gtk_widget_set_size_request(text, 300, -1);

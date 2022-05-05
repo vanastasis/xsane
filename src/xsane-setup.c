@@ -1392,7 +1392,8 @@ static void xsane_printer_notebook(GtkWidget *notebook)
   gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 2);
   gtk_widget_show(label);
 
-  text = gtk_entry_new_with_max_length(PATH_MAX);
+  text = gtk_entry_new();
+  gtk_entry_set_max_length(GTK_ENTRY(text), PATH_MAX);
   gtk_widget_set_size_request(text, 70, -1); /* set minimum size */
   xsane_back_gtk_set_tooltip(xsane.tooltips, text, DESC_PRINTER_ICM_PROFILE);
 
@@ -1645,7 +1646,8 @@ static void xsane_saving_notebook(GtkWidget *notebook)
   gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 2);
   gtk_widget_show(label);
 
-  text = gtk_entry_new_with_max_length(PATH_MAX);
+  text = gtk_entry_new();
+  gtk_entry_set_max_length(GTK_ENTRY(text), PATH_MAX);
   gtk_widget_set_size_request(text, 70, -1); /* set minimum size */
   xsane_back_gtk_set_tooltip(xsane.tooltips, text, DESC_TMP_PATH);
   gtk_entry_set_text(GTK_ENTRY(text), (char *) preferences.tmp_path);
@@ -3525,7 +3527,8 @@ static void xsane_color_management_notebook(GtkWidget *notebook)
   xsane_back_gtk_set_tooltip(xsane.tooltips, button, DESC_BUTTON_SCANNER_DEFAULT_COLOR_ICM_PROFILE_BROWSE);
   gtk_widget_show(button);
 
-  text = gtk_entry_new_with_max_length(PATH_MAX);
+  text = gtk_entry_new();
+  gtk_entry_set_max_length(GTK_ENTRY(text), PATH_MAX);
   gtk_widget_set_size_request(text, XSANE_SETUP_CMS_ENTRY_SIZE, -1); /* set minimum size */
   xsane_back_gtk_set_tooltip(xsane.tooltips, text, DESC_SCANNER_DEFAULT_COLOR_ICM_PROFILE);
 
@@ -3554,7 +3557,8 @@ static void xsane_color_management_notebook(GtkWidget *notebook)
   xsane_back_gtk_set_tooltip(xsane.tooltips, button, DESC_BUTTON_SCANNER_DEFAULT_GRAY_ICM_PROFILE_BROWSE);
   gtk_widget_show(button);
 
-  text = gtk_entry_new_with_max_length(PATH_MAX);
+  text = gtk_entry_new();
+  gtk_entry_set_max_length(GTK_ENTRY(text), PATH_MAX);
   gtk_widget_set_size_request(text, XSANE_SETUP_CMS_ENTRY_SIZE, -1); /* set minimum size */
   xsane_back_gtk_set_tooltip(xsane.tooltips, text, DESC_SCANNER_DEFAULT_GRAY_ICM_PROFILE);
 
@@ -3587,7 +3591,8 @@ static void xsane_color_management_notebook(GtkWidget *notebook)
   xsane_back_gtk_set_tooltip(xsane.tooltips, button, DESC_BUTTON_SCANNER_TRAN_ICM_PROFILE_BROWSE);
   gtk_widget_show(button);
 
-  text = gtk_entry_new_with_max_length(PATH_MAX);
+  text = gtk_entry_new();
+  gtk_entry_set_max_length(GTK_ENTRY(text), PATH_MAX);
   gtk_widget_set_size_request(text, XSANE_SETUP_CMS_ENTRY_SIZE, -1); /* set minimum size */
   xsane_back_gtk_set_tooltip(xsane.tooltips, text, DESC_SCANNER_TRAN_ICM_PROFILE);
 
@@ -3616,7 +3621,8 @@ static void xsane_color_management_notebook(GtkWidget *notebook)
   xsane_back_gtk_set_tooltip(xsane.tooltips, button, DESC_BUTTON_SCANNER_TRAN_GRAY_ICM_PROFILE_BROWSE);
   gtk_widget_show(button);
 
-  text = gtk_entry_new_with_max_length(PATH_MAX);
+  text = gtk_entry_new();
+  gtk_entry_set_max_length(GTK_ENTRY(text), PATH_MAX);
   gtk_widget_set_size_request(text, XSANE_SETUP_CMS_ENTRY_SIZE, -1); /* set minimum size */
   xsane_back_gtk_set_tooltip(xsane.tooltips, text, DESC_SCANNER_TRAN_GRAY_ICM_PROFILE);
 
@@ -3648,7 +3654,8 @@ static void xsane_color_management_notebook(GtkWidget *notebook)
   xsane_back_gtk_set_tooltip(xsane.tooltips, button, DESC_BUTTON_DISPLAY_ICM_PROFILE_BROWSE);
   gtk_widget_show(button);
 
-  text = gtk_entry_new_with_max_length(PATH_MAX);
+  text = gtk_entry_new();
+  gtk_entry_set_max_length(GTK_ENTRY(text), PATH_MAX);
   gtk_widget_set_size_request(text, XSANE_SETUP_CMS_ENTRY_SIZE, -1); /* set minimum size */
   xsane_back_gtk_set_tooltip(xsane.tooltips, text, DESC_DISPLAY_ICM_PROFILE);
 
@@ -3677,7 +3684,8 @@ static void xsane_color_management_notebook(GtkWidget *notebook)
   xsane_back_gtk_set_tooltip(xsane.tooltips, button, DESC_BUTTON_CUSTOM_PROOFING_ICM_PROFILE_BROWSE);
   gtk_widget_show(button);
 
-  text = gtk_entry_new_with_max_length(PATH_MAX);
+  text = gtk_entry_new();
+  gtk_entry_set_max_length(GTK_ENTRY(text), PATH_MAX);
   gtk_widget_set_size_request(text, XSANE_SETUP_CMS_ENTRY_SIZE, -1); /* set minimum size */
   xsane_back_gtk_set_tooltip(xsane.tooltips, text, DESC_CUSTOM_PROOFING_ICM_PROFILE);
 
@@ -3708,7 +3716,8 @@ static void xsane_color_management_notebook(GtkWidget *notebook)
   xsane_back_gtk_set_tooltip(xsane.tooltips, button, DESC_BUTTON_WORKING_COLOR_SPACE_ICM_PROFILE_BROWSE);
   gtk_widget_show(button);
 
-  text = gtk_entry_new_with_max_length(PATH_MAX);
+  text = gtk_entry_new();
+  gtk_entry_set_max_length(GTK_ENTRY(text), PATH_MAX);
   gtk_widget_set_size_request(text, XSANE_SETUP_CMS_ENTRY_SIZE, -1); /* set minimum size */
   xsane_back_gtk_set_tooltip(xsane.tooltips, text, DESC_WORKING_COLOR_SPACE_ICM_PROFILE);
 
