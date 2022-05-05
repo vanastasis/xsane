@@ -374,7 +374,7 @@ static void xsane_enhancement_rgb_default_callback(GtkWidget * widget)
 {
   DBG(DBG_proc, "xsane_enhancement_rgb_default_callback\n");
 
-  xsane.enhancement_rgb_default = (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(widget)) != 0);
+  xsane.enhancement_rgb_default = (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(widget)));
 
   if (xsane.enhancement_rgb_default)
   {
@@ -430,7 +430,7 @@ static void xsane_enhancement_negative_callback(GtkWidget * widget)
 
   DBG(DBG_proc, "xsane_enhancement_negative_callback\n");
 
-  if (xsane.negative != (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(widget)) != 0))
+  if (xsane.negative != (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(widget))))
   {
     v0 = xsane.slider_gray.value[0];
     xsane.slider_gray.value[0] = 100.0 - xsane.slider_gray.value[2];
@@ -456,7 +456,7 @@ static void xsane_enhancement_negative_callback(GtkWidget * widget)
     }
   }
 
-  xsane.negative = (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(widget)) != 0);
+  xsane.negative = (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(widget)));
 
   xsane_update_sliders();
   xsane_enhancement_by_histogram(TRUE);

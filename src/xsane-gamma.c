@@ -1197,7 +1197,7 @@ void xsane_histogram_toggle_button_callback(GtkWidget *widget, gpointer data)
 
   DBG(DBG_proc, "xsane_histogram_toggle_button_callback\n");
 
-  *valuep = (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(widget)) != 0);
+  *valuep = (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(widget)));
   xsane_update_histogram(TRUE);
 }
 
