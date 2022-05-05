@@ -1354,7 +1354,7 @@ void xsane_set_filename(gchar *filename)
 {
   g_signal_handlers_block_by_func(G_OBJECT(xsane.outputfilename_entry), G_CALLBACK(xsane_outputfilename_changed_callback), NULL);
   gtk_entry_set_text(GTK_ENTRY(xsane.outputfilename_entry), (char *) filename); /* update filename in entry */
-  gtk_entry_set_position(GTK_ENTRY(xsane.outputfilename_entry), strlen(filename)); /* set cursor to right position of filename */
+  gtk_editable_set_position(GTK_EDITABLE(xsane.outputfilename_entry), strlen(filename)); /* set cursor to right position of filename */
 
   g_signal_handlers_unblock_by_func(G_OBJECT(xsane.outputfilename_entry), G_CALLBACK(xsane_outputfilename_changed_callback), NULL);
 }
@@ -1470,7 +1470,7 @@ void xsane_outputfilename_new(GtkWidget *vbox)
   xsane_back_gtk_set_tooltip(xsane.tooltips, text, DESC_FILENAME);
   gtk_entry_set_max_length(GTK_ENTRY(text), 255);
   gtk_entry_set_text(GTK_ENTRY(text), (char *) preferences.filename);
-  gtk_entry_set_position(GTK_ENTRY(text), strlen(preferences.filename)); /* set cursor to right position of filename */
+  gtk_editable_set_position(GTK_EDITABLE(text), strlen(preferences.filename)); /* set cursor to right position of filename */
 
   gtk_box_pack_end(GTK_BOX(hbox), text, TRUE, TRUE, 5);
   g_signal_connect(G_OBJECT(text), "changed", G_CALLBACK(xsane_outputfilename_changed_callback), NULL);

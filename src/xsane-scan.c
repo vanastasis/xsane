@@ -1457,7 +1457,7 @@ void xsane_scan_done(SANE_Status status)
           xsane_update_counter_in_filename(&preferences.filename, preferences.skip_existing_numbers,
                                            preferences.filename_counter_step, preferences.filename_counter_len);
           xsane_set_filename(preferences.filename); /* update filename in entry */
-          gtk_entry_set_position(GTK_ENTRY(xsane.outputfilename_entry), strlen(preferences.filename)); /* set cursor to right position of filename */
+          gtk_editable_set_position(GTK_EDITABLE(xsane.outputfilename_entry), strlen(preferences.filename)); /* set cursor to right position of filename */
         }
       }
       else /* external filename */
