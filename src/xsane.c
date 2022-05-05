@@ -5607,7 +5607,7 @@ static void xsane_choose_device(void)
     g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_select_device_by_key_callback), GINT_TO_POINTER(i));
     gtk_box_pack_start(GTK_BOX(device_vbox), button, TRUE, TRUE, 0);
     gtk_widget_show(button);
-    owner = gtk_radio_button_group(GTK_RADIO_BUTTON(button));;
+    owner = gtk_radio_button_get_group(GTK_RADIO_BUTTON(button));;
 
     if (i == xsane.selected_dev)
     {
