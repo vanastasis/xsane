@@ -1495,7 +1495,7 @@ static GtkWidget *xsane_viewer_file_build_menu(Viewer *v)
 #if 0
   gtk_widget_add_accelerator(item, "activate", xsane.accelerator_group, GDK_KEY_I, GDK_CONTROL_MASK, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
 #endif
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   g_signal_connect(G_OBJECT(item), "activate", G_CALLBACK(xsane_viewer_save_callback), v);
   gtk_widget_show(item);
   v->save_menu_item = item;
@@ -1506,7 +1506,7 @@ static GtkWidget *xsane_viewer_file_build_menu(Viewer *v)
 #if 0
   gtk_widget_add_accelerator(item, "activate", xsane.accelerator_group, GDK_KEY_I, GDK_CONTROL_MASK, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
 #endif
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   g_signal_connect(G_OBJECT(item), "activate", G_CALLBACK(xsane_viewer_ocr_callback), v);
   gtk_widget_show(item);
   v->ocr_menu_item = item;
@@ -1517,7 +1517,7 @@ static GtkWidget *xsane_viewer_file_build_menu(Viewer *v)
 #if 0
   gtk_widget_add_accelerator(item, "activate", xsane.accelerator_group, GDK_KEY_I, GDK_CONTROL_MASK, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
 #endif
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   g_signal_connect(G_OBJECT(item), "activate", G_CALLBACK(xsane_viewer_clone_callback), v);
   gtk_widget_show(item);
   v->clone_menu_item = item;
@@ -1554,7 +1554,7 @@ static GtkWidget *xsane_viewer_edit_build_menu(Viewer *v)
 #if 0
   gtk_widget_add_accelerator(item, "activate", xsane.accelerator_group, GDK_KEY_I, GDK_CONTROL_MASK, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
 #endif
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   g_signal_connect(G_OBJECT(item), "activate", G_CALLBACK(xsane_viewer_undo_callback), v);
   gtk_widget_show(item);
   v->undo_menu_item = item;
@@ -1579,7 +1579,7 @@ static GtkWidget *xsane_viewer_filters_build_menu(Viewer *v)
 #if 0
   gtk_widget_add_accelerator(item, "activate", xsane.accelerator_group, GDK_KEY_I, GDK_CONTROL_MASK, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
 #endif
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   g_signal_connect(G_OBJECT(item), "activate", G_CALLBACK(xsane_viewer_despeckle_callback), v);
   gtk_widget_show(item);
   v->despeckle_menu_item = item;
@@ -1617,7 +1617,7 @@ static GtkWidget *xsane_viewer_geometry_build_menu(Viewer *v)
 #if 0
   gtk_widget_add_accelerator(item, "activate", xsane.accelerator_group, GDK_KEY_I, GDK_CONTROL_MASK, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
 #endif
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   g_signal_connect(G_OBJECT(item), "activate", G_CALLBACK(xsane_viewer_scale_callback), v);
   gtk_widget_show(item);
 
@@ -1625,7 +1625,7 @@ static GtkWidget *xsane_viewer_geometry_build_menu(Viewer *v)
   /* insert separator: */
                                                                                              
   item = gtk_menu_item_new();
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   gtk_widget_show(item);
 
  
@@ -1635,7 +1635,7 @@ static GtkWidget *xsane_viewer_geometry_build_menu(Viewer *v)
 #if 0
   gtk_widget_add_accelerator(item, "activate", xsane.accelerator_group, GDK_KEY_1, GDK_CONTROL_MASK, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
 #endif
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   g_signal_connect(G_OBJECT(item), "activate", G_CALLBACK(xsane_viewer_rotate90_callback), v);
   gtk_widget_show(item);
  
@@ -1665,7 +1665,7 @@ static GtkWidget *xsane_viewer_geometry_build_menu(Viewer *v)
   /* insert separator: */
                                                                                              
   item = gtk_menu_item_new();
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   gtk_widget_show(item);
 
  
@@ -1940,14 +1940,14 @@ static GtkWidget *xsane_viewer_color_management_build_menu(Viewer *v)
 
   /* cms enable */
   item = gtk_check_menu_item_new_with_label(MENU_ITEM_CMS_ENABLE_COLOR_MANAGEMENT);
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(item), v->cms_enable);
   g_signal_connect(G_OBJECT(item), "toggled", G_CALLBACK(xsane_viewer_set_cms_enable_callback), v);
   gtk_widget_show(item);
 
   /* black point compensation */
   item = gtk_check_menu_item_new_with_label(MENU_ITEM_CMS_BLACK_POINT_COMPENSATION);
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   if (v->cms_bpc)
   {
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(item), TRUE);
@@ -1958,13 +1958,13 @@ static GtkWidget *xsane_viewer_color_management_build_menu(Viewer *v)
 
   /* Output Device submenu */
   item = gtk_menu_item_new_with_label(MENU_ITEM_CMS_PROOFING);
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   gtk_widget_show(item);
 
   submenu = gtk_menu_new();
 
   subitem = gtk_check_menu_item_new_with_label(SUBMENU_ITEM_CMS_PROOF_OFF);
-  gtk_menu_append(GTK_MENU(submenu), subitem);
+  gtk_menu_shell_append(GTK_MENU_SHELL(submenu), subitem);
   if (v->cms_proofing == 0)
   {
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(subitem), TRUE);
@@ -1975,7 +1975,7 @@ static GtkWidget *xsane_viewer_color_management_build_menu(Viewer *v)
   v->cms_proofing_widget[0] = subitem;
 
   subitem = gtk_check_menu_item_new_with_label(SUBMENU_ITEM_CMS_PROOF_PRINTER);
-  gtk_menu_append(GTK_MENU(submenu), subitem);
+  gtk_menu_shell_append(GTK_MENU_SHELL(submenu), subitem);
   if (v->cms_proofing == 1)
   {
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(subitem), TRUE);
@@ -1986,7 +1986,7 @@ static GtkWidget *xsane_viewer_color_management_build_menu(Viewer *v)
   v->cms_proofing_widget[1] = subitem;
 
   subitem = gtk_check_menu_item_new_with_label(SUBMENU_ITEM_CMS_PROOF_CUSTOM);
-  gtk_menu_append(GTK_MENU(submenu), subitem);
+  gtk_menu_shell_append(GTK_MENU_SHELL(submenu), subitem);
   if (v->cms_proofing == 2)
   {
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(subitem), TRUE);
@@ -2001,13 +2001,13 @@ static GtkWidget *xsane_viewer_color_management_build_menu(Viewer *v)
 
   /* Intent submenu */
   item = gtk_menu_item_new_with_label(MENU_ITEM_CMS_RENDERING_INTENT);
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   gtk_widget_show(item);
 
   submenu = gtk_menu_new();
 
   subitem = gtk_check_menu_item_new_with_label(SUBMENU_ITEM_CMS_INTENT_PERCEPTUAL);
-  gtk_menu_append(GTK_MENU(submenu), subitem);
+  gtk_menu_shell_append(GTK_MENU_SHELL(submenu), subitem);
   if (v->cms_intent == INTENT_PERCEPTUAL)
   {
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(subitem), TRUE);
@@ -2018,7 +2018,7 @@ static GtkWidget *xsane_viewer_color_management_build_menu(Viewer *v)
   v->cms_intent_widget[INTENT_PERCEPTUAL] = subitem;
 
   subitem = gtk_check_menu_item_new_with_label(SUBMENU_ITEM_CMS_INTENT_RELATIVE_COLORIMETRIC);
-  gtk_menu_append(GTK_MENU(submenu), subitem);
+  gtk_menu_shell_append(GTK_MENU_SHELL(submenu), subitem);
   if (v->cms_intent == INTENT_RELATIVE_COLORIMETRIC)
   {
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(subitem), TRUE);
@@ -2029,7 +2029,7 @@ static GtkWidget *xsane_viewer_color_management_build_menu(Viewer *v)
   v->cms_intent_widget[INTENT_RELATIVE_COLORIMETRIC] = subitem;
 
   subitem = gtk_check_menu_item_new_with_label(SUBMENU_ITEM_CMS_INTENT_ABSOLUTE_COLORIMETRIC);
-  gtk_menu_append(GTK_MENU(submenu), subitem);
+  gtk_menu_shell_append(GTK_MENU_SHELL(submenu), subitem);
   if (v->cms_intent == INTENT_ABSOLUTE_COLORIMETRIC)
   {
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(subitem), TRUE);
@@ -2040,7 +2040,7 @@ static GtkWidget *xsane_viewer_color_management_build_menu(Viewer *v)
   v->cms_intent_widget[INTENT_ABSOLUTE_COLORIMETRIC] = subitem;
 
   subitem = gtk_check_menu_item_new_with_label(SUBMENU_ITEM_CMS_INTENT_SATURATION);
-  gtk_menu_append(GTK_MENU(submenu), subitem);
+  gtk_menu_shell_append(GTK_MENU_SHELL(submenu), subitem);
   if (v->cms_intent == INTENT_SATURATION)
   {
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(subitem), TRUE);
@@ -2055,13 +2055,13 @@ static GtkWidget *xsane_viewer_color_management_build_menu(Viewer *v)
 
   /* proofing_intent submenu */
   item = gtk_menu_item_new_with_label(MENU_ITEM_CMS_PROOFING_INTENT);
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   gtk_widget_show(item);
 
   submenu = gtk_menu_new();
 
   subitem = gtk_check_menu_item_new_with_label(SUBMENU_ITEM_CMS_INTENT_RELATIVE_COLORIMETRIC);
-  gtk_menu_append(GTK_MENU(submenu), subitem);
+  gtk_menu_shell_append(GTK_MENU_SHELL(submenu), subitem);
   if (v->cms_proofing_intent == INTENT_RELATIVE_COLORIMETRIC)
   {
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(subitem), TRUE);
@@ -2072,7 +2072,7 @@ static GtkWidget *xsane_viewer_color_management_build_menu(Viewer *v)
   v->cms_proofing_intent_widget[0] = subitem;
 
   subitem = gtk_check_menu_item_new_with_label(SUBMENU_ITEM_CMS_INTENT_ABSOLUTE_COLORIMETRIC);
-  gtk_menu_append(GTK_MENU(submenu), subitem);
+  gtk_menu_shell_append(GTK_MENU_SHELL(submenu), subitem);
   if (v->cms_proofing_intent == INTENT_ABSOLUTE_COLORIMETRIC)
   {
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(subitem), TRUE);
@@ -2087,20 +2087,20 @@ static GtkWidget *xsane_viewer_color_management_build_menu(Viewer *v)
 
   /* cms gamut check */
   item = gtk_check_menu_item_new_with_label(MENU_ITEM_CMS_GAMUT_CHECK);
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   g_signal_connect(G_OBJECT(item), "toggled", G_CALLBACK(xsane_viewer_set_cms_gamut_check_callback), v);
   gtk_widget_show(item);
 
 
   /* gamut alarm color */
   item = gtk_menu_item_new_with_label(MENU_ITEM_CMS_GAMUT_ALARM_COLOR);
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   gtk_widget_show(item);
 
   submenu = gtk_menu_new();
 
   subitem = gtk_check_menu_item_new_with_label(SUBMENU_ITEM_CMS_COLOR_BLACK);
-  gtk_menu_append(GTK_MENU(submenu), subitem);
+  gtk_menu_shell_append(GTK_MENU_SHELL(submenu), subitem);
   if (v->cms_gamut_alarm_color == 0)
   {
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(subitem), TRUE);
@@ -2111,7 +2111,7 @@ static GtkWidget *xsane_viewer_color_management_build_menu(Viewer *v)
   v->cms_gamut_alarm_color_widget[0] = subitem;
 
   subitem = gtk_check_menu_item_new_with_label(SUBMENU_ITEM_CMS_COLOR_GRAY);
-  gtk_menu_append(GTK_MENU(submenu), subitem);
+  gtk_menu_shell_append(GTK_MENU_SHELL(submenu), subitem);
   if (v->cms_gamut_alarm_color == 1)
   {
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(subitem), TRUE);
@@ -2122,7 +2122,7 @@ static GtkWidget *xsane_viewer_color_management_build_menu(Viewer *v)
   v->cms_gamut_alarm_color_widget[1] = subitem;
 
   subitem = gtk_check_menu_item_new_with_label(SUBMENU_ITEM_CMS_COLOR_WHITE);
-  gtk_menu_append(GTK_MENU(submenu), subitem);
+  gtk_menu_shell_append(GTK_MENU_SHELL(submenu), subitem);
   if (v->cms_gamut_alarm_color == 2)
   {
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(subitem), TRUE);
@@ -2133,7 +2133,7 @@ static GtkWidget *xsane_viewer_color_management_build_menu(Viewer *v)
   v->cms_gamut_alarm_color_widget[2] = subitem;
 
   subitem = gtk_check_menu_item_new_with_label(SUBMENU_ITEM_CMS_COLOR_RED);
-  gtk_menu_append(GTK_MENU(submenu), subitem);
+  gtk_menu_shell_append(GTK_MENU_SHELL(submenu), subitem);
   if (v->cms_gamut_alarm_color == 3)
   {
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(subitem), TRUE);
@@ -2144,7 +2144,7 @@ static GtkWidget *xsane_viewer_color_management_build_menu(Viewer *v)
   v->cms_gamut_alarm_color_widget[3] = subitem;
 
   subitem = gtk_check_menu_item_new_with_label(SUBMENU_ITEM_CMS_COLOR_GREEN);
-  gtk_menu_append(GTK_MENU(submenu), subitem);
+  gtk_menu_shell_append(GTK_MENU_SHELL(submenu), subitem);
   if (v->cms_gamut_alarm_color == 4)
   {
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(subitem), TRUE);
@@ -2155,7 +2155,7 @@ static GtkWidget *xsane_viewer_color_management_build_menu(Viewer *v)
   v->cms_gamut_alarm_color_widget[4] = subitem;
 
   subitem = gtk_check_menu_item_new_with_label(SUBMENU_ITEM_CMS_COLOR_BLUE);
-  gtk_menu_append(GTK_MENU(submenu), subitem);
+  gtk_menu_shell_append(GTK_MENU_SHELL(submenu), subitem);
   if (v->cms_gamut_alarm_color == 5)
   {
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(subitem), TRUE);
@@ -3117,7 +3117,7 @@ Viewer *xsane_viewer_new(const char *filename, const char *selection_filetype, i
   {
     snprintf(buf, sizeof(buf), "%d %%", xsane_viewer_zoom[i]);
     zoom_menu_item = gtk_menu_item_new_with_label(buf);
-    gtk_menu_append(GTK_MENU(zoom_menu), zoom_menu_item);
+    gtk_menu_shell_append(GTK_MENU_SHELL(zoom_menu), zoom_menu_item);
     g_signal_connect(G_OBJECT(zoom_menu_item), "activate", G_CALLBACK(xsane_viewer_zoom_callback), v);
     g_object_set_data(G_OBJECT(zoom_menu_item), "Selection", GINT_TO_POINTER(xsane_viewer_zoom[i]));
     gtk_widget_show(zoom_menu_item);

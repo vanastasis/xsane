@@ -1592,7 +1592,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
     for (i=0; i<preferences.medium_definitions; i++)
     {
       xsane_medium_item = gtk_menu_item_new_with_label(preferences.medium[i]->name);
-      gtk_menu_append(GTK_MENU(xsane_medium_menu), xsane_medium_item);
+      gtk_menu_shell_append(GTK_MENU_SHELL(xsane_medium_menu), xsane_medium_item);
       g_signal_connect(G_OBJECT(xsane_medium_item), "button_press_event", G_CALLBACK(xsane_medium_context_menu_callback), GINT_TO_POINTER(i));
       g_signal_connect(G_OBJECT(xsane_medium_item), "activate", G_CALLBACK(xsane_set_medium_callback), GINT_TO_POINTER(i));
       g_object_set_data(G_OBJECT(xsane_medium_item), "Selection", GINT_TO_POINTER(i));
@@ -2575,7 +2575,7 @@ static GtkWidget *xsane_files_build_menu(void)
 
   item = gtk_menu_item_new_with_label(MENU_ITEM_INFO);
   gtk_widget_add_accelerator(item, "activate", xsane.accelerator_group, GDK_KEY_I, GDK_CONTROL_MASK, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   g_signal_connect(G_OBJECT(item), "activate", G_CALLBACK(xsane_info_dialog), NULL);
   gtk_widget_show(item);
 
@@ -4018,7 +4018,7 @@ static GtkWidget *xsane_view_build_menu(void)
   item = gtk_check_menu_item_new_with_label(MENU_ITEM_SHOW_TOOLTIPS);
   gtk_widget_add_accelerator(item, "activate", xsane.accelerator_group, GDK_KEY_T, GDK_CONTROL_MASK, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
   gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(item), preferences.tooltips_enabled);
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   gtk_widget_show(item);
   g_signal_connect(G_OBJECT(item), "toggled", G_CALLBACK(xsane_pref_toggle_tooltips), NULL);
 
@@ -4026,7 +4026,7 @@ static GtkWidget *xsane_view_build_menu(void)
   /* insert separator: */
 
   item = gtk_menu_item_new();
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   gtk_widget_show(item);
 
 
@@ -4035,7 +4035,7 @@ static GtkWidget *xsane_view_build_menu(void)
   xsane.show_resolution_list_widget = gtk_check_menu_item_new_with_label(MENU_ITEM_SHOW_RESOLUTIONLIST);
   gtk_widget_add_accelerator(xsane.show_resolution_list_widget, "activate", xsane.accelerator_group, GDK_KEY_L, GDK_CONTROL_MASK, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
   gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(xsane.show_resolution_list_widget), preferences.show_resolution_list);
-  gtk_menu_append(GTK_MENU(menu), xsane.show_resolution_list_widget);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), xsane.show_resolution_list_widget);
   gtk_widget_set_sensitive(xsane.show_resolution_list_widget, FALSE); /* we only make it active when we have a resolution range */
   gtk_widget_show(xsane.show_resolution_list_widget);
   g_signal_connect(G_OBJECT(xsane.show_resolution_list_widget), "toggled", G_CALLBACK(xsane_show_resolution_list_callback), NULL);
@@ -4044,20 +4044,20 @@ static GtkWidget *xsane_view_build_menu(void)
   /* insert separator: */
 
   item = gtk_menu_item_new();
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   gtk_widget_show(item);
 
 
   /* update policy */
 
   item = gtk_menu_item_new_with_label(MENU_ITEM_UPDATE_POLICY);
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   gtk_widget_show(item);
 
   submenu = gtk_menu_new();
 
   subitem = gtk_check_menu_item_new_with_label(SUBMENU_ITEM_POLICY_CONTINUOUS);
-  gtk_menu_append(GTK_MENU(submenu), subitem);
+  gtk_menu_shell_append(GTK_MENU_SHELL(submenu), subitem);
   if (preferences.gtk_update_policy == GTK_UPDATE_CONTINUOUS)
   {
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(subitem), TRUE);
@@ -4067,7 +4067,7 @@ static GtkWidget *xsane_view_build_menu(void)
   xsane.update_policy_continu = subitem;
 
   subitem = gtk_check_menu_item_new_with_label(SUBMENU_ITEM_POLICY_DISCONTINU);
-  gtk_menu_append(GTK_MENU(submenu), subitem);
+  gtk_menu_shell_append(GTK_MENU_SHELL(submenu), subitem);
   if (preferences.gtk_update_policy == GTK_UPDATE_DISCONTINUOUS)
   {
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(subitem), TRUE);
@@ -4077,7 +4077,7 @@ static GtkWidget *xsane_view_build_menu(void)
   xsane.update_policy_discont = subitem;
 
   subitem = gtk_check_menu_item_new_with_label(SUBMENU_ITEM_POLICY_DELAYED);
-  gtk_menu_append(GTK_MENU(submenu), subitem);
+  gtk_menu_shell_append(GTK_MENU_SHELL(submenu), subitem);
   if (preferences.gtk_update_policy == GTK_UPDATE_DELAYED)
   {
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(subitem), TRUE);
@@ -4092,20 +4092,20 @@ static GtkWidget *xsane_view_build_menu(void)
   /* insert separator: */
 
   item = gtk_menu_item_new();
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   gtk_widget_show(item);
 
 
   /* length unit */
 
   item = gtk_menu_item_new_with_label(MENU_ITEM_LENGTH_UNIT);
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   gtk_widget_show(item);
 
   submenu = gtk_menu_new();
 
   subitem = gtk_check_menu_item_new_with_label(SUBMENU_ITEM_LENGTH_MILLIMETERS);
-  gtk_menu_append(GTK_MENU(submenu), subitem);
+  gtk_menu_shell_append(GTK_MENU_SHELL(submenu), subitem);
   if ( (preferences.length_unit > 0.9) && (preferences.length_unit < 1.1))
   {
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(subitem), TRUE);
@@ -4115,7 +4115,7 @@ static GtkWidget *xsane_view_build_menu(void)
   xsane.length_unit_mm = subitem;
 
   subitem = gtk_check_menu_item_new_with_label(SUBMENU_ITEM_LENGTH_CENTIMETERS);
-  gtk_menu_append(GTK_MENU(submenu), subitem);
+  gtk_menu_shell_append(GTK_MENU_SHELL(submenu), subitem);
   if ( (preferences.length_unit > 9.9) && (preferences.length_unit < 10.1))
   {
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(subitem), TRUE);
@@ -4125,7 +4125,7 @@ static GtkWidget *xsane_view_build_menu(void)
   xsane.length_unit_cm = subitem;
 
   subitem = gtk_check_menu_item_new_with_label(SUBMENU_ITEM_LENGTH_INCHES);
-  gtk_menu_append(GTK_MENU(submenu), subitem);
+  gtk_menu_shell_append(GTK_MENU_SHELL(submenu), subitem);
   if ( (preferences.length_unit > 25.3) && (preferences.length_unit < 25.5))
   {
     gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(subitem), TRUE);
@@ -4155,7 +4155,7 @@ static GtkWidget *xsane_window_build_menu(void)
 
   xsane.show_preview_widget = gtk_check_menu_item_new_with_label(MENU_ITEM_SHOW_PREVIEW);
   gtk_widget_add_accelerator(xsane.show_preview_widget, "activate", xsane.accelerator_group, GDK_KEY_1, GDK_CONTROL_MASK, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
-  gtk_menu_append(GTK_MENU(menu), xsane.show_preview_widget);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), xsane.show_preview_widget);
   gtk_widget_show(xsane.show_preview_widget);
   g_signal_connect(G_OBJECT(xsane.show_preview_widget), "toggled", G_CALLBACK(xsane_show_preview_callback), NULL);
  
@@ -4164,7 +4164,7 @@ static GtkWidget *xsane_window_build_menu(void)
   xsane.show_histogram_widget = gtk_check_menu_item_new_with_label(MENU_ITEM_SHOW_HISTOGRAM);
   gtk_widget_add_accelerator(xsane.show_histogram_widget, "activate", xsane.accelerator_group, GDK_KEY_2, GDK_CONTROL_MASK, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
   gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(xsane.show_histogram_widget), preferences.show_histogram);
-  gtk_menu_append(GTK_MENU(menu), xsane.show_histogram_widget);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), xsane.show_histogram_widget);
   gtk_widget_show(xsane.show_histogram_widget);
   g_signal_connect(G_OBJECT(xsane.show_histogram_widget), "toggled", G_CALLBACK(xsane_show_histogram_callback), NULL);
 
@@ -4175,7 +4175,7 @@ static GtkWidget *xsane_window_build_menu(void)
   xsane.show_gamma_widget = gtk_check_menu_item_new_with_label(MENU_ITEM_SHOW_GAMMA);
   gtk_widget_add_accelerator(xsane.show_gamma_widget, "activate", xsane.accelerator_group, GDK_KEY_3, GDK_CONTROL_MASK, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
   gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(xsane.show_gamma_widget), preferences.show_gamma);
-  gtk_menu_append(GTK_MENU(menu), xsane.show_gamma_widget);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), xsane.show_gamma_widget);
   gtk_widget_show(xsane.show_gamma_widget);
   g_signal_connect(G_OBJECT(xsane.show_gamma_widget), "toggled", G_CALLBACK(xsane_show_gamma_callback), NULL);
 #endif
@@ -4185,7 +4185,7 @@ static GtkWidget *xsane_window_build_menu(void)
   xsane.show_batch_scan_widget = gtk_check_menu_item_new_with_label(MENU_ITEM_SHOW_BATCH_SCAN);
   gtk_widget_add_accelerator(xsane.show_batch_scan_widget, "activate", xsane.accelerator_group, GDK_KEY_4, GDK_CONTROL_MASK, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
   gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(xsane.show_batch_scan_widget), preferences.show_batch_scan);
-  gtk_menu_append(GTK_MENU(menu), xsane.show_batch_scan_widget);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), xsane.show_batch_scan_widget);
   gtk_widget_show(xsane.show_batch_scan_widget);
   g_signal_connect(G_OBJECT(xsane.show_batch_scan_widget), "toggled", G_CALLBACK(xsane_show_batch_scan_callback), NULL);
   
@@ -4194,7 +4194,7 @@ static GtkWidget *xsane_window_build_menu(void)
   xsane.show_standard_options_widget = gtk_check_menu_item_new_with_label(MENU_ITEM_SHOW_STANDARDOPTIONS);
   gtk_widget_add_accelerator(xsane.show_standard_options_widget, "activate", xsane.accelerator_group, GDK_KEY_5, GDK_CONTROL_MASK, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
   gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(xsane.show_standard_options_widget), preferences.show_standard_options);
-  gtk_menu_append(GTK_MENU(menu), xsane.show_standard_options_widget);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), xsane.show_standard_options_widget);
   gtk_widget_show(xsane.show_standard_options_widget);
   g_signal_connect(G_OBJECT(xsane.show_standard_options_widget), "toggled", G_CALLBACK(xsane_show_standard_options_callback), NULL);
 
@@ -4204,7 +4204,7 @@ static GtkWidget *xsane_window_build_menu(void)
   xsane.show_advanced_options_widget = gtk_check_menu_item_new_with_label(MENU_ITEM_SHOW_ADVANCEDOPTIONS);
   gtk_widget_add_accelerator(xsane.show_advanced_options_widget, "activate", xsane.accelerator_group, GDK_KEY_6, GDK_CONTROL_MASK, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
   gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(xsane.show_advanced_options_widget), preferences.show_advanced_options);
-  gtk_menu_append(GTK_MENU(menu), xsane.show_advanced_options_widget);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), xsane.show_advanced_options_widget);
   gtk_widget_show(xsane.show_advanced_options_widget);
   g_signal_connect(G_OBJECT(xsane.show_advanced_options_widget), "toggled", G_CALLBACK(xsane_show_advanced_options_callback), NULL);
 
@@ -4227,14 +4227,14 @@ static GtkWidget *xsane_preferences_build_menu(void)
 
   item = gtk_menu_item_new_with_label(MENU_ITEM_SETUP);
   gtk_widget_add_accelerator(item, "activate", xsane.accelerator_group, GDK_KEY_S, GDK_MOD1_MASK, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   g_signal_connect(G_OBJECT(item), "activate", G_CALLBACK(xsane_setup_dialog), NULL);
   gtk_widget_show(item);
 
   /* insert separator: */
 
   item = gtk_menu_item_new();
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   gtk_widget_show(item);
 
 
@@ -4243,14 +4243,14 @@ static GtkWidget *xsane_preferences_build_menu(void)
 
   item = gtk_menu_item_new_with_label(MENU_ITEM_CHANGE_WORKING_DIR);
   gtk_widget_add_accelerator(item, "activate", xsane.accelerator_group, GDK_KEY_D, GDK_CONTROL_MASK, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   g_signal_connect(G_OBJECT(item), "activate", G_CALLBACK(xsane_change_working_directory), NULL);
   gtk_widget_show(item);
 
   /* insert separator: */
 
   item = gtk_menu_item_new();
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   gtk_widget_show(item);
 #endif
 
@@ -4259,7 +4259,7 @@ static GtkWidget *xsane_preferences_build_menu(void)
 
   item = gtk_check_menu_item_new_with_label(MENU_ITEM_ENABLE_COLOR_MANAGEMENT);
   g_signal_connect(G_OBJECT(item), "toggled", G_CALLBACK(xsane_enable_color_management_callback), NULL);
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   gtk_widget_show(item);
   xsane.enable_color_management_widget = item;
 #endif
@@ -4269,21 +4269,21 @@ static GtkWidget *xsane_preferences_build_menu(void)
 
   item = gtk_check_menu_item_new_with_label(MENU_ITEM_EDIT_MEDIUM_DEF);
   g_signal_connect(G_OBJECT(item), "toggled", G_CALLBACK(xsane_edit_medium_definition_callback), NULL);
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   gtk_widget_show(item);
   xsane.edit_medium_definition_widget = item;
 
   /* insert separator: */
 
   item = gtk_menu_item_new();
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   gtk_widget_show(item);
 
   /* Save device setting */
 
   item = gtk_menu_item_new_with_label(MENU_ITEM_SAVE_DEVICE_SETTINGS);
   gtk_widget_add_accelerator(item, "activate", xsane.accelerator_group, GDK_KEY_P, GDK_CONTROL_MASK, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   g_signal_connect(G_OBJECT(item), "activate", G_CALLBACK(xsane_device_preferences_save), NULL);
   gtk_widget_show(item);
 
@@ -4291,7 +4291,7 @@ static GtkWidget *xsane_preferences_build_menu(void)
 
   item = gtk_menu_item_new_with_label(MENU_ITEM_LOAD_DEVICE_SETTINGS);
   gtk_widget_add_accelerator(item, "activate", xsane.accelerator_group, GDK_KEY_G, GDK_CONTROL_MASK, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   g_signal_connect(G_OBJECT(item), "activate", G_CALLBACK(xsane_device_preferences_load), NULL);
   gtk_widget_show(item);
 
@@ -4314,7 +4314,7 @@ static GtkWidget *xsane_help_build_menu(void)
   /* XSane doc -> html viewer */
 
   item = gtk_menu_item_new_with_label(MENU_ITEM_XSANE_DOC);
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   g_signal_connect(G_OBJECT(item), "activate", G_CALLBACK(xsane_show_doc), (void *) "sane-xsane");
   gtk_widget_add_accelerator(item, "activate", xsane.accelerator_group, GDK_KEY_F1, 0, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
   gtk_widget_show(item);
@@ -4323,27 +4323,27 @@ static GtkWidget *xsane_help_build_menu(void)
   /* separator */
 
   item = gtk_menu_item_new();
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   gtk_widget_show(item);
 
 
   /* problems -> html viewer */
 
   item = gtk_menu_item_new_with_label(MENU_ITEM_PROBLEMS);
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   g_signal_connect(G_OBJECT(item), "activate", G_CALLBACK(xsane_show_doc), (void *) "sane-problems");
   gtk_widget_add_accelerator(item, "activate", xsane.accelerator_group, GDK_KEY_F4, 0, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
   gtk_widget_show(item);
 
   item = gtk_menu_item_new();
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   gtk_widget_show(item);
 
 
   /* scantips -> html viewer */
 
   item = gtk_menu_item_new_with_label(MENU_ITEM_SCANTIPS);
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   g_signal_connect(G_OBJECT(item), "activate", G_CALLBACK(xsane_show_doc), (void *) "sane-scantips");
   gtk_widget_add_accelerator(item, "activate", xsane.accelerator_group, GDK_KEY_F5, 0, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
   gtk_widget_show(item);
@@ -4352,14 +4352,14 @@ static GtkWidget *xsane_help_build_menu(void)
   /* separator */
 
   item = gtk_menu_item_new();
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   gtk_widget_show(item);
 
 
   /* XSane about dialog */
 
   item = gtk_menu_item_new_with_label(MENU_ITEM_ABOUT_XSANE);
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   g_signal_connect(G_OBJECT(item), "activate", G_CALLBACK(xsane_about_dialog), NULL);
   gtk_widget_add_accelerator(item, "activate", xsane.accelerator_group, GDK_KEY_F6, 0, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
   gtk_widget_show(item);
@@ -4367,7 +4367,7 @@ static GtkWidget *xsane_help_build_menu(void)
   /* XSane about translation dialog */
 
   item = gtk_menu_item_new_with_label(MENU_ITEM_ABOUT_TRANSLATION);
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   g_signal_connect(G_OBJECT(item), "activate", G_CALLBACK(xsane_about_translation_dialog), NULL);
   gtk_widget_add_accelerator(item, "activate", xsane.accelerator_group, GDK_KEY_F7, 0, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
   gtk_widget_show(item);
@@ -4376,14 +4376,14 @@ static GtkWidget *xsane_help_build_menu(void)
   /* separator */
 
   item = gtk_menu_item_new();
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   gtk_widget_show(item);
 
 
   /* XSane eula */
 
   item = gtk_menu_item_new_with_label(MENU_ITEM_XSANE_EULA);
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   g_signal_connect(G_OBJECT(item), "activate", G_CALLBACK(xsane_show_eula), NULL);
   gtk_widget_add_accelerator(item, "activate", xsane.accelerator_group, GDK_KEY_F8, 0, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
   gtk_widget_show(item);
@@ -4391,7 +4391,7 @@ static GtkWidget *xsane_help_build_menu(void)
   /* gpl */
 
   item = gtk_menu_item_new_with_label(MENU_ITEM_XSANE_GPL);
-  gtk_menu_append(GTK_MENU(menu), item);
+  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   g_signal_connect(G_OBJECT(item), "activate", G_CALLBACK(xsane_show_gpl), NULL);
   gtk_widget_add_accelerator(item, "activate", xsane.accelerator_group, GDK_KEY_F9, 0, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
   gtk_widget_show(item);
