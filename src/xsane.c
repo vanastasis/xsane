@@ -1220,7 +1220,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
   gtk_widget_show(pixmapwidget);
 
   /* adf pages maximum */
-  adjustment = gtk_adjustment_new(preferences.adf_pages_max, 1, 9999, 1, 10, 0);
+  adjustment = G_OBJECT(gtk_adjustment_new(preferences.adf_pages_max, 1, 9999, 1, 10, 0));
   xsane_spinbutton = gtk_spin_button_new(GTK_ADJUSTMENT(adjustment), 0, 0);
   gtk_widget_set_size_request(xsane_spinbutton, 55, -1);
   gtk_spin_button_set_wrap(GTK_SPIN_BUTTON(xsane_spinbutton), FALSE);
@@ -1319,7 +1319,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
 
 
     /* number of copies */
-    adjustment = gtk_adjustment_new(xsane.copy_number, 1, 99, 1, 10, 0);
+    adjustment = G_OBJECT(gtk_adjustment_new(xsane.copy_number, 1, 99, 1, 10, 0));
     xsane_spinbutton = gtk_spin_button_new(GTK_ADJUSTMENT(adjustment), 0, 0);
     gtk_widget_set_size_request(xsane_spinbutton, 40, -1);
     gtk_spin_button_set_wrap(GTK_SPIN_BUTTON(xsane_spinbutton), FALSE);

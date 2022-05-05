@@ -2019,7 +2019,7 @@ void xsane_back_gtk_range_new(GtkWidget *parent, const char *name, gfloat val,
   label = gtk_label_new((char *) name);
   gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 2);
 
-  elem->data = gtk_adjustment_new(val, min, max, quant, quant*10, 0);
+  elem->data = G_OBJECT(gtk_adjustment_new(val, min, max, quant, quant*10, 0));
 
   /* value label */
   if (preferences.show_range_mode & 8)
@@ -2138,7 +2138,7 @@ void xsane_back_gtk_value_new(GtkWidget *parent, const char *name, gfloat val,
   label = gtk_label_new((char *) name);
   gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 2);
 
-  elem->data = gtk_adjustment_new(val, -1e29, 1e29, 1, 10, 0);
+  elem->data = G_OBJECT(gtk_adjustment_new(val, -1e29, 1e29, 1, 10, 0));
 
   /* spinbutton */
 #ifndef HAVE_GTK2
