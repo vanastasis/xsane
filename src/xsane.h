@@ -452,13 +452,8 @@ Image_info;
 #  endif /* HAVE_LIBGIMP_GIMPFEATURES_H */
 # endif
 
-# ifdef GIMP_CHECK_VERSION
-#  if GIMP_CHECK_VERSION(1,1,25)
+# if GIMP_CHECK_VERSION(1,1,25)
 /* ok, we have the gimp-1.2 or gimp-2.0 interface */
-#  else
-/* we have the gimp-1.0 interface and need the compatibility header file */
-#   include "xsane-gimp-1_0-compat.h" 
-#  endif
 # else
 /* we have the gimp-1.0 interface and need the compatibility header file */
 #  include "xsane-gimp-1_0-compat.h" 
