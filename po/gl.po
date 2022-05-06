@@ -640,7 +640,8 @@ msgid ""
 "Bit depth 16 bits/channel is not supported for this output format.\n"
 "Do you want to reduce the depth to 8 bits/channel?"
 msgstr ""
-"A profundidade de bit de 16 bits/canle non é soportada neste formato de saída.\n"
+"A profundidade de bit de 16 bits/canle non é soportada neste formato de "
+"saída.\n"
 "Qure reducir a profundidade a 8 bits/canle?"
 
 #. TEXT_AUTHORIZATION_REQ
@@ -811,8 +812,11 @@ msgstr "Nome do medio:"
 
 #. TEXT_VIEWER_IMAGE_INFO
 #, c-format
-msgid "Size %d x %d pixel, %d bits/channel, %d channels, %1.0f dpi x %1.0f dpi, %1.1f %s"
-msgstr "Tamaño %d x %d píxel, %d bit/canle, %d cores, %1.0f ppp x %1.0f ppp, %1.1f %s"
+msgid ""
+"Size %d x %d pixel, %d bits/channel, %d channels, %1.0f dpi x %1.0f dpi, "
+"%1.1f %s"
+msgstr ""
+"Tamaño %d x %d píxel, %d bit/canle, %d cores, %1.0f ppp x %1.0f ppp, %1.1f %s"
 
 #. TEXT_DESPECKLE_RADIUS
 msgid "Despeckle radius:"
@@ -941,7 +945,8 @@ msgstr "Aplicar a compensación de punto negro"
 
 #. TEXT_SETUP_PRINTER_PS_FLATEDECODED
 msgid "Create zlib compressed postscript image (PS level 3) for printing"
-msgstr "Crear unha imaxe postscript comprimida con zlib (PS nivel 3) para impresión"
+msgstr ""
+"Crear unha imaxe postscript comprimida con zlib (PS nivel 3) para impresión"
 
 #. TEXT_SETUP_TMP_PATH
 msgid "Temporary directory"
@@ -1627,18 +1632,26 @@ msgid "Cancel preview scan <Alt-ESC>"
 msgstr "Cancelar a vista previa do escaneo <Alt-ESC>"
 
 #. DESC_XSANE_MODE
-msgid "viewer-<Ctrl-v>, save-<Ctrl-s>, photocopy-<Ctrl-c>, multipage-<Ctrl-m>, fax-<Ctrl-f> or e-mail-<Ctrl-e>"
-msgstr "Visualizar-<Ctrl-V>, gardar-<Ctrl-S>, fotocopia-<Ctrl-C>, multiples páxinas-<Ctrl-M>, fax-<Ctrl-F> ou correo-e-<Ctrl-E>"
+msgid ""
+"viewer-<Ctrl-v>, save-<Ctrl-s>, photocopy-<Ctrl-c>, multipage-<Ctrl-m>, fax-"
+"<Ctrl-f> or e-mail-<Ctrl-e>"
+msgstr ""
+"Visualizar-<Ctrl-V>, gardar-<Ctrl-S>, fotocopia-<Ctrl-C>, multiples páxinas-"
+"<Ctrl-M>, fax-<Ctrl-F> ou correo-e-<Ctrl-E>"
 
 #. DESC_XSANE_MEDIUM
 msgid ""
 "Select source medium type.\n"
-"To rename, reorder or delete an entry use context menu (alternate mouse button).\n"
-"To create a medium enable the option edit medium definition in preferences menu."
+"To rename, reorder or delete an entry use context menu (alternate mouse "
+"button).\n"
+"To create a medium enable the option edit medium definition in preferences "
+"menu."
 msgstr ""
 "Elixir tipo de medio fonte.\n"
-"Para renomerar, reordenar ou borrar unha entrada use o menu de contexto (botón dereito do rato).\n"
-"Para crear un «medio» activar a opción «editar definición de medio» no menu de preferencias."
+"Para renomerar, reordenar ou borrar unha entrada use o menu de contexto "
+"(botón dereito do rato).\n"
+"Para crear un «medio» activar a opción «editar definición de medio» no menu "
+"de preferencias."
 
 #. DESC_FILENAME_COUNTER_STEP
 msgid "Value that is added to filenamecounter after scan"
@@ -1653,8 +1666,12 @@ msgid "Filename for scanned image"
 msgstr "Nome de ficheiro para a imaxe escaneada"
 
 #. DESC_FILETYPE
-msgid "Type of image format, the suitable filename extension is automatically added to the filename"
-msgstr "Tipo de formato de imaxe, a extensión doada engadirase automaticamente  ao nome de ficheiro"
+msgid ""
+"Type of image format, the suitable filename extension is automatically added "
+"to the filename"
+msgstr ""
+"Tipo de formato de imaxe, a extensión doada engadirase automaticamente  ao "
+"nome de ficheiro"
 
 #. DESC_FAXPROJECT
 msgid "Enter fax project directory name"
@@ -1746,7 +1763,9 @@ msgstr "Definir o factor de ampliación"
 
 #. DESC_ZOOM_X
 msgid "Set zoomfactor for x direction"
-msgstr "Definir o factor de ampliación para la dirección Y factor de ampliación para a dirección X"
+msgstr ""
+"Definir o factor de ampliación para la dirección Y factor de ampliación para "
+"a dirección X"
 
 #. DESC_ZOOM_Y
 msgid "Set zoomfactor for y direction"
@@ -1814,12 +1833,14 @@ msgstr "Definir limiar"
 
 #. DESC_RGB_DEFAULT
 msgid ""
-"RGB default: Set enhancement values for red, green and blue to default values <Ctrl-b>:\n"
+"RGB default: Set enhancement values for red, green and blue to default "
+"values <Ctrl-b>:\n"
 " gamma = 1.0\n"
 " brightness = 0\n"
 " contrast = 0"
 msgstr ""
-"RGB por omisión: Definir valores de mellora para vermello, verde e azul a valores por omisión <Ctrl-b>:\n"
+"RGB por omisión: Definir valores de mellora para vermello, verde e azul a "
+"valores por omisión <Ctrl-b>:\n"
 "gamma = 1.0\n"
 "brillo = 0\n"
 "contraste = 0"
@@ -1866,7 +1887,8 @@ msgstr "Amosar o histograma do compoñente azul <Alt-b>"
 
 #. DESC_HIST_PIXEL
 msgid "Display mode: show histogram with lines instead of pixels <Alt-m>"
-msgstr "Modo de pantalla: amosar histograma con liñas no canto de píxeles <Alt-m>"
+msgstr ""
+"Modo de pantalla: amosar histograma con liñas no canto de píxeles <Alt-m>"
 
 #. DESC_HIST_LOG
 msgid "Show logarithm of pixelcount <Alt-l>"
@@ -1889,16 +1911,23 @@ msgid "Enter option for copy numbers"
 msgstr "Introduza a opción para o número de copias"
 
 #. DESC_PRINTER_LINEART_RESOLUTION
-msgid "Resolution with which lineart images are printed and saved in postscript"
-msgstr "Resolución coa que as imaxes de liña de arte han ser impresas e gardadas en PostScript"
+msgid ""
+"Resolution with which lineart images are printed and saved in postscript"
+msgstr ""
+"Resolución coa que as imaxes de liña de arte han ser impresas e gardadas en "
+"PostScript"
 
 #. DESC_PRINTER_GRAYSCALE_RESOLUTION
-msgid "Resolution with which grayscale images are printed and saved in postscript"
-msgstr "Resolución coa que as imaxes en escala de grisesr han ser impresas e gardadas en PostScript"
+msgid ""
+"Resolution with which grayscale images are printed and saved in postscript"
+msgstr ""
+"Resolución coa que as imaxes en escala de grisesr han ser impresas e "
+"gardadas en PostScript"
 
 #. DESC_PRINTER_COLOR_RESOLUTION
 msgid "Resolution with which color images are printed and saved in postscript"
-msgstr "Resolución coa que as imaxes a cor han ser impresas e gardadas en PostScript"
+msgstr ""
+"Resolución coa que as imaxes a cor han ser impresas e gardadas en PostScript"
 
 #. DESC_PRINTER_WIDTH
 #. DESC_FAX_WIDTH
@@ -1953,7 +1982,8 @@ msgid ""
 "Create zlib compressed postscript image for printer (flatedecode).\n"
 "The printer has to understand postscript level 3!"
 msgstr ""
-"Crear unha imaxe postscript comprimida con zlib para a impresora (flatedecode).\n"
+"Crear unha imaxe postscript comprimida con zlib para a impresora "
+"(flatedecode).\n"
 "A impresora ten que entender postscript nivel 3!"
 
 #. DESC_TMP_PATH
@@ -1965,8 +1995,11 @@ msgid "Browse for temporary directory"
 msgstr "Buscar por directorio temporal"
 
 #. DESC_JPEG_QUALITY
-msgid "Quality in percent if image is saved as JPEG or TIFF with JPEG compression"
-msgstr "Calidade en porcentaxe si a imaxe é gardada como JPEG ou TIFF con compresión JPEG"
+msgid ""
+"Quality in percent if image is saved as JPEG or TIFF with JPEG compression"
+msgstr ""
+"Calidade en porcentaxe si a imaxe é gardada como JPEG ou TIFF con compresión "
+"JPEG"
 
 #. DESC_PNG_COMPRESSION
 msgid "Compression if image is saved as PNG"
@@ -1994,31 +2027,51 @@ msgstr "Tipo de compresión se a imaxe de liña de arte se gardada como TIFF"
 
 #. DESC_SAVE_DEVPREFS_AT_EXIT
 msgid "Save device dependent preferences in default file at exit of xsane"
-msgstr "Gardar as preferencias dependentes do dispositivo no ficheiro por omisión ao saír de XSane"
+msgstr ""
+"Gardar as preferencias dependentes do dispositivo no ficheiro por omisión ao "
+"saír de XSane"
 
 #. DESC_OVERWRITE_WARNING
 msgid "Warn before overwriting an existing file"
 msgstr "Avisar antes de sobrescribir un ficheiro existente"
 
 #. DESC_SKIP_EXISTING
-msgid "If filename counter is automatically increased, used numbers are skipped"
-msgstr "Se o contador de nome de ficheiro se incrementa automaticamente, sáltanse os números utilizados"
+msgid ""
+"If filename counter is automatically increased, used numbers are skipped"
+msgstr ""
+"Se o contador de nome de ficheiro se incrementa automaticamente, sáltanse os "
+"números utilizados"
 
 #. DESC_SAVE_PS_FLATEDECODED
-msgid "compress postscript image with zlib algorithm (flatedecode). When you want to print such a file your printer has to understand postscript level 3"
-msgstr "comprimir a imaxe PostScript co algoritmo zlib (decodificación plana). Cando queira imprimir tal ficheiro a súa impresora ten que entender PostScript nivel 3"
+msgid ""
+"compress postscript image with zlib algorithm (flatedecode). When you want "
+"to print such a file your printer has to understand postscript level 3"
+msgstr ""
+"comprimir a imaxe PostScript co algoritmo zlib (decodificación plana). Cando "
+"queira imprimir tal ficheiro a súa impresora ten que entender PostScript "
+"nivel 3"
 
 #. DESC_SAVE_PDF_FLATEDECODED
 msgid "compress PDF image with zlib algorithm (flatedecode)."
 msgstr "compresión de imaxe PDF co algoritmo zlib (decodificación plana)"
 
 #. DESC_SAVE_PNM16_AS_ASCII
-msgid "When a 16 bit image shall be saved in PNM format then use ASCII format instead of binary format. The binary format is a new format that is not supported by all programs. The ASCII format is supported by more programs but it produces really huge files!!!"
-msgstr "Cando unha imaxe de 16 bits deba gardarse en formato PNM use o formato ASCII no canto do formato binario. O formato binario é un formato novo que non está soportado por todos os programas. O formato ASCII está soportado pola maioría dos programas pero produce ficheiros verdadeiramente enormes!!!"
+msgid ""
+"When a 16 bit image shall be saved in PNM format then use ASCII format "
+"instead of binary format. The binary format is a new format that is not "
+"supported by all programs. The ASCII format is supported by more programs "
+"but it produces really huge files!!!"
+msgstr ""
+"Cando unha imaxe de 16 bits deba gardarse en formato PNM use o formato ASCII "
+"no canto do formato binario. O formato binario é un formato novo que non "
+"está soportado por todos os programas. O formato ASCII está soportado pola "
+"maioría dos programas pero produce ficheiros verdadeiramente enormes!!!"
 
 #. DESC_REDUCE_16BIT_TO_8BIT
-msgid "If scanner sends image with 16 bits/channel save image with 8 bits/channel"
-msgstr "Se o escáner envia imaxes de 16 bits/canle gardar as imaxes con 8 bits/canle"
+msgid ""
+"If scanner sends image with 16 bits/channel save image with 8 bits/channel"
+msgstr ""
+"Se o escáner envia imaxes de 16 bits/canle gardar as imaxes con 8 bits/canle"
 
 #. DESC_PSFILE_WIDTH
 msgid "Width of paper for postscript files"
@@ -2029,20 +2082,31 @@ msgid "Height of paper for postscript files"
 msgstr "Altura do papel para ficheiros PostScript"
 
 #. DESC_PSFILE_LEFTOFFSET
-msgid "Left offset from the edge of the paper to the usable area for postscript files"
-msgstr "Desprazamento cara a esquerda desde o bordo do papel até a área útil para os ficheiros PostScript"
+msgid ""
+"Left offset from the edge of the paper to the usable area for postscript "
+"files"
+msgstr ""
+"Desprazamento cara a esquerda desde o bordo do papel até a área útil para os "
+"ficheiros PostScript"
 
 #. DESC_PSFILE_BOTTOMOFFSET
-msgid "Bottom offset from the edge of the paper to the usable area for postscript files"
-msgstr "Desprazamento cara abaixo desde o bordo do papel até a área útil para os ficheiros PostScript"
+msgid ""
+"Bottom offset from the edge of the paper to the usable area for postscript "
+"files"
+msgstr ""
+"Desprazamento cara abaixo desde o bordo do papel até a área útil para os "
+"ficheiros PostScript"
 
 #. DESC_MAIN_WINDOW_FIXED
 msgid "Use fixed main window size or scrolled, resizable main window"
-msgstr "Usar tamaño de ventá principal fixo ou un tamaño variable con desprazamento"
+msgstr ""
+"Usar tamaño de ventá principal fixo ou un tamaño variable con desprazamento"
 
 #. DESC_DISABLE_GIMP_PREVIEW_GAMMA
 msgid "Disable preview gamma when XSane runs as GIMP plugin"
-msgstr "Desactivar a vista previa gamma cando XSane funciona como unha extensión de GIMP"
+msgstr ""
+"Desactivar a vista previa gamma cando XSane funciona como unha extensión de "
+"GIMP"
 
 #. DESC_PREVIEW_COLORMAP
 msgid "Use an own colormap for preview if display depth is 8 bpp"
@@ -2062,23 +2126,34 @@ msgstr "Definir o valor da corrección gamma para a imaxe de vista previa"
 
 #. DESC_PREVIEW_GAMMA_RED
 msgid "Set gamma correction value for red component of preview image"
-msgstr "Definir o valor da corrección gamma para o compoñente vermello da imaxe de vista previa"
+msgstr ""
+"Definir o valor da corrección gamma para o compoñente vermello da imaxe de "
+"vista previa"
 
 #. DESC_PREVIEW_GAMMA_GREEN
 msgid "Set gamma correction value for green component of preview image"
-msgstr "Definir o valor da corrección gamma para o compoñente verde da imaxe de vista previa"
+msgstr ""
+"Definir o valor da corrección gamma para o compoñente verde da imaxe de "
+"vista previa"
 
 #. DESC_PREVIEW_GAMMA_BLUE
 msgid "Set gamma correction value for blue component of preview image"
-msgstr "Definir o valor da corrección gamma para o compoñente azul da imaxe de vista previa"
+msgstr ""
+"Definir o valor da corrección gamma para o compoñente azul da imaxe de vista "
+"previa"
 
 #. DESC_LINEART_MODE
 msgid "Define the way XSane shall handle the threshold option"
 msgstr "Definir a forma en que XSane manexará la opción limiar"
 
 #. DESC_GRAYSCALE_SCANMODE
-msgid "Select grayscale scanmode. This scanmode is used for lineart preview scan when transformation from grayscale to lineart is enabled"
-msgstr "Escoller o modo de escaneo de escala de grises. Este modo usase para a vista previa de liña de arte cando a transformación de escala de grises a liña de arte está activada"
+msgid ""
+"Select grayscale scanmode. This scanmode is used for lineart preview scan "
+"when transformation from grayscale to lineart is enabled"
+msgstr ""
+"Escoller o modo de escaneo de escala de grises. Este modo usase para a vista "
+"previa de liña de arte cando a transformación de escala de grises a liña de "
+"arte está activada"
 
 #. DESC_PREVIEW_THRESHOLD_MIN
 #, no-c-format
@@ -2091,12 +2166,18 @@ msgid "The scanner's maximum threshold level in %"
 msgstr "Nivel máximo do limiar do escáner en %"
 
 #. DESC_PREVIEW_THRESHOLD_MUL
-msgid "Multiplier to make XSane threshold range and scanner threshold range the same"
-msgstr "Factor de multiplicación para facer que el rango do limiar de XSane e ol rango do limiar do escáner sexan iguais"
+msgid ""
+"Multiplier to make XSane threshold range and scanner threshold range the same"
+msgstr ""
+"Factor de multiplicación para facer que el rango do limiar de XSane e ol "
+"rango do limiar do escáner sexan iguais"
 
 #. DESC_PREVIEW_THRESHOLD_OFF
-msgid "Offset to make XSane threshold range and scanner threshold range the same"
-msgstr "Desprazamento para facer que o rango do limiar de XSane e o rango do limiar do escáner sexan iguais"
+msgid ""
+"Offset to make XSane threshold range and scanner threshold range the same"
+msgstr ""
+"Desprazamento para facer que o rango do limiar de XSane e o rango do limiar "
+"do escáner sexan iguais"
 
 #. DESC_ADF_PAGES_MAX
 msgid "Number of pages to scan"
@@ -2104,11 +2185,15 @@ msgstr "Número de páxinas a escanear"
 
 #. DESC_PREVIEW_PIPETTE_RANGE
 msgid "dimension of square that is used to average color for pipette function"
-msgstr "Dimensión do cadrado que se usa para promediar a cor para a función pipeta"
+msgstr ""
+"Dimensión do cadrado que se usa para promediar a cor para a función pipeta"
 
 #. DESC_DOC_VIEWER
-msgid "Enter command to be executed to display helpfiles, must be a HTML-viewer!"
-msgstr "Introducir orde a executar para amosar ficheiros de axuda, debe ser un visor HTML!"
+msgid ""
+"Enter command to be executed to display helpfiles, must be a HTML-viewer!"
+msgstr ""
+"Introducir orde a executar para amosar ficheiros de axuda, debe ser un visor "
+"HTML!"
 
 #. DESC_AUTOENHANCE_GAMMA
 msgid "Change gamma value when autoenhancement button is pressed"
@@ -2120,7 +2205,8 @@ msgstr "Seleccionar área de escaneo despois de que a vista previa remate"
 
 #. DESC_AUTOCORRECT_COLORS
 msgid "Do color correction after preview scan has finished"
-msgstr "Facer a corrección de cor despois de terminar o escaneo da vista previa"
+msgstr ""
+"Facer a corrección de cor despois de terminar o escaneo da vista previa"
 
 #. DESC_RENDERING_INTENT
 msgid "Select rendering intent for preview and saving"
@@ -2128,7 +2214,8 @@ msgstr "Escolla «Intento de renderizado» para vista previa e gardado"
 
 #. DESC_CMS_BPC
 msgid "Apply black point compensation when color transformation is done"
-msgstr "Aplicar a compensación de punto negro unha vez feita a transformación de cor"
+msgstr ""
+"Aplicar a compensación de punto negro unha vez feita a transformación de cor"
 
 #. DESC_FAX_COMMAND
 msgid "Enter command to be executed in fax mode"
@@ -2208,19 +2295,25 @@ msgstr "Introduca a orde para iniciar o programa de OCR"
 
 #. DESC_OCR_INPUTFILE_OPT
 msgid "Enter option of the OCR program to define input file"
-msgstr "Introduza a opción para o programa de OCR para definir o ficheiro de entrada"
+msgstr ""
+"Introduza a opción para o programa de OCR para definir o ficheiro de entrada"
 
 #. DESC_OCR_OUTPUTFILE_OPT
 msgid "Enter option of the OCR program to define output file"
-msgstr "Introduza a opción para o programa de OCR para definir o ficheiro de saída"
+msgstr ""
+"Introduza a opción para o programa de OCR para definir o ficheiro de saída"
 
 #. DESC_OCR_USE_GUI_PIPE_OPT
 msgid "Define if the OCR program supports gui progress pipe"
-msgstr "Definir si o programa de OCR soporta a canalización de indicador de progreso"
+msgstr ""
+"Definir si o programa de OCR soporta a canalización de indicador de progreso"
 
 #. DESC_OCR_OUTFD_OPT
-msgid "Enter option of the OCR program to define output filedescripor in GUI mode"
-msgstr "Introduza a opción para o programa de OCR para definir o descriptor de ficheiro de saída en modo IGU"
+msgid ""
+"Enter option of the OCR program to define output filedescripor in GUI mode"
+msgstr ""
+"Introduza a opción para o programa de OCR para definir o descriptor de "
+"ficheiro de saída en modo IGU"
 
 #. DESC_OCR_PROGRESS_KEYWORD
 msgid "Define Keyword that is used to mark progress information"
@@ -2294,10 +2387,12 @@ msgstr "Borrar a caché de imaxe da vista previa"
 #. DESC_PRESET_AREA
 msgid ""
 "Preset area:\n"
-"To add new area or edit an existing area use context menu (alternate mouse button)."
+"To add new area or edit an existing area use context menu (alternate mouse "
+"button)."
 msgstr ""
 "Preselección de área:\n"
-"Para engadir unha nova área ou editar unha existente utilice o menu de contexto (botón dereito do rato)."
+"Para engadir unha nova área ou editar unha existente utilice o menu de "
+"contexto (botón dereito do rato)."
 
 #. DESC_ROTATION
 msgid "Rotate preview and scan"
@@ -2777,7 +2872,8 @@ msgstr "[OPCIÓN]... [DISPOSITIVO]"
 
 #. TEXT_HELP
 msgid ""
-"Start up graphical user interface to access SANE (Scanner Access Now Easy) devices.\n"
+"Start up graphical user interface to access SANE (Scanner Access Now Easy) "
+"devices.\n"
 "\n"
 "The format of [DEVICE] is backendname:devicefile (e.g. umax:/dev/scanner).\n"
 "[OPTION]... can be a combination of the following items:\n"
@@ -2785,7 +2881,8 @@ msgid ""
 " -v, --version                print version information\n"
 " -l, --license                print license information\n"
 "\n"
-" -d, --device-settings file   load device settings from file (without \".drc\")\n"
+" -d, --device-settings file   load device settings from file (without \".drc"
+"\")\n"
 "\n"
 " -V, --viewer                 start with viewer-mode active (default)\n"
 " -s, --save                   start with save-mode active\n"
@@ -2795,15 +2892,19 @@ msgid ""
 " -e, --email                  start with e-mail-mode active\n"
 " -n, --no-mode-selection      disable menu for XSane mode selection\n"
 "\n"
-" -F, --Fixed                  fixed main window size (overwrite preferences value)\n"
-" -R, --Resizeable             resizable, scrolled main window (overwrite preferences value)\n"
+" -F, --Fixed                  fixed main window size (overwrite preferences "
+"value)\n"
+" -R, --Resizeable             resizable, scrolled main window (overwrite "
+"preferences value)\n"
 "\n"
 " -p, --print-filenames        print image filenames created by XSane\n"
-" -N, --force-filename name    force filename and disable user filename selection\n"
+" -N, --force-filename name    force filename and disable user filename "
+"selection\n"
 "\n"
 " --display X11-display        redirect output to X11-display\n"
 " --no-xshm                    do not use shared memory images\n"
-" --sync                       request a synchronous connection with the X11 server"
+" --sync                       request a synchronous connection with the X11 "
+"server"
 msgstr ""
 "Inicio de interface gráfica de usuario para acceder a dispositivos SANE\n"
 "(Scanner Access Now Easy)\n"
@@ -2815,9 +2916,11 @@ msgstr ""
 " -v, --version                imprimir información da versión\n"
 " -l, --license                imprimir información da licencia\n"
 "\n"
-" -d, --device-settings file   cargar opcións de dispositivo desde ficheiro (sen «.drc»)\n"
+" -d, --device-settings file   cargar opcións de dispositivo desde ficheiro "
+"(sen «.drc»)\n"
 "\n"
-" -V, --viewer                 comezar con modo visor activo (predeterminado)\n"
+" -V, --viewer                 comezar con modo visor activo "
+"(predeterminado)\n"
 " -s, --save                   comezar con modo salvar activo\n"
 " -c, --copy                   comezar con modo copia activo\n"
 " -f, --fax                     comezar con modo fax activo\n"
@@ -2826,16 +2929,21 @@ msgstr ""
 "\n"
 " -M, --Medium-calibration     activar modo de calibración medio\n"
 "\n"
-" -F, --Fixed                  tamaño de ventá principal fixo (sobrescribe o valor de preferencias)\n"
-" -R, --Resizeable             ventá principal redimensionable, con barra de desprazamento\n"
+" -F, --Fixed                  tamaño de ventá principal fixo (sobrescribe o "
+"valor de preferencias)\n"
+" -R, --Resizeable             ventá principal redimensionable, con barra de "
+"desprazamento\n"
 "                              (sobrescribe el valor de preferencias)\n"
 "\n"
-" -p, --print-filenames        imprimir nomes de ficheiros de imaxes creadas por XSane\n"
-" -N, --force-filename name    forzar nome de ficheiro e non activar o da escolla do usuario\n"
+" -p, --print-filenames        imprimir nomes de ficheiros de imaxes creadas "
+"por XSane\n"
+" -N, --force-filename name    forzar nome de ficheiro e non activar o da "
+"escolla do usuario\n"
 "\n"
 " --display X11-display        redireccionar saída á pantalla de X11\n"
 " --no-xshm                    non usar imaxes en memoria compartida\n"
-" --sync                       requerir unha conexión sincrónica co servidor X11"
+" --sync                       requerir unha conexión sincrónica co servidor "
+"X11"
 
 #. strings for gimp plugin
 #. XSANE_GIMP_INSTALL_BLURB
@@ -2843,10 +2951,18 @@ msgid "Front-end to the SANE interface"
 msgstr "Frontal para a interface SANE "
 
 #. XSANE_GIMP_INSTALL_HELP
-msgid "This function provides access to scanners and other image acquisition devices through the SANE (Scanner Access Now Easy) interface."
-msgstr "Esta función fornece acceso a escáneres e outros dispositivos de obtención de imaxes ao través da interface SANE (Scanner Access Now Easy)"
+msgid ""
+"This function provides access to scanners and other image acquisition "
+"devices through the SANE (Scanner Access Now Easy) interface."
+msgstr ""
+"Esta función fornece acceso a escáneres e outros dispositivos de obtención "
+"de imaxes ao través da interface SANE (Scanner Access Now Easy)"
 
 #. Menu path must not be translated, this is done by the gimp. Only translate the text behind the last "/"
+#. XSANE_GIMP_MENU_DIALOG_NEW
+msgid "Device dialog..."
+msgstr "Dialogo co dispositivo..."
+
 #. XSANE_GIMP_MENU_DIALOG
 msgid "<Toolbox>/File/Acquire/XSane: Device dialog..."
 msgstr "<Toolbox>/File/Acquire/XSane: Dialogo co dispositivo..."
@@ -2868,16 +2984,19 @@ msgid ""
 "Possible reasons:\n"
 "1) There really is no device that is supported by SANE\n"
 "2) Supported devices are busy\n"
-"3) The permissions for the device file do not allow you to use it - try as root\n"
+"3) The permissions for the device file do not allow you to use it - try as "
+"root\n"
 "4) The backend is not loaded by SANE (man sane-dll)\n"
 "5) The backend is not configured correctly (man sane-\"backendname\")\n"
 "6) Possibly there is more than one SANE version installed"
 msgstr ""
 "Causas posibles:1) Non hai un dispositivo soportado por SANE\n"
 "2) Os dispositivos soportados están ocupados\n"
-"3) Os permisos para o dispositivo non lle permiten usarlo. Probe como superusuario\n"
+"3) Os permisos para o dispositivo non lle permiten usarlo. Probe como "
+"superusuario\n"
 "4) O motor (backend) non foi cargado por SANE (man sane-dll)\n"
-"5) O motor (backend) non foi configurado correctamente (man sane-«nome_motor»)\n"
+"5) O motor (backend) non foi configurado correctamente (man "
+"sane-«nome_motor»)\n"
 "6) Posiblemente haxa máis dunha versión de SANE instalada"
 
 #. strings that are used in structures, so it is not allowed to use _()/gettext() here
@@ -3124,4 +3243,3 @@ msgstr "Non queda memoria"
 
 msgid "Access to resource has been denied"
 msgstr "O acceso ao recurso foi denegado"
-

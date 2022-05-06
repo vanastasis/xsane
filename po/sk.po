@@ -812,11 +812,11 @@ msgstr "Názov média:"
 #. TEXT_VIEWER_IMAGE_INFO
 #, c-format
 msgid ""
-"Size %d x %d pixel, %d bits/channel, %d channels, %1.0f dpi x %1.0f dpi, %"
-"1.1f %s"
+"Size %d x %d pixel, %d bits/channel, %d channels, %1.0f dpi x %1.0f dpi, "
+"%1.1f %s"
 msgstr ""
-"Veľkosť: %d × %d bodov, %d bitov/kanál, %d kanálov, %1.0f dpi × %1.0f dpi, %"
-"1.1f %s"
+"Veľkosť: %d × %d bodov, %d bitov/kanál, %d kanálov, %1.0f dpi × %1.0f dpi, "
+"%1.1f %s"
 
 #. TEXT_DESPECKLE_RADIUS
 msgid "Despeckle radius:"
@@ -2947,6 +2947,10 @@ msgstr ""
 "skeneru je teraz jednoduchý)"
 
 #. Menu path must not be translated, this is done by the gimp. Only translate the text behind the last "/"
+#. XSANE_GIMP_MENU_DIALOG_NEW
+msgid "Device dialog..."
+msgstr "Dialóg zariadenia..."
+
 #. XSANE_GIMP_MENU_DIALOG
 msgid "<Toolbox>/File/Acquire/XSane: Device dialog..."
 msgstr "<Toolbox>/File/Acquire/XSane: dialóg zariadenia..."

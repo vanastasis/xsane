@@ -823,8 +823,8 @@ msgstr "Közép neve:"
 #. TEXT_VIEWER_IMAGE_INFO
 #, fuzzy, c-format
 msgid ""
-"Size %d x %d pixel, %d bits/channel, %d channels, %1.0f dpi x %1.0f dpi, %"
-"1.1f %s"
+"Size %d x %d pixel, %d bits/channel, %d channels, %1.0f dpi x %1.0f dpi, "
+"%1.1f %s"
 msgstr ""
 "Méret %d x %d képpont, %d bit/szín, %d szín, %1.0f dpi x %1.0f dpi, %1.1f %s"
 
@@ -3021,6 +3021,10 @@ msgstr ""
 "(Scanner Access Now Easy) felületen csatlakoznak."
 
 #. Menu path must not be translated, this is done by the gimp. Only translate the text behind the last "/"
+#. XSANE_GIMP_MENU_DIALOG_NEW
+msgid "Device dialog..."
+msgstr "Eszköz párbeszédablak..."
+
 #. XSANE_GIMP_MENU_DIALOG
 msgid "<Toolbox>/File/Acquire/XSane: Device dialog..."
 msgstr "<Toolbox>/File/Acquire/XSane: Eszköz párbeszédablak..."

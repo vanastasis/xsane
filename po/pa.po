@@ -811,8 +811,8 @@ msgstr "ਮੀਡਿਅਮ ਨਾਂ:"
 #. TEXT_VIEWER_IMAGE_INFO
 #, c-format
 msgid ""
-"Size %d x %d pixel, %d bits/channel, %d channels, %1.0f dpi x %1.0f dpi, %"
-"1.1f %s"
+"Size %d x %d pixel, %d bits/channel, %d channels, %1.0f dpi x %1.0f dpi, "
+"%1.1f %s"
 msgstr ""
 "ਆਕਾਰ %d x %d ਪਿਕਸਲ, %d ਬਿੱਟ/ਚੈਨਲ, %d ਚੈਨਲ, %1.0f dpi x %1.0f dpi, %1.1f %s"
 
@@ -1645,8 +1645,8 @@ msgid ""
 "menu."
 msgstr ""
 "ਸਰੋਤ ਮੀਡਿਅਮ ਟਾਈਪ ਚੁਣੋ।\n"
-"ਇੱਕ ਐਂਟਰੀ ਦਾ ਨਾਂ ਬਦਲਣ, ਰੀ-ਆਰਡਰ ਕਰਨ ਜਾਂ ਹਟਾਉਣ ਵਾਸਤੇ ਮੇਨੂ ਵਰਤੋਂ (ਬਦਲਵੇਂ ਰੂਪ ਵਿੱਚ ਮਾਊਂਸ ਬਟਨ)"
-"।\n"
+"ਇੱਕ ਐਂਟਰੀ ਦਾ ਨਾਂ ਬਦਲਣ, ਰੀ-ਆਰਡਰ ਕਰਨ ਜਾਂ ਹਟਾਉਣ ਵਾਸਤੇ ਮੇਨੂ ਵਰਤੋਂ (ਬਦਲਵੇਂ ਰੂਪ ਵਿੱਚ ਮਾਊਂਸ "
+"ਬਟਨ)।\n"
 "ਇੱਕ ਮੀਡਿਅਮ ਬਣਾਉਣ ਵਾਸਤੇ ਪਸੰਦ ਮੇਨੂ ਵਿੱਚ ਮੀਡਿਅਮ ਪਰਿਭਾਸ਼ਾ ਸੋਧ ਚੋਣ ਯੋਗ ਕਰੋ।"
 
 #. DESC_FILENAME_COUNTER_STEP
@@ -2899,13 +2899,17 @@ msgstr ""
 "ਹੈ।"
 
 #. Menu path must not be translated, this is done by the gimp. Only translate the text behind the last "/"
+#. XSANE_GIMP_MENU_DIALOG_NEW
+msgid "Device dialog..."
+msgstr "ਜੰਤਰ ਡਾਈਲਾਗ..."
+
 #. XSANE_GIMP_MENU_DIALOG
 msgid "<Toolbox>/File/Acquire/XSane: Device dialog..."
-msgstr "<Toolbox>/ਫਾਇਲ/ਲਵੋ/XSane: ਜੰਤਰ ਡਾਈਲਾਗ..."
+msgstr "<Toolbox>/File/Acquire/XSane: ਜੰਤਰ ਡਾਈਲਾਗ..."
 
 #. XSANE_GIMP_MENU
 msgid "<Toolbox>/File/Acquire/XSane: "
-msgstr "<Toolbox>/ਫਾਇਲ/ਲਵੋ/XSane: "
+msgstr "<Toolbox>/File/Acquire/XSane: "
 
 #. XSANE_GIMP_MENU_DIALOG_OLD
 msgid "<Toolbox>/Xtns/XSane/Device dialog..."
