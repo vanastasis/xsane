@@ -2415,6 +2415,7 @@ static void xsane_quit(void)
 #ifdef HAVE_ANY_GIMP
   if (xsane.mode == XSANE_GIMP_EXTENSION)
   {
+    gegl_exit();
     gimp_quit();
   }
 #endif
@@ -2444,6 +2445,7 @@ static void xsane_exit(void) /* this is called when xsane exits before gtk_main 
 #ifdef HAVE_ANY_GIMP
   if (xsane.mode == XSANE_GIMP_EXTENSION)
   {
+    gegl_exit();
     gimp_quit();
   }
 #endif
@@ -5692,6 +5694,7 @@ static int xsane_init(int argc, char **argv)
 
 # ifdef HAVE_GIMP_2
   gdk_set_use_xshm(TRUE);
+  gegl_init(&argc, &argv);
 # else 
   gdk_set_use_xshm(gimp_use_xshm());
 # endif
