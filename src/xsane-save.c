@@ -7052,10 +7052,14 @@ static void xsane_gimp_query(void)
 
   snprintf(name, sizeof(name), "%s", xsane.prog_name);
 #ifdef GIMP_CHECK_VERSION
-# if GIMP_CHECK_VERSION(1,1,9)
+# if GIMP_CHECK_VERSION(2,10,30)
+  snprintf(mpath, sizeof(mpath), "%s", XSANE_GIMP_MENU_DIALOG_NEW);
+#else
+#  if GIMP_CHECK_VERSION(1,1,9)
   snprintf(mpath, sizeof(mpath), "%s", XSANE_GIMP_MENU_DIALOG);
-# else
+#  else
   snprintf(mpath, sizeof(mpath), "%s", XSANE_GIMP_MENU_DIALOG_OLD);
+#  endif
 # endif
 #else
   snprintf(mpath, sizeof(mpath), "%s", XSANE_GIMP_MENU_DIALOG_OLD);
@@ -7071,6 +7075,11 @@ static void xsane_gimp_query(void)
 			 GIMP_EXTENSION,
 			 nargs, nreturn_vals,
 			 args, return_vals);
+#ifdef GIMP_CHECK_VERSION
+# if GIMP_CHECK_VERSION(2,10,30)
+  gimp_plugin_menu_register(name, XSANE_GIMP_MENU);
+# endif
+#endif
 
   sane_init(&xsane.sane_backend_versioncode, (void *) xsane_authorization_callback);
   if (SANE_VERSION_MAJOR(xsane.sane_backend_versioncode) != SANE_V_MAJOR)
@@ -7100,10 +7109,14 @@ static void xsane_gimp_query(void)
     }
 
 #ifdef GIMP_CHECK_VERSION
-# if GIMP_CHECK_VERSION(1,1,9)
-    snprintf(mpath, sizeof(mpath), "%s", XSANE_GIMP_MENU);
+# if GIMP_CHECK_VERSION(2,10,30)
+    mpath[0] = 0;
 # else
+#  if GIMP_CHECK_VERSION(1,1,9)
+    snprintf(mpath, sizeof(mpath), "%s", XSANE_GIMP_MENU);
+#  else
     snprintf(mpath, sizeof(mpath), "%s", XSANE_GIMP_MENU_OLD);
+#  endif
 # endif
 #else
     snprintf(mpath, sizeof(mpath), "%s", XSANE_GIMP_MENU_OLD);
@@ -7133,6 +7146,11 @@ static void xsane_gimp_query(void)
                            GIMP_EXTENSION,
                            nargs, nreturn_vals,
                            args, return_vals);
+#ifdef GIMP_CHECK_VERSION
+# if GIMP_CHECK_VERSION(2,10,30)
+  gimp_plugin_menu_register(name, XSANE_GIMP_MENU);
+# endif
+#endif
   }
 
   sane_exit();
