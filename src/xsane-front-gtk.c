@@ -603,7 +603,8 @@ gint xsane_authorization_callback(SANE_String_Const resource,
     gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 10); /* x-space around label */
     gtk_widget_show(label);
 
-    username_widget = gtk_entry_new_with_max_length(SANE_MAX_USERNAME_LEN-1);
+    username_widget = gtk_entry_new();
+    gtk_entry_set_max_length(GTK_ENTRY(username_widget), SANE_MAX_USERNAME_LEN-1);
     gtk_widget_set_size_request(username_widget, 250, -1);
     gtk_entry_set_text(GTK_ENTRY(username_widget), "");
     gtk_box_pack_end(GTK_BOX(hbox), username_widget, FALSE, FALSE, 10); /* x-space around input filed */
@@ -619,7 +620,8 @@ gint xsane_authorization_callback(SANE_String_Const resource,
     gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 10); /* x-space around label */
     gtk_widget_show(label);
 
-    password_widget = gtk_entry_new_with_max_length(SANE_MAX_PASSWORD_LEN-1);
+    password_widget = gtk_entry_new();
+    gtk_entry_set_max_length(GTK_ENTRY(password_widget), SANE_MAX_PASSWORD_LEN-1);
     gtk_entry_set_visibility(GTK_ENTRY(password_widget), FALSE); /* make entered text invisible */
     gtk_widget_set_size_request(password_widget, 250, -1);
     gtk_entry_set_text(GTK_ENTRY(password_widget), "");
@@ -765,7 +767,7 @@ void xsane_progress_new(const char *bar_text, const char *info, GCallback callba
 {
   DBG(DBG_proc, "xsane_progress_new\n");
 
-  gtk_label_set(GTK_LABEL(xsane.info_label), info);
+  gtk_label_set_text(GTK_LABEL(xsane.info_label), info);
   gtk_progress_set_format_string(GTK_PROGRESS(xsane.progress_bar), bar_text); 
   gtk_progress_bar_update(GTK_PROGRESS_BAR(xsane.progress_bar), 0.0);
   gtk_widget_set_sensitive(GTK_WIDGET(xsane.cancel_button), TRUE);
@@ -886,7 +888,7 @@ GtkWidget *xsane_toggle_button_new_with_pixmap(GdkWindow *window, GtkWidget *par
   gdk_drawable_unref(mask);
 
   gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(button), *state);
-  g_signal_connect(G_OBJECT(button), "toggled", G_CALLBACK(xsane_toggle_button_callback), G_OBJECT(state));
+  g_signal_connect(G_OBJECT(button), "toggled", G_CALLBACK(xsane_toggle_button_callback), (gpointer) state);
   gtk_box_pack_start(GTK_BOX(parent), button, FALSE, FALSE, 0);
   gtk_widget_show(button);
 
@@ -1354,7 +1356,7 @@ void xsane_set_filename(gchar *filename)
 {
   g_signal_handlers_block_by_func(G_OBJECT(xsane.outputfilename_entry), G_CALLBACK(xsane_outputfilename_changed_callback), NULL);
   gtk_entry_set_text(GTK_ENTRY(xsane.outputfilename_entry), (char *) filename); /* update filename in entry */
-  gtk_entry_set_position(GTK_ENTRY(xsane.outputfilename_entry), strlen(filename)); /* set cursor to right position of filename */
+  gtk_editable_set_position(GTK_EDITABLE(xsane.outputfilename_entry), strlen(filename)); /* set cursor to right position of filename */
 
   g_signal_handlers_unblock_by_func(G_OBJECT(xsane.outputfilename_entry), G_CALLBACK(xsane_outputfilename_changed_callback), NULL);
 }
@@ -1470,7 +1472,7 @@ void xsane_outputfilename_new(GtkWidget *vbox)
   xsane_back_gtk_set_tooltip(xsane.tooltips, text, DESC_FILENAME);
   gtk_entry_set_max_length(GTK_ENTRY(text), 255);
   gtk_entry_set_text(GTK_ENTRY(text), (char *) preferences.filename);
-  gtk_entry_set_position(GTK_ENTRY(text), strlen(preferences.filename)); /* set cursor to right position of filename */
+  gtk_editable_set_position(GTK_EDITABLE(text), strlen(preferences.filename)); /* set cursor to right position of filename */
 
   gtk_box_pack_end(GTK_BOX(hbox), text, TRUE, TRUE, 5);
   g_signal_connect(G_OBJECT(text), "changed", G_CALLBACK(xsane_outputfilename_changed_callback), NULL);
@@ -1706,7 +1708,7 @@ void xsane_update_param(void *arg)
     snprintf(buf, sizeof(buf), TEXT_INVALID_PARAMS);
   }
 
-  gtk_label_set(GTK_LABEL(xsane.info_label), buf);
+  gtk_label_set_text(GTK_LABEL(xsane.info_label), buf);
 
 
   if (xsane.preview && xsane.preview->surface_unit == SANE_UNIT_MM)
@@ -2450,7 +2452,8 @@ int xsane_front_gtk_getname_dialog(const char *dialog_title, const char *desc_te
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 5);
   gtk_widget_show(hbox);
                                                                                                                                  
-  text = gtk_entry_new_with_max_length(64);
+  text = gtk_entry_new();
+  gtk_entry_set_max_length(GTK_ENTRY(text), 64);
   xsane_back_gtk_set_tooltip(xsane.tooltips, text, desc_text);
   gtk_entry_set_text(GTK_ENTRY(text), oldname);
   gtk_widget_set_size_request(text, 300, -1);
@@ -2522,8 +2525,8 @@ void xsane_front_gtk_list_entries_swap(GtkWidget *list_item_1, GtkWidget *list_i
   page2 = (char *) g_object_get_data(G_OBJECT(list_item_2), "list_item_data");
   type2 = (char *) g_object_get_data(G_OBJECT(list_item_2), "list_item_type");
 
-  gtk_label_set(GTK_LABEL(gtk_container_children(GTK_CONTAINER(list_item_1))->data), page2);
-  gtk_label_set(GTK_LABEL(gtk_container_children(GTK_CONTAINER(list_item_2))->data), page1);
+  gtk_label_set_text(GTK_LABEL(gtk_container_get_children(GTK_CONTAINER(list_item_1))->data), page2);
+  gtk_label_set_text(GTK_LABEL(gtk_container_get_children(GTK_CONTAINER(list_item_2))->data), page1);
   g_object_set_data(G_OBJECT(list_item_1), "list_item_data", page2);
   g_object_set_data(G_OBJECT(list_item_1), "list_item_type", type2);
   g_object_set_data(G_OBJECT(list_item_2), "list_item_data", page1);

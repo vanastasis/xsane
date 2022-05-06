@@ -1078,7 +1078,7 @@ void xsane_email_project_set_filename(const gchar *filename)
 {
   g_signal_handlers_block_by_func(G_OBJECT(xsane.project_entry), G_CALLBACK(xsane_email_project_changed_callback), NULL);
   gtk_entry_set_text(GTK_ENTRY(xsane.project_entry), (const char *) filename); /* update filename in entry */
-  gtk_entry_set_position(GTK_ENTRY(xsane.project_entry), strlen(filename)); /* set cursor to right position of filename */
+  gtk_editable_set_position(GTK_EDITABLE(xsane.project_entry), strlen(filename)); /* set cursor to right position of filename */
 
   g_signal_handlers_unblock_by_func(G_OBJECT(xsane.project_entry), G_CALLBACK(xsane_email_project_changed_callback), NULL);
 }
@@ -1367,7 +1367,7 @@ static void xsane_email_entry_rename_callback(GtkWidget *widget, gpointer list)
 
     if (xsane_email_entry_rename == 1)
     {
-      gtk_label_set(GTK_LABEL(gtk_container_children(GTK_CONTAINER(list_item))->data), newpage);
+      gtk_label_set_text(GTK_LABEL(gtk_container_get_children(GTK_CONTAINER(list_item))->data), newpage);
       g_object_set_data(G_OBJECT(list_item), "list_item_data", strdup(newpage));
 
       xsane_convert_text_to_filename(&oldpage);
