@@ -7378,7 +7378,15 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, in
         if (fread(profile_buffer, 1, size, icm_profile) == size)
         {
           parasite = gimp_parasite_new("icc-profile", 0, size, profile_buffer);
+#ifdef GIMP_CHECK_VERSION
+# if GIMP_CHECK_VERSION(2,10,30)
+          gimp_image_attach_parasite(image_ID, parasite);
+# else
           gimp_image_parasite_attach(image_ID, parasite);
+# endif
+#else
+          gimp_image_parasite_attach(image_ID, parasite);
+#endif
           gimp_parasite_free(parasite);
         }
         else
