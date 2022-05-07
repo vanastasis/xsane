@@ -171,10 +171,10 @@ static gboolean xsane_read_image_data(GIOChannel* source, GIOCondition cond, gpo
         {
           DBG(DBG_info, "not last frame\n");
 
-          if (xsane.input_tag >= 0)
+          if (xsane.input_active)
           {
             g_source_remove(xsane.event_source_id);
-            xsane.input_tag = -1;
+            xsane.input_active = FALSE;
           }
           xsane_start_scan();
           break; /* leave while loop */
@@ -202,7 +202,7 @@ static gboolean xsane_read_image_data(GIOChannel* source, GIOCondition cond, gpo
 
       if (!len) /* nothing read */
       {
-        if (xsane.input_tag >= 0)
+        if (xsane.input_active)
         {
           break; /* leave xsane_read_image_data, will be called by gdk when select_fd event occurs */
         }
@@ -222,7 +222,7 @@ static gboolean xsane_read_image_data(GIOChannel* source, GIOCondition cond, gpo
 
       /* it is not allowed to call gtk_main_iteration when we have gdk_input active */
       /* because xsane_read_image_data will be called several times */
-      if (xsane.input_tag < 0)
+      if (!xsane.input_active)
       {
         while (gtk_events_pending())
         {
@@ -536,10 +536,10 @@ static gboolean xsane_read_image_data(GIOChannel* source, GIOCondition cond, gpo
         if (!xsane.param.last_frame)
         {
           DBG(DBG_info, "not last frame\n");
-          if (xsane.input_tag >= 0)
+          if (xsane.input_active)
           {
             g_source_remove(xsane.event_source_id);
-            xsane.input_tag = -1;
+            xsane.input_active = FALSE;
           }
           xsane_start_scan();
           break; /* leave while loop */
@@ -567,7 +567,7 @@ static gboolean xsane_read_image_data(GIOChannel* source, GIOCondition cond, gpo
 
       if (!len) /* nothing read */
       {
-        if (xsane.input_tag >= 0)
+        if (xsane.input_active)
         {
           break; /* leave xsane_read_image_data, will be called by gdk when select_fd event occurs */
         }
@@ -585,7 +585,7 @@ static gboolean xsane_read_image_data(GIOChannel* source, GIOCondition cond, gpo
       xsane.bytes_read += len;
       xsane_progress_update(xsane.bytes_read / (gfloat) xsane.num_bytes);
 
-      if (xsane.input_tag < 0)
+      if (!xsane.input_active)
       {
         while (gtk_events_pending())
         {
@@ -1017,10 +1017,10 @@ void xsane_scan_done(SANE_Status status)
   xsane.reading_data = FALSE;
   xsane.scanning = FALSE; /* set marker that sane_start is called */
 
-  if (xsane.input_tag >= 0)
+  if (xsane.input_active)
   {
     g_source_remove(xsane.event_source_id);
-    xsane.input_tag = -1;
+    xsane.input_active = FALSE;
   }
 
   xsane_progress_clear(); /* clear progress bar and reset cancel callback */
@@ -1870,7 +1870,7 @@ static void xsane_start_scan(void)
     gtk_main_iteration();
   }
 
-  xsane.input_tag = -1;
+  xsane.input_active = FALSE;
 
   xsane.lineart_to_grayscale_x = xsane.param.pixels_per_line;
 #ifndef BUGGY_GDK_INPUT_EXCEPTION
@@ -1878,7 +1878,7 @@ static void xsane_start_scan(void)
   {
     DBG(DBG_info, "gdk_input_add\n");
     GIOChannel *channel  = g_io_channel_unix_new(fd);
-    xsane.input_tag = 1;
+    xsane.input_active = TRUE;
     xsane.event_source_id = g_io_add_watch(channel, G_IO_IN | G_IO_HUP | G_IO_ERR | G_IO_PRI, xsane_read_image_data, NULL);
     g_io_channel_unref(channel);
   }

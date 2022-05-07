@@ -275,7 +275,7 @@ typedef DWORD cmsUInt32Number;
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-#if GTK_MAJOR_VERSION == 2
+#if GTK_MAJOR_VERSION >= 2
 # define HAVE_GTK2
 # ifndef _WIN32
 #  define USE_GTK2_WINDOW_GET_POSITION
@@ -739,7 +739,7 @@ typedef struct Xsane
     char last_offset_16_byte;
     int  lineart_to_grayscale_x;
     GtkProgressBar *progress_bar;
-    int input_tag;
+    gboolean input_active;
     guint event_source_id;
     SANE_Parameters param;
     int adf_page_counter;

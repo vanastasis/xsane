@@ -1258,10 +1258,10 @@ static gboolean preview_read_image_data(GIOChannel* source, GIOCondition cond, g
         }
         else
         {
-          if (p->input_tag >= 0)
+          if (p->input_active)
           {
             g_source_remove(p->event_source_id);
-            p->input_tag = -1;
+            p->input_active = FALSE;
           }
           preview_scan_start(p);
           break; /* exit while loop, display_maybe */
@@ -1286,7 +1286,7 @@ static gboolean preview_read_image_data(GIOChannel* source, GIOCondition cond, g
 
     if (!len)
     {
-      if (p->input_tag >= 0) /* we have a selecet fd */
+      if (p->input_active) /* we have a selecet fd */
       {
         break; /* leave preview_read_image_data, will be called by gdk when select_fd event occurs */
       }
@@ -1542,7 +1542,7 @@ static gboolean preview_read_image_data(GIOChannel* source, GIOCondition cond, g
            return TRUE;
     }
 
-    if (p->input_tag < 0)
+    if (!p->input_active)
     {
       preview_display_maybe(p);
       while (gtk_events_pending())
@@ -1567,10 +1567,10 @@ static void preview_scan_done(Preview *p, int save_image)
 
   p->scanning = FALSE;
 
-  if (p->input_tag >= 0)
+  if (p->input_active)
   {
     g_source_remove(p->event_source_id);
-    p->input_tag = -1;
+    p->input_active = FALSE;
   }
 
   sane_cancel(xsane.dev);
@@ -1725,10 +1725,10 @@ static void preview_scan_start(Preview *p)
     gtk_preview_draw_row(GTK_PREVIEW(p->window), p->preview_row, p->win_image_surface[0], y, win_image_width);
   }
 
-  if (p->input_tag >= 0)
+  if (p->input_active)
   {
     g_source_remove(p->event_source_id);
-    p->input_tag = -1;
+    p->input_active = FALSE;
   }
 
   status = sane_start(dev);
@@ -1790,7 +1790,7 @@ static void preview_scan_start(Preview *p)
   if ((sane_set_io_mode(dev, SANE_TRUE) == SANE_STATUS_GOOD) && (sane_get_select_fd(dev, &fd) == SANE_STATUS_GOOD))
   {
     GIOChannel *channel  = g_io_channel_unix_new(fd);
-    p->input_tag = 1;
+    p->input_active = TRUE;
     p->event_source_id = g_io_add_watch(channel, G_IO_IN | G_IO_HUP | G_IO_ERR | G_IO_PRI, preview_read_image_data, p);
     g_io_channel_unref(channel);
   }
@@ -3790,10 +3790,10 @@ Preview *preview_new(void)
   }
   memset(p, 0, sizeof(*p));
 
-  p->mode        = MODE_NORMAL; /* no pipette functions etc */
-  p->calibration = 0; /* do not display calibration image */
-  p->input_tag   = -1;
-  p->rotation    = 0;
+  p->mode          = MODE_NORMAL; /* no pipette functions etc */
+  p->calibration   = 0; /* do not display calibration image */
+  p->input_active  = FALSE;
+  p->rotation      = 0;
   p->gamma_functions_interruptable = FALSE;
 
   p->scanner_surface[0] = -INF;

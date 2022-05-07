@@ -6107,7 +6107,7 @@ int main(int argc, char **argv)
   xsane.xsane_output_format = XSANE_PNM;
   xsane.mode_selection      = 1; /* enable selection of xsane mode */
 
-  xsane.input_tag           = -1; /* no input tag */
+  xsane.input_active        = FALSE; /* no input */
 
   xsane.histogram_lines  = 1;
 

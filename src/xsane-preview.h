@@ -149,7 +149,7 @@ typedef struct
   int invalid;
   int preview_channels;
   time_t image_last_time_updated;
-  gint input_tag;
+  gint input_active;
   guint event_source_id;
   SANE_Parameters params;
   int image_offset;
