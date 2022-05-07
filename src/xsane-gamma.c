@@ -646,13 +646,13 @@ void xsane_update_sliders()
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static gint xsane_batch_scan_gamma_event()
+static gboolean xsane_batch_scan_gamma_event(gpointer user_data)
 {
   DBG(DBG_proc, "xsane_batch_scan_gamma_event\n");
 
   xsane_batch_scan_update_icon_list(); /* update gamma of batch scan icons */
 
-  gtk_timeout_remove(xsane.batch_scan_gamma_timer);
+  g_source_remove(xsane.batch_scan_gamma_timer);
   xsane.batch_scan_gamma_timer = 0;
 
  return FALSE;
@@ -660,18 +660,18 @@ static gint xsane_batch_scan_gamma_event()
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static gint xsane_slider_hold_event()
+static gboolean xsane_slider_hold_event(gpointer user_data)
 {
   DBG(DBG_proc, "xsane_slider_hold_event\n");
 
   xsane_enhancement_by_histogram(TRUE);
 
-  gtk_timeout_remove(xsane.slider_timer);
+  g_source_remove(xsane.slider_timer);
   xsane.slider_timer = 0;
 
   if (xsane.slider_timer_restart)
   {
-    xsane.slider_timer = gtk_timeout_add(XSANE_CONTINUOUS_HOLD_TIME, xsane_slider_hold_event, 0);
+    xsane.slider_timer = g_timeout_add(XSANE_CONTINUOUS_HOLD_TIME, xsane_slider_hold_event, 0);
     xsane.slider_timer_restart = FALSE;
   }
 
@@ -768,7 +768,7 @@ static gint xsane_slider_callback(GtkWidget *widget, GdkEvent *event, XsaneSlide
       /* call xsane_enhancement_by_histogram by event handler */
       if (!xsane.slider_timer)
       {
-        xsane.slider_timer = gtk_timeout_add(XSANE_CONTINUOUS_HOLD_TIME, xsane_slider_hold_event, 0);
+        xsane.slider_timer = g_timeout_add(XSANE_CONTINUOUS_HOLD_TIME, xsane_slider_hold_event, 0);
       }
       else
       {
@@ -779,10 +779,10 @@ static gint xsane_slider_callback(GtkWidget *widget, GdkEvent *event, XsaneSlide
     {
       if (xsane.slider_timer) /* hold timer active? then remove it, we had a motion */
       {
-        gtk_timeout_remove(xsane.slider_timer);
+        g_source_remove(xsane.slider_timer);
       }          
       /* call xsane_slider_hold_event if mouse is not moved for ??? ms */
-      xsane.slider_timer = gtk_timeout_add(XSANE_HOLD_TIME, xsane_slider_hold_event, 0);
+      xsane.slider_timer = g_timeout_add(XSANE_HOLD_TIME, xsane_slider_hold_event, 0);
     }
   }
 
@@ -2053,9 +2053,9 @@ void xsane_enhancement_by_gamma(void)
 
   if (xsane.batch_scan_gamma_timer)
   {
-    gtk_timeout_remove(xsane.batch_scan_gamma_timer);
+    g_source_remove(xsane.batch_scan_gamma_timer);
   }
-  xsane.batch_scan_gamma_timer = gtk_timeout_add(XSANE_CONTINUOUS_HOLD_TIME * 4, xsane_batch_scan_gamma_event, 0);
+  xsane.batch_scan_gamma_timer = g_timeout_add(XSANE_CONTINUOUS_HOLD_TIME * 4, xsane_batch_scan_gamma_event, 0);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */

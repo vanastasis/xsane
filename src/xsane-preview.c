@@ -215,7 +215,7 @@ static int preview_make_image_path(Preview *p, size_t filename_size, char *filen
 static void preview_restore_image(Preview *p);
 static gint preview_expose_event_handler_start(GtkWidget *window, GdkEvent *event, gpointer data);
 static gint preview_expose_event_handler_end(GtkWidget *window, GdkEvent *event, gpointer data);
-static gint preview_hold_event_handler(gpointer data);
+static gboolean preview_hold_event_handler(gpointer data);
 static gint preview_motion_event_handler(GtkWidget *window, GdkEvent *event, gpointer data);
 static gint preview_button_press_event_handler(GtkWidget *window, GdkEvent *event, gpointer data);
 static gint preview_button_release_event_handler(GtkWidget *window, GdkEvent *event, gpointer data);
@@ -2637,7 +2637,7 @@ static void preview_display_color_components(const Preview *p, int x, int y)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static gint preview_hold_event_handler(gpointer data)
+static gboolean preview_hold_event_handler(gpointer data)
 {
  Preview *p = data;
 
@@ -2648,7 +2648,7 @@ static gint preview_hold_event_handler(gpointer data)
   preview_establish_selection(p);
   p->gamma_functions_interruptable = FALSE;
 
-  gtk_timeout_remove(p->hold_timer);
+  g_source_remove(p->hold_timer);
   p->hold_timer = 0;
 
  return FALSE;
@@ -2819,7 +2819,7 @@ static gint preview_motion_event_handler(GtkWidget *window, GdkEvent *event, gpo
         {
           if (!p->hold_timer) /* hold timer active? then remove it, we had a motion */
           {
-            p->hold_timer = gtk_timeout_add(XSANE_CONTINUOUS_HOLD_TIME, preview_hold_event_handler, (gpointer *) p);
+            p->hold_timer = g_timeout_add(XSANE_CONTINUOUS_HOLD_TIME, preview_hold_event_handler, (gpointer) p);
           }
           preview_update_maximum_output_size(p);
           preview_draw_selection(p);
@@ -2829,10 +2829,10 @@ static gint preview_motion_event_handler(GtkWidget *window, GdkEvent *event, gpo
           /* call preview_hold_event_hanlder if mouse is not moved for ??? ms */
           if (p->hold_timer) /* hold timer active? then remove it, we had a motion */
           {
-            gtk_timeout_remove(p->hold_timer);
+            g_source_remove(p->hold_timer);
             p->hold_timer = 0;
           }
-          p->hold_timer = gtk_timeout_add(XSANE_HOLD_TIME, preview_hold_event_handler, (gpointer *) p);
+          p->hold_timer = g_timeout_add(XSANE_HOLD_TIME, preview_hold_event_handler, (gpointer) p);
           preview_update_maximum_output_size(p);
           preview_draw_selection(p);
         }
@@ -2965,7 +2965,7 @@ static gint preview_motion_event_handler(GtkWidget *window, GdkEvent *event, gpo
         {
           if (!p->hold_timer) /* hold timer active? then remove it, we had a motion */
           {
-            p->hold_timer = gtk_timeout_add(XSANE_CONTINUOUS_HOLD_TIME, preview_hold_event_handler, (gpointer *) p);
+            p->hold_timer = g_timeout_add(XSANE_CONTINUOUS_HOLD_TIME, preview_hold_event_handler, (gpointer) p);
           }
           preview_update_maximum_output_size(p);
           preview_draw_selection(p);
@@ -2974,10 +2974,10 @@ static gint preview_motion_event_handler(GtkWidget *window, GdkEvent *event, gpo
         {
           if (p->hold_timer) /* hold timer active? then remove it, we had a motion */
           {
-            gtk_timeout_remove(p->hold_timer);
+            g_source_remove(p->hold_timer);
             p->hold_timer = 0;
           }
-          p->hold_timer = gtk_timeout_add (XSANE_HOLD_TIME, preview_hold_event_handler, (gpointer *) p);
+          p->hold_timer = g_timeout_add (XSANE_HOLD_TIME, preview_hold_event_handler, (gpointer) p);
           preview_update_maximum_output_size(p);
           preview_draw_selection(p);
         }

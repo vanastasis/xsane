@@ -53,7 +53,7 @@ static int xsane_test_multi_scan(void);
 void xsane_scan_done(SANE_Status status);
 void xsane_cancel(void);
 static void xsane_start_scan(void);
-gint xsane_scan_dialog(gpointer *data);
+gboolean xsane_scan_dialog(gpointer data);
 static void xsane_create_internal_gamma_tables(void);
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -1614,7 +1614,7 @@ void xsane_scan_done(SANE_Status status)
 
     DBG(DBG_info, "ADF mode end of scan: increment page counter and restart scan\n");
     xsane.adf_page_counter += 1;
-    gtk_timeout_add(100, (GtkFunction)xsane_scan_dialog, NULL); /* wait 100ms then call xsane_scan_dialog(); */
+    g_timeout_add(100, xsane_scan_dialog, NULL); /* wait 100ms then call xsane_scan_dialog(); */
   }
   else if ( ( (status == SANE_STATUS_GOOD) || (status == SANE_STATUS_EOF) ) && (xsane.batch_loop  == BATCH_MODE_LOOP) )
   {
@@ -1895,7 +1895,7 @@ static void xsane_start_scan(void)
 /* or by scan_done if automatic document feeder is selected */
 /* always returns 0 beacause ADF function calls it as timeout function */
 /* and return value 0 is used to tell the timeout handler to stop timer */
-gint xsane_scan_dialog(gpointer *data)
+gboolean xsane_scan_dialog(gpointer data)
 {
  char buf[TEXTBUFSIZE];
  const SANE_Option_Descriptor *opt;

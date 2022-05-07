@@ -586,7 +586,7 @@ static void xsane_email_project_display_status()
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static gint xsane_email_send_timer_callback(gpointer data)
+static gboolean xsane_email_send_timer_callback(gpointer data)
 {
   xsane_email_project_display_status();
 
@@ -599,7 +599,7 @@ static gint xsane_email_send_timer_callback(gpointer data)
     }
   }
 
- return xsane_email_send_timer;
+ return (xsane_email_send_timer!=0);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -819,9 +819,9 @@ static void xsane_email_project_load()
       gtk_widget_set_sensitive(xsane.project_entry_box, TRUE);
       gtk_widget_set_sensitive(GTK_WIDGET(xsane.start_button), FALSE); 
 
-      if (xsane_email_send_timer == 0)
+      if (xsane_email_send_timer)
       {
-        xsane_email_send_timer = gtk_timeout_add(100, (GtkFunction) xsane_email_send_timer_callback, NULL);
+        xsane_email_send_timer = g_timeout_add(100, xsane_email_send_timer_callback, NULL);
         DBG(DBG_info, "enabling email send timer (%d)\n", xsane_email_send_timer);
       }
     }
@@ -2083,7 +2083,7 @@ static void xsane_email_send()
     xsane_front_gtk_add_process_to_list(pid); /* add pid to child process list */
   }
 
-  xsane_email_send_timer = gtk_timeout_add(100, (GtkFunction) xsane_email_send_timer_callback, NULL);
+  xsane_email_send_timer = g_timeout_add(100, xsane_email_send_timer_callback, NULL);
   DBG(DBG_info, "enabling email send timer (%d)\n", xsane_email_send_timer);
 
   xsane_set_sensitivity(TRUE); /* allow changing xsane mode */

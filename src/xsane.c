@@ -631,8 +631,10 @@ static void xsane_printer_callback(GtkWidget *widget, gpointer data)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static gint xsane_resolution_timer_callback(GtkAdjustment *adj)
+static gboolean xsane_resolution_timer_callback(gpointer data)
 {
+ GtkAdjustment *adj = GTK_ADJUSTMENT(data);
+
   if ((adj) && (!preferences.show_resolution_list)) /* make sure adjustment is valid */
   {
    float val = gtk_adjustment_get_value(adj);
@@ -641,10 +643,10 @@ static gint xsane_resolution_timer_callback(GtkAdjustment *adj)
     gtk_adjustment_set_value(adj, val);
   }
 
-  gtk_timeout_remove(xsane_resolution_timer);
+  g_source_remove(xsane_resolution_timer);
   xsane_resolution_timer = 0;
 
- return 0; /* stop timeout */
+ return FALSE; /* stop timeout */
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -671,10 +673,10 @@ static void xsane_resolution_scale_update(GtkAdjustment *adj, double *val)
     /* the resolution slider gets almost unusable when we do this with win32 */
     if (xsane_resolution_timer)
     {
-      gtk_timeout_remove(xsane_resolution_timer);
+      g_source_remove(xsane_resolution_timer);
       xsane_resolution_timer = 0;
     }
-    xsane_resolution_timer = gtk_timeout_add(XSANE_HOLD_TIME, (GtkFunction) xsane_resolution_timer_callback, (gpointer) adj);
+    xsane_resolution_timer = g_timeout_add(XSANE_HOLD_TIME, xsane_resolution_timer_callback, (gpointer) adj);
 #endif
   }
   else
