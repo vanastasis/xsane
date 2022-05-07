@@ -3061,24 +3061,12 @@ msgstr ""
 "skanerów i innych urządzeń przetwarzających obraz."
 
 #. Menu path must not be translated, this is done by the gimp. Only translate the text behind the last "/"
-#. XSANE_GIMP_MENU_DIALOG_NEW
+#. XSANE_GIMP_MENU_DIALOG
 msgid "Device dialog..."
 msgstr "Okno urządzenia..."
 
-#. XSANE_GIMP_MENU_DIALOG
-msgid "<Toolbox>/File/Acquire/XSane: Device dialog..."
-msgstr "<Toolbox>/File/Acquire/XSane: Okno urządzenia..."
-
 #. XSANE_GIMP_MENU
 msgid "<Toolbox>/File/Acquire/XSane: "
-msgstr ""
-
-#. XSANE_GIMP_MENU_DIALOG_OLD
-msgid "<Toolbox>/Xtns/XSane/Device dialog..."
-msgstr "<Toolbox>/Xtns/XSane/Okno urządzenia..."
-
-#. XSANE_GIMP_MENU_OLD
-msgid "<Toolbox>/Xtns/XSane/"
 msgstr ""
 
 #. HELP_NO_DEVICES

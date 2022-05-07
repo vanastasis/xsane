@@ -879,11 +879,8 @@ The format of [DEVICE] is backendname:devicefile (e.g. umax:/dev/scanner).\n\
 #define XSANE_GIMP_INSTALL_HELP		_("This function provides access to scanners and other image acquisition devices through the SANE (Scanner Access Now Easy) interface.")
 
 /* Menu path must not be translated, this is done by the gimp. Only translate the text behind the last "/" */
-#define XSANE_GIMP_MENU_DIALOG_NEW	_("Device dialog...")
-#define XSANE_GIMP_MENU_DIALOG		_("<Toolbox>/File/Acquire/XSane/Device dialog...")
+#define XSANE_GIMP_MENU_DIALOG		_("Device dialog...")
 #define XSANE_GIMP_MENU			_("<Toolbox>/File/Acquire/XSane/")
-#define XSANE_GIMP_MENU_DIALOG_OLD	_("<Toolbox>/Xtns/XSane/Device dialog...")
-#define XSANE_GIMP_MENU_OLD		_("<Toolbox>/Xtns/XSane/")
 
 #define HELP_NO_DEVICES	      _("Possible reasons:\n" \
 				"1) There really is no device that is supported by SANE\n" \

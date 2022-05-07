@@ -2850,20 +2850,12 @@ msgstr "Esta función proporciona acceso a escáneres y otros dispositivos de ob
 
 #. Menu path must not be translated, this is done by the gimp. Only translate the text behind the last "/"
 #. XSANE_GIMP_MENU_DIALOG
-msgid "<Toolbox>/File/Acquire/XSane: Device dialog..."
-msgstr "<Toolbox>/File/Acquire/XSane: Ventana de diálogo de dispositivo..."
+msgid "Device dialog..."
+msgstr "Ventana de diálogo de dispositivo..."
 
 #. XSANE_GIMP_MENU
 msgid "<Toolbox>/File/Acquire/XSane: "
 msgstr "<Toolbox>/File/Acquire/XSane: "
-
-#. XSANE_GIMP_MENU_DIALOG_OLD
-msgid "<Toolbox>/Xtns/XSane/Device dialog..."
-msgstr "<Toolbox>/Xtns/XSane/Ventana de diálogo de dispositivo..."
-
-#. XSANE_GIMP_MENU_OLD
-msgid "<Toolbox>/Xtns/XSane/"
-msgstr "<Toolbox>/Xtns/XSane/"
 
 #. HELP_NO_DEVICES
 msgid ""

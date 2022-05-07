@@ -442,23 +442,6 @@ Image_info;
 #ifdef HAVE_ANY_GIMP
 # include <libgimp/gimp.h>
 
-# ifdef HAVE_GIMP_2
-#     define GIMP_HAVE_RESOLUTION_INFO
-# else
-#  ifdef HAVE_LIBGIMP_GIMPFEATURES_H
-#   include <libgimp/gimpfeatures.h>
-#  else
-#   define GIMP_CHECK_VERSION(major, minor, micro) 0
-#  endif /* HAVE_LIBGIMP_GIMPFEATURES_H */
-# endif
-
-# if GIMP_CHECK_VERSION(1,1,25)
-/* ok, we have the gimp-1.2 or gimp-2.0 interface */
-# else
-/* we have the gimp-1.0 interface and need the compatibility header file */
-#  include "xsane-gimp-1_0-compat.h" 
-# endif
-
   extern GimpPlugInInfo PLUG_IN_INFO; /* needed for win32 */
 
 #endif /* HAVE_ANY_GIMP */

@@ -3073,25 +3073,13 @@ msgstr ""
 "aquisição de imagens através da interface SANE (Scanner Access Now Easy)."
 
 #. Menu path must not be translated, this is done by the gimp. Only translate the text behind the last "/"
-#. XSANE_GIMP_MENU_DIALOG_NEW
+#. XSANE_GIMP_MENU_DIALOG
 msgid "Device dialog..."
 msgstr "Janela de dispositivos..."
-
-#. XSANE_GIMP_MENU_DIALOG
-msgid "<Toolbox>/File/Acquire/XSane: Device dialog..."
-msgstr "<Toolbox>/File/Acquire/XSane: Janela de dispositivos..."
 
 #. XSANE_GIMP_MENU
 msgid "<Toolbox>/File/Acquire/XSane: "
 msgstr "<Toolbox>/File/Acquire/XSane: "
-
-#. XSANE_GIMP_MENU_DIALOG_OLD
-msgid "<Toolbox>/Xtns/XSane/Device dialog..."
-msgstr ""
-
-#. XSANE_GIMP_MENU_OLD
-msgid "<Toolbox>/Xtns/XSane/"
-msgstr ""
 
 #. HELP_NO_DEVICES
 #, fuzzy

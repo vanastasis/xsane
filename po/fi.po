@@ -2895,25 +2895,13 @@ msgstr ""
 "rajapinnan (Scanner Access Now Easy) avulla."
 
 #. Menu path must not be translated, this is done by the gimp. Only translate the text behind the last "/"
-#. XSANE_GIMP_MENU_DIALOG_NEW
+#. XSANE_GIMP_MENU_DIALOG
 msgid "Device dialog..."
 msgstr "Laiteikkuna..."
-
-#. XSANE_GIMP_MENU_DIALOG
-msgid "<Toolbox>/File/Acquire/XSane: Device dialog..."
-msgstr "<Toolbox>/Tiedosto/Kuvan syöttö/XSane: Laiteikkuna..."
 
 #. XSANE_GIMP_MENU
 msgid "<Toolbox>/File/Acquire/XSane: "
 msgstr "<Toolbox>/Tiedosto/Kuvan syöttö/Xsane: "
-
-#. XSANE_GIMP_MENU_DIALOG_OLD
-msgid "<Toolbox>/Xtns/XSane/Device dialog..."
-msgstr "<Toolbox>/Laajennokset/XSane/Laiteikkuna..."
-
-#. XSANE_GIMP_MENU_OLD
-msgid "<Toolbox>/Xtns/XSane/"
-msgstr "<Toolbox>/Laajennokset/XSane/"
 
 #. HELP_NO_DEVICES
 #, fuzzy

@@ -3031,25 +3031,13 @@ msgstr ""
 "obrázků"
 
 #. Menu path must not be translated, this is done by the gimp. Only translate the text behind the last "/"
-#. XSANE_GIMP_MENU_DIALOG_NEW
+#. XSANE_GIMP_MENU_DIALOG
 msgid "Device dialog..."
 msgstr "Dialog zařízení..."
-
-#. XSANE_GIMP_MENU_DIALOG
-msgid "<Toolbox>/File/Acquire/XSane: Device dialog..."
-msgstr "<Toolbox>/File/Acquire/XSane: Dialog zařízení..."
 
 #. XSANE_GIMP_MENU
 msgid "<Toolbox>/File/Acquire/XSane: "
 msgstr "<Toolbox>/File/Acquire/XSane: "
-
-#. XSANE_GIMP_MENU_DIALOG_OLD
-msgid "<Toolbox>/Xtns/XSane/Device dialog..."
-msgstr "<Toolbox>/Xtns/XSane/Dialog zařízení..."
-
-#. XSANE_GIMP_MENU_OLD
-msgid "<Toolbox>/Xtns/XSane/"
-msgstr "<Toolbox>/Xtns/XSane/"
 
 #. HELP_NO_DEVICES
 #, fuzzy
