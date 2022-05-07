@@ -778,7 +778,7 @@ gint xsane_back_gtk_decision(const gchar *title, gchar **xpm_d, const gchar *mes
 
 /* ----------------------------------------------------------------------------------------------------------------- */
 
-void xsane_back_gtk_ipc_dialog_callback(gpointer data, gint source, GdkInputCondition cond)
+gboolean xsane_back_gtk_ipc_dialog_callback(GIOChannel* source, GIOCondition cond, gpointer data)
 {
  char message[TEXTBUFSIZE];
  size_t bytes;
@@ -789,6 +789,7 @@ void xsane_back_gtk_ipc_dialog_callback(gpointer data, gint source, GdkInputCond
   message[bytes] = 0;
 
   xsane_back_gtk_decision(ERR_HEADER_CHILD_PROCESS_ERROR, (gchar **) error_xpm, message, BUTTON_CLOSE, 0 /* no reject text */, FALSE);
+  return TRUE;
 }
 
 /* ----------------------------------------------------------------------------------------------------------------- */

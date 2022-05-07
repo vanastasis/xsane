@@ -208,7 +208,7 @@ static void preview_set_option(Preview *p, int option, void *value);
 static void preview_set_option_float(Preview *p, int option, float value);
 static void preview_set_option_val(Preview *p, int option, SANE_Int value);
 static int  preview_increment_image_y(Preview *p);
-static void preview_read_image_data(gpointer data, gint source, GdkInputCondition cond);
+static gboolean preview_read_image_data(GIOChannel* source, GIOCondition cond, gpointer data);
 static void preview_scan_done(Preview *p, int save_image);
 static void preview_scan_start(Preview *p);
 static int preview_make_image_path(Preview *p, size_t filename_size, char *filename, int level);
@@ -1186,8 +1186,7 @@ static int preview_increment_image_y(Preview *p)
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
-
-static void preview_read_image_data(gpointer data, gint source, GdkInputCondition cond)
+static gboolean preview_read_image_data(GIOChannel* source, GIOCondition cond, gpointer data)
 {
  SANE_Status status;
  Preview *p = data;
@@ -1237,13 +1236,13 @@ static void preview_read_image_data(gpointer data, gint source, GdkInputConditio
       snprintf(buf, sizeof(buf), "%s %d.", ERR_PREVIEW_BAD_DEPTH, p->params.depth);
       preview_scan_done(p, 0);
       xsane_back_gtk_error(buf, TRUE);
-     return;
+     return TRUE;
     }
 
 
     if (!p->scanning) /* preview scan may have been canceled while sane_read was executed */
     {
-      return; /* ok, the scan has been canceled */
+      return TRUE; /* ok, the scan has been canceled */
     }
 
 
@@ -1255,13 +1254,13 @@ static void preview_read_image_data(gpointer data, gint source, GdkInputConditio
         {
           p->invalid = FALSE; /* preview is valid now */
           preview_scan_done(p, 1);     /* scan is done, save image */
-         return; /* ok, all finished */
+         return TRUE; /* ok, all finished */
         }
         else
         {
           if (p->input_tag >= 0)
           {
-            gdk_input_remove(p->input_tag);
+            g_source_remove(p->event_source_id);
             p->input_tag = -1;
           }
           preview_scan_start(p);
@@ -1275,14 +1274,14 @@ static void preview_read_image_data(gpointer data, gint source, GdkInputConditio
         preview_scan_done(p, 1); /* save scanned part of the preview */
         snprintf(buf, sizeof(buf), "%s", XSANE_STRSTATUS(status));
         xsane_back_gtk_info(buf, TRUE);
-       return;
+       return TRUE;
       }
 
       /* not SANE_STATUS_GOOD and not SANE_STATUS_EOF and not SANE_STATUS_CANCELLED */
       preview_scan_done(p, 0);
       snprintf(buf, sizeof(buf), "%s %s.", ERR_DURING_READ, XSANE_STRSTATUS(status));
       xsane_back_gtk_error(buf, TRUE);
-     return;
+     return TRUE;
     }
 
     if (!len)
@@ -1313,7 +1312,7 @@ static void preview_read_image_data(gpointer data, gint source, GdkInputConditio
               {
                 if (preview_test_image_y(p))
                 {
-                  return; /* backend sends too much image data */
+                  return TRUE; /* backend sends too much image data */
                 }
 
                 p->image_data_raw[p->image_offset]   = imagebuf8[i] * 256;
@@ -1323,7 +1322,7 @@ static void preview_read_image_data(gpointer data, gint source, GdkInputConditio
                 {
                   if (++p->image_x >= p->image_width && preview_increment_image_y(p) < 0)
                   {
-                    return;
+                    return TRUE;
                   }
                 }
               }
@@ -1336,7 +1335,7 @@ static void preview_read_image_data(gpointer data, gint source, GdkInputConditio
               {
                 if (preview_test_image_y(p))
                 {
-                  return; /* backend sends too much image data */
+                  return TRUE; /* backend sends too much image data */
                 }
   
                 p->image_data_raw[p->image_offset]   = imagebuf16[i];
@@ -1346,7 +1345,7 @@ static void preview_read_image_data(gpointer data, gint source, GdkInputConditio
                 {
                   if (++p->image_x >= p->image_width && preview_increment_image_y(p) < 0)
                   {
-                    return;
+                    return TRUE;
                   }
                 }
               }
@@ -1357,7 +1356,7 @@ static void preview_read_image_data(gpointer data, gint source, GdkInputConditio
             snprintf(buf, sizeof(buf), "%s %d.", ERR_PREVIEW_BAD_DEPTH, p->params.depth);
             preview_scan_done(p, 0);
             xsane_back_gtk_error(buf, TRUE);
-           return;
+           return TRUE;
         }
        break;
 
@@ -1371,7 +1370,7 @@ static void preview_read_image_data(gpointer data, gint source, GdkInputConditio
 
               if (preview_test_image_y(p))
               {
-                return; /* backend sends too much image data */
+                return TRUE; /* backend sends too much image data */
               }
 
               for (j = 7; j >= 0; --j)
@@ -1391,7 +1390,7 @@ static void preview_read_image_data(gpointer data, gint source, GdkInputConditio
                 {
                   if (preview_increment_image_y(p) < 0)
                   {
-                    return;
+                    return TRUE;
                   }
                   break;	/* skip padding bits */
                 }
@@ -1406,7 +1405,7 @@ static void preview_read_image_data(gpointer data, gint source, GdkInputConditio
 
               if (preview_test_image_y(p))
               {
-                return; /* backend sends too much image data */
+                return TRUE; /* backend sends too much image data */
               }
 
               p->image_data_raw[p->image_offset]   = gray * 256;
@@ -1419,7 +1418,7 @@ static void preview_read_image_data(gpointer data, gint source, GdkInputConditio
               p->image_data_enh[p->image_offset++] = gray;
               if (++p->image_x >= p->image_width && preview_increment_image_y(p) < 0)
 	      {
-                return;
+                return TRUE;
               }
             }
            break;
@@ -1431,7 +1430,7 @@ static void preview_read_image_data(gpointer data, gint source, GdkInputConditio
 
               if (preview_test_image_y(p))
               {
-                return; /* backend sends too much image data */
+                return TRUE; /* backend sends too much image data */
               }
 
               p->image_data_raw[p->image_offset]   = imagebuf16[i];
@@ -1445,7 +1444,7 @@ static void preview_read_image_data(gpointer data, gint source, GdkInputConditio
 
               if (++p->image_x >= p->image_width && preview_increment_image_y(p) < 0)
 	      {
-                return;
+                return TRUE;
               }
             }
            break;
@@ -1454,7 +1453,7 @@ static void preview_read_image_data(gpointer data, gint source, GdkInputConditio
             snprintf(buf, sizeof(buf), "%s %d.", ERR_PREVIEW_BAD_DEPTH, p->params.depth);
             preview_scan_done(p, 0);
             xsane_back_gtk_error(buf, TRUE);
-           return;
+           return TRUE;
         }
        break;
 
@@ -1470,7 +1469,7 @@ static void preview_read_image_data(gpointer data, gint source, GdkInputConditio
 
                   if (preview_test_image_y(p))
                   {
-                    return; /* backend sends too much image data */
+                    return TRUE; /* backend sends too much image data */
                   }
 
                   for (j = 0; j < 8; ++j)
@@ -1484,7 +1483,7 @@ static void preview_read_image_data(gpointer data, gint source, GdkInputConditio
                     p->image_offset += 3;
                     if (++p->image_x >= p->image_width && preview_increment_image_y(p) < 0)
                     {
-                      return;
+                      return TRUE;
                     }
                   }
                 }
@@ -1495,7 +1494,7 @@ static void preview_read_image_data(gpointer data, gint source, GdkInputConditio
                 {
                   if (preview_test_image_y(p))
                   {
-                    return; /* backend sends too much image data */
+                    return TRUE; /* backend sends too much image data */
                   }
 
                   p->image_data_raw[p->image_offset] = imagebuf8[i] * 256;
@@ -1504,7 +1503,7 @@ static void preview_read_image_data(gpointer data, gint source, GdkInputConditio
                   p->image_offset += 3;
                   if (++p->image_x >= p->image_width && preview_increment_image_y(p) < 0)
                   {
-                    return;
+                    return TRUE;
                   }
                 }
                break;
@@ -1514,7 +1513,7 @@ static void preview_read_image_data(gpointer data, gint source, GdkInputConditio
                 {
                   if (preview_test_image_y(p))
                   {
-                    return; /* backend sends too much image data */
+                    return TRUE; /* backend sends too much image data */
                   }
 
                   p->image_data_raw[p->image_offset] = imagebuf16[i];
@@ -1523,7 +1522,7 @@ static void preview_read_image_data(gpointer data, gint source, GdkInputConditio
                   p->image_offset += 3;
                   if (++p->image_x >= p->image_width && preview_increment_image_y(p) < 0)
                   {
-                    return;
+                    return TRUE;
                   }
                 }
                break;
@@ -1532,7 +1531,7 @@ static void preview_read_image_data(gpointer data, gint source, GdkInputConditio
                 snprintf(buf, sizeof(buf), "%s %d.", ERR_PREVIEW_BAD_DEPTH, p->params.depth);
                 preview_scan_done(p, 0);
                 xsane_back_gtk_error(buf, TRUE);
-               return;
+               return TRUE;
             }
            break;
 
@@ -1540,7 +1539,7 @@ static void preview_read_image_data(gpointer data, gint source, GdkInputConditio
             snprintf(buf, sizeof(buf), "%s %d.", ERR_BAD_FRAME_FORMAT, p->params.format);
             preview_scan_done(p, 0);
             xsane_back_gtk_error(buf, TRUE);
-           return;
+           return TRUE;
     }
 
     if (p->input_tag < 0)
@@ -1555,7 +1554,7 @@ static void preview_read_image_data(gpointer data, gint source, GdkInputConditio
   }
   preview_display_maybe(p);
 
- return;
+ return TRUE;
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -1570,7 +1569,7 @@ static void preview_scan_done(Preview *p, int save_image)
 
   if (p->input_tag >= 0)
   {
-    gdk_input_remove(p->input_tag);
+    g_source_remove(p->event_source_id);
     p->input_tag = -1;
   }
 
@@ -1728,7 +1727,7 @@ static void preview_scan_start(Preview *p)
 
   if (p->input_tag >= 0)
   {
-    gdk_input_remove(p->input_tag);
+    g_source_remove(p->event_source_id);
     p->input_tag = -1;
   }
 
@@ -1790,12 +1789,15 @@ static void preview_scan_start(Preview *p)
 #ifndef BUGGY_GDK_INPUT_EXCEPTION
   if ((sane_set_io_mode(dev, SANE_TRUE) == SANE_STATUS_GOOD) && (sane_get_select_fd(dev, &fd) == SANE_STATUS_GOOD))
   {
-    p->input_tag = gdk_input_add(fd, GDK_INPUT_READ | GDK_INPUT_EXCEPTION, preview_read_image_data, p);
+    GIOChannel *channel  = g_io_channel_unix_new(fd);
+    p->input_tag = 1;
+    p->event_source_id = g_io_add_watch(channel, G_IO_IN | G_IO_HUP | G_IO_ERR | G_IO_PRI, preview_read_image_data, p);
+    g_io_channel_unref(channel);
   }
   else
 #endif
   {
-    preview_read_image_data(p, -1, GDK_INPUT_READ);
+    preview_read_image_data(NULL, G_IO_IN, p);
   }
 }
 
@@ -3679,7 +3681,7 @@ static void preview_cancel_button_clicked(GtkWidget *widget, gpointer data)
   /* but the select_fd does not make sure that preview_read_image_data is called */
   /* when the select_fd is closed by the backend, so we have to make sure that */
   /* preview_read_image_data is called */
-  preview_read_image_data(p, -1, GDK_INPUT_READ);
+  preview_read_image_data(NULL, G_IO_IN, p);
 
   p->scan_incomplete = TRUE;
   preview_display_valid(p);

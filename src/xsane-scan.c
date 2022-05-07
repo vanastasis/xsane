@@ -47,7 +47,7 @@
 /* forward declarations: */
 
 static int xsane_generate_dummy_filename(int conversion_level);
-static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition cond);
+static gboolean xsane_read_image_data(GIOChannel* source, GIOCondition cond, gpointer data);
 static RETSIGTYPE xsane_sigpipe_handler(int signal);
 static int xsane_test_multi_scan(void);
 void xsane_scan_done(SANE_Status status);
@@ -134,7 +134,7 @@ static int xsane_generate_dummy_filename(int conversion_level)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition cond)
+static gboolean xsane_read_image_data(GIOChannel* source, GIOCondition cond, gpointer data)
 {
  SANE_Handle dev = xsane.dev;
  SANE_Status status;
@@ -173,7 +173,7 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
 
           if (xsane.input_tag >= 0)
           {
-            gdk_input_remove(xsane.input_tag);
+            g_source_remove(xsane.event_source_id);
             xsane.input_tag = -1;
           }
           xsane_start_scan();
@@ -181,7 +181,7 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
         }
 
         xsane_scan_done(SANE_STATUS_EOF); /* image complete, stop scanning */
-        return;
+        return TRUE;
       }
 
       if (status == SANE_STATUS_CANCELLED)
@@ -189,7 +189,7 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
         xsane_scan_done(status); /* status = return of sane_read */
         snprintf(buf, sizeof(buf), "%s.", XSANE_STRSTATUS(status));
         xsane_back_gtk_warning(buf, TRUE);
-        return;
+        return TRUE;
       }
 
       if (status != SANE_STATUS_GOOD)
@@ -197,7 +197,7 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
         xsane_scan_done(status); /* status = return of sane_read */
         snprintf(buf, sizeof(buf), "%s %s.", ERR_DURING_READ, XSANE_STRSTATUS(status));
         xsane_back_gtk_error(buf, TRUE);
-        return;
+        return TRUE;
       }
 
       if (!len) /* nothing read */
@@ -268,7 +268,7 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
                 xsane_scan_done(-1); /* -1 = error */
                 snprintf(buf, sizeof(buf), "%s", ERR_NO_MEM);
                 xsane_back_gtk_error(buf, TRUE);
-               return;
+               return TRUE;
               }
  
               expanded_buf8ptr = expanded_buf8;
@@ -398,7 +398,7 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
                 {
                   xsane_scan_done(-1); /* -1 = error */
                   DBG(DBG_error, "xsane_read_image_data: input truncated\n");
-                  return;
+                  return TRUE;
                 }
                 fseek(xsane.out, fpos, SEEK_SET);
               }
@@ -474,7 +474,7 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
         default:
           xsane_scan_done(-1); /* -1 = error */
           DBG(DBG_error, "xsane_read_image_data: %s %d\n", ERR_BAD_FRAME_FORMAT, xsane.param.format);
-          return;
+          return TRUE;
          break;
       }
     }
@@ -516,7 +516,7 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
 
       if (!xsane.scanning) /* scan may have been canceled while sane_read was executed */
       {
-        return; /* ok, the scan has been canceled */
+        return TRUE; /* ok, the scan has been canceled */
       }
 
 
@@ -538,7 +538,7 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
           DBG(DBG_info, "not last frame\n");
           if (xsane.input_tag >= 0)
           {
-            gdk_input_remove(xsane.input_tag);
+            g_source_remove(xsane.event_source_id);
             xsane.input_tag = -1;
           }
           xsane_start_scan();
@@ -546,7 +546,7 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
         }
 
         xsane_scan_done(SANE_STATUS_EOF); /* image complete, stop scanning */
-        return;
+        return TRUE;
       }
 
       if (status == SANE_STATUS_CANCELLED)
@@ -554,7 +554,7 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
         xsane_scan_done(status); /* status = return of sane_read */
         snprintf(buf, sizeof(buf), "%s.", XSANE_STRSTATUS(status));
         xsane_back_gtk_warning(buf, TRUE);
-        return;
+        return TRUE;
       }
 
       if (status != SANE_STATUS_GOOD)
@@ -562,7 +562,7 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
         xsane_scan_done(status); /* status = return of sane_read */
         snprintf(buf, sizeof(buf), "%s %s.", ERR_DURING_READ, XSANE_STRSTATUS(status));
         xsane_back_gtk_error(buf, TRUE);
-        return;
+        return TRUE;
       }
 
       if (!len) /* nothing read */
@@ -874,7 +874,7 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
         default:
           xsane_scan_done(-1); /* -1 = error */
           DBG(DBG_error, "xsane_read_image_data: %s %d\n", ERR_BAD_FRAME_FORMAT, xsane.param.format);
-          return;
+          return TRUE;
          break;
       }
     }
@@ -884,19 +884,19 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
     xsane_scan_done(-1); /* -1 = error */
     snprintf(buf, sizeof(buf), "%s %d.", ERR_BAD_DEPTH, xsane.param.depth);
     xsane_back_gtk_error(buf, TRUE);
-    return;
+    return TRUE;
   }
 
   if (xsane.cancel_scan)
   {
     xsane.cancel_scan = FALSE; /* make sure we do not get an infinite loop */
     
-    xsane_read_image_data(0, -1, GDK_INPUT_READ);
+    xsane_read_image_data(NULL, G_IO_IN, NULL);
   }
 
   xsane.reading_data = FALSE;
 
- return;
+ return TRUE;
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -1019,7 +1019,7 @@ void xsane_scan_done(SANE_Status status)
 
   if (xsane.input_tag >= 0)
   {
-    gdk_input_remove(xsane.input_tag);
+    g_source_remove(xsane.event_source_id);
     xsane.input_tag = -1;
   }
 
@@ -1660,7 +1660,7 @@ void xsane_cancel(void)
   }
   else /* we are not reading image data, so we have to call it now */
   {
-    xsane_read_image_data(0, -1, GDK_INPUT_READ);
+    xsane_read_image_data(NULL, G_IO_IN, NULL);
   }
 }
 
@@ -1877,12 +1877,15 @@ static void xsane_start_scan(void)
   if ((sane_set_io_mode(dev, SANE_TRUE) == SANE_STATUS_GOOD) && (sane_get_select_fd(dev, &fd) == SANE_STATUS_GOOD))
   {
     DBG(DBG_info, "gdk_input_add\n");
-    xsane.input_tag = gdk_input_add(fd, GDK_INPUT_READ | GDK_INPUT_EXCEPTION, xsane_read_image_data, 0);
+    GIOChannel *channel  = g_io_channel_unix_new(fd);
+    xsane.input_tag = 1;
+    xsane.event_source_id = g_io_add_watch(channel, G_IO_IN | G_IO_HUP | G_IO_ERR | G_IO_PRI, xsane_read_image_data, NULL);
+    g_io_channel_unref(channel);
   }
   else
 #endif
   {
-    xsane_read_image_data(0, -1, GDK_INPUT_READ);
+    xsane_read_image_data(NULL, G_IO_IN, NULL);
   }
 }
 

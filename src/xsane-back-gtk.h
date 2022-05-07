@@ -81,7 +81,7 @@ extern int xsane_back_gtk_make_path(size_t max_len, char *filename_ret, const ch
                                     const char *prefix, const char *dev_name, const char *postfix, int local);
 extern gint xsane_back_gtk_decision(const gchar *title, gchar **icon_xpm, const gchar *message, const gchar *oktext,
                                     const gchar *rejecttext, int wait);
-extern void xsane_back_gtk_ipc_dialog_callback(gpointer data, gint source, GdkInputCondition cond);
+extern gboolean xsane_back_gtk_ipc_dialog_callback(GIOChannel* source, GIOCondition cond, gpointer data);
 extern void xsane_back_gtk_message(const gchar *title, gchar **icon_xpm, const gchar *message, int wait);
 extern void xsane_back_gtk_error(const gchar *error_message, int wait);
 extern void xsane_back_gtk_warning(const gchar *warning_message, int wait);

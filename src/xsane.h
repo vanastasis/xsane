@@ -740,6 +740,7 @@ typedef struct Xsane
     int  lineart_to_grayscale_x;
     GtkProgressBar *progress_bar;
     int input_tag;
+    guint event_source_id;
     SANE_Parameters param;
     int adf_page_counter;
     int scan_rotation;

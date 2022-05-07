@@ -6202,7 +6202,9 @@ int main(int argc, char **argv)
   {
     DBG(DBG_info, "created ipc_pipefd for inter progress communication\n");
 #ifndef BUGGY_GDK_INPUT_EXCEPTION
-    gdk_input_add(xsane.ipc_pipefd[0], GDK_INPUT_READ | GDK_INPUT_EXCEPTION, xsane_back_gtk_ipc_dialog_callback, 0);
+    GIOChannel *channel  = g_io_channel_unix_new(xsane.ipc_pipefd[0]);
+    g_io_add_watch(channel, G_IO_IN | G_IO_HUP | G_IO_ERR | G_IO_PRI, xsane_back_gtk_ipc_dialog_callback, NULL);
+    g_io_channel_unref(channel);
 #endif
   }
   else
