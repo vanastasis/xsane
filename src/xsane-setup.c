@@ -120,7 +120,7 @@ void xsane_new_printer(void)
 
   DBG(DBG_proc, "xsane_new_printer\n");
 
-  newprinters = realloc(preferences.printer, (preferences.printerdefinitions+1) * sizeof(void *));
+  newprinters = realloc(preferences.printer, (size_t) (preferences.printerdefinitions+1) * sizeof(void *));
 
   if (newprinters) /* realloc returns NULL if failed, in this case the old memory keeps alive */
   {
@@ -344,7 +344,7 @@ static void xsane_setup_printer_menu_build(GtkWidget *option_menu)
   }
 
   gtk_option_menu_set_menu(GTK_OPTION_MENU(option_menu), printer_menu);
-  gtk_option_menu_set_history(GTK_OPTION_MENU(option_menu), preferences.printernr);
+  gtk_option_menu_set_history(GTK_OPTION_MENU(option_menu), (guint) preferences.printernr);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -580,7 +580,7 @@ static void xsane_setup_color_management_apply_changes(GtkWidget *widget, gpoint
 {
   DBG(DBG_proc, "xsane_setup_colormagaement_apply_changes\n");
 
-  preferences.cms_intent = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(gtk_menu_get_active(GTK_MENU(gtk_option_menu_get_menu(GTK_OPTION_MENU(xsane_setup.cms_intent_option_menu))))), "Selection"));
+  preferences.cms_intent = GPOINTER_TO_UINT(g_object_get_data(G_OBJECT(gtk_menu_get_active(GTK_MENU(gtk_option_menu_get_menu(GTK_OPTION_MENU(xsane_setup.cms_intent_option_menu))))), "Selection"));
   xsane_update_bool(xsane_setup.cms_bpc_button, &preferences.cms_bpc);
 
   if (xsane.scanner_default_color_icm_profile)
@@ -740,7 +740,7 @@ static void xsane_setup_email_apply_changes(GtkWidget *widget, gpointer data)
   /* this is very simple but better than nothing */
   for (i=0; i<strlen(preferences.email_auth_pass); i++)
   {
-    preferences.email_auth_pass[i] ^= 0xa3;
+    preferences.email_auth_pass[i] ^= (char) 0xa3;
   }
 
   xsane_update_int(xsane_setup.email_smtp_port_entry, &preferences.email_smtp_port);
@@ -1736,7 +1736,7 @@ static void xsane_saving_notebook(GtkWidget *notebook)
   }
 
   gtk_option_menu_set_menu(GTK_OPTION_MENU(filename_counter_len_option_menu), filename_counter_len_menu);
-  gtk_option_menu_set_history(GTK_OPTION_MENU(filename_counter_len_option_menu), select);
+  gtk_option_menu_set_history(GTK_OPTION_MENU(filename_counter_len_option_menu), (guint) select);
   xsane_setup.filename_counter_len = preferences.filename_counter_len;
 
   xsane_separator_new(vbox, 4);
@@ -1956,7 +1956,7 @@ static void xsane_filetype_notebook(GtkWidget *notebook)
   }
 
   gtk_option_menu_set_menu(GTK_OPTION_MENU(tiff_compression_option_menu), tiff_compression_menu);
-  gtk_option_menu_set_history(GTK_OPTION_MENU(tiff_compression_option_menu), select);
+  gtk_option_menu_set_history(GTK_OPTION_MENU(tiff_compression_option_menu), (guint) select);
   xsane_setup.tiff_compression16_nr = preferences.tiff_compression16_nr;
 
   /* TIFF 8 BIT IMAGES COMPRESSION */
@@ -1991,7 +1991,7 @@ static void xsane_filetype_notebook(GtkWidget *notebook)
   }
 
   gtk_option_menu_set_menu(GTK_OPTION_MENU(tiff_compression_option_menu), tiff_compression_menu);
-  gtk_option_menu_set_history(GTK_OPTION_MENU(tiff_compression_option_menu), select);
+  gtk_option_menu_set_history(GTK_OPTION_MENU(tiff_compression_option_menu), (guint) select);
   xsane_setup.tiff_compression8_nr = preferences.tiff_compression8_nr;
 
   /* TIFF 1 BIT IMAGES COMPRESSION */
@@ -2026,7 +2026,7 @@ static void xsane_filetype_notebook(GtkWidget *notebook)
   }
 
   gtk_option_menu_set_menu(GTK_OPTION_MENU(tiff_compression_option_menu), tiff_compression_menu);
-  gtk_option_menu_set_history(GTK_OPTION_MENU(tiff_compression_option_menu), select);
+  gtk_option_menu_set_history(GTK_OPTION_MENU(tiff_compression_option_menu), (guint) select);
   xsane_setup.tiff_compression1_nr = preferences.tiff_compression1_nr;
 #endif
 
@@ -2505,7 +2505,7 @@ static void xsane_email_notebook(GtkWidget *notebook)
   }
 
   gtk_option_menu_set_menu(GTK_OPTION_MENU(authentication_option_menu), authentication_menu);
-  gtk_option_menu_set_history(GTK_OPTION_MENU(authentication_option_menu), select);
+  gtk_option_menu_set_history(GTK_OPTION_MENU(authentication_option_menu), (guint) select);
 
   xsane_setup.email_authentication = preferences.email_authentication;
 
@@ -2531,7 +2531,7 @@ static void xsane_email_notebook(GtkWidget *notebook)
  
   for (i=0; i<strlen(password); i++)
   {
-    password[i] ^= 0xa3;
+    password[i] ^= (char) 0xa3;
   }
  
   hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
@@ -2861,7 +2861,7 @@ static void xsane_display_notebook(GtkWidget *notebook)
   }
 
   gtk_option_menu_set_menu(GTK_OPTION_MENU(show_range_mode_option_menu), show_range_mode_menu);
-  gtk_option_menu_set_history(GTK_OPTION_MENU(show_range_mode_option_menu), select);
+  gtk_option_menu_set_history(GTK_OPTION_MENU(show_range_mode_option_menu), (guint) select);
   xsane_setup.show_range_mode = preferences.show_range_mode;
   
   xsane_separator_new(vbox, 2);
@@ -3165,7 +3165,7 @@ static void xsane_enhance_notebook(GtkWidget *notebook)
   }
 
   gtk_option_menu_set_menu(GTK_OPTION_MENU(lineart_mode_option_menu), lineart_mode_menu);
-  gtk_option_menu_set_history(GTK_OPTION_MENU(lineart_mode_option_menu), select);
+  gtk_option_menu_set_history(GTK_OPTION_MENU(lineart_mode_option_menu), (guint) select);
   xsane_setup.lineart_mode = xsane.lineart_mode;
 
   /* threshold minimum value: */
@@ -3275,7 +3275,7 @@ static void xsane_enhance_notebook(GtkWidget *notebook)
         case SANE_CONSTRAINT_STRING_LIST:
         {
           /* use a "list-selection" widget */
-          char *set = malloc(opt->size);
+          char *set = malloc((size_t) opt->size);
           if (set)
           {
             if (xsane_control_option(xsane.dev, xsane.well_known.scanmode, SANE_ACTION_GET_VALUE, set, 0) == SANE_STATUS_GOOD)
@@ -3320,7 +3320,7 @@ static void xsane_enhance_notebook(GtkWidget *notebook)
   xsane_back_gtk_set_tooltip(xsane.tooltips, gray_option_menu, DESC_GRAYSCALE_SCANMODE);
   gtk_box_pack_end(GTK_BOX(hbox), gray_option_menu, FALSE, FALSE, 2);
   gtk_option_menu_set_menu(GTK_OPTION_MENU(gray_option_menu), gray_menu);
-  gtk_option_menu_set_history(GTK_OPTION_MENU(gray_option_menu), select);
+  gtk_option_menu_set_history(GTK_OPTION_MENU(gray_option_menu), (guint) select);
   gtk_widget_show(hbox);
 
   gtk_widget_show(gray_option_menu);  
@@ -3394,7 +3394,7 @@ static void xsane_enhance_notebook(GtkWidget *notebook)
   }
 
   gtk_option_menu_set_menu(GTK_OPTION_MENU(preview_pipette_range_option_menu), preview_pipette_range_menu);
-  gtk_option_menu_set_history(GTK_OPTION_MENU(preview_pipette_range_option_menu), select);
+  gtk_option_menu_set_history(GTK_OPTION_MENU(preview_pipette_range_option_menu), (guint) select);
   xsane_setup.preview_pipette_range = preferences.preview_pipette_range;
 
   xsane_separator_new(vbox, 4);
@@ -3508,7 +3508,7 @@ static void xsane_color_management_notebook(GtkWidget *notebook)
   }
 
   gtk_option_menu_set_menu(GTK_OPTION_MENU(option_menu), menu);
-  gtk_option_menu_set_history(GTK_OPTION_MENU(option_menu), selection);
+  gtk_option_menu_set_history(GTK_OPTION_MENU(option_menu), (guint) selection);
   xsane_setup.cms_intent_option_menu = option_menu;
 
   xsane_separator_new(vbox, 4);

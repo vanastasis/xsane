@@ -323,7 +323,7 @@ static void xsane_fax_project_load()
     while ((i<255) && (c != 10) && (c != EOF)) /* first line is fax status */
     {
       c = fgetc(projectfile);
-      page[i++] = c;
+      page[i++] = (char) c;
     }
     page[i-1] = 0;
     if (strchr(page, '@'))
@@ -337,7 +337,7 @@ static void xsane_fax_project_load()
     while ((i<255) && (c != 10) && (c != EOF)) /* second line is receiver phone number or address */
     {
       c = fgetc(projectfile);
-      page[i++] = c;
+      page[i++] = (char) c;
     }
     page[i-1] = 0;
 
@@ -350,7 +350,7 @@ static void xsane_fax_project_load()
     while ((i<255) && (c != 10) && (c != EOF)) /* third line is next fax filename */
     {
       c = fgetc(projectfile);
-      page[i++] = c;
+      page[i++] = (char) c;
     }
     page[i-1] = 0;
 
@@ -365,7 +365,7 @@ static void xsane_fax_project_load()
       while ((i<255) && (c != 10) && (c != EOF))
       {
         c = fgetc(projectfile);
-        page[i++] = c;
+        page[i++] = (char) c;
       }
       page[i-1]=0;
 
@@ -585,7 +585,7 @@ void xsane_fax_project_set_filename(const gchar *filename)
 {
   g_signal_handlers_block_by_func(G_OBJECT(xsane.project_entry), G_CALLBACK(xsane_fax_project_changed_callback), NULL);
   gtk_entry_set_text(GTK_ENTRY(xsane.project_entry), (char *) filename); /* update filename in entry */
-  gtk_editable_set_position(GTK_EDITABLE(xsane.project_entry), strlen(filename)); /* set cursor to right position of filename */
+  gtk_editable_set_position(GTK_EDITABLE(xsane.project_entry), (gint) strlen(filename)); /* set cursor to right position of filename */
 
   g_signal_handlers_unblock_by_func(G_OBJECT(xsane.project_entry), G_CALLBACK(xsane_fax_project_changed_callback), NULL);
 }
@@ -1154,10 +1154,10 @@ static int xsane_fax_convert_pnm_to_ps(const char *source_filename, const char *
     umask(XSANE_DEFAULT_UMASK); /* define new file permissions */   
     if (outfile != 0)
     {
-     float imagewidth, imageheight;
+     double imagewidth, imageheight;
 
-      imagewidth  = 72.0 * image_info.image_width /image_info.resolution_x; /* width in 1/72 inch */
-      imageheight = 72.0 * image_info.image_height/image_info.resolution_y; /* height in 1/72 inch */
+      imagewidth  = 72.0 * (double) image_info.image_width /image_info.resolution_x; /* width in 1/72 inch */
+      imageheight = 72.0 * (double) image_info.image_height/image_info.resolution_y; /* height in 1/72 inch */
 
       DBG(DBG_info, "imagewidth  = %f 1/72 inch\n", imagewidth);
       DBG(DBG_info, "imageheight = %f 1/72 inch\n", imageheight);
@@ -1165,10 +1165,10 @@ static int xsane_fax_convert_pnm_to_ps(const char *source_filename, const char *
       xsane_save_ps(outfile, infile,
                     &image_info,
                     imagewidth, imageheight,
-                    preferences.fax_leftoffset   * 72.0/MM_PER_INCH, /* paper_left_margin */
-                    preferences.fax_bottomoffset * 72.0/MM_PER_INCH, /* paper_bottom_margin */
-                    preferences.fax_width  * 72.0/MM_PER_INCH, /* paper_width */
-                    preferences.fax_height * 72.0/MM_PER_INCH, /* paper_height */
+                    (int) (preferences.fax_leftoffset   * 72.0/MM_PER_INCH), /* paper_left_margin */
+                    (int) (preferences.fax_bottomoffset * 72.0/MM_PER_INCH), /* paper_bottom_margin */
+                    (int) (preferences.fax_width  * 72.0/MM_PER_INCH), /* paper_width */
+                    (int) (preferences.fax_height * 72.0/MM_PER_INCH), /* paper_height */
                     0 /* portrait top left */,
                     preferences.fax_ps_flatedecoded, /* use ps level 3 zlib compression */
                     NULL, /* hTransform */

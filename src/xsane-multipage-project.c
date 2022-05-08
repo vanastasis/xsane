@@ -208,7 +208,7 @@ void xsane_multipage_dialog()
   gtk_option_menu_set_menu(GTK_OPTION_MENU(filetype_option_menu), filetype_menu);
   if (select_item >= 0)
   {
-    gtk_option_menu_set_history(GTK_OPTION_MENU(filetype_option_menu), select_item);
+    gtk_option_menu_set_history(GTK_OPTION_MENU(filetype_option_menu), (guint) select_item);
   }
   gtk_box_pack_end(GTK_BOX(hbox), filetype_option_menu, FALSE, FALSE, 2);
   gtk_widget_show(filetype_menu);
@@ -367,7 +367,7 @@ static void xsane_multipage_project_load()
     while ((i<255) && (c != 10) && (c != EOF)) /* first line is multipage status */
     {
       c = fgetc(projectfile);
-      page[i++] = c;
+      page[i++] = (char) c;
     }
     page[i-1] = 0;
     if (strchr(page, '@'))
@@ -387,7 +387,7 @@ static void xsane_multipage_project_load()
     while ((i<255) && (c != 10) && (c != EOF)) /* second line is next multipage filename */
     {
       c = fgetc(projectfile);
-      page[i++] = c;
+      page[i++] = (char) c;
     }
     page[i-1] = 0;
 
@@ -402,7 +402,7 @@ static void xsane_multipage_project_load()
       while ((i<255) && (c != 10) && (c != EOF))
       {
         c = fgetc(projectfile);
-        page[i++] = c;
+        page[i++] = (char) c;
       }
       page[i-1]=0;
                                                                                                                                 
@@ -578,7 +578,7 @@ void xsane_multipage_project_set_filename(gchar *filename)
 {
   g_signal_handlers_block_by_func(G_OBJECT(xsane.project_entry), G_CALLBACK(xsane_multipage_project_changed_callback), NULL);
   gtk_entry_set_text(GTK_ENTRY(xsane.project_entry), (char *) filename); /* update filename in entry */
-  gtk_editable_set_position(GTK_EDITABLE(xsane.project_entry), strlen(filename)); /* set cursor to right position of filename */
+  gtk_editable_set_position(GTK_EDITABLE(xsane.project_entry), (gint) strlen(filename)); /* set cursor to right position of filename */
 
   g_signal_handlers_unblock_by_func(G_OBJECT(xsane.project_entry), G_CALLBACK(xsane_multipage_project_changed_callback), NULL);
 }
@@ -860,7 +860,7 @@ static void xsane_multipage_save_file()
 #endif
  Image_info image_info;
  long int source_size = 0;
- float imagewidth, imageheight;
+ double imagewidth, imageheight;
  char buf[TEXTBUFSIZE];
  struct pdf_xref xref;
  int remove_lineart_file = FALSE;
@@ -900,7 +900,7 @@ static void xsane_multipage_save_file()
     free(type);
     list = list->next;
     pages++;
-    source_size += xsane_get_filesize(source_filename);
+    source_size += (long int) xsane_get_filesize(source_filename);
   }
 
 
@@ -1091,24 +1091,23 @@ static void xsane_multipage_save_file()
 
     if (output_format == XSANE_PS)
     {
-      imagewidth  = 72.0 * image_info.image_width/image_info.resolution_x; /* width in 1/72 inch */
-      imageheight = 72.0 * image_info.image_height/image_info.resolution_y; /* height in 1/72 inch */
-
+      imagewidth  = 72.0 * (double) image_info.image_width/image_info.resolution_x; /* width in 1/72 inch */
+      imageheight = 72.0 * (double) image_info.image_height/image_info.resolution_y; /* height in 1/72 inch */
       xsane_save_ps_page(outfile, page,
                          imagefile, &image_info, imagewidth, imageheight,
-                         0, 0, imagewidth, imageheight, 0 /* portrait top left */,
+                         0, 0, (int) imagewidth, (int) imageheight, 0 /* portrait top left */,
                          preferences.save_ps_flatedecoded,
                          NULL /* hTransform */, 0 /* embed_scanner_icm_profile */, 0 /* embed CSA */, NULL, /* CSA profile */ 0 /* intent */,
                          xsane.project_progress_bar, &cancel_save);
     }
     else if (output_format == XSANE_PDF)
     {
-      imagewidth  = 72.0 * image_info.image_width/image_info.resolution_x; /* width in 1/72 inch */
-      imageheight = 72.0 * image_info.image_height/image_info.resolution_y; /* height in 1/72 inch */
+      imagewidth  = 72.0 * (double) image_info.image_width/image_info.resolution_x; /* width in 1/72 inch */
+      imageheight = 72.0 * (double) image_info.image_height/image_info.resolution_y; /* height in 1/72 inch */
 
       xsane_save_pdf_page(outfile, &xref, page,
                          imagefile, &image_info, imagewidth, imageheight,
-                         0, 0, imagewidth, imageheight, 0 /* portrait top left */,
+                         0, 0, (int) imagewidth, (int) imageheight, 0 /* portrait top left */,
                          preferences.save_pdf_flatedecoded,
                          NULL /* hTransform */, 0 /* embed_scanner_icm_profile */, 0 /* icc_object */,
                          xsane.project_progress_bar, &cancel_save);
@@ -1125,7 +1124,7 @@ static void xsane_multipage_save_file()
       }
 #endif
 
-      xsane_save_tiff_page(tiffile, page, pages, preferences.jpeg_quality, imagefile, &image_info,
+      xsane_save_tiff_page(tiffile, page, pages, (int) preferences.jpeg_quality, imagefile, &image_info,
                            hTransform, xsane.enable_color_management, preferences.cms_function, 
                            xsane.project_progress_bar, &cancel_save);
 #ifdef HAVE_LIBLCMS

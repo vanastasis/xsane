@@ -52,7 +52,7 @@ struct pdf_xref
 extern int xsane_create_secure_file(const char *filename);
 extern void xsane_cancel_save();
 extern void xsane_convert_text_to_filename(char **filename);
-extern int xsane_get_filesize(const char *filename);
+extern size_t xsane_get_filesize(const char *filename);
 extern void xsane_ensure_counter_in_filename(char **filename, int counter_len);
 extern void xsane_update_counter_in_filename(char **filename, int skip, int step, int min_counter_len);
 extern void xsane_increase_counter_in_filename(char *filename, int skip);
@@ -62,60 +62,60 @@ extern int xsane_copy_file(FILE *outfile, FILE *infile, GtkProgressBar *progress
 extern int xsane_copy_file_by_name(const char *output_filename, const char *input_filename,
                                    GtkProgressBar *progress_bar, int *cancel_save);
 #ifdef HAVE_LIBLCMS
-extern cmsHTRANSFORM xsane_create_cms_transform(Image_info *image_info, int cms_function, int cms_intent, int cms_bpc);
+extern cmsHTRANSFORM xsane_create_cms_transform(Image_info *image_info, guint cms_function, cmsUInt32Number cms_intent, int cms_bpc);
 #endif
 extern int xsane_save_grayscale_image_as_lineart(FILE *outfile, FILE *imagefile, Image_info *image_info, GtkProgressBar *progress_bar, int *cancel_save);
-extern int xsane_save_scaled_image(FILE *outfile, FILE *imagefile, Image_info *image_info, float x_scale, float y_scale, GtkProgressBar *progress_bar, int *cancel_save);
+extern int xsane_save_scaled_image(FILE *outfile, FILE *imagefile, Image_info *image_info, double x_scale, double y_scale, GtkProgressBar *progress_bar, int *cancel_save);
 extern int xsane_save_despeckle_image(FILE *outfile, FILE *imagefile, Image_info *image_info, int radius, GtkProgressBar *progress_bar, int *cancel_save);
-extern int xsane_save_blur_image(FILE *outfile, FILE *imagefile, Image_info *image_info, float radius, GtkProgressBar *progress_bar, int *cancel_save);
-extern int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, Image_info *image_info, int rotation, GtkProgressBar *progress_bar, int *cancel_save);
+extern int xsane_save_blur_image(FILE *outfile, FILE *imagefile, Image_info *image_info, double radius, GtkProgressBar *progress_bar, int *cancel_save);
+extern int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, Image_info *image_info, guint rotation, GtkProgressBar *progress_bar, int *cancel_save);
 extern void xsane_save_ps_create_document_header(FILE *outfile, int pages,
 	                                         int paper_left_margin, int paper_bottom_margin,
                                                  int paper_width, int paper_height,
                                                  int paper_orientation, int flatedecode);
 extern void xsane_save_ps_create_document_trailer(FILE *outfile, int pages);
 extern int xsane_save_ps_page(FILE *outfile, int page,
-                       FILE *imagefile, const Image_info *image_info, float width, float height,
+                       FILE *imagefile, const Image_info *image_info, double width, double height,
                        int paper_left_margin, int paper_bottom_margin, int paper_width, int paper_height, int paper_orientation,
                        int flatedecode,
-                       cmsHTRANSFORM hTransform, int apply_ICM_profile, int embed_CSA, const char *CSA_profile, int intent,
+                       cmsHTRANSFORM hTransform, int apply_ICM_profile, int embed_CSA, const char *CSA_profile, cmsUInt32Number intent,
                        GtkProgressBar *progress_bar, int *cancel_save);
 extern int xsane_save_ps(FILE *outfile, FILE *imagefile, const Image_info *image_info,
-                         float width, float height,
+                         double width, double height,
                          int paper_left_margin, int paper_bottom_margin, int paper_width, int paper_height,
                          int paper_orientation, int flatedecode,
                          cmsHTRANSFORM hTransform, int apply_ICM_profile, int embed_CSA, const char *CSA_profile,
-                         int embed_CRD, const char *CRD_profile, int blackpointcompensation, int intent,
+                         int embed_CRD, const char *CRD_profile, int blackpointcompensation, cmsUInt32Number intent,
                          GtkProgressBar *progress_bar, int *cancel_save);
 extern void xsane_save_pdf_create_document_header(FILE *outfile, struct pdf_xref *xref, int pages, int flatedecode);
 extern void xsane_save_pdf_create_document_trailer(FILE *outfile, struct pdf_xref *xref, int pages);
 extern int xsane_save_pdf_page(FILE *outfile, struct pdf_xref *xref, int page,
-                               FILE *imagefile, const Image_info *image_info, float width, float height,
+                               FILE *imagefile, const Image_info *image_info, double width, double height,
                                int paper_left_margin, int paper_bottom_margin, int paper_width, int paper_height,
                                int paper_orientation, int flatedecode,
                                cmsHTRANSFORM hTransform, int embed__scanner_icm_profile, int icc_object,
                                GtkProgressBar *progress_bar, int *cancel_save);
 extern int xsane_save_pdf(FILE *outfile, FILE *imagefile, const Image_info *image_info,
-                          float width, float height, int paper_left_margin, int paper_bottom_margin, int paper_width,
+                          double width, double height, int paper_left_margin, int paper_bottom_margin, int paper_width,
                           int paper_height, int paper_orientation, int flatedecode,
-                          cmsHTRANSFORM hTransform, int apply_ICM_profile, int cms_function,
+                          cmsHTRANSFORM hTransform, int apply_ICM_profile, guint cms_function,
                           GtkProgressBar *progress_bar, int *cancel_save);
 #ifdef HAVE_LIBJPEG
 extern int xsane_save_jpeg(FILE *outfile, int quality, FILE *imagefile, const Image_info *image_info,
-                           cmsHTRANSFORM hTransform,  int apply_ICM_profile, int cms_function,
+                           cmsHTRANSFORM hTransform,  int apply_ICM_profile, guint cms_function,
                            GtkProgressBar *progress_bar, int *cancel_save);
 #endif
 #ifdef HAVE_LIBTIFF
 extern int xsane_save_tiff_page(TIFF *tiffile, int page, int pages, int quality, FILE *imagefile, const Image_info *image_info,
-                                cmsHTRANSFORM hTransform, int apply_ICM_profile, int cms_function,
+                                cmsHTRANSFORM hTransform, int apply_ICM_profile, guint cms_function,
 	                        GtkProgressBar *progress_bar, int *cancel_save);
 #endif
 extern int xsane_save_png(FILE *outfile, int compression, FILE *imagefile, const Image_info *image_info,
-                          cmsHTRANSFORM hTransform, int apply_ICM_profile, int cms_function, GtkProgressBar *progress_bar,
+                          cmsHTRANSFORM hTransform, int apply_ICM_profile, guint cms_function, GtkProgressBar *progress_bar,
                           int *cancel_save);
 
 extern int xsane_save_png_16(FILE *outfile, int compression, FILE *imagefile, const Image_info *image_info,
-                             cmsHTRANSFORM hTransform, int apply_ICM_profile, int cms_function, GtkProgressBar *progress_bar,
+                             cmsHTRANSFORM hTransform, int apply_ICM_profile, guint cms_function, GtkProgressBar *progress_bar,
                              int *cancel_save);
 
 extern int xsane_save_pnm_16(FILE *outfile, FILE *imagefile, const Image_info *image_info, cmsHTRANSFORM hTransform,
@@ -124,10 +124,10 @@ extern int xsane_save_pnm_16(FILE *outfile, FILE *imagefile, const Image_info *i
 extern int xsane_save_image_as_lineart(const char *output_filename, const char *input_filename, GtkProgressBar *progress_bar, int *cancel_save);
 extern int xsane_save_image_as_text(const char *output_filename, const char *input_filename, GtkProgressBar *progress_bar, int *cancel_save);
 extern int xsane_save_image_as(const char *output_filename, const char *input_filename, int output_format, int apply_ICM_profile,
-                               int cms_function, int cms_intent, int cms_bpc, GtkProgressBar *progress_bar, int *cancel_save);
+                               guint cms_function, guint cms_intent, int cms_bpc, GtkProgressBar *progress_bar, int *cancel_save);
 
 extern void null_print_func(gchar *msg);
-extern int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, int cms_function,
+extern int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, guint cms_function,
                                   GtkProgressBar *progress_bar, int *cancel_save);
 
 extern int write_base64(int fd_socket, FILE *infile);

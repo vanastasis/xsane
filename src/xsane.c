@@ -637,7 +637,7 @@ static gboolean xsane_resolution_timer_callback(gpointer data)
 
   if ((adj) && (!preferences.show_resolution_list)) /* make sure adjustment is valid */
   {
-   float val = gtk_adjustment_get_value(adj);
+   double val = gtk_adjustment_get_value(adj);
 
     gtk_adjustment_set_value(adj, gtk_adjustment_get_value(adj) + 1.0); /* we need this to make sure that set_value really redraws the widgets */
     gtk_adjustment_set_value(adj, val);
@@ -654,7 +654,7 @@ static gboolean xsane_resolution_timer_callback(gpointer data)
 static void xsane_resolution_scale_update(GtkAdjustment *adj, double *val)
 {
 /* gtk does not make sure that the value is quantisized correct */
-  float diff, old, new, quant;
+  double diff, old, new, quant;
 
   DBG(DBG_proc, "xsane_resolution_scale_update\n");
 
@@ -826,8 +826,8 @@ static int xsane_resolution_widget_new(GtkWidget *parent, int well_known_option,
            int i;
            int j = 0;
            SANE_Word wanted_res;
-           SANE_Word val = max;
-           int res = max;
+           SANE_Word val = (SANE_Word) max;
+           int res = (int) max;
            double mul;
 
             xsane_control_option(xsane.dev, well_known_option, SANE_ACTION_GET_VALUE, &wanted_res, 0); 
@@ -836,7 +836,7 @@ static int xsane_resolution_widget_new(GtkWidget *parent, int well_known_option,
               wanted_res = (int) SANE_UNFIX(wanted_res);
             }
 
-            str_list = malloc((max_items + 1) * sizeof(str_list[0]));
+            str_list = malloc((size_t) (max_items + 1) * sizeof(str_list[0]));
 
             sprintf(str, "%d", (int) max);
             str_list[j++] = strdup(str);
@@ -848,7 +848,7 @@ static int xsane_resolution_widget_new(GtkWidget *parent, int well_known_option,
               res = (int) (max * mul);
               if  (res/mul == max)
               {
-                res = xsane_find_best_resolution(well_known_option, res);
+                res = (int) xsane_find_best_resolution(well_known_option, res);
                 sprintf(str, "%d", res);
                 str_list[j++] = strdup(str);
                 if (res >= wanted_res)
@@ -863,10 +863,10 @@ static int xsane_resolution_widget_new(GtkWidget *parent, int well_known_option,
             while ((j < max_items) && (res > 50) && (res > min))
             {
               mul = 1.0/i;
-              res = max * mul;
+              res = (int) (max * mul);
               if (res/mul  == max)
               {
-                res = xsane_find_best_resolution(well_known_option, res);
+                res = (int) xsane_find_best_resolution(well_known_option, res);
                 sprintf(str, "%d", res);
                 str_list[j++] = strdup(str);
                 if (res >= wanted_res)
@@ -902,7 +902,7 @@ static int xsane_resolution_widget_new(GtkWidget *parent, int well_known_option,
           gtk_widget_set_sensitive(xsane.show_resolution_list_widget, FALSE); 
 
           items = opt->constraint.word_list[0];
-          str_list = malloc((items + 1) * sizeof(str_list[0]));
+          str_list = malloc((size_t) (items + 1) * sizeof(str_list[0]));
           switch (opt->type)
           {
             case SANE_TYPE_INT:
@@ -913,7 +913,7 @@ static int xsane_resolution_widget_new(GtkWidget *parent, int well_known_option,
               }
               str_list[j] = 0;
               xsane_control_option(xsane.dev, well_known_option, SANE_ACTION_GET_VALUE, &val, 0); 
-              val = xsane_find_best_resolution(well_known_option, val); /* when backends uses default value not in list or range */
+              val = (SANE_Word) xsane_find_best_resolution(well_known_option, val); /* when backends uses default value not in list or range */
               sprintf(str, "%d", (int) val);
             break;
 
@@ -925,7 +925,7 @@ static int xsane_resolution_widget_new(GtkWidget *parent, int well_known_option,
                }
               str_list[j] = 0;
               xsane_control_option(xsane.dev, well_known_option, SANE_ACTION_GET_VALUE, &val, 0); 
-              val = xsane_find_best_resolution(well_known_option, val); /* when backends uses default value not in list or range */
+              val = (SANE_Word) xsane_find_best_resolution(well_known_option, val); /* when backends uses default value not in list or range */
               sprintf(str, "%d", (int) SANE_UNFIX(val));
             break;
 
@@ -1119,7 +1119,7 @@ static void xsane_scanmode_menu_callback(GtkWidget *widget, gpointer data)
 
   DBG(DBG_proc, "xsane_scanmode_menu_callback\n");
 
-  opt_num = elem - xsane.element;
+  opt_num = (int) (elem - xsane.element);
   xsane_back_gtk_set_option(opt_num, menu_item->label, SANE_ACTION_SET_VALUE);
 
   if (xsane.xsane_mode == XSANE_COPY)
@@ -1161,7 +1161,7 @@ static void xsane_scanmode_menu_callback(GtkWidget *widget, gpointer data)
 #ifdef HAVE_LIBLCMS
 static void xsane_cms_function_menu_callback(GtkWidget *widget, gpointer data)
 {
-  preferences.cms_function = GPOINTER_TO_INT(data);
+  preferences.cms_function = GPOINTER_TO_UINT(data);
   DBG(DBG_proc, "xsane_cms_function_menu_callback(%d)\n", preferences.cms_function);
 }
 #endif
@@ -1281,7 +1281,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
     xsane_back_gtk_set_tooltip(xsane.tooltips, xsane_modus_option_menu, DESC_XSANE_MODE);
     gtk_box_pack_end(GTK_BOX(hbox), xsane_modus_option_menu, FALSE, FALSE, 5);
     gtk_option_menu_set_menu(GTK_OPTION_MENU(xsane_modus_option_menu), xsane_modus_menu);
-    gtk_option_menu_set_history(GTK_OPTION_MENU(xsane_modus_option_menu), xsane.xsane_mode);
+    gtk_option_menu_set_history(GTK_OPTION_MENU(xsane_modus_option_menu), (guint) xsane.xsane_mode);
     gtk_widget_show(xsane_modus_option_menu);
 
     pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(xsane.histogram_dialog), &mask, xsane.bg_trans, (gchar **) target_xpm); /* XSANE_MODE */
@@ -1412,11 +1412,11 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
     /* set default selection */
     if (preferences.paper_orientation < 8) /* portrai number is correct */
     {
-      gtk_option_menu_set_history(GTK_OPTION_MENU(paper_orientation_option_menu), preferences.paper_orientation);
+      gtk_option_menu_set_history(GTK_OPTION_MENU(paper_orientation_option_menu), (guint) preferences.paper_orientation);
     }
     else /* numbers 5, 6, 7 are unused, so we have to substract 3 for landscape mode */
     {
-      gtk_option_menu_set_history(GTK_OPTION_MENU(paper_orientation_option_menu), preferences.paper_orientation-3);
+      gtk_option_menu_set_history(GTK_OPTION_MENU(paper_orientation_option_menu), (guint) (preferences.paper_orientation-3));
     }
 
     gtk_widget_show(paper_orientation_option_menu);
@@ -1430,7 +1430,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
       if (i<12)
       {
         gtk_widget_add_accelerator(xsane_printer_item, "activate", xsane.accelerator_group,
-                                   GDK_KEY_F1+i, GDK_SHIFT_MASK,  DEF_GTK_MENU_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
+                                   (guint) (GDK_KEY_F1+i), GDK_SHIFT_MASK,  DEF_GTK_MENU_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
       }
       gtk_container_add(GTK_CONTAINER(xsane_printer_menu), xsane_printer_item);
       g_signal_connect(G_OBJECT(xsane_printer_item), "activate", G_CALLBACK(xsane_printer_callback), GINT_TO_POINTER(i));
@@ -1444,7 +1444,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
     gtk_widget_show(hbox);
 
     gtk_option_menu_set_menu(GTK_OPTION_MENU(xsane_printer_option_menu), xsane_printer_menu);
-    gtk_option_menu_set_history(GTK_OPTION_MENU(xsane_printer_option_menu), preferences.printernr);
+    gtk_option_menu_set_history(GTK_OPTION_MENU(xsane_printer_option_menu), (guint) preferences.printernr);
   }
 
 #ifdef HAVE_LIBLCMS
@@ -1497,7 +1497,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
          SANE_Status status;
 
           /* use a "list-selection" widget */
-          set = malloc(opt->size);
+          set = malloc((size_t) opt->size);
           status = xsane_control_option(xsane.dev, xsane.well_known.scansource, SANE_ACTION_GET_VALUE, set, 0);
           if (status == SANE_STATUS_GOOD)
           {
@@ -1544,7 +1544,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
           SANE_Status status;
 
           /* use a "list-selection" widget */
-          set = malloc(opt->size);
+          set = malloc((size_t) opt->size);
           status = xsane_control_option(xsane.dev, xsane.well_known.scanmode, SANE_ACTION_GET_VALUE, set, 0);
           if (status == SANE_STATUS_GOOD)
           {
@@ -1608,7 +1608,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
     xsane_back_gtk_set_tooltip(xsane.tooltips, xsane_medium_option_menu, DESC_XSANE_MEDIUM);
     gtk_box_pack_end(GTK_BOX(hbox), xsane_medium_option_menu, TRUE, TRUE, 5);
     gtk_option_menu_set_menu(GTK_OPTION_MENU(xsane_medium_option_menu), xsane_medium_menu);
-    gtk_option_menu_set_history(GTK_OPTION_MENU(xsane_medium_option_menu), preferences.medium_nr);
+    gtk_option_menu_set_history(GTK_OPTION_MENU(xsane_medium_option_menu), (guint) preferences.medium_nr);
     gtk_widget_show(xsane_medium_option_menu);
     xsane.medium_widget = xsane_medium_option_menu;
 
@@ -1972,7 +1972,7 @@ static int xsane_pref_restore(void)
     DBG(DBG_info, "no preset area definitions in preferences file, using predefined list\n");
  
     preferences.preset_area_definitions = sizeof(pref_default_preset_area)/sizeof(pref_default_preset_area_t);
-    preferences.preset_area = calloc(preferences.preset_area_definitions, sizeof(void *));
+    preferences.preset_area = calloc((size_t) preferences.preset_area_definitions, sizeof(void *));
  
     for (i=0; i<preferences.preset_area_definitions; i++)
     {
@@ -2283,7 +2283,7 @@ static void xsane_pref_restore_media(void)
     DBG(DBG_info, "no medium definitions found, using predefined list\n");
  
     preferences.medium_definitions = sizeof(pref_default_medium)/sizeof(Preferences_medium_t);
-    preferences.medium = calloc(preferences.medium_definitions, sizeof(void *));
+    preferences.medium = calloc((size_t) preferences.medium_definitions, sizeof(void *));
  
     for (i=0; i<preferences.medium_definitions; i++)
     {
@@ -2687,7 +2687,7 @@ static gint xsane_medium_rename_callback(GtkWidget *widget, GtkWidget *medium_wi
   old_medium_menu = gtk_option_menu_get_menu(GTK_OPTION_MENU(xsane.medium_widget));
   old_selection = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(gtk_menu_get_active(GTK_MENU(old_medium_menu))), "Selection"));
   gtk_menu_popdown(GTK_MENU(old_medium_menu));
-  gtk_option_menu_set_history(GTK_OPTION_MENU(xsane.medium_widget), old_selection);
+  gtk_option_menu_set_history(GTK_OPTION_MENU(xsane.medium_widget), (guint) old_selection);
 
   if (!xsane_front_gtk_getname_dialog(WINDOW_MEDIUM_RENAME, DESC_MEDIUM_RENAME, oldname, &newname))
   {
@@ -2728,12 +2728,12 @@ static gint xsane_medium_add_callback(GtkWidget *widget, GtkWidget *medium_widge
   old_medium_menu = gtk_option_menu_get_menu(GTK_OPTION_MENU(xsane.medium_widget));
   old_selection = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(gtk_menu_get_active(GTK_MENU(old_medium_menu))), "Selection"));
   gtk_menu_popdown(GTK_MENU(old_medium_menu));
-  gtk_option_menu_set_history(GTK_OPTION_MENU(xsane.medium_widget), old_selection);
+  gtk_option_menu_set_history(GTK_OPTION_MENU(xsane.medium_widget), (guint) old_selection);
 
   if (!xsane_front_gtk_getname_dialog(WINDOW_MEDIUM_ADD, DESC_MEDIUM_ADD, oldname, &newname))
   {
     preferences.medium_definitions++;
-    preferences.medium = realloc(preferences.medium, preferences.medium_definitions * sizeof(void *));
+    preferences.medium = realloc(preferences.medium, (size_t) preferences.medium_definitions * sizeof(void *));
 
     for (i = preferences.medium_definitions-1; i > selection; i--)
     {
@@ -2815,7 +2815,7 @@ static gint xsane_medium_delete_callback(GtkWidget *widget, GtkWidget *medium_wi
     {
       preferences.medium[i] = preferences.medium[i+1];
     }
-    preferences.medium = realloc(preferences.medium, preferences.medium_definitions * sizeof(void *)); // NEW
+    preferences.medium = realloc(preferences.medium, (size_t) preferences.medium_definitions * sizeof(void *)); // NEW
 
     if (preferences.medium_nr == selection)
     {
@@ -3710,9 +3710,9 @@ static void xsane_close_fds_for_exec(signed int first_fd_to_leave_open, ...)
 
   open_max = (int) sysconf (_SC_OPEN_MAX);
 
-  close_fds = malloc (open_max);
+  close_fds = malloc ((size_t) open_max);
 
-  memset (close_fds, 1, open_max);
+  memset (close_fds, 1, (size_t) open_max);
 
   va_start (ap, first_fd_to_leave_open);
 
@@ -4658,7 +4658,7 @@ void xsane_panel_build()
         switch (opt->constraint_type)
         {
           case SANE_CONSTRAINT_NONE:
-            xsane_back_gtk_value_new(parent, title, val, 1,
+            xsane_back_gtk_value_new(parent, title, (gdouble) val, 1,
                       (opt->cap & SANE_CAP_AUTOMATIC), elem, xsane.tooltips, _BGT(opt->desc), SANE_OPTION_IS_SETTABLE(opt->cap));
             gtk_widget_show(gtk_widget_get_parent(parent));
            break;
@@ -4675,7 +4675,7 @@ void xsane_panel_build()
                 quant = 1; /* we have integers */
               }
 
-              xsane_back_gtk_range_new(parent, title, val, opt->constraint.range->min, opt->constraint.range->max, quant,
+              xsane_back_gtk_range_new(parent, title, (double) val, (double) opt->constraint.range->min, (double) opt->constraint.range->max, (double) quant,
                         (opt->cap & SANE_CAP_AUTOMATIC), elem, xsane.tooltips, _BGT(opt->desc), SANE_OPTION_IS_SETTABLE(opt->cap));
               gtk_widget_show(gtk_widget_get_parent(parent));
             }
@@ -4688,7 +4688,7 @@ void xsane_panel_build()
             {
               /* use a "list-selection" widget */
               num_words = opt->constraint.word_list[0];
-              str_list = malloc((num_words + 1) * sizeof(str_list[0]));
+              str_list = malloc((size_t) (num_words + 1) * sizeof(str_list[0]));
               for (j = 0; j < num_words; ++j)
               {
                 sprintf(str, "%d", opt->constraint.word_list[j + 1]);
@@ -4740,7 +4740,7 @@ void xsane_panel_build()
               dval /= preferences.length_unit;
             }
 
-            xsane_back_gtk_value_new(parent, title, dval, 0.001, (opt->cap & SANE_CAP_AUTOMATIC), elem,
+            xsane_back_gtk_value_new(parent, title, (double) dval, 0.001, (opt->cap & SANE_CAP_AUTOMATIC), elem,
                                      xsane.tooltips, _BGT(opt->desc), SANE_OPTION_IS_SETTABLE(opt->cap));
             gtk_widget_show(gtk_widget_get_parent(parent));
            break;
@@ -4773,7 +4773,7 @@ void xsane_panel_build()
                 dquant = 0.001; /* display x.3 digits */
               }
 
-              xsane_back_gtk_range_new(parent, title, dval, dmin, dmax, dquant, (opt->cap & SANE_CAP_AUTOMATIC), elem,
+              xsane_back_gtk_range_new(parent, title, (double) dval, (double) dmin, (double) dmax, (double) dquant, (opt->cap & SANE_CAP_AUTOMATIC), elem,
                                        xsane.tooltips, _BGT(opt->desc), SANE_OPTION_IS_SETTABLE(opt->cap));
               gtk_widget_show(gtk_widget_get_parent(parent));
             }
@@ -4786,7 +4786,7 @@ void xsane_panel_build()
             {
               /* use a "list-selection" widget */
               num_words = opt->constraint.word_list[0];
-              str_list = malloc ((num_words + 1) * sizeof (str_list[0]));
+              str_list = malloc ((size_t) (num_words + 1) * sizeof (str_list[0]));
               for (j = 0; j < num_words; ++j)
               {
                 sprintf(str, "%g", SANE_UNFIX(opt->constraint.word_list[j + 1]));
@@ -4824,7 +4824,7 @@ void xsane_panel_build()
          break;
         }
 
-        buf = malloc(opt->size);
+        buf = malloc((size_t) opt->size);
         status = xsane_control_option(xsane.dev, i, SANE_ACTION_GET_VALUE, buf, 0);
         if (status != SANE_STATUS_GOOD)
         {
@@ -5564,7 +5564,7 @@ static void xsane_choose_device(void)
     }
 
     vendor[sizeof(vendor)-1] = 0;
-    for (j = strlen(vendor); j < sizeof(vendor)-1; j++)
+    for (j = (int) strlen(vendor); j < sizeof(vendor)-1; j++)
     {
       vendor[j] = ' ';
     }
@@ -5579,7 +5579,7 @@ static void xsane_choose_device(void)
     }
 
     model[sizeof(model)-1] = 0;
-    for (j = strlen(model); j < sizeof(model)-1; j++)
+    for (j = (int) strlen(model); j < sizeof(model)-1; j++)
     {
       model[j] = ' ';
     }
@@ -5594,7 +5594,7 @@ static void xsane_choose_device(void)
     }
 
     type[sizeof(type)-1] = 0;
-    for (j = strlen(type); j < sizeof(type)-1; j++)
+    for (j = (int) strlen(type); j < sizeof(type)-1; j++)
     {
       type[j] = ' ';
     }
@@ -5604,7 +5604,7 @@ static void xsane_choose_device(void)
 
     if (i<12)
     {
-      gtk_widget_add_accelerator(button, "clicked", device_selection_accelerator_group, GDK_KEY_F1+i, 0, DEF_GTK_ACCEL_LOCKED);
+      gtk_widget_add_accelerator(button, "clicked", device_selection_accelerator_group, (guint) (GDK_KEY_F1+i), 0, DEF_GTK_ACCEL_LOCKED);
     }
 
     g_signal_connect(G_OBJECT(button), "button_press_event", G_CALLBACK(xsane_select_device_by_mouse_callback), GINT_TO_POINTER(i));
@@ -6445,10 +6445,10 @@ void xsane_list_all_scanner_parameters(FILE* output_file)
 
     case SANE_TYPE_INT :
     {
-      SANE_Int* values = malloc(opt->size);
+      SANE_Int* values = malloc((size_t) opt->size);
       sane_control_option(xsane.dev, option_index, SANE_ACTION_GET_VALUE, values, NULL);
       int index;
-      const int count = opt->size / sizeof(SANE_Int);
+      const int count = opt->size / (int) sizeof(SANE_Int);
       for(index=0; index<count; index++)
       {
         fprintf(output_file, "%d", values[index]);
@@ -6459,10 +6459,10 @@ void xsane_list_all_scanner_parameters(FILE* output_file)
 
     case SANE_TYPE_FIXED :
     {
-      SANE_Fixed* values = malloc(opt->size);
+      SANE_Fixed* values = malloc((size_t) opt->size);
       sane_control_option(xsane.dev, option_index, SANE_ACTION_GET_VALUE, values, NULL);
       int index;
-      const int count = opt->size / sizeof(SANE_Fixed);
+      const int count = opt->size / (int) sizeof(SANE_Fixed);
       for(index=0; index<count; index++)
       {
         fprintf(output_file, "%lg", SANE_UNFIX(values[index]));
@@ -6473,7 +6473,7 @@ void xsane_list_all_scanner_parameters(FILE* output_file)
 
     case SANE_TYPE_STRING :
     {
-      SANE_Char* string = malloc(opt->size);
+      SANE_Char* string = malloc((size_t) opt->size);
       sane_control_option(xsane.dev, option_index, SANE_ACTION_GET_VALUE, string, NULL);
       fprintf(output_file, "%s", string);
       free(string);

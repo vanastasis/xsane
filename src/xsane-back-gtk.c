@@ -70,7 +70,7 @@ void xsane_bound_float(float *value, float min, float max)
  
   if (min > max)
   {
-    double help = min;
+    float help = min;
     min = max;
     max = help;
   }
@@ -540,11 +540,11 @@ int xsane_back_gtk_get_option_double(int option, double *val, SANE_Int *unit)
     {
       if (opt->type == SANE_TYPE_FIXED)
       {
-        *val = (float) word / 65536.0;
+        *val = (double) word / 65536.0;
       }
       else
       {
-        *val = (float) word;
+        *val = (double) word;
       }
     }
 
@@ -580,7 +580,7 @@ int xsane_back_gtk_set_option_double(int option, double value)
     }
     else
     {
-      word = value + 0.5;
+      word = (SANE_Word) (value + 0.5);
     }
 
     if (xsane_control_option(xsane.dev, option, SANE_ACTION_SET_VALUE, &word, 0))
@@ -781,7 +781,7 @@ gint xsane_back_gtk_decision(const gchar *title, gchar **xpm_d, const gchar *mes
 gboolean xsane_back_gtk_ipc_dialog_callback(GIOChannel* source, GIOCondition cond, gpointer data)
 {
  char message[TEXTBUFSIZE];
- size_t bytes;
+ ssize_t bytes;
 
   DBG(DBG_proc, "xsane_back_gtk_message\n");
 
@@ -865,8 +865,8 @@ void xsane_back_gtk_info(const gchar *info, int wait)
 
 void xsane_back_gtk_filetype_menu_set_history(GtkWidget *xsane_filetype_option_menu, const char *filetype)
 {
- int filetype_nr;
- int select_item;
+ guint filetype_nr;
+ guint select_item;
 
   filetype_nr = 0;
   select_item = 0;
@@ -938,8 +938,8 @@ GtkWidget *xsane_back_gtk_filetype_menu_new(const char *filetype, GCallback file
 {
  GtkWidget *xsane_filetype_menu, *xsane_filetype_item;
  GtkWidget *xsane_filetype_option_menu;
- int filetype_nr;
- int select_item;
+ guint filetype_nr;
+ guint select_item;
 
   xsane_filetype_menu = gtk_menu_new();
 
@@ -1051,7 +1051,7 @@ GtkWidget *xsane_back_gtk_filetype_menu_new(const char *filetype, GCallback file
 
 /* ----------------------------------------------------------------------------------------------------------------- */
 
-GtkWidget *xsane_back_gtk_cms_function_menu_new(int select_cms_function, GCallback cms_function_menu_callback)
+GtkWidget *xsane_back_gtk_cms_function_menu_new(guint select_cms_function, GCallback cms_function_menu_callback)
 {
  GtkWidget *xsane_cms_function_menu, *xsane_cms_function_item;
  GtkWidget *xsane_cms_function_option_menu;
@@ -1151,7 +1151,7 @@ static void xsane_back_gtk_filetype2_callback(GtkWidget *widget, gpointer data)
 
   basename = filename;
 
-  for (pos = strlen(filename) - 1; pos > 0; pos--)
+  for (pos = (int) strlen(filename) - 1; pos > 0; pos--)
   {
     if (filename[pos] == '/')
     {
@@ -1170,7 +1170,7 @@ static void xsane_back_gtk_filetype2_callback(GtkWidget *widget, gpointer data)
 /* ----------------------------------------------------------------------------------------------------------------- */
 
 int xsane_back_gtk_get_filename(const char *label, const char *default_name, size_t max_len,
-                                char *filename, char **filetype, int *cms_function,
+                                char *filename, char **filetype, guint *cms_function,
                                 XsaneFileChooserAction action, int show_extra_widgets,
                                 int enable_filters, int activate_filter)
 {
@@ -1385,7 +1385,7 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
     DBG(DBG_info, "xsane_back_gtk_get_filename: default_name =%s\n", default_name);
 
     path = strdup(default_name);
-    for (pos = strlen(path)-1; pos > 0; pos--)
+    for (pos = (int) strlen(path)-1; pos > 0; pos--)
     {
       if (path[pos] == '/')
       {
@@ -1503,7 +1503,7 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
 #ifdef HAVE_LIBLCMS 
     if ((cms_function) && (show_extra_widgets & XSANE_GET_FILENAME_SHOW_CMS_FUNCTION))
     {
-      *cms_function = gtk_option_menu_get_history(GTK_OPTION_MENU(xsane_cms_function_option_menu));
+      *cms_function = (guint) gtk_option_menu_get_history(GTK_OPTION_MENU(xsane_cms_function_option_menu));
 
       DBG(DBG_info, "selected cms_function = %d\n", *cms_function);
     }
@@ -1599,7 +1599,7 @@ static void xsane_back_gtk_filetype_callback(GtkWidget *widget, gpointer data)
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 int xsane_back_gtk_get_filename(const char *label, const char *default_name, size_t max_len, char *filename,
-                                char **filetype, int *cms_function, XsaneFileChooserAction action,
+                                char **filetype, guint *cms_function, XsaneFileChooserAction action,
                                 int show_filetype_menu, int enable_filters, int activate_filter)
 {
  int cancel = 0, ok = 0, destroy = 0;
@@ -1782,7 +1782,7 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
 
 static gint xsane_back_gtk_autobutton_update(GtkWidget *widget, DialogElement *elem)
 {
- int opt_num = elem - xsane.element;
+ int opt_num = (SANE_Int) (elem - xsane.element);
  const SANE_Option_Descriptor *opt;
  SANE_Status status;
  SANE_Word val;
@@ -1845,7 +1845,7 @@ static void xsane_back_gtk_autobutton_new(GtkWidget *parent, DialogElement *elem
 
 static gint xsane_back_gtk_button_update(GtkWidget * widget, DialogElement * elem)
 {
- int opt_num = elem - xsane.element;
+ int opt_num = (SANE_Int) (elem - xsane.element);
  SANE_Word val = SANE_FALSE;
 
   DBG(DBG_proc, "xsane_back_gtk_button_update\n");
@@ -1893,12 +1893,12 @@ static void xsane_back_gtk_value_update(GtkAdjustment *adj_data, DialogElement *
 
   DBG(DBG_proc, "xsane_back_gtk_value_update\n");
 
-  opt_num = elem - xsane.element;
+  opt_num = (SANE_Int) (elem - xsane.element);
   opt = xsane_get_option_descriptor(xsane.dev, opt_num);
   switch(opt->type)
   {
     case SANE_TYPE_INT:
-     val = gtk_adjustment_get_value(adj_data); /* OLD:  + 0.5 but this mad problems with negative values */
+     val = (SANE_Word) gtk_adjustment_get_value(adj_data); /* OLD:  + 0.5 but this mad problems with negative values */
      break;
 
     case SANE_TYPE_FIXED:
@@ -1989,8 +1989,8 @@ static void xsane_back_gtk_range_display_value_right_callback(GtkAdjustment *adj
 }                                                                                                                                
 /* ----------------------------------------------------------------------------------------------------------------- */
 
-void xsane_back_gtk_range_new(GtkWidget *parent, const char *name, gfloat val,
-	                      gfloat min, gfloat max, gfloat quant, int automatic,
+void xsane_back_gtk_range_new(GtkWidget *parent, const char *name, gdouble val,
+	                      gdouble min, gdouble max, gdouble quant, int automatic,
                               DialogElement *elem, GtkTooltips *tooltips,
                               const char *desc, SANE_Int settable)
 {
@@ -2046,7 +2046,7 @@ void xsane_back_gtk_range_new(GtkWidget *parent, const char *name, gfloat val,
     }
 #endif
     gtk_adjustment_set_page_size(GTK_ADJUSTMENT(elem->data), 0);
-    spinbutton = gtk_spin_button_new(GTK_ADJUSTMENT(elem->data), 0, digits);
+    spinbutton = gtk_spin_button_new(GTK_ADJUSTMENT(elem->data), 0, (guint) digits);
 
     if (preferences.show_range_mode & 3) /* slider also visible */
     {
@@ -2108,8 +2108,8 @@ void xsane_back_gtk_range_new(GtkWidget *parent, const char *name, gfloat val,
 
 /* ----------------------------------------------------------------------------------------------------------------- */
 
-void xsane_back_gtk_value_new(GtkWidget *parent, const char *name, gfloat val,
-                              gfloat quant, int automatic,
+void xsane_back_gtk_value_new(GtkWidget *parent, const char *name, gdouble val,
+                              gdouble quant, int automatic,
                               DialogElement *elem, GtkTooltips *tooltips, const char *desc,
                               SANE_Int settable)
 {
@@ -2149,7 +2149,7 @@ void xsane_back_gtk_value_new(GtkWidget *parent, const char *name, gfloat val,
   }
 #endif
   gtk_adjustment_set_page_size(GTK_ADJUSTMENT(elem->data), 0);
-  spinbutton = gtk_spin_button_new(GTK_ADJUSTMENT(elem->data), 0, digits);
+  spinbutton = gtk_spin_button_new(GTK_ADJUSTMENT(elem->data), 0, (guint) digits);
 
   if (preferences.show_range_mode & 3) /* sliders are visible */
   {
@@ -2187,15 +2187,15 @@ void xsane_back_gtk_push_button_callback(GtkWidget * widget, gpointer data)
 
   DBG(DBG_proc, "xsane_back_gtk_push_button_callback\n");
 
-  opt_num = elem - xsane.element;
+  opt_num = (SANE_Int) (elem - xsane.element);
   xsane_back_gtk_set_option(opt_num, 0, SANE_ACTION_SET_VALUE);
 }
 
 /* ----------------------------------------------------------------------------------------------------------------- */
 
-static int xsane_back_gtk_option_menu_lookup(MenuItem menu_items[], const char *string)
+static guint xsane_back_gtk_option_menu_lookup(MenuItem menu_items[], const char *string)
 {
- int i;
+ guint i;
 
   DBG(DBG_proc, "xsane_back_gtk_option_menu_lookup\n");
 
@@ -2218,7 +2218,7 @@ static void xsane_back_gtk_option_menu_callback(GtkWidget * widget, gpointer dat
 
   DBG(DBG_proc, "xsane_back_gtk_option_menu_callback\n");
 
-  opt_num = elem - xsane.element;
+  opt_num = (SANE_Int) (elem - xsane.element);
   opt = xsane_get_option_descriptor(xsane.dev, opt_num);
   switch(opt->type)
   {
@@ -2252,7 +2252,8 @@ void xsane_back_gtk_option_menu_new(GtkWidget *parent, const char *name, char *s
  MenuItem *menu_items;
  int dup_string;
  char *strval;
- int i, num_items;
+ int i;
+ guint num_items;
 
   DBG(DBG_proc, "xsane_back_gtk_option_menu_new(%s)\n", name);
 
@@ -2324,16 +2325,16 @@ static void xsane_back_gtk_text_entry_callback(GtkWidget *w, gpointer data)
 
   DBG(DBG_proc, "xsane_back_gtk_text_entry_callback\n");
 
-  opt_num = elem - xsane.element;
+  opt_num = (SANE_Int) (elem - xsane.element);
   opt = xsane_get_option_descriptor(xsane.dev, opt_num);
 
-  buf = alloca(opt->size);
+  buf = alloca((size_t) opt->size);
   buf[0] = '\0';
 
   text = gtk_entry_get_text(GTK_ENTRY(elem->widget));
   if (text)
   {
-    strncpy(buf, text, opt->size);
+    strncpy(buf, text, (size_t) opt->size);
   }
   buf[opt->size - 1] = '\0';
 
@@ -2556,9 +2557,10 @@ void xsane_back_gtk_update_scan_window(void)
 void xsane_back_gtk_update_vector(int opt_num, SANE_Int *vector)
 {
  const SANE_Option_Descriptor *opt;
- gfloat val;
+ gdouble val;
  SANE_Word *optval;
- int j, optlen;
+ int j;
+ size_t optlen;
 
   DBG(DBG_proc, "xsane_back_gtk_update_vector\n");
 
@@ -2583,18 +2585,18 @@ void xsane_back_gtk_update_vector(int opt_num, SANE_Int *vector)
 
   /* ok, we're dealing with an active vector */
 
-  optlen = opt->size / sizeof(SANE_Word);
+  optlen = ((size_t) opt->size) / sizeof(SANE_Word);
   optval = alloca(optlen * sizeof(optval[0]));
   for (j = 0; j < optlen; ++j)
   {
-    val = vector[j];
+    val = (gdouble) vector[j];
     if (opt->type == SANE_TYPE_FIXED)
     {
       optval[j] = SANE_FIX(val);
     }
     else
     {
-      optval[j] = val + 0.5;
+      optval[j] = (SANE_Word) (val + 0.5);
     }
   }
 

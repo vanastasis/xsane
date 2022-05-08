@@ -54,7 +54,7 @@ static void xsane_viewer_blur_callback(GtkWidget *window, gpointer data);
 static void xsane_viewer_scale_image(GtkWidget *window, gpointer data);
 static void xsane_viewer_despeckle_image(GtkWidget *window, gpointer data);
 static void xsane_viewer_blur_image(GtkWidget *window, gpointer data);
-static void xsane_viewer_rotate(Viewer *v, int rotation);
+static void xsane_viewer_rotate(Viewer *v, guint rotation);
 static void xsane_viewer_rotate90_callback(GtkWidget *window, gpointer data);
 static void xsane_viewer_rotate180_callback(GtkWidget *window, gpointer data);
 static void xsane_viewer_rotate270_callback(GtkWidget *window, gpointer data);
@@ -479,9 +479,9 @@ static void xsane_viewer_clone_callback(GtkWidget *window, gpointer data)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void xsane_viewer_adjustment_float_changed(GtkAdjustment *adj_data, float *val)
+static void xsane_viewer_adjustment_double_changed(GtkAdjustment *adj_data, double *val)
 {
-  *val = (float) gtk_adjustment_get_value(adj_data);
+  *val = gtk_adjustment_get_value(adj_data);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -1001,7 +1001,7 @@ static void xsane_viewer_blur_callback(GtkWidget *window, gpointer data)
 
   adjustment = (GtkAdjustment *) gtk_adjustment_new(1.0, 1.0, 20.0, 0.1, 1.0, 0.0);
   spinbutton = gtk_spin_button_new(adjustment, 0, 2);
-  g_signal_connect(G_OBJECT(adjustment), "value_changed", G_CALLBACK(xsane_viewer_adjustment_float_changed), (void *) &v->blur_radius);
+  g_signal_connect(G_OBJECT(adjustment), "value_changed", G_CALLBACK(xsane_viewer_adjustment_double_changed), (void *) &v->blur_radius);
   gtk_spin_button_set_wrap(GTK_SPIN_BUTTON(spinbutton), TRUE);
   gtk_box_pack_end(GTK_BOX(hbox), spinbutton, FALSE, FALSE, 10);
   gtk_widget_show(spinbutton);
@@ -1320,7 +1320,7 @@ static void xsane_viewer_blur_image(GtkWidget *window, gpointer data)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void xsane_viewer_rotate(Viewer *v, int rotation)
+static void xsane_viewer_rotate(Viewer *v, guint rotation)
 {
  FILE *outfile;
  FILE *infile;
@@ -1334,7 +1334,7 @@ static void xsane_viewer_rotate(Viewer *v, int rotation)
    return;
   }
 
-  DBG(DBG_proc, "xsane_viewer_rotate(%d)\n", rotation);
+  DBG(DBG_proc, "xsane_viewer_rotate(%u)\n", rotation);
 
   xsane_viewer_set_sensitivity(v, FALSE);
 
@@ -1473,7 +1473,7 @@ static void xsane_viewer_zoom_callback(GtkWidget *widget, gpointer data)
   DBG(DBG_proc, "xsane_viewer_zoom_callback\n");
 
   val = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(widget), "Selection"));
-  v->zoom = (float) val / 100;
+  v->zoom = val / 100;
   DBG(DBG_info, "setting zoom factor to %f\n", v->zoom);
   xsane_viewer_read_image(v);
 }
@@ -1769,14 +1769,14 @@ static void xsane_viewer_set_cms_proofing_callback(GtkWidget *widget, gpointer d
 static void xsane_viewer_set_cms_intent_callback(GtkWidget *widget, gpointer data)
 {
  Viewer *v = (Viewer *) data;
- int val;
+ cmsUInt32Number val;
 
   g_signal_handlers_block_by_func(G_OBJECT(v->cms_intent_widget[0]), G_CALLBACK(xsane_viewer_set_cms_intent_callback), v);
   g_signal_handlers_block_by_func(G_OBJECT(v->cms_intent_widget[1]), G_CALLBACK(xsane_viewer_set_cms_intent_callback), v);
   g_signal_handlers_block_by_func(G_OBJECT(v->cms_intent_widget[2]), G_CALLBACK(xsane_viewer_set_cms_intent_callback), v);
   g_signal_handlers_block_by_func(G_OBJECT(v->cms_intent_widget[3]), G_CALLBACK(xsane_viewer_set_cms_intent_callback), v);
 
-  val = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(widget), "Selection"));
+  val = GPOINTER_TO_UINT(g_object_get_data(G_OBJECT(widget), "Selection"));
 
   DBG(DBG_proc, "xsane_viewer_set_cms_intent_callback (%d)\n", val);
 
@@ -1797,12 +1797,12 @@ static void xsane_viewer_set_cms_intent_callback(GtkWidget *widget, gpointer dat
 static void xsane_viewer_set_cms_proofing_intent_callback(GtkWidget *widget, gpointer data)
 {
  Viewer *v = (Viewer *) data;
- int val;
+ cmsUInt32Number val;
 
   g_signal_handlers_block_by_func(G_OBJECT(v->cms_proofing_intent_widget[0]), G_CALLBACK(xsane_viewer_set_cms_proofing_intent_callback), v);
   g_signal_handlers_block_by_func(G_OBJECT(v->cms_proofing_intent_widget[1]), G_CALLBACK(xsane_viewer_set_cms_proofing_intent_callback), v);
 
-  val = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(widget), "Selection"));
+  val = GPOINTER_TO_UINT(g_object_get_data(G_OBJECT(widget), "Selection"));
 
   DBG(DBG_proc, "xsane_viewer_set_cms_proofing_intent_callback (%d)\n", val);
 
@@ -2232,11 +2232,11 @@ static int xsane_viewer_read_image(Viewer *v)
  unsigned char *cms_row, *row, *src_row;
  int x, y;
  int last_y;
- int pos0;
+ long int pos0;
  FILE *infile;
  Image_info image_info;
  char buf[TEXTBUFSIZE];
- float size;
+ double size;
  char *size_unit;
  int width, height;
 
@@ -2431,26 +2431,26 @@ static int xsane_viewer_read_image(Viewer *v)
     v->window = gtk_preview_new(GTK_PREVIEW_GRAYSCALE);
   }
 
-  gtk_preview_size(GTK_PREVIEW(v->window), image_info.image_width * v->zoom, image_info.image_height * v->zoom);
+  gtk_preview_size(GTK_PREVIEW(v->window), (gint) ((double) image_info.image_width * v->zoom), (int) ((double) image_info.image_height * v->zoom));
   gtk_container_add(GTK_CONTAINER(v->viewport), v->window);
   gtk_widget_show(v->window);
 
   /* get memory for one row of the image */
-  src_row = malloc(image_info.image_width * image_info.channels * image_info.depth / 8);
+  src_row = malloc((size_t) (image_info.image_width * image_info.channels * image_info.depth / 8));
 
   if ((v->enable_color_management) && (v->cms_enable))
   {
-    row     = malloc(((int) image_info.image_width * v->zoom) * image_info.channels * image_info.depth / 8);
+    row     = malloc((size_t) ((int)((double) image_info.image_width * v->zoom) * image_info.channels * image_info.depth / 8));
   }
   else
   {
-    row     = malloc(((int) image_info.image_width * v->zoom) * image_info.channels);
+    row     = malloc((size_t) ((int) ((double) image_info.image_width * v->zoom) * image_info.channels));
   }
 
 #ifdef HAVE_LIBLCMS
   if ((v->enable_color_management) && (v->cms_enable))
   {
-    cms_row = malloc(((int) image_info.image_width * v->zoom) * image_info.channels);
+    cms_row = malloc((size_t) ((int) ((double) image_info.image_width * v->zoom) * image_info.channels));
   }
   else
 #endif
@@ -2487,16 +2487,16 @@ static int xsane_viewer_read_image(Viewer *v)
   last_y = -99999;
 
   /* read the image from file */
-  for (y = 0; y < (int) (image_info.image_height * v->zoom); y++)
+  for (y = 0; y < (int) ((double) image_info.image_height * v->zoom); y++)
   {
-    if ((int) (last_y / v->zoom) != (int) (y / v->zoom))
+    if ((int) ((double) last_y / v->zoom) != (int) ((double) y / v->zoom))
     {
       last_y = y;
 
       if (image_info.depth == 8) /* 8 bits/pixel */
       {
-        if ((fseek(infile, pos0 + (((int) (y / v->zoom)) * image_info.image_width) * image_info.channels, SEEK_SET) != 0) ||
-            (fread(src_row, image_info.channels, image_info.image_width, infile) != image_info.image_width))
+        if ((fseek(infile, pos0 + (((int) ((double) y / v->zoom)) * image_info.image_width) * image_info.channels, SEEK_SET) != 0) ||
+            (fread(src_row, (size_t) image_info.channels, (size_t) image_info.image_width, infile) != image_info.image_width))
         {
           DBG(DBG_warning, "preview image truncated. partially displayed");
           break;
@@ -2504,9 +2504,9 @@ static int xsane_viewer_read_image(Viewer *v)
 
         if (image_info.channels > 1)
         {
-          for (x=0; x < (int) (image_info.image_width * v->zoom); x++)
+          for (x=0; x < (int) ((double) image_info.image_width * v->zoom); x++)
           {
-           int xoff = ((int) (x / v->zoom)) * image_info.channels;
+           int xoff = ((int) ((double) x / v->zoom)) * image_info.channels;
 
             row[3*x+0] = src_row[xoff + 0];
             row[3*x+1] = src_row[xoff + 1];
@@ -2515,9 +2515,9 @@ static int xsane_viewer_read_image(Viewer *v)
         }
         else
         {
-          for (x=0; x < (int) (image_info.image_width * v->zoom); x++)
+          for (x=0; x < (int) ((double) image_info.image_width * v->zoom); x++)
           {
-            row[x] = src_row[((int) (x / v->zoom))];
+            row[x] = src_row[((int) ((double) x / v->zoom))];
           }
         }
       }
@@ -2525,8 +2525,8 @@ static int xsane_viewer_read_image(Viewer *v)
       {
        guint16 *src_row16 = (guint16 *) src_row;
 
-        if ((fseek(infile, pos0 + (((int) (y / v->zoom)) * image_info.image_width) * image_info.channels * 2, SEEK_SET) != 0) ||
-            (fread(src_row, 2 * image_info.channels, image_info.image_width, infile) != image_info.image_width))
+        if ((fseek(infile, pos0 + (((int) ((double) y / v->zoom)) * image_info.image_width) * image_info.channels * 2, SEEK_SET) != 0) ||
+            (fread(src_row, (size_t) (2 * image_info.channels), (size_t) image_info.image_width, infile) != image_info.image_width))
         {
           DBG(DBG_warning, "preview image truncated. partially displayed");
           break;
@@ -2534,9 +2534,9 @@ static int xsane_viewer_read_image(Viewer *v)
 
         if (image_info.channels > 1)
         {
-          for (x=0; x < (int) (image_info.image_width * v->zoom); x++)
+          for (x=0; x < (int) ((double) image_info.image_width * v->zoom); x++)
           {
-           int xoff = ((int) (x / v->zoom)) * image_info.channels;
+           int xoff = ((int) ((double) x / v->zoom)) * image_info.channels;
 
             row[3*x+0] = (unsigned char) (src_row16[xoff + 0] / 256);
             row[3*x+1] = (unsigned char) (src_row16[xoff + 1] / 256);
@@ -2545,9 +2545,9 @@ static int xsane_viewer_read_image(Viewer *v)
         }
         else
         {
-          for (x=0; x < (int) (image_info.image_width * v->zoom); x++)
+          for (x=0; x < (int) ((double) image_info.image_width * v->zoom); x++)
           {
-            row[x] = (unsigned char) (src_row16[(int) (x / v->zoom)] / 256);
+            row[x] = (unsigned char) (src_row16[(int) ((double) x / v->zoom)] / 256);
           }
         }
       }
@@ -2556,8 +2556,8 @@ static int xsane_viewer_read_image(Viewer *v)
        guint16 *src_row16 = (guint16 *) src_row;
        guint16 *dst_row16 = (guint16 *) row;
 
-        if ((fseek(infile, pos0 + (((int) (y / v->zoom)) * image_info.image_width) * image_info.channels * 2, SEEK_SET) != 0) ||
-            (fread(src_row, 2 * image_info.channels, image_info.image_width, infile) != image_info.image_width))
+        if ((fseek(infile, pos0 + (((int) ((double) y / v->zoom)) * image_info.image_width) * image_info.channels * 2, SEEK_SET) != 0) ||
+            (fread(src_row, (size_t) (2 * image_info.channels), (size_t) image_info.image_width, infile) != image_info.image_width))
         {
           DBG(DBG_warning, "preview image truncated. partially displayed");
           break;
@@ -2565,9 +2565,9 @@ static int xsane_viewer_read_image(Viewer *v)
 
         if (image_info.channels > 1)
         {
-          for (x=0; x < (int) (image_info.image_width * v->zoom); x++)
+          for (x=0; x < (int) ((double) image_info.image_width * v->zoom); x++)
           {
-           int xoff = ((int) (x / v->zoom)) * image_info.channels;
+           int xoff = ((int) ((double) x / v->zoom)) * image_info.channels;
 
             dst_row16[3*x+0] = src_row16[xoff + 0];
             dst_row16[3*x+1] = src_row16[xoff + 1];
@@ -2576,9 +2576,9 @@ static int xsane_viewer_read_image(Viewer *v)
         }
         else
         {
-          for (x=0; x < (int) (image_info.image_width * v->zoom); x++)
+          for (x=0; x < (int) ((double) image_info.image_width * v->zoom); x++)
           {
-            dst_row16[x] = src_row16[(int) (x / v->zoom)];
+            dst_row16[x] = src_row16[(int) ((double) x / v->zoom)];
           }
         }
       }
@@ -2587,36 +2587,36 @@ static int xsane_viewer_read_image(Viewer *v)
 #ifdef HAVE_LIBLCMS
     if ((v->enable_color_management) && (v->cms_enable))
     {
-      cmsDoTransform(hTransform, row, cms_row, image_info.image_width * v->zoom);
+      cmsDoTransform(hTransform, row, cms_row, (cmsUInt32Number)((double) image_info.image_width * v->zoom));
     }
 #endif
-    gtk_preview_draw_row(GTK_PREVIEW(v->window), cms_row, 0, y, image_info.image_width * v->zoom);
+    gtk_preview_draw_row(GTK_PREVIEW(v->window), cms_row, 0, y, (gint) ((double) image_info.image_width * v->zoom));
   }
 
   gtk_preview_put(GTK_PREVIEW(v->window), gtk_widget_get_window(v->window), gtk_widget_get_style(v->window)->black_gc, 0, 0, 0, 0, 
-                  image_info.image_width * v->zoom, image_info.image_height * v->zoom);
+                  (gint) ((double) image_info.image_width * v->zoom), (gint) ((double) image_info.image_height * v->zoom));
 
-  size = (float) image_info.image_width * image_info.image_height * image_info.channels;
+  size = (double) (image_info.image_width * image_info.image_height * image_info.channels);
   if (image_info.depth == 16)
   {
-    size *= 2.0;
+    size *= 2.0f;
   }
 
   if (image_info.reduce_to_lineart)
   {
-    size /= 8.0;
+    size /= 8.0f;
   }
 
   size_unit = "B";
 
   if (size >= 1024 * 1024)
   {
-    size /= (1024.0 * 1024.0);
+    size /= (1024.0f * 1024.0f);
     size_unit = "MB";
   }
   else if (size >= 1024)
   {
-    size /= 1024.0;
+    size /= 1024.0f;
     size_unit = "KB";
   }
 
@@ -2632,8 +2632,8 @@ static int xsane_viewer_read_image(Viewer *v)
   }
   gtk_label_set_text(GTK_LABEL(v->image_info_label), buf);
 
-  width = image_info.image_width * v->zoom + 26;
-  height = image_info.image_height * v->zoom + 136;
+  width = (int) ((double) image_info.image_width * v->zoom) + 26;
+  height = (int) ((double) image_info.image_height * v->zoom) + 136;
 
   if (width >= gdk_screen_width())
   {
@@ -2689,7 +2689,7 @@ static int xsane_viewer_read_image(Viewer *v)
  FILE *infile;
  Image_info image_info;
  char buf[TEXTBUFSIZE];
- float size;
+ double size;
  char *size_unit;
  int width, height;
 
@@ -2823,7 +2823,7 @@ static int xsane_viewer_read_image(Viewer *v)
   gtk_preview_put(GTK_PREVIEW(v->window), v->window->window, v->window->style->black_gc, 0, 0, 0, 0, 
                   image_info.image_width * v->zoom, image_info.image_height * v->zoom);
 
-  size = (float) image_info.image_width * image_info.image_height * image_info.channels;
+  size = (double) image_info.image_width * image_info.image_height * image_info.channels;
   if (image_info.depth == 16)
   {
     size *= 2.0;
@@ -2902,7 +2902,7 @@ Viewer *xsane_viewer_new(const char *filename, const char *selection_filetype, i
  GtkWidget *menubar, *menubar_item;
  GtkWidget *scrolled_window;
  GtkWidget *zoom_option_menu, *zoom_menu, *zoom_menu_item;
- int i, selection;
+ guint i, selection;
 #ifdef HAVE_LIBLCMS2
  cmsUInt16Number alarm_codes[cmsMAXCHANNELS];
 #endif
