@@ -1094,7 +1094,7 @@ GtkWidget *xsane_back_gtk_cms_function_menu_new(guint select_cms_function, GCall
 
 #ifdef __GTK_FILE_CHOOSER_H__
 
-GtkWidget *filechooser;
+GtkWidget *filechooser = NULL;
 char *filechooser_filetype = NULL;
 
 static void xsane_back_gtk_filetype2_callback(GtkWidget *widget, gpointer data)
@@ -1184,7 +1184,7 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
  GtkResponseType accept_code;
  GtkResponseType reject_code;
  char buf[PATH_MAX];
-
+ char *path = NULL;
 
   DBG(DBG_proc, "xsane_back_gtk_get_filename\n");
 
@@ -1379,7 +1379,7 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
   if (default_name) /* select file */
   {
    const char *basename = default_name;
-   char *path;
+
    int pos;
 
     DBG(DBG_info, "xsane_back_gtk_get_filename: default_name =%s\n", default_name);
@@ -1401,7 +1401,7 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
       gtk_file_chooser_set_current_folder(GTK_FILE_CHOOSER(filechooser), path);
     }
 
-    free(path);
+
 
     if ((action == XSANE_FILE_CHOOSER_ACTION_SAVE) || (action == XSANE_FILE_CHOOSER_ACTION_SELECT_SAVE))
     {
@@ -1527,6 +1527,8 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
 
   gtk_widget_destroy(filechooser);
   filechooser = NULL;
+
+  if (path) free(path);
 
  return ok ? 0 : -1;
 }
