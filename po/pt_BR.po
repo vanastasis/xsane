@@ -836,11 +836,11 @@ msgstr "Nome da mídia:"
 #. TEXT_VIEWER_IMAGE_INFO
 #, fuzzy, c-format
 msgid ""
-"Size %d x %d pixel, %d bits/channel, %d channels, %1.0f dpi x %1.0f dpi, %"
-"1.1f %s"
+"Size %d x %d pixel, %d bits/channel, %d channels, %1.0f dpi x %1.0f dpi, "
+"%1.1f %s"
 msgstr ""
-"Tamanho %d x %d pontos, cores de %d bits, %d cores, %1.0f ppp x %1.0f ppp, %"
-"1.1f %s"
+"Tamanho %d x %d pontos, cores de %d bits, %d cores, %1.0f ppp x %1.0f ppp, "
+"%1.1f %s"
 
 #. TEXT_DESPECKLE_RADIUS
 msgid "Despeckle radius:"
@@ -3023,8 +3023,8 @@ msgid ""
 " --sync                       request a synchronous connection with the X11 "
 "server"
 msgstr ""
-"Inicia a interface grafica de usuario para acessar os dispostivos do SANE"
-"(Scanner Access Now Easy).\n"
+"Inicia a interface grafica de usuario para acessar os dispostivos do "
+"SANE(Scanner Access Now Easy).\n"
 "\n"
 "O formato do [DISPOSITIVO] e o nomedodriver:arquivodedispostivo (ex.: umax:/"
 "dev/scanner).\n"
@@ -3074,20 +3074,12 @@ msgstr ""
 
 #. Menu path must not be translated, this is done by the gimp. Only translate the text behind the last "/"
 #. XSANE_GIMP_MENU_DIALOG
-msgid "<Toolbox>/File/Acquire/XSane: Device dialog..."
-msgstr "<Toolbox>/File/Acquire/XSane: Janela de dispositivos..."
+msgid "Device dialog..."
+msgstr "Janela de dispositivos..."
 
 #. XSANE_GIMP_MENU
 msgid "<Toolbox>/File/Acquire/XSane: "
-msgstr ""
-
-#. XSANE_GIMP_MENU_DIALOG_OLD
-msgid "<Toolbox>/Xtns/XSane/Device dialog..."
-msgstr ""
-
-#. XSANE_GIMP_MENU_OLD
-msgid "<Toolbox>/Xtns/XSane/"
-msgstr ""
+msgstr "<Toolbox>/File/Acquire/XSane: "
 
 #. HELP_NO_DEVICES
 #, fuzzy

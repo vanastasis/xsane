@@ -74,11 +74,7 @@
 #include <libgimp/gimp.h>
  
 static void xsane_gimp_query(void);
-#ifdef HAVE_GIMP_2
 static void xsane_gimp_run(const gchar *name, gint nparams, const GimpParam *param, gint *nreturn_vals, GimpParam **return_vals);
-#else
-static void xsane_gimp_run(char *name, int nparams, GimpParam *param, int *nreturn_vals, GimpParam **return_vals);
-#endif
  
 GimpPlugInInfo PLUG_IN_INFO =
 {
@@ -7051,15 +7047,7 @@ static void xsane_gimp_query(void)
   DBG(DBG_proc, "xsane_gimp_query\n");
 
   snprintf(name, sizeof(name), "%s", xsane.prog_name);
-#ifdef GIMP_CHECK_VERSION
-# if GIMP_CHECK_VERSION(1,1,9)
   snprintf(mpath, sizeof(mpath), "%s", XSANE_GIMP_MENU_DIALOG);
-# else
-  snprintf(mpath, sizeof(mpath), "%s", XSANE_GIMP_MENU_DIALOG_OLD);
-# endif
-#else
-  snprintf(mpath, sizeof(mpath), "%s", XSANE_GIMP_MENU_DIALOG_OLD);
-#endif
   gimp_install_procedure(name,
 			 XSANE_GIMP_INSTALL_BLURB,
 			 XSANE_GIMP_INSTALL_HELP,
@@ -7071,6 +7059,7 @@ static void xsane_gimp_query(void)
 			 GIMP_EXTENSION,
 			 nargs, nreturn_vals,
 			 args, return_vals);
+  gimp_plugin_menu_register(name, XSANE_GIMP_MENU);
 
   sane_init(&xsane.sane_backend_versioncode, (void *) xsane_authorization_callback);
   if (SANE_VERSION_MAJOR(xsane.sane_backend_versioncode) != SANE_V_MAJOR)
@@ -7099,15 +7088,7 @@ static void xsane_gimp_query(void)
       continue;	/* name too long... */
     }
 
-#ifdef GIMP_CHECK_VERSION
-# if GIMP_CHECK_VERSION(1,1,9)
-    snprintf(mpath, sizeof(mpath), "%s", XSANE_GIMP_MENU);
-# else
-    snprintf(mpath, sizeof(mpath), "%s", XSANE_GIMP_MENU_OLD);
-# endif
-#else
-    snprintf(mpath, sizeof(mpath), "%s", XSANE_GIMP_MENU_OLD);
-#endif
+    mpath[0] = 0;
     len = strlen(mpath);
     for (j = 0; xsane.devlist[i]->name[j]; ++j)
     {
@@ -7133,6 +7114,7 @@ static void xsane_gimp_query(void)
                            GIMP_EXTENSION,
                            nargs, nreturn_vals,
                            args, return_vals);
+  gimp_plugin_menu_register(name, XSANE_GIMP_MENU);
   }
 
   sane_exit();
@@ -7140,15 +7122,9 @@ static void xsane_gimp_query(void)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-#ifdef HAVE_GIMP_2
 static void xsane_gimp_run(const gchar *name, gint nparams, const GimpParam *param, gint *nreturn_vals, GimpParam **return_vals)
 {
  GimpRunMode run_mode;
-#else /* GIMP-1.x */
-static void xsane_gimp_run(char *name, int nparams, GimpParam *param, int *nreturn_vals, GimpParam **return_vals)
-{
- GimpRunModeType run_mode;
-#endif
 
  static GimpParam values[2];
  char devname[1024];
@@ -7183,9 +7159,7 @@ static void xsane_gimp_run(char *name, int nparams, GimpParam *param, int *nretu
   switch (run_mode)
   {
     case GIMP_RUN_INTERACTIVE:
-#ifdef HAVE_GIMP_2
       gimp_extension_ack();
-#endif
       xsane_interface(nargs, args);
       values[0].data.d_status = GIMP_PDB_SUCCESS;
       break;
@@ -7221,9 +7195,8 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, in
  GimpImageType drawable_type = GIMP_GRAY_IMAGE;
  gint32 layer_ID;
  gint32 image_ID;
- GimpDrawable *drawable;
+ GeglBuffer* buffer;
  guchar *tile;
- GimpPixelRgn region;
  unsigned tile_offset;
  int i, x, y;
  Image_info image_info;
@@ -7351,7 +7324,7 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, in
         if (fread(profile_buffer, 1, size, icm_profile) == size)
         {
           parasite = gimp_parasite_new("icc-profile", 0, size, profile_buffer);
-          gimp_image_parasite_attach(image_ID, parasite);
+          gimp_image_attach_parasite(image_ID, parasite);
           gimp_parasite_free(parasite);
         }
         else
@@ -7377,18 +7350,15 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, in
 
  
 /* the following is supported since gimp-1.1.? */
-#ifdef GIMP_HAVE_RESOLUTION_INFO
   if (image_info.resolution_x > 0)
   {
     gimp_image_set_resolution(image_ID, image_info.resolution_x, image_info.resolution_y);
   }
 /*          gimp_image_set_unit(image_ID, unit?); */
-#endif
- 
-  layer_ID = gimp_layer_new(image_ID, "Background", image_info.image_width, image_info.image_height, drawable_type, 100.0, GIMP_NORMAL_MODE);
-  gimp_image_insert_layer(image_ID, layer_ID, 0, 0);
-  drawable = gimp_drawable_get(layer_ID);
-  gimp_pixel_rgn_init(&region, drawable, 0, 0, drawable->width, drawable->height, TRUE, FALSE);
+
+  layer_ID = gimp_layer_new(image_ID, "Background", image_info.image_width, image_info.image_height, drawable_type, 100.0,
+                            gimp_image_get_default_new_layer_mode(image_ID));
+  gimp_image_insert_layer(image_ID, layer_ID, -1 ,0);
   tile = g_new(guchar, tile_size);
  
 
@@ -7419,7 +7389,9 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, in
 
               if (y % tile_height == 0)
               {
-                gimp_pixel_rgn_set_rect(&region, tile, 0, y - tile_height, image_info.image_width, tile_height);
+                buffer = gimp_drawable_get_buffer(layer_ID);
+                gegl_buffer_set(buffer,GEGL_RECTANGLE(0, y - tile_height, image_info.image_width, tile_height), 0, NULL, tile, GEGL_AUTO_ROWSTRIDE);
+                g_object_unref(buffer);
                 tile_offset = 0;
               }
 
@@ -7474,7 +7446,9 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, in
 
           if (y % tile_height == 0)
           {
-            gimp_pixel_rgn_set_rect(&region, tile, 0, y - tile_height, image_info.image_width, tile_height);
+            buffer = gimp_drawable_get_buffer(layer_ID);
+            gegl_buffer_set(buffer,GEGL_RECTANGLE(0, y - tile_height, image_info.image_width, tile_height), 0, NULL, tile, GEGL_AUTO_ROWSTRIDE);
+            g_object_unref(buffer);
             tile_offset = 0;
           }
 
@@ -7526,7 +7500,9 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, in
 
           if (y % tile_height == 0)
           {
-            gimp_pixel_rgn_set_rect(&region, tile, 0, y - tile_height, image_info.image_width, tile_height);
+            buffer = gimp_drawable_get_buffer(layer_ID);
+            gegl_buffer_set(buffer,GEGL_RECTANGLE(0, y - tile_height, image_info.image_width, tile_height), 0, NULL, tile, GEGL_AUTO_ROWSTRIDE);
+            g_object_unref(buffer);
             tile_offset = 0;
           }
 
@@ -7588,7 +7564,9 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, in
 
           if (y % tile_height == 0)
           {
-            gimp_pixel_rgn_set_rect(&region, tile, 0, y - tile_height, image_info.image_width, tile_height);
+            buffer = gimp_drawable_get_buffer(layer_ID);
+            gegl_buffer_set(buffer,GEGL_RECTANGLE(0, y - tile_height, image_info.image_width, tile_height), 0, NULL, tile, GEGL_AUTO_ROWSTRIDE);
+            g_object_unref(buffer);
             tile_offset = 0;
           }
 
@@ -7643,7 +7621,9 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, in
 
           if (y % tile_height == 0)
           {
-            gimp_pixel_rgn_set_rect(&region, tile, 0, y - tile_height, image_info.image_width, tile_height);
+            buffer = gimp_drawable_get_buffer(layer_ID);
+            gegl_buffer_set(buffer,GEGL_RECTANGLE(0, y - tile_height, image_info.image_width, tile_height), 0, NULL, tile, GEGL_AUTO_ROWSTRIDE);
+            g_object_unref(buffer);
             tile_offset = 0;
           }
 
@@ -7685,7 +7665,9 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, in
 
               if (y % tile_height == 0)
               {
-                gimp_pixel_rgn_set_rect(&region, tile, 0, y - tile_height, image_info.image_width, tile_height);
+            buffer = gimp_drawable_get_buffer(layer_ID);
+            gegl_buffer_set(buffer,GEGL_RECTANGLE(0, y - tile_height, image_info.image_width, tile_height), 0, NULL, tile, GEGL_AUTO_ROWSTRIDE);
+            g_object_unref(buffer);
                 tile_offset = 0;
               }
 
@@ -7716,12 +7698,12 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, in
 
   if (remaining)
   {
-    gimp_pixel_rgn_set_rect(&region, tile, 0, y - remaining, image_info.image_width, remaining);
+    buffer = gimp_drawable_get_buffer(layer_ID);
+    gegl_buffer_set(buffer,GEGL_RECTANGLE(0, y - remaining, image_info.image_width, remaining), 0, NULL, tile, GEGL_AUTO_ROWSTRIDE);
+    g_object_unref(buffer);
   }
 
-  gimp_drawable_flush(drawable);
   gimp_display_new(image_ID);
-  gimp_drawable_detach(drawable);
   g_free(tile);
   tile = 0;
 

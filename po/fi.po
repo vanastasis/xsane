@@ -794,11 +794,11 @@ msgstr ""
 #. TEXT_VIEWER_IMAGE_INFO
 #, fuzzy, c-format
 msgid ""
-"Size %d x %d pixel, %d bits/channel, %d channels, %1.0f dpi x %1.0f dpi, %"
-"1.1f %s"
+"Size %d x %d pixel, %d bits/channel, %d channels, %1.0f dpi x %1.0f dpi, "
+"%1.1f %s"
 msgstr ""
-"Koko %d x %d pikseliä, %d bittiä/väri, %d väriä, %1.0f dpi x %1.0f dpi, %"
-"1.1f %s"
+"Koko %d x %d pikseliä, %d bittiä/väri, %d väriä, %1.0f dpi x %1.0f dpi, "
+"%1.1f %s"
 
 #. TEXT_DESPECKLE_RADIUS
 msgid "Despeckle radius:"
@@ -2896,20 +2896,12 @@ msgstr ""
 
 #. Menu path must not be translated, this is done by the gimp. Only translate the text behind the last "/"
 #. XSANE_GIMP_MENU_DIALOG
-msgid "<Toolbox>/File/Acquire/XSane: Device dialog..."
-msgstr "<Toolbox>/Tiedosto/Kuvan syöttö/XSane: Laiteikkuna..."
+msgid "Device dialog..."
+msgstr "Laiteikkuna..."
 
 #. XSANE_GIMP_MENU
 msgid "<Toolbox>/File/Acquire/XSane: "
 msgstr "<Toolbox>/Tiedosto/Kuvan syöttö/Xsane: "
-
-#. XSANE_GIMP_MENU_DIALOG_OLD
-msgid "<Toolbox>/Xtns/XSane/Device dialog..."
-msgstr "<Toolbox>/Laajennokset/XSane/Laiteikkuna..."
-
-#. XSANE_GIMP_MENU_OLD
-msgid "<Toolbox>/Xtns/XSane/"
-msgstr "<Toolbox>/Laajennokset/XSane/"
 
 #. HELP_NO_DEVICES
 #, fuzzy

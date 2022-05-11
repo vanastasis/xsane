@@ -827,8 +827,8 @@ msgstr "Ortam ismi"
 #. TEXT_VIEWER_IMAGE_INFO
 #, fuzzy, c-format
 msgid ""
-"Size %d x %d pixel, %d bits/channel, %d channels, %1.0f dpi x %1.0f dpi, %"
-"1.1f %s"
+"Size %d x %d pixel, %d bits/channel, %d channels, %1.0f dpi x %1.0f dpi, "
+"%1.1f %s"
 msgstr ""
 "Boyut %d x %d piksel, %d bit/color, %d renkler, %1.0f dpi x %1.0f dpi, %1.1f "
 "%s"
@@ -3045,20 +3045,12 @@ msgstr ""
 
 #. Menu path must not be translated, this is done by the gimp. Only translate the text behind the last "/"
 #. XSANE_GIMP_MENU_DIALOG
-msgid "<Toolbox>/File/Acquire/XSane: Device dialog..."
-msgstr "<Araçkutusu>/Dosya/yakala/Xsane: Aygıt Diyalogu..."
+msgid "Device dialog..."
+msgstr "Aygıt diyalog "
 
 #. XSANE_GIMP_MENU
 msgid "<Toolbox>/File/Acquire/XSane: "
-msgstr "<Araçkutusu>/Dosya/Yakala/Xsane:"
-
-#. XSANE_GIMP_MENU_DIALOG_OLD
-msgid "<Toolbox>/Xtns/XSane/Device dialog..."
-msgstr "<Araçkutusu>/XTns/Xsane/Aygıt diyalog "
-
-#. XSANE_GIMP_MENU_OLD
-msgid "<Toolbox>/Xtns/XSane/"
-msgstr "<Araçkutusu>/Xtns/XSane/"
+msgstr "<Toolbox>/File/Acquire/XSane: "
 
 #. HELP_NO_DEVICES
 #, fuzzy

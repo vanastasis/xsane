@@ -568,7 +568,7 @@ static void geom_rotate_back_surface(const Preview* p, const float surface[4], f
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static float geom_get_aspect_ratio(const float* surface)
+static float geom_get_aspect_ratio(const float surface[4])
 {
   if(surface[1] == surface[3]) {
     return INF;
@@ -625,7 +625,7 @@ static void preview_transform_coordinate_window_to_device(const Preview *p, floa
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void preview_transform_coordinate_device_to_image(const Preview *p, const float dcoord[4], float icoord[4])
+static void preview_transform_coordinate_device_to_image(const Preview *p, const float dcoord[2], float icoord[2])
 {
   icoord[0] = (dcoord[0] - p->image_surface[0]) * p->image_width / geom_get_width_of_surface(p->image_surface);
   icoord[1] = (dcoord[1] - p->image_surface[1]) * p->image_height / geom_get_height_of_surface(p->image_surface);
@@ -641,7 +641,7 @@ static void preview_tranform_surface_device_to_image(const Preview *p, const flo
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void preview_transform_coordinate_image_to_device(const Preview *p, const float icoord[4], float dcoord[4])
+static void preview_transform_coordinate_image_to_device(const Preview *p, const float icoord[2], float dcoord[2])
 {
   dcoord[0] = icoord[0] * geom_get_width_of_surface(p->image_surface) / p->image_width + p->image_surface[0];
   dcoord[1] = icoord[1] * geom_get_height_of_surface(p->image_surface) / p->image_height + p->image_surface[1];

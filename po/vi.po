@@ -853,8 +853,8 @@ msgstr "Tên phương tiện:"
 #. TEXT_VIEWER_IMAGE_INFO
 #, fuzzy, c-format
 msgid ""
-"Size %d x %d pixel, %d bits/channel, %d channels, %1.0f dpi x %1.0f dpi, %"
-"1.1f %s"
+"Size %d x %d pixel, %d bits/channel, %d channels, %1.0f dpi x %1.0f dpi, "
+"%1.1f %s"
 msgstr ""
 "Kích cỡ %d x %d pixel, %d bit/màu, %d màu, %1.0f dpi x %1.0f dpi, %1.1f %s"
 
@@ -3076,20 +3076,12 @@ msgstr ""
 
 #. Menu path must not be translated, this is done by the gimp. Only translate the text behind the last "/"
 #. XSANE_GIMP_MENU_DIALOG
-msgid "<Toolbox>/File/Acquire/XSane: Device dialog..."
-msgstr "<Hộp công cụ>/Tập tin/Nhận từ/XSane: Thoại thiết bị..."
+msgid "Device dialog..."
+msgstr "Thoại thiết bị..."
 
 #. XSANE_GIMP_MENU
 msgid "<Toolbox>/File/Acquire/XSane: "
-msgstr "<Hộp công cụ>/Tập tin/Nhận từ/XSane: "
-
-#. XSANE_GIMP_MENU_DIALOG_OLD
-msgid "<Toolbox>/Xtns/XSane/Device dialog..."
-msgstr "<Hộp công cụ>/Xtns/XSane/Thoại thiết bị..."
-
-#. XSANE_GIMP_MENU_OLD
-msgid "<Toolbox>/Xtns/XSane/"
-msgstr "<Hộp công cụ>/Xtns/XSane/"
+msgstr "<Toolbox>/File/Acquire/XSane: "
 
 #. HELP_NO_DEVICES
 #, fuzzy

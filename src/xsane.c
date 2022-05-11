@@ -2415,6 +2415,7 @@ static void xsane_quit(void)
 #ifdef HAVE_ANY_GIMP
   if (xsane.mode == XSANE_GIMP_EXTENSION)
   {
+    gegl_exit();
     gimp_quit();
   }
 #endif
@@ -2444,6 +2445,7 @@ static void xsane_exit(void) /* this is called when xsane exits before gtk_main 
 #ifdef HAVE_ANY_GIMP
   if (xsane.mode == XSANE_GIMP_EXTENSION)
   {
+    gegl_exit();
     gimp_quit();
   }
 #endif
@@ -5690,12 +5692,8 @@ static int xsane_init(int argc, char **argv)
 #ifdef HAVE_ANY_GIMP
   gtk_rc_parse(gimp_gtkrc());
 
-# ifdef HAVE_GIMP_2
   gdk_set_use_xshm(TRUE);
-# else 
-  gdk_set_use_xshm(gimp_use_xshm());
-# endif
-
+  gegl_init(&argc, &argv);
 #endif
 
   /* before we open any windows we have to read the style file */
@@ -6254,13 +6252,8 @@ int main(int argc, char **argv)
 # endif
 #endif
 
-#ifdef HAVE_GIMP_2
     /* gimp_main() returns 1 if xsane wasn't invoked by GIMP */
     result = gimp_main(&PLUG_IN_INFO, argc, argv);
-#else
-    /* gimp_main() returns 1 if xsane wasn't invoked by GIMP */
-    result = gimp_main(argc, argv);
-#endif
 
 #if 0
     /* this is the old version that seems to use the compatibility functions */

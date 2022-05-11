@@ -2,8 +2,8 @@
 # Copyright (C) 2001 Free Software Foundation, Inc.
 # W. Sinke <rietenmeubel@xs4all.nl>, 2001, 2002,2004.
 #  <>, 2004.
-# 
-# 
+#
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: XSANE 0.96\n"
@@ -833,11 +833,11 @@ msgstr "Naam medium:"
 #. TEXT_VIEWER_IMAGE_INFO
 #, fuzzy, c-format
 msgid ""
-"Size %d x %d pixel, %d bits/channel, %d channels, %1.0f dpi x %1.0f dpi, %"
-"1.1f %s"
+"Size %d x %d pixel, %d bits/channel, %d channels, %1.0f dpi x %1.0f dpi, "
+"%1.1f %s"
 msgstr ""
-"Grootte %d x %d pixels, %d bit/kleur, %d kleuren, %1.0f dpi x %1.0f dpi, %"
-"1.1f %s"
+"Grootte %d x %d pixels, %d bit/kleur, %d kleuren, %1.0f dpi x %1.0f dpi, "
+"%1.1f %s"
 
 #. TEXT_DESPECKLE_RADIUS
 msgid "Despeckle radius:"
@@ -1291,7 +1291,7 @@ msgstr "Laat histogram zien"
 msgid "Show gamma curve"
 msgstr "Laat gammakromme zien"
 
-# 
+#
 #. MENU_ITEM_SHOW_BATCH_SCAN
 msgid "Show batch scan"
 msgstr "Batch scan tonen"
@@ -3042,20 +3042,12 @@ msgstr ""
 
 #. Menu path must not be translated, this is done by the gimp. Only translate the text behind the last "/"
 #. XSANE_GIMP_MENU_DIALOG
-msgid "<Toolbox>/File/Acquire/XSane: Device dialog..."
-msgstr "<Toolbox>/File/Acquire/XSane: Apparaat kiezen..."
+msgid "Device dialog..."
+msgstr "Apparaat kiezen..."
 
 #. XSANE_GIMP_MENU
 msgid "<Toolbox>/File/Acquire/XSane: "
 msgstr "<Toolbox>/File/Acquire/XSane: "
-
-#. XSANE_GIMP_MENU_DIALOG_OLD
-msgid "<Toolbox>/Xtns/XSane/Device dialog..."
-msgstr "<Toolbox>/Xtns/XSane/Apparaat kiezen..."
-
-#. XSANE_GIMP_MENU_OLD
-msgid "<Toolbox>/Xtns/XSane/"
-msgstr "<Toolbox>/Xtns/XSane/"
 
 #. HELP_NO_DEVICES
 #, fuzzy
