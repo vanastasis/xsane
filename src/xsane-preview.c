@@ -3772,7 +3772,7 @@ Preview *preview_new(void)
  GdkCursor *cursor;
  GtkWidget *preset_area_option_menu;
  GtkWidget *rotation_option_menu, *rotation_menu, *rotation_item;
- GtkWidget *ratio_option_menu, *ratio_menu, *ratio_item;
+ GtkWidget *ratio_combobox;
  GtkWidget *delete_images;
  GdkBitmap *mask;
  GdkPixmap *pixmap = NULL;
@@ -4066,16 +4066,13 @@ Preview *preview_new(void)
   gdk_drawable_unref(pixmap);
   gdk_drawable_unref(mask);
 
-  ratio_menu = gtk_menu_new();
+  GtkListStore *store = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_DOUBLE);
+  GtkTreeIter iter;
 
   for (i = 0; i < sizeof(ratio_value)/sizeof(double); ++i)
   {
-    ratio_item = gtk_menu_item_new_with_label(ratio_string[i]);
-    gtk_container_add(GTK_CONTAINER(ratio_menu), ratio_item);
-    g_signal_connect(G_OBJECT(ratio_item), "activate", G_CALLBACK(preview_ratio_callback), p);
-    g_object_set_data(G_OBJECT(ratio_item), "Selection", &ratio_value[i]);
-
-    gtk_widget_show(ratio_item);
+    gtk_list_store_append(store, &iter);
+    gtk_list_store_set(store, &iter, 0, ratio_string[i], 1, ratio_value[i], -1);
 
     if (ratio_value[i] == p->ratio)
     {
@@ -4083,14 +4080,23 @@ Preview *preview_new(void)
     }
   }                  
 
-  ratio_option_menu = gtk_option_menu_new();
-  xsane_back_gtk_set_tooltip(xsane.tooltips, ratio_option_menu, DESC_RATIO);
-  gtk_box_pack_start(GTK_BOX(p->menu_box), ratio_option_menu, FALSE, FALSE, 0);
-  gtk_option_menu_set_menu(GTK_OPTION_MENU(ratio_option_menu), ratio_menu);
-  gtk_option_menu_set_history(GTK_OPTION_MENU(ratio_option_menu), ratio_nr); /* set ratio */
+  ratio_combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
+  g_object_unref(store);
 
-  gtk_widget_show(ratio_option_menu);
-  p->ratio_option_menu = ratio_option_menu;
+  xsane_back_gtk_set_tooltip(xsane.tooltips, ratio_combobox, DESC_RATIO);
+  gtk_box_pack_start(GTK_BOX(p->menu_box), ratio_combobox, FALSE, FALSE, 0);
+
+  {
+    GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
+    gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(ratio_combobox), renderer, TRUE);
+    gtk_cell_layout_set_cell_data_func(GTK_CELL_LAYOUT(ratio_combobox), renderer, xsane_col_renderer, GINT_TO_POINTER(0), NULL);
+  }
+
+  gtk_combo_box_set_active(GTK_COMBO_BOX(ratio_combobox), (gint) ratio_nr);
+
+  g_signal_connect(G_OBJECT(ratio_combobox), "changed", G_CALLBACK(preview_ratio_callback), p);
+  gtk_widget_show(ratio_combobox);
+  p->ratio_combobox = ratio_combobox;
 
   /* the pointer zoom */
   frame = gtk_frame_new(0);
@@ -5770,14 +5776,19 @@ static void preview_establish_ratio(Preview *p)
 
 static void preview_ratio_callback(GtkWidget *widget, gpointer data)
 {
- Preview *p = data;
- double *ratio;
+  Preview *p = data;
+  GValue value={0,};
+
+  GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(widget));
+  GtkTreeIter iter;
+  gtk_combo_box_get_active_iter(GTK_COMBO_BOX(widget), &iter);
+  gtk_tree_model_get_value(model, &iter, 1, &value);
+  double ratio = g_value_get_double(&value);
+  g_value_unset(&value);
 
   DBG(DBG_proc, "preview_ratio_callback\n");
 
-  ratio = (double *) g_object_get_data(G_OBJECT(widget), "Selection");
-
-  p->ratio = *ratio;
+  p->ratio = ratio;
 
   preview_establish_ratio(p);
 }
