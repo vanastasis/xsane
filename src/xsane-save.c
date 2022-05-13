@@ -7088,28 +7088,13 @@ static void xsane_gimp_query(void)
       continue;	/* name too long... */
     }
 
-    mpath[0] = 0;
-    len = strlen(mpath);
-    for (j = 0; xsane.devlist[i]->name[j]; ++j)
-    {
-      if (xsane.devlist[i]->name[j] == '/')
-      {
-        mpath[len++] = '\'';
-      }
-      else
-      {
-        mpath[len++] = xsane.devlist[i]->name[j];
-      }
-    }
-    mpath[len++] = '\0';
-
     gimp_install_procedure(name,
                            XSANE_GIMP_INSTALL_BLURB,
                            XSANE_GIMP_INSTALL_HELP,
                            XSANE_AUTHOR,
                            XSANE_COPYRIGHT,
                            XSANE_DATE,
-                           mpath,
+						   xsane.devlist[i]->name,
                            0, /* "RGB, GRAY", */
                            GIMP_EXTENSION,
                            nargs, nreturn_vals,
