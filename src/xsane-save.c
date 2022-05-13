@@ -7114,7 +7114,7 @@ static void xsane_gimp_query(void)
                            GIMP_EXTENSION,
                            nargs, nreturn_vals,
                            args, return_vals);
-  gimp_plugin_menu_register(name, XSANE_GIMP_MENU);
+    gimp_plugin_menu_register(name, XSANE_GIMP_MENU_DEVICE);
   }
 
   sane_exit();
@@ -7122,8 +7122,8 @@ static void xsane_gimp_query(void)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void xsane_gimp_run(const gchar *name, gint nparams, const GimpParam *param, gint *nreturn_vals, GimpParam **return_vals)
-{
+static void xsane_gimp_run(const gchar *name, gint nparams,
+		const GimpParam *param, gint *nreturn_vals, GimpParam **return_vals) {
  GimpRunMode run_mode;
 
  static GimpParam values[2];
