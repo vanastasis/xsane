@@ -880,7 +880,8 @@ The format of [DEVICE] is backendname:devicefile (e.g. umax:/dev/scanner).\n\
 
 /* Menu path must not be translated, this is done by the gimp. Only translate the text behind the last "/" */
 #define XSANE_GIMP_MENU_DIALOG		_("Device dialog...")
-#define XSANE_GIMP_MENU			_("<Toolbox>/File/Acquire/XSane/")
+#define XSANE_GIMP_MENU			_("<Image>/File/Create/Acquire/XSane")
+#define XSANE_GIMP_MENU_DEVICE	_("<Image>/File/Create/Acquire/XSane/Device")
 
 #define HELP_NO_DEVICES	      _("Possible reasons:\n" \
 				"1) There really is no device that is supported by SANE\n" \

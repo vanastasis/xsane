@@ -7088,33 +7088,18 @@ static void xsane_gimp_query(void)
       continue;	/* name too long... */
     }
 
-    mpath[0] = 0;
-    len = strlen(mpath);
-    for (j = 0; xsane.devlist[i]->name[j]; ++j)
-    {
-      if (xsane.devlist[i]->name[j] == '/')
-      {
-        mpath[len++] = '\'';
-      }
-      else
-      {
-        mpath[len++] = xsane.devlist[i]->name[j];
-      }
-    }
-    mpath[len++] = '\0';
-
     gimp_install_procedure(name,
                            XSANE_GIMP_INSTALL_BLURB,
                            XSANE_GIMP_INSTALL_HELP,
                            XSANE_AUTHOR,
                            XSANE_COPYRIGHT,
                            XSANE_DATE,
-                           mpath,
+						   xsane.devlist[i]->name,
                            0, /* "RGB, GRAY", */
                            GIMP_EXTENSION,
                            nargs, nreturn_vals,
                            args, return_vals);
-  gimp_plugin_menu_register(name, XSANE_GIMP_MENU);
+    gimp_plugin_menu_register(name, XSANE_GIMP_MENU_DEVICE);
   }
 
   sane_exit();
@@ -7122,8 +7107,8 @@ static void xsane_gimp_query(void)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void xsane_gimp_run(const gchar *name, gint nparams, const GimpParam *param, gint *nreturn_vals, GimpParam **return_vals)
-{
+static void xsane_gimp_run(const gchar *name, gint nparams,
+		const GimpParam *param, gint *nreturn_vals, GimpParam **return_vals) {
  GimpRunMode run_mode;
 
  static GimpParam values[2];
