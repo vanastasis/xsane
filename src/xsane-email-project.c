@@ -134,7 +134,7 @@ void xsane_email_dialog()
   gtk_window_set_title(GTK_WINDOW(email_dialog), buf);
   g_signal_connect(G_OBJECT(email_dialog), "delete_event", G_CALLBACK(xsane_email_dialog_delete), NULL);
   xsane_set_window_icon(email_dialog, 0);
-  gtk_window_add_accel_group(GTK_WINDOW(email_dialog), xsane.accelerator_group); 
+  xsane_add_main_accel(email_dialog);
 
   /* set the main vbox */
   email_scan_vbox = gtk_vbox_new(FALSE, 0);

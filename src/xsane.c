@@ -119,16 +119,23 @@ static const Preferences_medium_t pref_default_medium[]=
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
+const Modus_Accel modus_accel[6] = {
+  { XSANE_VIEWER,    GDK_KEY_V, GDK_CONTROL_MASK},
+  { XSANE_SAVE,      GDK_KEY_S, GDK_CONTROL_MASK},
+  { XSANE_COPY,      GDK_KEY_C, GDK_CONTROL_MASK},
+  { XSANE_MULTIPAGE, GDK_KEY_M, GDK_CONTROL_MASK},
+  { XSANE_FAX,       GDK_KEY_F, GDK_CONTROL_MASK},
+  { XSANE_EMAIL,     GDK_KEY_E, GDK_CONTROL_MASK}
+};
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
 int DBG_LEVEL = 0;
 static guint xsane_resolution_timer = 0;
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 struct Xsane xsane;				/* most xsane dependant values */
-
-/* ---------------------------------------------------------------------------------------------------------------------- */
-
-int xsane_scanmode_number[] = { XSANE_VIEWER, XSANE_SAVE, XSANE_COPY, XSANE_MULTIPAGE, XSANE_FAX, XSANE_EMAIL };
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
@@ -145,7 +152,7 @@ static void xsane_resolution_scale_update(GtkAdjustment *adj_data, double *val);
 static void xsane_threshold_changed(void);
 static void xsane_gamma_changed(GtkAdjustment *adj_data, double *val);
 static void xsane_set_modus_defaults(void);
-static void xsane_modus_callback(GtkWidget *xsane_parent, int *num);
+static void xsane_modus_callback(GtkWidget *xsane_parent, gpointer data);
 static void xsane_enhancement_rgb_default_callback(GtkWidget *widget);
 static void xsane_enhancement_negative_callback(GtkWidget *widget);
 static void xsane_auto_enhancement_callback(GtkWidget *widget);
@@ -334,12 +341,20 @@ static void xsane_set_modus_defaults(void)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void xsane_modus_callback(GtkWidget *xsane_parent, int *num)
+static void xsane_modus_callback(GtkWidget *xsane_parent, gpointer data)
 {
+  GValue value={0,};
   DBG(DBG_proc, "xsane_modus_callback\n");
 
-  xsane.xsane_mode = *num;
-  preferences.xsane_mode = *num;
+  GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(xsane_parent));
+  GtkTreeIter iter;
+  gtk_combo_box_get_active_iter(GTK_COMBO_BOX(xsane_parent), &iter);
+  gtk_tree_model_get_value(model, &iter, 2, &value);
+  gint modus = g_value_get_int(&value);
+  g_value_unset(&value);
+
+  xsane.xsane_mode = modus;
+  preferences.xsane_mode = modus;
 
   if ((xsane.xsane_mode == XSANE_SAVE) || (xsane.xsane_mode == XSANE_VIEWER) || (xsane.xsane_mode == XSANE_COPY))
   {
@@ -1175,13 +1190,51 @@ static void xsane_adf_pages_max_callback(GtkWidget *widget, gpointer data)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
+static void xsane_modus_add_row(GtkListStore *store, guint modus, gchar *modus_name)
+{
+  GtkTreeIter iter;
+  guint i;
+
+  DBG(DBG_proc, "xsane_modus_add_row\n");
+  for (i = 0; i < sizeof(modus_accel)/sizeof(Modus_Accel); ++i) {
+    if (modus_accel[i].modus == modus) break;
+  }
+
+  gchar *accel = gtk_accelerator_get_label(modus_accel[i].accel_key, modus_accel[i].accel_mods);
+  gtk_list_store_append(store, &iter);
+  gtk_list_store_set(store, &iter, 0, modus_name, 1, accel, 2, modus, -1);
+  g_free(accel);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
+static void xsane_modus_realize_callback(GtkWidget *widget, gpointer data)
+{
+  GtkCellRenderer *renderer = GTK_CELL_RENDERER(data);
+  DBG(DBG_proc, "xsane_modus_realize_callback\n");
+
+  // We do not want to show the accelerator column, widget size is fine as without it
+  GtkRequisition ModusWantedSize;
+  gtk_widget_size_request(widget, &ModusWantedSize);
+  // without the following, the combobox displays the second column for short titles
+  gtk_cell_renderer_set_fixed_size(renderer, ModusWantedSize.width, -1);
+
+  {
+    GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
+    gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(widget), renderer, TRUE); // Accels will not be aligned if set to false
+    gtk_cell_layout_set_cell_data_func(GTK_CELL_LAYOUT(widget), renderer, xsane_col_renderer, GINT_TO_POINTER(1), NULL);
+    g_object_set(renderer, "xalign", 1.0, NULL); // right-aligned
+  }
+
+  gtk_widget_set_size_request(widget, ModusWantedSize.width,ModusWantedSize.height);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
 GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
 {
  GtkWidget *hbox;
  GtkWidget *xsane_vbox, *xsane_hbox;
- GtkWidget *xsane_modus_menu;
- GtkWidget *xsane_modus_item;
- GtkWidget *xsane_modus_option_menu;
  GtkWidget *xsane_vbox_xsane_modus;
  GtkWidget *xsane_spinbutton;
  GtkWidget *xsane_hbox_xsane_enhancement;
@@ -1235,54 +1288,37 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
   /* scan copy fax selection, in hbox of ADF pages */
   if ( (xsane.mode == XSANE_STANDALONE) && (xsane.mode_selection) ) /* display xsane mode selection menu */
   {
-    xsane_modus_menu = gtk_menu_new();
-    gtk_menu_set_accel_group(GTK_MENU(xsane_modus_menu), xsane.accelerator_group);
+    GtkListStore *store = gtk_list_store_new(3, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_INT);
 
-    xsane_modus_item = gtk_menu_item_new_with_label(MENU_ITEM_VIEWER);
-    gtk_widget_add_accelerator(xsane_modus_item, "activate", xsane.accelerator_group, GDK_KEY_V, GDK_CONTROL_MASK, DEF_GTK_MENU_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
-    gtk_widget_set_size_request(xsane_modus_item, 60, -1);
-    gtk_container_add(GTK_CONTAINER(xsane_modus_menu), xsane_modus_item);
-    g_signal_connect(G_OBJECT(xsane_modus_item), "activate", G_CALLBACK(xsane_modus_callback), &xsane_scanmode_number[XSANE_VIEWER]);
-    gtk_widget_show(xsane_modus_item);
-
-    xsane_modus_item = gtk_menu_item_new_with_label(MENU_ITEM_SAVE);
-    gtk_widget_add_accelerator(xsane_modus_item, "activate", xsane.accelerator_group, GDK_KEY_S, GDK_CONTROL_MASK, DEF_GTK_MENU_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
-    gtk_container_add(GTK_CONTAINER(xsane_modus_menu), xsane_modus_item);
-    g_signal_connect(G_OBJECT(xsane_modus_item), "activate", G_CALLBACK(xsane_modus_callback), &xsane_scanmode_number[XSANE_SAVE]);
-    gtk_widget_show(xsane_modus_item);
-
-    xsane_modus_item = gtk_menu_item_new_with_label(MENU_ITEM_COPY);
-    gtk_widget_add_accelerator(xsane_modus_item, "activate", xsane.accelerator_group, GDK_KEY_C, GDK_CONTROL_MASK, DEF_GTK_MENU_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
-    gtk_container_add(GTK_CONTAINER(xsane_modus_menu), xsane_modus_item);
-    g_signal_connect(G_OBJECT(xsane_modus_item), "activate", G_CALLBACK(xsane_modus_callback), &xsane_scanmode_number[XSANE_COPY]);
-    gtk_widget_show(xsane_modus_item);
-
-    xsane_modus_item = gtk_menu_item_new_with_label(MENU_ITEM_MULTIPAGE);
-    gtk_widget_add_accelerator(xsane_modus_item, "activate", xsane.accelerator_group, GDK_KEY_M, GDK_CONTROL_MASK, DEF_GTK_MENU_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
-    gtk_container_add(GTK_CONTAINER(xsane_modus_menu), xsane_modus_item);
-    g_signal_connect(G_OBJECT(xsane_modus_item), "activate", G_CALLBACK(xsane_modus_callback), &xsane_scanmode_number[XSANE_MULTIPAGE]);
-    gtk_widget_show(xsane_modus_item);
-
-    xsane_modus_item = gtk_menu_item_new_with_label(MENU_ITEM_FAX);
-    gtk_widget_add_accelerator(xsane_modus_item, "activate", xsane.accelerator_group, GDK_KEY_F, GDK_CONTROL_MASK, DEF_GTK_MENU_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
-    gtk_container_add(GTK_CONTAINER(xsane_modus_menu), xsane_modus_item);
-    g_signal_connect(G_OBJECT(xsane_modus_item), "activate", G_CALLBACK(xsane_modus_callback), &xsane_scanmode_number[XSANE_FAX]);
-    gtk_widget_show(xsane_modus_item);
+    xsane_modus_add_row(store, XSANE_VIEWER, MENU_ITEM_VIEWER);
+    xsane_modus_add_row(store, XSANE_SAVE, MENU_ITEM_SAVE);
+    xsane_modus_add_row(store, XSANE_COPY, MENU_ITEM_COPY);
+    xsane_modus_add_row(store, XSANE_MULTIPAGE, MENU_ITEM_MULTIPAGE);
+    xsane_modus_add_row(store, XSANE_FAX, MENU_ITEM_FAX);
 
 #ifdef XSANE_ACTIVATE_EMAIL
-    xsane_modus_item = gtk_menu_item_new_with_label(MENU_ITEM_EMAIL);
-    gtk_widget_add_accelerator(xsane_modus_item, "activate", xsane.accelerator_group, GDK_KEY_E, GDK_CONTROL_MASK, DEF_GTK_MENU_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
-    gtk_container_add(GTK_CONTAINER(xsane_modus_menu), xsane_modus_item);
-    g_signal_connect(G_OBJECT(xsane_modus_item), "activate", G_CALLBACK(xsane_modus_callback), &xsane_scanmode_number[XSANE_EMAIL]);
-    gtk_widget_show(xsane_modus_item);
+    xsane_modus_add_row(store, XSANE_EMAIL, MENU_ITEM_EMAIL);
 #endif
 
-    xsane_modus_option_menu = gtk_option_menu_new();
-    xsane_back_gtk_set_tooltip(xsane.tooltips, xsane_modus_option_menu, DESC_XSANE_MODE);
-    gtk_box_pack_end(GTK_BOX(hbox), xsane_modus_option_menu, FALSE, FALSE, 5);
-    gtk_option_menu_set_menu(GTK_OPTION_MENU(xsane_modus_option_menu), xsane_modus_menu);
-    gtk_option_menu_set_history(GTK_OPTION_MENU(xsane_modus_option_menu), (guint) xsane.xsane_mode);
-    gtk_widget_show(xsane_modus_option_menu);
+    GtkWidget *xsane_modus_combo_box = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
+    g_object_ref(xsane_modus_combo_box); // XXX Is this a gtk bug? without this line the combo box gets destroyed?!
+    g_object_unref(store);
+
+    {
+      GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
+      gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(xsane_modus_combo_box), renderer, TRUE);
+      gtk_cell_layout_set_cell_data_func(GTK_CELL_LAYOUT(xsane_modus_combo_box), renderer, xsane_col_renderer, GINT_TO_POINTER(0), NULL);
+      g_signal_connect(G_OBJECT(xsane_modus_combo_box), "realize", G_CALLBACK(xsane_modus_realize_callback), (gpointer) renderer);
+    }
+
+    xsane_back_gtk_set_tooltip(xsane.tooltips, xsane_modus_combo_box, DESC_XSANE_MODE);
+
+    gtk_box_pack_end(GTK_BOX(hbox), xsane_modus_combo_box, FALSE, FALSE, 5);
+
+    gtk_combo_box_set_active(GTK_COMBO_BOX(xsane_modus_combo_box), xsane.xsane_mode);
+    // setting the callback before the previous call results in crash
+    g_signal_connect(G_OBJECT(xsane_modus_combo_box), "changed", G_CALLBACK(xsane_modus_callback), NULL);
+    gtk_widget_show(xsane_modus_combo_box);
 
     pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(xsane.histogram_dialog), &mask, xsane.bg_trans, (gchar **) target_xpm); /* XSANE_MODE */
     pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
@@ -1291,7 +1327,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
     gdk_drawable_unref(mask);
     gtk_widget_show(pixmapwidget);
 
-    xsane.xsanemode_widget = xsane_modus_option_menu;
+    xsane.xsanemode_widget = xsane_modus_combo_box;
   }
 
 
@@ -5084,7 +5120,7 @@ static void xsane_device_dialog(void)
 
   /* create the xsane main window accelerator table */
   xsane.accelerator_group = gtk_accel_group_new();
-  gtk_window_add_accel_group(GTK_WINDOW(xsane.dialog), xsane.accelerator_group); 
+  xsane_add_main_accel(xsane.dialog);
 
 
   /* set the main vbox */
@@ -5190,7 +5226,7 @@ static void xsane_device_dialog(void)
   g_signal_connect(G_OBJECT(xsane.standard_options_dialog), "delete_event", G_CALLBACK(xsane_standard_option_win_delete), NULL);
 
   xsane_set_window_icon(xsane.standard_options_dialog, 0);
-  gtk_window_add_accel_group(GTK_WINDOW(xsane.standard_options_dialog), xsane.accelerator_group); 
+  xsane_add_main_accel(xsane.standard_options_dialog);
 
   xsane_vbox_standard = gtk_vbox_new(FALSE, 5); /* has been TRUE before I added backend pixmap */
   gtk_container_set_border_width(GTK_CONTAINER(xsane_vbox_standard), 5);
@@ -5217,7 +5253,7 @@ static void xsane_device_dialog(void)
   g_signal_connect(G_OBJECT(xsane.advanced_options_dialog), "delete_event", G_CALLBACK(xsane_advanced_option_win_delete), NULL);
 
   xsane_set_window_icon(xsane.advanced_options_dialog, 0);
-  gtk_window_add_accel_group(GTK_WINDOW(xsane.advanced_options_dialog), xsane.accelerator_group); 
+  xsane_add_main_accel(xsane.advanced_options_dialog);
 
   xsane_vbox_advanced = gtk_vbox_new(FALSE, 5); /* has been TRUE before I added backend pixmap */
   gtk_container_set_border_width(GTK_CONTAINER(xsane_vbox_advanced), 5);

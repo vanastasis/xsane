@@ -2985,7 +2985,7 @@ Viewer *xsane_viewer_new(const char *filename, const char *selection_filetype, i
   v->top = gtk_window_new(GTK_WINDOW_TOPLEVEL);
   gtk_window_set_title(GTK_WINDOW(v->top), buf);
   xsane_set_window_icon(v->top, 0);
-  gtk_window_add_accel_group(GTK_WINDOW(v->top), xsane.accelerator_group);
+  xsane_add_main_accel(v->top);
   g_object_set_data(G_OBJECT(v->top), "Viewer", (void *) v);
   g_signal_connect(G_OBJECT(v->top), "delete_event", G_CALLBACK(xsane_viewer_close_callback), NULL);
 

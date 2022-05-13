@@ -2611,6 +2611,56 @@ void xsane_project_dialog_close()
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
-                                                                                                                  
-                                                                                                                                 
 
+gboolean xsane_keypress_callback(GtkWidget *self, GdkEventKey *event, gpointer user_data)
+{
+  DBG(DBG_proc, "xsane_keypress_callback\n");
+
+  if ( (xsane.mode == XSANE_STANDALONE) && (xsane.mode_selection) ) /* display xsane mode selection menu */
+  {
+    for (guint i = 0; i < sizeof(modus_accel)/sizeof(Modus_Accel); ++i) {
+      if (gdk_keyval_to_lower(modus_accel[i].accel_key) == event->keyval && modus_accel[i].accel_mods == event->state) {
+        GValue value={0,};
+        GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(xsane.xsanemode_widget));
+        GtkTreeIter iter;
+        gtk_tree_model_get_iter_first(model, &iter);
+        gint j = 0;
+        do {
+          gtk_tree_model_get_value(model, &iter, 2, &value);
+          gint modus = g_value_get_int(&value);
+          g_value_unset(&value);
+          if (modus == modus_accel[i].modus) {
+            gtk_combo_box_set_active(GTK_COMBO_BOX(xsane.xsanemode_widget), j);
+            return TRUE;
+          }
+          ++j;
+        } while (gtk_tree_model_iter_next(model, &iter));
+      }
+    }
+  }
+
+  return FALSE;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
+void xsane_add_main_accel(GtkWidget *widget)
+{
+  DBG(DBG_proc, "xsane_add_main_accel\n");
+  gtk_window_add_accel_group(GTK_WINDOW(widget), xsane.accelerator_group);
+  g_signal_connect(G_OBJECT(widget), "key-press-event", G_CALLBACK(xsane_keypress_callback), NULL);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
+void xsane_col_renderer(GtkCellLayout* cell_layout, GtkCellRenderer* cell, GtkTreeModel* tree_model,
+                        GtkTreeIter* iter, gpointer data)
+{
+  gint column = GPOINTER_TO_INT(data);
+  GValue value={0,};
+
+  DBG(DBG_proc3, "xsane_col_renderer\n");
+  gtk_tree_model_get_value(tree_model, iter, column, &value);
+  g_object_set(cell, "text", g_value_get_string(&value), NULL);
+  g_value_unset(&value);
+}

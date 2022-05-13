@@ -117,7 +117,7 @@ void xsane_multipage_dialog()
   gtk_window_set_title(GTK_WINDOW(multipage_dialog), buf);
   g_signal_connect(G_OBJECT(multipage_dialog), "delete_event", G_CALLBACK(xsane_multipage_dialog_delete), NULL);
   xsane_set_window_icon(multipage_dialog, 0);
-  gtk_window_add_accel_group(GTK_WINDOW(multipage_dialog), xsane.accelerator_group); 
+  xsane_add_main_accel(multipage_dialog);
 
   /* set the main vbox */
   multipage_scan_vbox = gtk_vbox_new(FALSE, 0);

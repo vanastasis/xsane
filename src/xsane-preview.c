@@ -3832,7 +3832,7 @@ Preview *preview_new(void)
   p->top = gtk_window_new(GTK_WINDOW_TOPLEVEL);
   gtk_window_set_title(GTK_WINDOW(p->top), buf);
   xsane_set_window_icon(p->top, 0);
-  gtk_window_add_accel_group(GTK_WINDOW(p->top), xsane.accelerator_group);
+  xsane_add_main_accel(p->top);
 
 
   /* set the main vbox */

@@ -88,7 +88,9 @@ extern void xsane_front_gtk_add_process_to_list(pid_t pid);
 extern int xsane_front_gtk_option_defined(const char *string);
 extern void xsane_front_gtk_email_project_update_lockfile_status(void);
 extern void xsane_project_dialog_close(void);
-
+extern void xsane_add_main_accel(GtkWidget *widget);
+extern void xsane_col_renderer(GtkCellLayout* cell_layout, GtkCellRenderer* cell, GtkTreeModel* tree_model,
+                               GtkTreeIter* iter, gpointer data);
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 

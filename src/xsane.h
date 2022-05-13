@@ -1103,6 +1103,16 @@ typedef struct XsaneSetup
 
 extern struct XsaneSetup xsane_setup;
 
+/* -------------------------------------------------- */
+
+typedef struct {
+  guint           modus;
+  guint           accel_key;
+  GdkModifierType accel_mods;
+} Modus_Accel;
+
+extern const Modus_Accel modus_accel[6];
+
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 extern int DBG_LEVEL;
