@@ -2254,8 +2254,7 @@ void xsane_back_gtk_option_menu_new(GtkWidget *parent, const char *name, char *s
  MenuItem *menu_items;
  int dup_string;
  char *strval;
- int i;
- guint num_items;
+ guint i, num_items;
 
   DBG(DBG_proc, "xsane_back_gtk_option_menu_new(%s)\n", name);
 

@@ -678,7 +678,7 @@ static GtkWidget *xsane_batch_scan_create_list_entry(Batch_Scan_Parameters *para
 {
  GtkWidget *list_item;
  GtkWidget *hbox;
- guint size = 120;
+ const guint size = 120;
 
   list_item = gtk_list_item_new();
 

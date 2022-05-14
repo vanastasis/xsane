@@ -5474,7 +5474,7 @@ static void xsane_choose_device(void)
  char model[17];
  char type[20];
  char filename[PATH_MAX];
- int j;
+ size_t j;
  const char *xsane_default_device = NULL;
  int ndevs;
 
@@ -5564,7 +5564,7 @@ static void xsane_choose_device(void)
     }
 
     vendor[sizeof(vendor)-1] = 0;
-    for (j = (int) strlen(vendor); j < sizeof(vendor)-1; j++)
+    for (j = strlen(vendor); j < sizeof(vendor)-1; j++)
     {
       vendor[j] = ' ';
     }
@@ -5579,7 +5579,7 @@ static void xsane_choose_device(void)
     }
 
     model[sizeof(model)-1] = 0;
-    for (j = (int) strlen(model); j < sizeof(model)-1; j++)
+    for (j = strlen(model); j < sizeof(model)-1; j++)
     {
       model[j] = ' ';
     }
@@ -5594,7 +5594,7 @@ static void xsane_choose_device(void)
     }
 
     type[sizeof(type)-1] = 0;
-    for (j = (int) strlen(type); j < sizeof(type)-1; j++)
+    for (j = strlen(type); j < sizeof(type)-1; j++)
     {
       type[j] = ' ';
     }

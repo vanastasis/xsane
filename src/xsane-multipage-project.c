@@ -900,7 +900,7 @@ static void xsane_multipage_save_file()
     free(type);
     list = list->next;
     pages++;
-    source_size += (long int) xsane_get_filesize(source_filename);
+    source_size += (long int) xsane_get_filesize(source_filename); // TODO: source_size is not used anywhere
   }
 
 

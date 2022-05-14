@@ -3204,8 +3204,8 @@ static int xsane_save_ps_pdf_gray(FILE *outfile, FILE *imagefile, const Image_in
       bytes_per_line += 2;
     }
 
-    DBG(DBG_info, "bytes_per_line16 = %lu\n", bytes_per_line16);
-    DBG(DBG_info, "bytes_per_line   = %lu\n", bytes_per_line);
+    DBG(DBG_info, "bytes_per_line16 = %zu\n", bytes_per_line16);
+    DBG(DBG_info, "bytes_per_line   = %zu\n", bytes_per_line);
   
     line16 = (unsigned char *) malloc(bytes_per_line16);
   
@@ -3225,7 +3225,7 @@ static int xsane_save_ps_pdf_gray(FILE *outfile, FILE *imagefile, const Image_in
   {
     bytes_per_line   = (size_t) image_info->image_width;
     bytes_per_line16 = (size_t) image_info->image_width;
-    DBG(DBG_info, "bytes_per_line = %lu\n", bytes_per_line);
+    DBG(DBG_info, "bytes_per_line = %zu\n", bytes_per_line);
   }
 
   line = (unsigned char *) malloc(bytes_per_line);
@@ -3501,8 +3501,8 @@ static int xsane_save_ps_pdf_color(FILE *outfile, FILE *imagefile, const Image_i
       bytes_per_line += 5;
     }
 
-    DBG(DBG_info, "bytes_per_line16 = %lu\n", bytes_per_line16);
-    DBG(DBG_info, "bytes_per_line   = %lu\n", bytes_per_line);
+    DBG(DBG_info, "bytes_per_line16 = %zu\n", bytes_per_line16);
+    DBG(DBG_info, "bytes_per_line   = %zu\n", bytes_per_line);
   
     line16 = (unsigned char *) malloc(bytes_per_line16);
   
@@ -3522,7 +3522,7 @@ static int xsane_save_ps_pdf_color(FILE *outfile, FILE *imagefile, const Image_i
   {
     bytes_per_line   = (size_t) image_info->image_width * 3;
     bytes_per_line16 = (size_t) image_info->image_width * 3;
-    DBG(DBG_info, "bytes_per_line = %lu\n", bytes_per_line);
+    DBG(DBG_info, "bytes_per_line = %zu\n", bytes_per_line);
   }
 
   line = (unsigned char *) malloc(bytes_per_line);
@@ -3984,7 +3984,7 @@ static int xsane_embed_pdf_icm_profile(FILE *outfile, struct pdf_xref *xref, con
   embed_buffer = malloc(size + 1);
   if (embed_buffer)
   {
-    xref->obj[icc_object] = (long unsigned int) ftell(outfile);
+    xref->obj[icc_object] = (unsigned long) ftell(outfile);
     fprintf(outfile, "%d 0 obj\n", icc_object);
     fprintf(outfile, "   << /N 3\n"); /* 3 channels */
     fprintf(outfile, "      /Alternate /DeviceRGB\n");
@@ -3998,12 +3998,12 @@ static int xsane_embed_pdf_icm_profile(FILE *outfile, struct pdf_xref *xref, con
     fprintf(outfile, "      /Length             >>\n");
 
     /* Position of the stream length, to be written later on */
-    xref->slenp = (long unsigned int) ftell(outfile) - 15;
+    xref->slenp = (unsigned long) ftell(outfile) - 15;
 
     fprintf(outfile, "stream\n");
 
     /* Start of the stream data */
-    xref->slen = (long unsigned int) ftell(outfile);
+    xref->slen = (unsigned long) ftell(outfile);
   
     embed_len = fread(embed_buffer, 1, size, icm_profile);
     embed_buffer[embed_len] = 0;
@@ -4022,9 +4022,9 @@ static int xsane_embed_pdf_icm_profile(FILE *outfile, struct pdf_xref *xref, con
     }
   
     /* Go back and write the length of the stream */
-    xref->slen = (size_t) ftell(outfile) - xref->slen;
+    xref->slen = (unsigned long) ftell(outfile) - xref->slen;
     fseek(outfile, (long int) xref->slenp, SEEK_SET);
-    fprintf(outfile, "%lu", xref->slen);
+    fprintf(outfile, "%zu", xref->slen);
     fseek(outfile, 0L, SEEK_END);
 
     fprintf(outfile, "endstream\n");
@@ -4055,7 +4055,7 @@ void xsane_save_pdf_create_document_header(FILE *outfile, struct pdf_xref *xref,
 
   fprintf(outfile, "%%PDF-1.4\n");
   fprintf(outfile, "\n");
-  xref->obj[1] = (long unsigned int) ftell(outfile);
+  xref->obj[1] = (unsigned long) ftell(outfile);
   fprintf(outfile, "1 0 obj\n");
   fprintf(outfile, "   << /Type /Catalog\n");
   fprintf(outfile, "      /Outlines 2 0 R\n");
@@ -4063,14 +4063,14 @@ void xsane_save_pdf_create_document_header(FILE *outfile, struct pdf_xref *xref,
   fprintf(outfile, "   >>\n");
   fprintf(outfile, "endobj\n");
   fprintf(outfile, "\n");
-  xref->obj[2] = (long unsigned int) ftell(outfile);
+  xref->obj[2] = (unsigned long) ftell(outfile);
   fprintf(outfile, "2 0 obj\n");
   fprintf(outfile, "   << /Type /Outlines\n");
   fprintf(outfile, "      /Count 0\n");
   fprintf(outfile, "   >>\n");
   fprintf(outfile, "endobj\n");
   fprintf(outfile, "\n");
-  xref->obj[3] = (long unsigned int) ftell(outfile);
+  xref->obj[3] = (unsigned long) ftell(outfile);
   fprintf(outfile, "3 0 obj\n");
   fprintf(outfile, "   << /Type /Pages\n");
   fprintf(outfile, "      /Kids [\n");
@@ -4191,7 +4191,7 @@ static void xsane_save_pdf_create_page_header(FILE *outfile, struct pdf_xref *xr
     depth = 8;
   }
 
-  xref->obj[page * 2 + 4] = (size_t) ftell(outfile);
+  xref->obj[page * 2 + 4] = (unsigned long) ftell(outfile);
   fprintf(outfile, "%d 0 obj\n", page * 2 + 4);
   fprintf(outfile, "    << /Type /Page\n");
   fprintf(outfile, "       /Parent 3 0 R\n");
@@ -4203,18 +4203,18 @@ static void xsane_save_pdf_create_page_header(FILE *outfile, struct pdf_xref *xr
   fprintf(outfile, "\n");
 
   /* Offset of object 5, for xref */
-  xref->obj[page * 2 + 5] = (size_t) ftell(outfile);
+  xref->obj[page * 2 + 5] = (unsigned long) ftell(outfile);
 
   fprintf(outfile, "%d 0 obj\n", page * 2 + 5);
   fprintf(outfile, "    << /Length             >>\n");
 
   /* Position of the stream length, to be written later on */
-  xref->slenp = (size_t) ftell(outfile) - 15;
+  xref->slenp = (unsigned long) ftell(outfile) - 15;
 
   fprintf(outfile, "stream\n");
 
   /* Start of the stream data */
-  xref->slen = (size_t) ftell(outfile);
+  xref->slen = (unsigned long) ftell(outfile);
 
   fprintf(outfile, "q\n");
   fprintf(outfile, "1 0 0 1 %d %d cm\n", position_left, position_bottom); /* translate */
@@ -4280,7 +4280,7 @@ void xsane_save_pdf_create_document_trailer(FILE *outfile, struct pdf_xref *xref
   /* PDF document trailer */
 
   /* Offset of object 6, for xref */
-  xref->obj[pages * 2 + 6] = (size_t) ftell(outfile);
+  xref->obj[pages * 2 + 6] = (unsigned long) ftell(outfile);
 
   fprintf(outfile, "%d 0 obj\n", pages * 2 + 6);
   fprintf(outfile, "    [/PDF]\n");
@@ -4288,7 +4288,7 @@ void xsane_save_pdf_create_document_trailer(FILE *outfile, struct pdf_xref *xref
   fprintf(outfile, "\n");
 
   /* Offset of object 7, for xref */
-  xref->obj[pages * 2 + 7] = (size_t) ftell(outfile);
+  xref->obj[pages * 2 + 7] = (unsigned long) ftell(outfile);
 
   fprintf(outfile, "%d 0 obj\n", pages * 2 + 7);
   fprintf(outfile, "   << /Title (XSane scanned image)\n");
@@ -4308,7 +4308,7 @@ void xsane_save_pdf_create_document_trailer(FILE *outfile, struct pdf_xref *xref
   fprintf(outfile, "\n");
 
   /* Offset of xref, for startxref below */
-  xref->xref = (size_t) ftell(outfile);
+  xref->xref = (unsigned long) ftell(outfile);
 
   fprintf(outfile, "xref\n");
   fprintf(outfile, "0 %d\n", pages * 2 + 8);
@@ -4333,7 +4333,7 @@ void xsane_save_pdf_create_document_trailer(FILE *outfile, struct pdf_xref *xref
   fprintf(outfile, "       /Info %d 0 R\n", pages * 2 + 7);
   fprintf(outfile, "    >>\n");
   fprintf(outfile, "startxref\n");
-  fprintf(outfile, "%lu\n", xref->xref);
+  fprintf(outfile, "%zu\n", xref->xref);
   fprintf(outfile, "%%%%EOF\n");
 }
 
@@ -4346,9 +4346,9 @@ static void xsane_save_pdf_create_page_trailer(FILE *outfile, struct pdf_xref *x
   fprintf(outfile, "Q\n");
 
   /* Go back and write the length of the stream */
-  xref->slen = (size_t) ftell(outfile) - xref->slen; /* we had a "-1" at the end but I do not understand the reason for -1, without looks better */
+  xref->slen = (unsigned long) ftell(outfile) - xref->slen; /* we had a "-1" at the end but I do not understand the reason for -1, without looks better */
   fseek(outfile, (long int) xref->slenp, SEEK_SET);
-  fprintf(outfile, "%lu", xref->slen);
+  fprintf(outfile, "%zu", xref->slen);
   fseek(outfile, 0L, SEEK_END);
 
   fprintf(outfile, "endstream\n");
@@ -8239,9 +8239,9 @@ int open_socket(char *server, int port)
 int pop3_login(int fd_socket, const char *user, const char *passwd)
 {
  char buf[1024];
- int len;
+ ssize_t len;
 
-  len = (int) read(fd_socket, buf, sizeof(buf));
+  len = read(fd_socket, buf, sizeof(buf));
   if (len >= 0)
   {
     buf[len] = 0;
@@ -8288,7 +8288,7 @@ int pop3_login(int fd_socket, const char *user, const char *passwd)
   {
     return -1;
   }
-  len = (int) read(fd_socket, buf, sizeof(buf));
+  len = read(fd_socket, buf, sizeof(buf));
   if (len >= 0)
   {
     buf[len] = 0;
@@ -8302,7 +8302,7 @@ int pop3_login(int fd_socket, const char *user, const char *passwd)
 
 int asmtp_authentication(int fd_socket, int auth_type, const char *user, const char *passwd)
 {
- int len;
+ ssize_t len;
  char buf[1024];
 // ssize_t bytes_written;
 
@@ -8323,7 +8323,7 @@ int asmtp_authentication(int fd_socket, int auth_type, const char *user, const c
         DBG(DBG_info, "=> error\n");
        return (-1);
       }
-      len = (int) read(fd_socket, buf, sizeof(buf));
+      len = read(fd_socket, buf, sizeof(buf));
       if (len >= 0)
       {
         buf[len] = 0;
@@ -8338,7 +8338,7 @@ int asmtp_authentication(int fd_socket, int auth_type, const char *user, const c
       {
         return -1;
       }
-      len = (int) read(fd_socket, buf, sizeof(buf));
+      len = read(fd_socket, buf, sizeof(buf));
       if (len >= 0)
       {
         buf[len] = 0;
@@ -8357,7 +8357,7 @@ int asmtp_authentication(int fd_socket, int auth_type, const char *user, const c
        return (-1);
       }
 
-      len = (int) read(fd_socket, buf, sizeof(buf));
+      len = read(fd_socket, buf, sizeof(buf));
       if (len >= 0)
       {
         buf[len] = 0;
@@ -8376,7 +8376,7 @@ int asmtp_authentication(int fd_socket, int auth_type, const char *user, const c
        return (-1);
       }
 
-      len = (int) read(fd_socket, buf, sizeof(buf));
+      len = read(fd_socket, buf, sizeof(buf));
       if (len >= 0)
       {
         buf[len] = 0;
@@ -8397,7 +8397,7 @@ int asmtp_authentication(int fd_socket, int auth_type, const char *user, const c
       {
         return -1;
       }
-      len = (int) read(fd_socket, buf, sizeof(buf));
+      len = read(fd_socket, buf, sizeof(buf));
       if (len >= 0)
       {
         buf[len] = 0;
@@ -8421,12 +8421,12 @@ int asmtp_authentication(int fd_socket, int auth_type, const char *user, const c
 int write_smtp_header(int fd_socket, const char *from, const char *to, int auth_type, const char *user, const char *passwd)
 {
  char buf[1024];
- int len;
+ ssize_t len;
  char to_line[1024];
  char *to_pos = NULL;
  char *pos = NULL;
 
-  len = (int) read(fd_socket, buf, sizeof(buf));
+  len = read(fd_socket, buf, sizeof(buf));
   if (len >= 0)
   {
     buf[len] = 0;
@@ -8446,7 +8446,7 @@ int write_smtp_header(int fd_socket, const char *from, const char *to, int auth_
   {
     return -1;
   }
-  len = (int) read(fd_socket, buf, sizeof(buf));
+  len = read(fd_socket, buf, sizeof(buf));
   if (len >= 0)
   {
     buf[len] = 0;
@@ -8483,7 +8483,7 @@ int write_smtp_header(int fd_socket, const char *from, const char *to, int auth_
   {
     return -1;
   }
-  len = (int) read(fd_socket, buf, sizeof(buf));
+  len = read(fd_socket, buf, sizeof(buf));
   if (len >= 0)
   {
     buf[len] = 0;
@@ -8526,7 +8526,7 @@ int write_smtp_header(int fd_socket, const char *from, const char *to, int auth_
     {
       return -1;
     }
-    len = (int) read(fd_socket, buf, sizeof(buf));
+    len = read(fd_socket, buf, sizeof(buf));
     if (len >= 0)
     {
       buf[len] = 0;
@@ -8562,7 +8562,7 @@ int write_smtp_header(int fd_socket, const char *from, const char *to, int auth_
   {
     return -1;
   }
-  len = (int) read(fd_socket, buf, sizeof(buf));
+  len = read(fd_socket, buf, sizeof(buf));
   if (len >= 0)
   {
     buf[len] = 0;
@@ -8591,7 +8591,7 @@ int write_smtp_header(int fd_socket, const char *from, const char *to, int auth_
 int write_smtp_footer(int fd_socket)
 {
  char buf[1024];
- int len;
+ ssize_t len;
 // ssize_t bytes_written;
 
   snprintf(buf, sizeof(buf), "\r\n.\r\n");
@@ -8600,7 +8600,7 @@ int write_smtp_footer(int fd_socket)
   {
     return -1;
   }
-  len = (int) read(fd_socket, buf, sizeof(buf));
+  len = read(fd_socket, buf, sizeof(buf));
   if (len >= 0)
   {
     buf[len] = 0;
@@ -8613,7 +8613,7 @@ int write_smtp_footer(int fd_socket)
   {
     return -1;
   }
-  len = (int) read(fd_socket, buf, sizeof(buf));
+  len = read(fd_socket, buf, sizeof(buf));
   if (len >= 0)
   {
     buf[len] = 0;

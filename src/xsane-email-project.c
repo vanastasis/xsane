@@ -805,11 +805,11 @@ static void xsane_email_project_load()
 
     while (!feof(projectfile))
     {
-      i = (guint) fread(buf, 1, sizeof(buf), projectfile);
+      gint count = (gint) fread(buf, 1, sizeof(buf), projectfile);
 #ifdef HAVE_GTK_TEXT_VIEW_H
-      gtk_text_buffer_insert_at_cursor(GTK_TEXT_BUFFER(xsane.email_text_widget), buf, (gint) i);
+      gtk_text_buffer_insert_at_cursor(GTK_TEXT_BUFFER(xsane.email_text_widget), buf, count);
 #else
-      gtk_text_insert(GTK_TEXT(xsane.email_text_widget), NULL, NULL, NULL, buf, i);
+      gtk_text_insert(GTK_TEXT(xsane.email_text_widget), NULL, NULL, NULL, buf, count);
 #endif
     }
 
@@ -1508,7 +1508,7 @@ static int xsane_create_email_html(int fd, const char *email_text, guint attachm
                                    const char *mime_type)
 {
   char buf[TEXTBUFSIZE];
-  int use_attachment = 0;
+  guint use_attachment = 0;
   const char *image_filename;
   char content_id[TEXTBUFSIZE];
   FILE *attachment_file;
@@ -1848,7 +1848,7 @@ static void xsane_create_email(int fd)
     email_text = realloc(email_text, email_text_size+1025); /* increase email_text by 1KB */
     email_text_size += fread(email_text+email_text_size, 1, 1024, projectfile); /* read next KB */
   }
-  DBG(DBG_info, "%lu bytes emailtext read\n", email_text_size);
+  DBG(DBG_info, "%zu bytes emailtext read\n", email_text_size);
 
   *(email_text + email_text_size) = 0; /* set end of text marker */
 

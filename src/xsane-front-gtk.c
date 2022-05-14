@@ -449,7 +449,7 @@ void xsane_authorization_button_callback(GtkWidget *widget, gpointer data)
 {
   DBG(DBG_proc, "xsane_authorization_button_callback\n");
 
-  authorization_flag = (int) ((long) data);
+  authorization_flag = GPOINTER_TO_INT(data);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -567,7 +567,7 @@ gint xsane_authorization_callback(SANE_String_Const resource,
     authorize_dialog = gtk_window_new(GTK_WINDOW_TOPLEVEL);
     gtk_window_set_position(GTK_WINDOW(authorize_dialog), GTK_WIN_POS_CENTER);
     gtk_window_set_resizable(GTK_WINDOW(authorize_dialog), FALSE);
-    g_signal_connect(G_OBJECT(authorize_dialog), "delete_event", G_CALLBACK(xsane_authorization_button_callback), (void *) -1); /* -1 = cancel */
+    g_signal_connect(G_OBJECT(authorize_dialog), "delete_event", G_CALLBACK(xsane_authorization_button_callback), GINT_TO_POINTER(-1)); /* -1 = cancel */
     snprintf(buf, sizeof(buf), "%s %s", xsane.prog_name, WINDOW_AUTHORIZE);
     gtk_window_set_title(GTK_WINDOW(authorize_dialog), buf);
     xsane_set_window_icon(authorize_dialog, 0);
@@ -638,7 +638,7 @@ gint xsane_authorization_callback(SANE_String_Const resource,
 #else
     button = gtk_button_new_with_label(BUTTON_CANCEL);
 #endif
-    g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_authorization_button_callback), (void *) -1);
+    g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_authorization_button_callback), GINT_TO_POINTER(-1));
     gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 10); /* x-space around cancel-button */
     gtk_widget_show(button);
 
@@ -648,7 +648,7 @@ gint xsane_authorization_callback(SANE_String_Const resource,
     button = gtk_button_new_with_label(BUTTON_OK);
 #endif
     gtk_widget_set_can_default(button, TRUE);
-    g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_authorization_button_callback), (void *) 1);
+    g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_authorization_button_callback), GINT_TO_POINTER(1));
     gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 10); /* x-space around OK-button */
     gtk_widget_grab_default(button);
     gtk_widget_show(button);
@@ -991,7 +991,7 @@ void xsane_option_menu_new(GtkWidget *parent, char *str_list[], const char *val,
  DialogElement *elem;
  int dup_string;
  char *strval;
- int i;
+ guint i;
  guint num_items;
 
   DBG(DBG_proc, "xsane_option_menu_new\n");
@@ -2058,7 +2058,7 @@ int xsane_display_eula(int ask_for_accept)
     if (infile)
     {
       char buffer[4096];
-      size_t nchars;
+      int nchars;
    
       while (!feof(infile))
       {
@@ -2302,7 +2302,7 @@ void xsane_display_gpl(void)
     if (infile)
     {
       char buffer[4096];
-      size_t nchars;
+      int nchars;
    
       while (!feof(infile))
       {

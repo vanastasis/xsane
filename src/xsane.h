@@ -376,7 +376,7 @@ typedef struct
   {
     gchar *label;
     struct DialogElement *elem;
-    gint index;
+    guint index;
   }
 MenuItem;
 
