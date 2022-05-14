@@ -117,7 +117,7 @@ extern void xsane_back_gtk_range_new(GtkWidget *parent, const char *name, gdoubl
 extern void xsane_back_gtk_value_new(GtkWidget *parent, const char *name, gdouble val,
 	   gdouble quant, int automatic,
 	   DialogElement *elem, GtkTooltips *tooltips, const char *desc, SANE_Int settable);
-extern void xsane_back_gtk_option_menu_new(GtkWidget *parent, const char *name, char *str_list[],
+extern void xsane_back_gtk_combobox_new(GtkWidget *parent, const char *name, char *str_list[],
            const char *val, SANE_Constraint_Type constraint_type, DialogElement *elem, GtkTooltips *tooltips, const char *desc, SANE_Int settable);
 extern void xsane_back_gtk_text_entry_new(GtkWidget *parent, const char *name, const char *val,
                 DialogElement *elem, GtkTooltips *tooltips, const char *desc, SANE_Int settable);

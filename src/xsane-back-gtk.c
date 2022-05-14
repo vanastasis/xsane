@@ -2204,11 +2204,11 @@ void xsane_back_gtk_push_button_callback(GtkWidget * widget, gpointer data)
 
 /* ----------------------------------------------------------------------------------------------------------------- */
 
-static guint xsane_back_gtk_option_menu_lookup(MenuItem menu_items[], const char *string)
+static guint xsane_back_gtk_combobox_lookup(MenuItem menu_items[], const char *string)
 {
  guint i;
 
-  DBG(DBG_proc, "xsane_back_gtk_option_menu_lookup\n");
+  DBG(DBG_proc, "xsane_back_gtk_combobox_lookup\n");
 
   for (i = 0; (menu_items[i].label) && strcmp(menu_items[i].label, string) != 0; ++i);
 
@@ -2217,17 +2217,25 @@ static guint xsane_back_gtk_option_menu_lookup(MenuItem menu_items[], const char
 
 /* ----------------------------------------------------------------------------------------------------------------- */
 
-static void xsane_back_gtk_option_menu_callback(GtkWidget * widget, gpointer data)
+static void xsane_back_gtk_combobox_callback(GtkWidget * widget, gpointer data)
 {
- MenuItem *menu_item = data;
- DialogElement *elem = menu_item->elem;
  const SANE_Option_Descriptor *opt;
  int opt_num;
  double dval;
  SANE_Word val;
  void *valp = &val;
+ GValue value={0,};
 
-  DBG(DBG_proc, "xsane_back_gtk_option_menu_callback\n");
+  DBG(DBG_proc, "xsane_back_gtk_combobox_callback\n");
+
+  GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(widget));
+  GtkTreeIter iter;
+  gtk_combo_box_get_active_iter(GTK_COMBO_BOX(widget), &iter);
+  gtk_tree_model_get_value(model, &iter, 1, &value);
+  MenuItem *menu_item = g_value_get_pointer(&value);
+  g_value_unset(&value);
+
+  DialogElement *elem = menu_item->elem;
 
   opt_num = (SANE_Int) (elem - xsane.element);
   opt = xsane_get_option_descriptor(xsane.dev, opt_num);
@@ -2247,7 +2255,7 @@ static void xsane_back_gtk_option_menu_callback(GtkWidget * widget, gpointer dat
      break;
 
     default:
-      DBG(DBG_error, "xsane_back_gtk_option_menu_callback: %s %d\n", ERR_UNKNOWN_TYPE, opt->type);
+      DBG(DBG_error, "xsane_back_gtk_combobox_callback: %s %d\n", ERR_UNKNOWN_TYPE, opt->type);
      break;
   }
   xsane_back_gtk_set_option(opt_num, valp, SANE_ACTION_SET_VALUE);
@@ -2255,17 +2263,17 @@ static void xsane_back_gtk_option_menu_callback(GtkWidget * widget, gpointer dat
 
 /* ----------------------------------------------------------------------------------------------------------------- */
 
-void xsane_back_gtk_option_menu_new(GtkWidget *parent, const char *name, char *str_list[],
+void xsane_back_gtk_combobox_new(GtkWidget *parent, const char *name, char *str_list[],
                                     const char *val, SANE_Constraint_Type constraint_type, DialogElement *elem,
                                     GtkTooltips *tooltips, const char *desc, SANE_Int settable)
 {
- GtkWidget *hbox, *label, *option_menu, *menu, *item;
+ GtkWidget *hbox, *label, *combobox;
  MenuItem *menu_items;
  int dup_string;
  char *strval;
  guint i, num_items;
 
-  DBG(DBG_proc, "xsane_back_gtk_option_menu_new(%s)\n", name);
+  DBG(DBG_proc, "xsane_back_gtk_combobox_new(%s)\n", name);
 
   hbox = gtk_hbox_new(FALSE, 2);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 0);
@@ -2282,7 +2290,9 @@ void xsane_back_gtk_option_menu_new(GtkWidget *parent, const char *name, char *s
 
   dup_string = (constraint_type == SANE_CONSTRAINT_STRING_LIST);
 
-  menu = gtk_menu_new();
+  GtkListStore *store = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_POINTER);
+  GtkTreeIter iter;
+
   for (i = 0; i < num_items; ++i)
   {
     if (dup_string)
@@ -2290,11 +2300,8 @@ void xsane_back_gtk_option_menu_new(GtkWidget *parent, const char *name, char *s
     else
       strval = str_list[i];
 
-    item = gtk_menu_item_new_with_label(_BGT(strval));
-    gtk_container_add(GTK_CONTAINER(menu), item);
-    g_signal_connect(G_OBJECT(item), "activate", G_CALLBACK(xsane_back_gtk_option_menu_callback), menu_items + i);
-
-    gtk_widget_show(item);
+    gtk_list_store_append(store, &iter);
+    gtk_list_store_set(store, &iter, 0, _BGT(strval), 1, menu_items + i, -1);
 
     menu_items[i].label = strval;
     menu_items[i].elem = elem;
@@ -2306,19 +2313,29 @@ void xsane_back_gtk_option_menu_new(GtkWidget *parent, const char *name, char *s
   menu_items[i].elem = NULL;
   menu_items[i].index = 0;
 
-  option_menu = gtk_option_menu_new();
-  gtk_box_pack_end(GTK_BOX(hbox), option_menu, FALSE, FALSE, 2);
-  gtk_option_menu_set_menu(GTK_OPTION_MENU(option_menu), menu);
-  gtk_option_menu_set_history(GTK_OPTION_MENU(option_menu), xsane_back_gtk_option_menu_lookup(menu_items, val));
-  xsane_back_gtk_set_tooltip(tooltips, option_menu, desc);
+  combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
+  g_object_unref(store);
+
+  xsane_back_gtk_set_tooltip(tooltips, combobox, desc);
+
+  {
+    GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
+    gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(combobox), renderer, TRUE);
+    gtk_cell_layout_set_cell_data_func(GTK_CELL_LAYOUT(combobox), renderer, xsane_col_renderer, GINT_TO_POINTER(0), NULL);
+  }
+
+  gtk_box_pack_end(GTK_BOX(hbox), combobox, FALSE, FALSE, 2);
+
+  gtk_combo_box_set_active(GTK_COMBO_BOX(combobox), (gint) xsane_back_gtk_combobox_lookup(menu_items, val));
+  g_signal_connect(G_OBJECT(combobox), "changed", G_CALLBACK(xsane_back_gtk_combobox_callback), NULL);
 
   gtk_widget_show(label);
-  gtk_widget_show(option_menu);
+  gtk_widget_show(combobox);
   gtk_widget_show(hbox);
 
-  gtk_widget_set_sensitive(option_menu, settable);
+  gtk_widget_set_sensitive(combobox, settable);
 
-  elem->widget  = option_menu;
+  elem->widget  = combobox;
   elem->menu_size = num_items;
   elem->menu = menu_items;
 }
@@ -2552,7 +2569,8 @@ void xsane_back_gtk_update_scan_window(void)
 	    sprintf(str, "%g", SANE_UNFIX(word));
           }
 	  /* XXX maybe we should call this only when the value changes... */
-	  gtk_option_menu_set_history(GTK_OPTION_MENU(elem->widget), xsane_back_gtk_option_menu_lookup(elem->menu, str));
+          gtk_combo_box_set_active(GTK_COMBO_BOX(elem->widget), (gint) xsane_back_gtk_combobox_lookup(elem->menu, str));
+
 	 break;
 
 	default:

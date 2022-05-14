@@ -4778,8 +4778,8 @@ void xsane_panel_build()
               }
               str_list[j] = 0;
               sprintf(str, "%d", val);
-              xsane_back_gtk_option_menu_new(parent, title, str_list, str, opt->constraint_type, elem, xsane.tooltips, _BGT(opt->desc),
-                                  SANE_OPTION_IS_SETTABLE(opt->cap));
+              xsane_back_gtk_combobox_new(parent, title, str_list, str, opt->constraint_type, elem, xsane.tooltips, _BGT(opt->desc),
+                                          SANE_OPTION_IS_SETTABLE(opt->cap));
               free(str_list);
               gtk_widget_show(gtk_widget_get_parent(parent));
             }
@@ -4876,7 +4876,7 @@ void xsane_panel_build()
               }
               str_list[j] = 0;
               sprintf(str, "%g", SANE_UNFIX(val));
-              xsane_back_gtk_option_menu_new(parent, title, str_list, str, opt->constraint_type, elem, xsane.tooltips, _BGT(opt->desc), SANE_OPTION_IS_SETTABLE(opt->cap));
+              xsane_back_gtk_combobox_new(parent, title, str_list, str, opt->constraint_type, elem, xsane.tooltips, _BGT(opt->desc), SANE_OPTION_IS_SETTABLE(opt->cap));
               free (str_list);
               gtk_widget_show(gtk_widget_get_parent(parent));
             }
@@ -4921,8 +4921,8 @@ void xsane_panel_build()
                  (strcmp (opt->name, SANE_NAME_SCAN_SOURCE) != 0) ) /* do not show scansource */
             {
               /* use a "list-selection" widget */
-              xsane_back_gtk_option_menu_new(parent, title, (char **) opt->constraint.string_list, buf, opt->constraint_type,
-                                  elem, xsane.tooltips, _BGT(opt->desc), SANE_OPTION_IS_SETTABLE(opt->cap));
+              xsane_back_gtk_combobox_new(parent, title, (char **) opt->constraint.string_list, buf, opt->constraint_type,
+                                          elem, xsane.tooltips, _BGT(opt->desc), SANE_OPTION_IS_SETTABLE(opt->cap));
               gtk_widget_show (gtk_widget_get_parent(parent));
             }
            break;
