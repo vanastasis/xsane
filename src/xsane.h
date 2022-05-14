@@ -747,7 +747,7 @@ typedef struct Xsane
 
     /* for standalone mode: */
     GtkWidget *filename_entry;
-    GtkWidget *filetype_option_menu;
+    GtkWidget *filetype_combobox;
 
     /* for all modes */
     GtkWidget *cms_function_option_menu;

@@ -1334,7 +1334,7 @@ static void xsane_browse_filename_callback(GtkWidget *widget, gpointer data)
 
   xsane_set_sensitivity(TRUE);
 
-  xsane_back_gtk_filetype_menu_set_history(xsane.filetype_option_menu, preferences.filetype);
+  xsane_back_gtk_filetype_combobox_set_active(xsane.filetype_combobox, preferences.filetype);
 
 #ifdef HAVE_LIBLCMS
   if (xsane.enable_color_management)
@@ -1375,9 +1375,15 @@ static void xsane_filename_counter_step_callback(GtkWidget *widget, gpointer dat
 
 static void xsane_filetype_callback(GtkWidget *widget, gpointer data)
 {
- char *new_filetype = (char *) data;
- char buffer[PATH_MAX];
- char *filename;
+  char buffer[PATH_MAX];
+  char *filename;
+  GValue value={0,};
+
+  GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(widget));
+  GtkTreeIter iter;
+  gtk_combo_box_get_active_iter(GTK_COMBO_BOX(widget), &iter);
+  gtk_tree_model_get_value(model, &iter, 1, &value);
+  const char *new_filetype = g_value_get_string(&value);
 
   DBG(DBG_proc, "xsane_filetype_callback\n");
 
@@ -1422,6 +1428,8 @@ static void xsane_filetype_callback(GtkWidget *widget, gpointer data)
   xsane_update_counter_in_filename(&preferences.filename, FALSE, 0, preferences.filename_counter_len);
   xsane_set_filename(preferences.filename);
   xsane_define_maximum_output_size(); /* is necessary in postscript mode */
+
+  g_value_unset(&value);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -1525,9 +1533,9 @@ void xsane_outputfilename_new(GtkWidget *vbox)
   gtk_option_menu_set_menu(GTK_OPTION_MENU(xsane_filename_counter_step_option_menu), xsane_filename_counter_step_menu);
   gtk_option_menu_set_history(GTK_OPTION_MENU(xsane_filename_counter_step_option_menu), select_item);
 
-  xsane.filetype_option_menu = xsane_back_gtk_filetype_menu_new(preferences.filetype, G_CALLBACK(xsane_filetype_callback));
-  gtk_box_pack_end(GTK_BOX(hbox), xsane.filetype_option_menu, FALSE, FALSE, 5);
-  gtk_widget_show(xsane.filetype_option_menu);
+  xsane.filetype_combobox = xsane_back_gtk_filetype_combobox_new(preferences.filetype, G_CALLBACK(xsane_filetype_callback));
+  gtk_box_pack_end(GTK_BOX(hbox), xsane.filetype_combobox, FALSE, FALSE, 5);
+  gtk_widget_show(xsane.filetype_combobox);
 
   xsane_label = gtk_label_new(TEXT_FILETYPE); /* opposite order because of box_pack_end */
   gtk_box_pack_end(GTK_BOX(hbox), xsane_label, FALSE, FALSE, 2);
