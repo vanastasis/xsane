@@ -2461,7 +2461,7 @@ static void xsane_email_notebook(GtkWidget *notebook)
 #define XSANE_SETUP_EMAIL_ENTRY_SIZE 400
 
  GtkWidget *setup_vbox, *vbox, *pop3_vbox, *hbox, *button, *label, *text;
- GtkWidget *authentication_option_menu, *authentication_menu, *authentication_menu_item;
+ GtkWidget *authentication_combobox;
  char buf[64];
  char *password;
  AuthenticationType authentication_strings[AUTHENTICATION_NUMBER];
@@ -2580,29 +2580,37 @@ static void xsane_email_notebook(GtkWidget *notebook)
   authentication_strings[4].number = EMAIL_AUTH_ASMTP_CRAM_MD5;
 #endif
 
-  authentication_option_menu = gtk_option_menu_new();
-  xsane_back_gtk_set_tooltip(xsane.tooltips, authentication_option_menu, DESC_EMAIL_AUTHENTICATION);
-  gtk_box_pack_end(GTK_BOX(hbox), authentication_option_menu, FALSE, FALSE, 2);
-  gtk_widget_set_size_request(authentication_option_menu, XSANE_SETUP_EMAIL_ENTRY_SIZE, -1);
-  gtk_widget_show(authentication_option_menu);
-  gtk_widget_show(hbox);
-
-  authentication_menu = gtk_menu_new();
+  GtkListStore *store = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_INT);
+  GtkTreeIter iter;
 
   for (i=1; i <= AUTHENTICATION_NUMBER; i++)
   {
-    authentication_menu_item = gtk_menu_item_new_with_label(authentication_strings[i-1].name);
-    gtk_container_add(GTK_CONTAINER(authentication_menu), authentication_menu_item);
-    g_signal_connect(G_OBJECT(authentication_menu_item), "activate", G_CALLBACK(xsane_setup_authentication_type_callback), GINT_TO_POINTER(authentication_strings[i-1].number));
-    gtk_widget_show(authentication_menu_item);
+    gtk_list_store_append(store, &iter);
+    gtk_list_store_set(store, &iter, 0, authentication_strings[i-1].name, 1, authentication_strings[i-1].number, -1);
     if (authentication_strings[i-1].number == preferences.email_authentication)
     {
       select = i-1;
     }
   }
 
-  gtk_option_menu_set_menu(GTK_OPTION_MENU(authentication_option_menu), authentication_menu);
-  gtk_option_menu_set_history(GTK_OPTION_MENU(authentication_option_menu), (guint) select);
+  authentication_combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
+  g_object_unref(store);
+
+  xsane_back_gtk_set_tooltip(xsane.tooltips, authentication_combobox, DESC_EMAIL_AUTHENTICATION);
+  gtk_box_pack_end(GTK_BOX(hbox), authentication_combobox, FALSE, FALSE, 2);
+
+  {
+    GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
+    gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(authentication_combobox), renderer, TRUE);
+    gtk_cell_layout_set_cell_data_func(GTK_CELL_LAYOUT(authentication_combobox), renderer, xsane_col_renderer, GINT_TO_POINTER(0), NULL);
+  }
+
+  gtk_combo_box_set_active(GTK_COMBO_BOX(authentication_combobox), select);
+  g_signal_connect(G_OBJECT(authentication_combobox), "changed", G_CALLBACK(xsane_setup_authentication_type_callback), NULL);
+
+  gtk_widget_set_size_request(authentication_combobox, XSANE_SETUP_EMAIL_ENTRY_SIZE, -1);
+  gtk_widget_show(authentication_combobox);
+  gtk_widget_show(hbox);
 
   xsane_setup.email_authentication = preferences.email_authentication;
 
@@ -3145,7 +3153,18 @@ static void xsane_enhance_notebook_sensitivity(int lineart_mode)
 #ifdef XSANE_ACTIVATE_EMAIL
 static void xsane_setup_authentication_type_callback(GtkWidget *widget, gpointer data)
 {
-  xsane_setup.email_authentication = GPOINTER_TO_INT(data);
+  GValue value={0,};
+
+  DBG(DBG_proc,"xsane_setup_authentication_type_callback\n");
+
+  GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(widget));
+  GtkTreeIter iter;
+  gtk_combo_box_get_active_iter(GTK_COMBO_BOX(widget), &iter);
+  gtk_tree_model_get_value(model, &iter, 1, &value);
+
+  xsane_setup.email_authentication = g_value_get_int(&value);
+
+  g_value_unset(&value);
 
   gtk_widget_set_sensitive(xsane_setup.pop3_vbox, (xsane_setup.email_authentication == EMAIL_AUTH_POP3));
 }
