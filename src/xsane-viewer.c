@@ -1467,13 +1467,19 @@ static void xsane_viewer_mirror_y_callback(GtkWidget *window, gpointer data)
 
 static void xsane_viewer_zoom_callback(GtkWidget *widget, gpointer data)
 {
- Viewer *v = (Viewer *) data;
- int val;
+  GValue value={0,};
+  Viewer *v = (Viewer *) data;
 
   DBG(DBG_proc, "xsane_viewer_zoom_callback\n");
 
-  val = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(widget), "Selection"));
-  v->zoom = val / 100;
+  GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(widget));
+  GtkTreeIter iter;
+  gtk_combo_box_get_active_iter(GTK_COMBO_BOX(widget), &iter);
+  gtk_tree_model_get_value(model, &iter, 1, &value);
+  int val = g_value_get_int(&value);
+  g_value_unset(&value);
+
+  v->zoom = val / 100.0;
   DBG(DBG_info, "setting zoom factor to %f\n", v->zoom);
   xsane_viewer_read_image(v);
 }
@@ -2901,7 +2907,7 @@ Viewer *xsane_viewer_new(const char *filename, const char *selection_filetype, i
  GtkWidget *vbox, *hbox;
  GtkWidget *menubar, *menubar_item;
  GtkWidget *scrolled_window;
- GtkWidget *zoom_option_menu, *zoom_menu, *zoom_menu_item;
+ GtkWidget *zoom_combobox;
  guint i, selection;
 #ifdef HAVE_LIBLCMS2
  cmsUInt16Number alarm_codes[cmsMAXCHANNELS];
@@ -3105,39 +3111,46 @@ Viewer *xsane_viewer_new(const char *filename, const char *selection_filetype, i
 
 
   /* "Zoom" submenu: */
-  zoom_option_menu = gtk_option_menu_new();
-  xsane_back_gtk_set_tooltip(xsane.tooltips, zoom_option_menu, DESC_VIEWER_ZOOM); 
-  gtk_box_pack_start(GTK_BOX(v->button_box), zoom_option_menu, FALSE, FALSE, 0);
-  gtk_widget_show(zoom_option_menu); 
+  GtkListStore *store = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_INT);
+  GtkTreeIter iter;
 
-  zoom_menu = gtk_menu_new();
   selection = 0;
 
   for (i = 0; i < sizeof(xsane_viewer_zoom) / sizeof(int); i++)
   {
     snprintf(buf, sizeof(buf), "%d %%", xsane_viewer_zoom[i]);
-    zoom_menu_item = gtk_menu_item_new_with_label(buf);
-    gtk_menu_shell_append(GTK_MENU_SHELL(zoom_menu), zoom_menu_item);
-    g_signal_connect(G_OBJECT(zoom_menu_item), "activate", G_CALLBACK(xsane_viewer_zoom_callback), v);
-    g_object_set_data(G_OBJECT(zoom_menu_item), "Selection", GINT_TO_POINTER(xsane_viewer_zoom[i]));
-    gtk_widget_show(zoom_menu_item);
+    gtk_list_store_append(store, &iter);
+    gtk_list_store_set(store, &iter, 0, buf, 1, xsane_viewer_zoom[i], -1);
     if (v->zoom*100 == xsane_viewer_zoom[i])
     {
       selection = i;
     }
   }
-  gtk_option_menu_set_menu(GTK_OPTION_MENU(zoom_option_menu), zoom_menu); 
-  gtk_option_menu_set_history(GTK_OPTION_MENU(zoom_option_menu), selection);
-/*  gtk_widget_add_accelerator(menubar_item, "select", xsane.accelerator_group, GDK_KEY_F, 0, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED); */
-  gtk_widget_show(zoom_menu); 
 
+  zoom_combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
+  g_object_unref(store);
+
+  xsane_back_gtk_set_tooltip(xsane.tooltips, zoom_combobox, DESC_VIEWER_ZOOM); 
+
+  {
+    GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
+    gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(zoom_combobox), renderer, TRUE);
+    gtk_cell_layout_set_cell_data_func(GTK_CELL_LAYOUT(zoom_combobox), renderer, xsane_col_renderer, GINT_TO_POINTER(0), NULL);
+  }
+
+  gtk_combo_box_set_active(GTK_COMBO_BOX(zoom_combobox), (gint) selection);
+
+  g_signal_connect(G_OBJECT(zoom_combobox), "changed", G_CALLBACK(xsane_viewer_zoom_callback), (gpointer) v);
+
+/*  gtk_widget_add_accelerator(menubar_item, "select", xsane.accelerator_group, GDK_KEY_F, 0, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED); */
+  gtk_box_pack_start(GTK_BOX(v->button_box), zoom_combobox, FALSE, FALSE, 0);
+  gtk_widget_show(zoom_combobox); 
 
 
   scrolled_window = gtk_scrolled_window_new(NULL, NULL);
   gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scrolled_window), GTK_POLICY_AUTOMATIC, GTK_POLICY_AUTOMATIC);
   gtk_box_pack_start(GTK_BOX(vbox), scrolled_window, TRUE, TRUE, 0);
   gtk_widget_show(scrolled_window);
-
 
   /* the viewport */
   v->viewport = gtk_frame_new(/* label */ 0);
