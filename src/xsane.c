@@ -595,11 +595,19 @@ static void xsane_show_batch_scan_callback(GtkWidget * widget)
 
 static void xsane_paper_orientation_callback(GtkWidget *widget, gpointer data)
 {
- int pos = GPOINTER_TO_INT(data);
+  GValue value={0,};
 
   DBG(DBG_proc, "xsane_paper_orientation_callback\n");
 
-  preferences.paper_orientation = pos;
+  GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(widget));
+  GtkTreeIter iter;
+  gtk_combo_box_get_active_iter(GTK_COMBO_BOX(widget), &iter);
+  gtk_tree_model_get_value(model, &iter, 1, &value);
+
+  preferences.paper_orientation = g_value_get_int(&value);
+
+  g_value_unset(&value);
+
   xsane_define_maximum_output_size();
 }
 
@@ -1349,7 +1357,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
   else if (xsane.xsane_mode == XSANE_COPY)
   {
    GtkWidget *xsane_printer_combobox;
-   GtkWidget *paper_orientation_option_menu, *paper_orientation_menu, *paper_orientation_item;
+   GtkWidget *paper_orientation_combobox;
 
     hbox = gtk_hbox_new(FALSE, 5);
     gtk_box_pack_start(GTK_BOX(xsane_vbox_xsane_modus), hbox, FALSE, FALSE, 2);
@@ -1374,11 +1382,12 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
 
 
     /* printer position */
-    paper_orientation_menu = gtk_menu_new();
+    GtkListStore *store = gtk_list_store_new(2, GDK_TYPE_PIXBUF, G_TYPE_INT);
+    GtkTreeIter iter;
 
     for (i = 0; i <= 12; ++i)
     {
-     gchar **xpm_d;
+     const gchar **xpm_d;
 
       if (i == 5) /* 5, 6, 7 are not used */
       {
@@ -1390,81 +1399,81 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
         /* portrait */
         default:
         case 0:
-           xpm_d = (gchar **) paper_orientation_portrait_top_left_xpm;
+           xpm_d = paper_orientation_portrait_top_left_xpm;
          break;
 
         case 1:
-           xpm_d = (gchar **) paper_orientation_portrait_top_right_xpm;
+           xpm_d = paper_orientation_portrait_top_right_xpm;
          break;
 
         case 2:
-           xpm_d = (gchar **) paper_orientation_portrait_bottom_right_xpm;
+           xpm_d = paper_orientation_portrait_bottom_right_xpm;
          break;
 
         case 3:
-           xpm_d = (gchar **) paper_orientation_portrait_bottom_left_xpm;
+           xpm_d = paper_orientation_portrait_bottom_left_xpm;
          break;
 
         case 4:
-           xpm_d = (gchar **) paper_orientation_portrait_center_xpm;
+           xpm_d = paper_orientation_portrait_center_xpm;
          break;
 
         /* landscape */
         case 8:
-           xpm_d = (gchar **) paper_orientation_landscape_top_left_xpm;
+           xpm_d = paper_orientation_landscape_top_left_xpm;
          break;
 
         case 9:
-           xpm_d = (gchar **) paper_orientation_landscape_top_right_xpm;
+           xpm_d = paper_orientation_landscape_top_right_xpm;
          break;
 
         case 10:
-           xpm_d = (gchar **) paper_orientation_landscape_bottom_right_xpm;
+           xpm_d = paper_orientation_landscape_bottom_right_xpm;
          break;
 
         case 11:
-           xpm_d = (gchar **) paper_orientation_landscape_bottom_left_xpm;
+           xpm_d = paper_orientation_landscape_bottom_left_xpm;
          break;
 
         case 12:
-           xpm_d = (gchar **) paper_orientation_landscape_center_xpm;
+           xpm_d = paper_orientation_landscape_center_xpm;
          break;
       }
-
-      paper_orientation_item = gtk_menu_item_new();
-      pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(xsane.histogram_dialog), &mask, xsane.bg_trans, xpm_d);
-      pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
-      gtk_container_add(GTK_CONTAINER(paper_orientation_item), pixmapwidget);
-      gtk_widget_show(pixmapwidget);
-      gdk_drawable_unref(pixmap);
-      gdk_drawable_unref(mask);
-
-
-      gtk_container_add(GTK_CONTAINER(paper_orientation_menu), paper_orientation_item);
-      g_signal_connect(G_OBJECT(paper_orientation_item), "activate", G_CALLBACK(xsane_paper_orientation_callback), GINT_TO_POINTER(i));
-
-      gtk_widget_show(paper_orientation_item);
+      {
+        gtk_list_store_append(store, &iter);
+        GdkPixbuf *pixbuf = gdk_pixbuf_new_from_xpm_data(xpm_d);
+        gtk_list_store_set(store, &iter, 0, pixbuf, 1, i, -1);
+        g_object_unref(pixbuf);
+      }
     }
 
-    paper_orientation_option_menu = gtk_option_menu_new();
-    xsane_back_gtk_set_tooltip(xsane.tooltips, paper_orientation_option_menu, DESC_PAPER_ORIENTATION);
-    gtk_box_pack_end(GTK_BOX(hbox), paper_orientation_option_menu, FALSE, FALSE, 5);
-    gtk_option_menu_set_menu(GTK_OPTION_MENU(paper_orientation_option_menu), paper_orientation_menu);
+    paper_orientation_combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
+    g_object_unref(store);
+
+    xsane_back_gtk_set_tooltip(xsane.tooltips, paper_orientation_combobox, DESC_PAPER_ORIENTATION);
+
+    {
+      GtkCellRenderer *renderer = gtk_cell_renderer_pixbuf_new();
+      gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(paper_orientation_combobox), renderer, TRUE);
+      gtk_cell_layout_set_cell_data_func(GTK_CELL_LAYOUT(paper_orientation_combobox), renderer, xsane_col_renderer_pixbuf, GINT_TO_POINTER(0), NULL);
+    }
+
+    gtk_box_pack_end(GTK_BOX(hbox), paper_orientation_combobox, FALSE, FALSE, 5);
 
     /* set default selection */
     if (preferences.paper_orientation < 8) /* portrai number is correct */
     {
-      gtk_option_menu_set_history(GTK_OPTION_MENU(paper_orientation_option_menu), (guint) preferences.paper_orientation);
+      gtk_combo_box_set_active(GTK_COMBO_BOX(paper_orientation_combobox), preferences.paper_orientation);
     }
     else /* numbers 5, 6, 7 are unused, so we have to substract 3 for landscape mode */
     {
-      gtk_option_menu_set_history(GTK_OPTION_MENU(paper_orientation_option_menu), (guint) (preferences.paper_orientation-3));
+      gtk_combo_box_set_active(GTK_COMBO_BOX(paper_orientation_combobox), preferences.paper_orientation-3);
     }
 
-    gtk_widget_show(paper_orientation_option_menu);
+    g_signal_connect(G_OBJECT(paper_orientation_combobox), "changed", G_CALLBACK(xsane_paper_orientation_callback), NULL);
+    gtk_widget_show(paper_orientation_combobox);
 
-    GtkListStore *store = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_INT);
-    GtkTreeIter iter;
+    store = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_INT);
 
     for (i=0; i < preferences.printerdefinitions; i++)
     {

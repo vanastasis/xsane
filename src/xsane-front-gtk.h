@@ -91,6 +91,8 @@ extern void xsane_project_dialog_close(void);
 extern void xsane_add_main_accel(GtkWidget *widget);
 extern void xsane_col_renderer(GtkCellLayout* cell_layout, GtkCellRenderer* cell, GtkTreeModel* tree_model,
                                GtkTreeIter* iter, gpointer data);
+extern void xsane_col_renderer_pixbuf(GtkCellLayout* cell_layout, GtkCellRenderer* cell, GtkTreeModel* tree_model,
+                                      GtkTreeIter* iter, gpointer data);
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 

@@ -2683,3 +2683,17 @@ void xsane_col_renderer(GtkCellLayout* cell_layout, GtkCellRenderer* cell, GtkTr
   g_object_set(cell, "text", g_value_get_string(&value), NULL);
   g_value_unset(&value);
 }
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
+void xsane_col_renderer_pixbuf(GtkCellLayout* cell_layout, GtkCellRenderer* cell, GtkTreeModel* tree_model,
+                                GtkTreeIter* iter, gpointer data)
+{
+  gint column = GPOINTER_TO_INT(data);
+  GValue value={0,};
+
+  DBG(DBG_proc3, "xsane_col_renderer\n");
+  gtk_tree_model_get_value(tree_model, iter, column, &value);
+  g_object_set(cell, "pixbuf", g_value_get_object(&value), NULL);
+  g_value_unset(&value);
+}
