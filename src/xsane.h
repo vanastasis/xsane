@@ -639,6 +639,7 @@ typedef struct Xsane
     GtkWidget *standard_hbox;
     GtkWidget *advanced_hbox;
     GtkWidget *xsanemode_widget;
+    GtkWidget *xsaneprinter_widget;
 
     GtkAccelGroup *accelerator_group;
     GtkTooltips *tooltips;

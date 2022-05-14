@@ -2646,6 +2646,17 @@ gboolean xsane_keypress_callback(GtkWidget *self, GdkEventKey *event, gpointer u
       }
     }
   }
+  if (xsane.xsane_mode == XSANE_COPY) {
+    for (guint i = 0; i < preferences.printerdefinitions; ++i) {
+      if (i < 12) {
+        if ((event->keyval == GDK_KEY_F1 + i) && event->state == GDK_SHIFT_MASK) {
+          gtk_combo_box_set_active(GTK_COMBO_BOX(xsane.xsaneprinter_widget), (gint) i);
+          return TRUE;
+        }
+      }
+    }
+  }
+
 
   return FALSE;
 }

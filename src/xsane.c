@@ -607,11 +607,17 @@ static void xsane_paper_orientation_callback(GtkWidget *widget, gpointer data)
 
 static void xsane_printer_callback(GtkWidget *widget, gpointer data)
 {
- int printer_resolution; 
+  int printer_resolution;
+  GValue value={0,};
 
   DBG(DBG_proc, "xsane_printer_callback\n");
 
-  preferences.printernr = GPOINTER_TO_INT(data);
+  GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(widget));
+  GtkTreeIter iter;
+  gtk_combo_box_get_active_iter(GTK_COMBO_BOX(widget), &iter);
+  gtk_tree_model_get_value(model, &iter, 1, &value);
+  preferences.printernr = g_value_get_int(&value);
+  g_value_unset(&value);
 
   switch (xsane.param.format)
   {
@@ -1342,7 +1348,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
   }
   else if (xsane.xsane_mode == XSANE_COPY)
   {
-   GtkWidget *xsane_printer_option_menu, *xsane_printer_menu, *xsane_printer_item;
+   GtkWidget *xsane_printer_combobox;
    GtkWidget *paper_orientation_option_menu, *paper_orientation_menu, *paper_orientation_item;
 
     hbox = gtk_hbox_new(FALSE, 5);
@@ -1457,30 +1463,35 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
 
     gtk_widget_show(paper_orientation_option_menu);
 
-
-    xsane_printer_menu = gtk_menu_new();
+    GtkListStore *store = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_INT);
+    GtkTreeIter iter;
 
     for (i=0; i < preferences.printerdefinitions; i++)
     {
-      xsane_printer_item = gtk_menu_item_new_with_label(preferences.printer[i]->name);
-      if (i<12)
-      {
-        gtk_widget_add_accelerator(xsane_printer_item, "activate", xsane.accelerator_group,
-                                   (guint) (GDK_KEY_F1+i), GDK_SHIFT_MASK,  DEF_GTK_MENU_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
-      }
-      gtk_container_add(GTK_CONTAINER(xsane_printer_menu), xsane_printer_item);
-      g_signal_connect(G_OBJECT(xsane_printer_item), "activate", G_CALLBACK(xsane_printer_callback), GINT_TO_POINTER(i));
-      gtk_widget_show(xsane_printer_item);
+      gtk_list_store_append(store, &iter);
+      gtk_list_store_set(store, &iter, 0, preferences.printer[i]->name, 1, i, -1);
     }
 
-    xsane_printer_option_menu = gtk_option_menu_new();
-    xsane_back_gtk_set_tooltip(xsane.tooltips, xsane_printer_option_menu, DESC_PRINTER_SELECT);
-    gtk_box_pack_end(GTK_BOX(hbox), xsane_printer_option_menu, FALSE, FALSE, 2);
-    gtk_widget_show(xsane_printer_option_menu);
+    xsane_printer_combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
+    g_object_ref(xsane_printer_combobox); // XXX Is this a gtk bug? without this line the combobox gets destroyed?!
+    g_object_unref(store);
+
+    xsane_back_gtk_set_tooltip(xsane.tooltips, xsane_printer_combobox, DESC_PRINTER_SELECT);
+
+    {
+      GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
+      gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(xsane_printer_combobox), renderer, TRUE);
+      gtk_cell_layout_set_cell_data_func(GTK_CELL_LAYOUT(xsane_printer_combobox), renderer, xsane_col_renderer, GINT_TO_POINTER(0), NULL);
+    }
+
+    gtk_combo_box_set_active(GTK_COMBO_BOX(xsane_printer_combobox), preferences.printernr);
+    g_signal_connect(G_OBJECT(xsane_printer_combobox), "changed", G_CALLBACK(xsane_printer_callback), NULL);
+
+    gtk_box_pack_end(GTK_BOX(hbox), xsane_printer_combobox, FALSE, FALSE, 2);
+    gtk_widget_show(xsane_printer_combobox);
     gtk_widget_show(hbox);
 
-    gtk_option_menu_set_menu(GTK_OPTION_MENU(xsane_printer_option_menu), xsane_printer_menu);
-    gtk_option_menu_set_history(GTK_OPTION_MENU(xsane_printer_option_menu), (guint) preferences.printernr);
+    xsane.xsaneprinter_widget = xsane_printer_combobox;
   }
 
 #ifdef HAVE_LIBLCMS
