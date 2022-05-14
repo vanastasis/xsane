@@ -3220,13 +3220,25 @@ static void xsane_setup_lineart_mode_callback(GtkWidget *widget, gpointer data)
 
 static void xsane_setup_grayscale_mode_callback(GtkWidget *widget, gpointer data)
 {
+  GValue value={0,};
+
+  GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(widget));
+  GtkTreeIter iter;
+  gtk_combo_box_get_active_iter(GTK_COMBO_BOX(widget), &iter);
+  gtk_tree_model_get_value(model, &iter, 1, &value);
+  const char *grayscale_scanmode = g_value_get_string(&value);
+
+  DBG(DBG_proc, "xsane_setup_grayscale_mode_callback(%s)\n", grayscale_scanmode);
+
   if (xsane_setup.grayscale_scanmode)
   {
     free(xsane_setup.grayscale_scanmode);
     xsane_setup.grayscale_scanmode = NULL;
   }
 
-  xsane_setup.grayscale_scanmode = strdup( (char *) data);
+  xsane_setup.grayscale_scanmode = strdup(grayscale_scanmode);
+
+  g_value_unset(&value);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -3245,7 +3257,7 @@ static void xsane_enhance_notebook(GtkWidget *notebook)
 {
  GtkWidget *setup_vbox, *vbox, *hbox, *button, *label, *text;
  GtkWidget *lineart_mode_combobox;
- GtkWidget *gray_option_menu, *gray_menu, *gray_item;
+ GtkWidget *gray_combobox;
  GtkWidget *preview_pipette_range_option_menu, *preview_pipette_range_menu, *preview_pipette_range_item;
  const SANE_Option_Descriptor *opt;
  char buf[64];
@@ -3419,7 +3431,8 @@ static void xsane_enhance_notebook(GtkWidget *notebook)
   }
 
   select = 0;
-  gray_menu = gtk_menu_new();
+
+  store = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_STRING);
 
   opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.scanmode);
   if (opt)
@@ -3438,13 +3451,8 @@ static void xsane_enhance_notebook(GtkWidget *notebook)
             {
               for (i=0; opt->constraint.string_list[i]; i++)
               {
-                gray_item = gtk_menu_item_new_with_label(_BGT(opt->constraint.string_list[i]));
-                gtk_container_add(GTK_CONTAINER(gray_menu), gray_item);
-                g_signal_connect(G_OBJECT(gray_item), "activate",
-                                G_CALLBACK(xsane_setup_grayscale_mode_callback),
-                                (void *)opt->constraint.string_list[i]);
-                gtk_widget_show(gray_item);
-
+                gtk_list_store_append(store, &iter);
+                gtk_list_store_set(store, &iter, 0, _BGT(opt->constraint.string_list[i]), 1, opt->constraint.string_list[i], -1);
                 if (xsane.grayscale_scanmode)
                 {
                   if (!strcmp(opt->constraint.string_list[i], xsane.grayscale_scanmode))
@@ -3472,15 +3480,25 @@ static void xsane_enhance_notebook(GtkWidget *notebook)
     }
   }
 
-  gray_option_menu = gtk_option_menu_new();
-  xsane_back_gtk_set_tooltip(xsane.tooltips, gray_option_menu, DESC_GRAYSCALE_SCANMODE);
-  gtk_box_pack_end(GTK_BOX(hbox), gray_option_menu, FALSE, FALSE, 2);
-  gtk_option_menu_set_menu(GTK_OPTION_MENU(gray_option_menu), gray_menu);
-  gtk_option_menu_set_history(GTK_OPTION_MENU(gray_option_menu), (guint) select);
+  gray_combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
+  g_object_unref(store);
+
+  xsane_back_gtk_set_tooltip(xsane.tooltips, gray_combobox, DESC_GRAYSCALE_SCANMODE);
+
+  {
+    GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
+    gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(gray_combobox), renderer, TRUE);
+    gtk_cell_layout_set_cell_data_func(GTK_CELL_LAYOUT(gray_combobox), renderer, xsane_col_renderer, GINT_TO_POINTER(0), NULL);
+  }
+
+  gtk_combo_box_set_active(GTK_COMBO_BOX(gray_combobox), select);
+  g_signal_connect(G_OBJECT(gray_combobox), "changed", G_CALLBACK(xsane_setup_grayscale_mode_callback), NULL);
+
+  gtk_box_pack_end(GTK_BOX(hbox), gray_combobox, FALSE, FALSE, 2);
   gtk_widget_show(hbox);
 
-  gtk_widget_show(gray_option_menu);  
-  xsane_setup.preview_grayscale_scanmode_widget = gray_option_menu;
+  gtk_widget_show(gray_combobox);
+  xsane_setup.preview_grayscale_scanmode_widget = gray_combobox;
 
   xsane_separator_new(vbox, 2);
 
