@@ -468,7 +468,7 @@ void preferences_restore(int fd)
   }
 
   preferences.printer = NULL;
-  preferences.printer = calloc(1, sizeof(void *)); 
+  preferences.printer = calloc(1, sizeof(void *));
   n=-1;
   item_identified = 1;
   while (item_identified)
@@ -476,7 +476,7 @@ void preferences_restore(int fd)
     if (strcmp(name, desc_printer[0].name) == 0)
     {
       n++;
-      preferences.printer = realloc(preferences.printer, (n+1)*sizeof(void *)); 
+      preferences.printer = realloc(preferences.printer, (size_t) (n+1)*sizeof(void *));
       preferences.printer[n] = calloc(sizeof(Preferences_printer_t), 1);
       (*desc_printer[0].codec) (&w, preferences.printer[n], desc_printer[0].offset);
       DBG(DBG_info2, "reading preferences printer definition %s\n", preferences.printer[n]->name);
@@ -522,7 +522,7 @@ void preferences_restore(int fd)
   {
     /* then we define "Full size" as definition 0 */
     n++;
-    preferences.preset_area = calloc(1, sizeof(void *)); 
+    preferences.preset_area = calloc(1, sizeof(void *));
 
     preferences.preset_area[0] = calloc(sizeof(Preferences_preset_area_t), 1);
     preferences.preset_area[0]->name    = strdup(_(MENU_ITEM_SURFACE_FULL_SIZE));
@@ -538,7 +538,7 @@ void preferences_restore(int fd)
     if (strcmp(name, desc_preset_area[0].name) == 0)
     {
       n++;
-      preferences.preset_area = realloc(preferences.preset_area, (n+1) * sizeof(void *)); 
+      preferences.preset_area = realloc(preferences.preset_area, (size_t) (n+1) * sizeof(void *));
       preferences.preset_area[n] = calloc(sizeof(Preferences_preset_area_t), 1);
       (*desc_preset_area[0].codec) (&w, preferences.preset_area[n], desc_preset_area[0].offset);
       DBG(DBG_info2, "reading preset area definition %s\n", preferences.preset_area[n]->name);
@@ -666,7 +666,7 @@ void preferences_restore_media(int fd)
   if (preferences.medium_definitions)
   {
     DBG(DBG_info, "reading %d medium definition\n", preferences.medium_definitions);
-    preferences.medium = calloc(preferences.medium_definitions, sizeof(void *)); 
+    preferences.medium = calloc((size_t) preferences.medium_definitions, sizeof(void *));
 
     n=0;
     while (n < preferences.medium_definitions)

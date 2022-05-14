@@ -81,15 +81,15 @@ extern int xsane_back_gtk_make_path(size_t max_len, char *filename_ret, const ch
                                     const char *prefix, const char *dev_name, const char *postfix, int local);
 extern gint xsane_back_gtk_decision(const gchar *title, gchar **icon_xpm, const gchar *message, const gchar *oktext,
                                     const gchar *rejecttext, int wait);
-extern void xsane_back_gtk_ipc_dialog_callback(gpointer data, gint source, GdkInputCondition cond);
+extern gboolean xsane_back_gtk_ipc_dialog_callback(GIOChannel* source, GIOCondition cond, gpointer data);
 extern void xsane_back_gtk_message(const gchar *title, gchar **icon_xpm, const gchar *message, int wait);
 extern void xsane_back_gtk_error(const gchar *error_message, int wait);
 extern void xsane_back_gtk_warning(const gchar *warning_message, int wait);
 extern void xsane_back_gtk_info(const gchar *info_message, int wait);
 extern void xsane_back_gtk_filetype_menu_set_history(GtkWidget *xsane_filetype_option_menu, const char *filetype);
 extern GtkWidget *xsane_back_gtk_filetype_menu_new(const char *filetype, GCallback filetype_callback);
-extern GtkWidget *xsane_back_gtk_cms_function_menu_new(int cms_select_function, GCallback cms_function_menu_callback);
-extern int xsane_back_gtk_get_filename(const char *label, const char *default_name, size_t max_len, char *filename, char **filetype, int *cms_function,
+extern GtkWidget *xsane_back_gtk_cms_function_menu_new(guint cms_select_function, GCallback cms_function_menu_callback);
+extern int xsane_back_gtk_get_filename(const char *label, const char *default_name, size_t max_len, char *filename, char **filetype, guint *cms_function,
                                        XsaneFileChooserAction action, int show_filetype_menu, int enable_filters, int activate_filter);
 
 extern void xsane_back_gtk_update_vector(int opt_num, SANE_Int *vector);
@@ -111,11 +111,11 @@ extern void xsane_back_gtk_establish_batch_parameters(Batch_Scan_Parameters *par
 extern GtkWidget *xsane_back_gtk_group_new (GtkWidget *parent, const char *title);
 extern void xsane_back_gtk_button_new(GtkWidget *parent, const char *name, SANE_Word val,
             DialogElement *elem, GtkTooltips *tooltips, const char *desc, SANE_Int settable);
-extern void xsane_back_gtk_range_new(GtkWidget *parent, const char *name, gfloat val,
-           gfloat min, gfloat max, gfloat quant, int automatic,
+extern void xsane_back_gtk_range_new(GtkWidget *parent, const char *name, gdouble val,
+           gdouble min, gdouble max, gdouble quant, int automatic,
 	   DialogElement *elem, GtkTooltips *tooltips, const char *desc, SANE_Int settable);
-extern void xsane_back_gtk_value_new(GtkWidget *parent, const char *name, gfloat val,
-	   gfloat quant, int automatic,
+extern void xsane_back_gtk_value_new(GtkWidget *parent, const char *name, gdouble val,
+	   gdouble quant, int automatic,
 	   DialogElement *elem, GtkTooltips *tooltips, const char *desc, SANE_Int settable);
 extern void xsane_back_gtk_option_menu_new(GtkWidget *parent, const char *name, char *str_list[],
            const char *val, SANE_Constraint_Type constraint_type, DialogElement *elem, GtkTooltips *tooltips, const char *desc, SANE_Int settable);

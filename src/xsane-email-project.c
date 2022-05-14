@@ -365,7 +365,7 @@ void xsane_email_dialog()
   gtk_option_menu_set_menu(GTK_OPTION_MENU(filetype_option_menu), filetype_menu);
   if (select_item >= 0)
   {
-    gtk_option_menu_set_history(GTK_OPTION_MENU(filetype_option_menu), select_item);
+    gtk_option_menu_set_history(GTK_OPTION_MENU(filetype_option_menu), (guint) select_item);
   }
   gtk_box_pack_end(GTK_BOX(hbox), filetype_option_menu, FALSE, FALSE, 2);
   gtk_widget_show(filetype_menu);
@@ -503,7 +503,7 @@ static void xsane_email_project_display_status()
     while ((i<255) && (c != 10) && (c != EOF)) /* first line is email status */
     {
       c = fgetc(lockfile);
-      buf[i++] = c;
+      buf[i++] = (char) c;
     }
     buf[i-1] = 0;
 
@@ -541,7 +541,7 @@ static void xsane_email_project_display_status()
         }
       }
 
-      xsane.email_progress_val = val / 100.0;
+      xsane.email_progress_val = (double) val / 100.0;
       if (xsane.project_progress_bar)
       {
         xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), xsane.email_progress_val);
@@ -586,7 +586,7 @@ static void xsane_email_project_display_status()
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static gint xsane_email_send_timer_callback(gpointer data)
+static gboolean xsane_email_send_timer_callback(gpointer data)
 {
   xsane_email_project_display_status();
 
@@ -599,7 +599,7 @@ static gint xsane_email_send_timer_callback(gpointer data)
     }
   }
 
- return xsane_email_send_timer;
+ return (xsane_email_send_timer!=0);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -613,7 +613,7 @@ static void xsane_email_project_load()
  char buf[TEXTBUFSIZE];
  char filename[PATH_MAX];
  GtkWidget *list_item;
- int i;
+ guint i;
  int c;
 
   DBG(DBG_proc, "xsane_email_project_load\n");
@@ -689,7 +689,7 @@ static void xsane_email_project_load()
     while ((i<255) && (c != 10) && (c != EOF)) /* first line is email status */
     {
       c = fgetc(projectfile);
-      page[i++] = c;
+      page[i++] = (char) c;
     }
     page[i-1] = 0;
     if (strchr(page, '@'))
@@ -710,7 +710,7 @@ static void xsane_email_project_load()
     while ((i<255) && (c != 10) && (c != EOF)) /* second line is email address */
     {
       c = fgetc(projectfile);
-      page[i++] = c;
+      page[i++] = (char) c;
     }
     page[i-1] = 0;
 
@@ -723,7 +723,7 @@ static void xsane_email_project_load()
     while ((i<255) && (c != 10) && (c != EOF)) /* third line is next email filename */
     {
       c = fgetc(projectfile);
-      page[i++] = c;
+      page[i++] = (char) c;
     }
     page[i-1] = 0;
 
@@ -736,7 +736,7 @@ static void xsane_email_project_load()
     while ((i<255) && (c != 10) && (c != EOF)) /* fourth line is subject */
     {
       c = fgetc(projectfile);
-      page[i++] = c;
+      page[i++] = (char) c;
     }
     page[i-1] = 0;
 
@@ -749,7 +749,7 @@ static void xsane_email_project_load()
     while ((i<255) && (c != 10) && (c != EOF)) /* fifth line is html/ascii */
     {
       c = fgetc(projectfile);
-      page[i++] = c;
+      page[i++] = (char) c;
     }
     page[i-1] = 0;
 
@@ -773,7 +773,7 @@ static void xsane_email_project_load()
       while ((i<255) && (c != 10) && (c != EOF))
       {
         c = fgetc(projectfile);
-        page[i++] = c;
+        page[i++] = (char) c;
       }
       page[i-1]=0;
 
@@ -805,11 +805,11 @@ static void xsane_email_project_load()
 
     while (!feof(projectfile))
     {
-      i = fread(buf, 1, sizeof(buf), projectfile);
+      gint count = (gint) fread(buf, 1, sizeof(buf), projectfile);
 #ifdef HAVE_GTK_TEXT_VIEW_H
-      gtk_text_buffer_insert_at_cursor(GTK_TEXT_BUFFER(xsane.email_text_widget), buf, i);
+      gtk_text_buffer_insert_at_cursor(GTK_TEXT_BUFFER(xsane.email_text_widget), buf, count);
 #else
-      gtk_text_insert(GTK_TEXT(xsane.email_text_widget), NULL, NULL, NULL, buf, i);
+      gtk_text_insert(GTK_TEXT(xsane.email_text_widget), NULL, NULL, NULL, buf, count);
 #endif
     }
 
@@ -819,9 +819,9 @@ static void xsane_email_project_load()
       gtk_widget_set_sensitive(xsane.project_entry_box, TRUE);
       gtk_widget_set_sensitive(GTK_WIDGET(xsane.start_button), FALSE); 
 
-      if (xsane_email_send_timer == 0)
+      if (xsane_email_send_timer)
       {
-        xsane_email_send_timer = gtk_timeout_add(100, (GtkFunction) xsane_email_send_timer_callback, NULL);
+        xsane_email_send_timer = g_timeout_add(100, xsane_email_send_timer_callback, NULL);
         DBG(DBG_info, "enabling email send timer (%d)\n", xsane_email_send_timer);
       }
     }
@@ -1078,7 +1078,7 @@ void xsane_email_project_set_filename(const gchar *filename)
 {
   g_signal_handlers_block_by_func(G_OBJECT(xsane.project_entry), G_CALLBACK(xsane_email_project_changed_callback), NULL);
   gtk_entry_set_text(GTK_ENTRY(xsane.project_entry), (const char *) filename); /* update filename in entry */
-  gtk_editable_set_position(GTK_EDITABLE(xsane.project_entry), strlen(filename)); /* set cursor to right position of filename */
+  gtk_editable_set_position(GTK_EDITABLE(xsane.project_entry), (gint) strlen(filename)); /* set cursor to right position of filename */
 
   g_signal_handlers_unblock_by_func(G_OBJECT(xsane.project_entry), G_CALLBACK(xsane_email_project_changed_callback), NULL);
 }
@@ -1503,17 +1503,17 @@ static void xsane_email_edit_callback(GtkWidget *widget, gpointer list)
  * detect it and report an error rather than silently failing and having the compiler
  * generate a warning. [RL]
  */
-static int xsane_create_email_html(int fd, const char *email_text, int attachments,
+static int xsane_create_email_html(int fd, const char *email_text, guint attachments,
                                    const char **attachment_filename, int display_images_inline,
                                    const char *mime_type)
 {
   char buf[TEXTBUFSIZE];
-  int use_attachment = 0;
+  guint use_attachment = 0;
   const char *image_filename;
   char content_id[TEXTBUFSIZE];
   FILE *attachment_file;
   const char *boundary = "-----partseparator";
-  int i;
+  size_t i;
   char filename[PATH_MAX];
 
   DBG(DBG_info, "sending email in html format\n");
@@ -1646,7 +1646,7 @@ static int xsane_create_email_html(int fd, const char *email_text, int attachmen
 }
 
 /* ASCII email helper. 0 = success, -1 = error. */
-static int xsane_create_email_ascii(int fd, const char *email_text, int attachments,
+static int xsane_create_email_ascii(int fd, const char *email_text, guint attachments,
                                     const char **attachment_filename, const char *mime_type)
 {
   char filename[PATH_MAX];
@@ -1734,8 +1734,8 @@ static void xsane_create_email(int fd)
  char image[TEXTBUFSIZE];
  int i, j;
  int c;
- int attachments = 0;
- int email_text_size = 0;
+ guint attachments = 0;
+ size_t email_text_size = 0;
  int display_images_inline = FALSE;
  int helper_ret;
 
@@ -1811,7 +1811,7 @@ static void xsane_create_email(int fd)
     while ((i<255) && (c != 10) && (c != EOF))
     {
       c = fgetc(projectfile);
-      image[i++] = c;
+      image[i++] = (char) c;
     }
     image[i-1]=0;
 
@@ -1848,7 +1848,7 @@ static void xsane_create_email(int fd)
     email_text = realloc(email_text, email_text_size+1025); /* increase email_text by 1KB */
     email_text_size += fread(email_text+email_text_size, 1, 1024, projectfile); /* read next KB */
   }
-  DBG(DBG_info, "%d bytes emailtext read\n", email_text_size);
+  DBG(DBG_info, "%zu bytes emailtext read\n", email_text_size);
 
   *(email_text + email_text_size) = 0; /* set end of text marker */
 
@@ -2047,7 +2047,7 @@ static void xsane_email_send()
     output_format = xsane_identify_output_format(email_filename, NULL, NULL);
     xsane_save_image_as(email_filename, source_filename, output_format, xsane.enable_color_management, preferences.cms_function, preferences.cms_intent, preferences.cms_bpc, xsane.project_progress_bar, &cancel_save);
     list = list->next;
-    xsane.email_progress_size += xsane_get_filesize(email_filename);
+    xsane.email_progress_size += (int) xsane_get_filesize(email_filename);
   }
 
   if (xsane.email_status)
@@ -2083,7 +2083,7 @@ static void xsane_email_send()
     xsane_front_gtk_add_process_to_list(pid); /* add pid to child process list */
   }
 
-  xsane_email_send_timer = gtk_timeout_add(100, (GtkFunction) xsane_email_send_timer_callback, NULL);
+  xsane_email_send_timer = g_timeout_add(100, xsane_email_send_timer_callback, NULL);
   DBG(DBG_info, "enabling email send timer (%d)\n", xsane_email_send_timer);
 
   xsane_set_sensitivity(TRUE); /* allow changing xsane mode */

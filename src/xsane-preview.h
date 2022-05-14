@@ -52,7 +52,7 @@ enum
 #if 0
 typedef struct Batch_selection
 {
-  float coordinate[4]; /* batch selection coordinate (device coord) */
+  double coordinate[4]; /* batch selection coordinate (device coord) */
   struct Batch_selection *next;
 } Batch_selection;
 #endif
@@ -60,7 +60,7 @@ typedef struct Batch_selection
 typedef struct
 {
   int active;
-  float coordinate[4]; /* selection coordinate (device coord) */
+  double coordinate[4]; /* selection coordinate (device coord) */
 } Tselection;
 
 /* ------------------------------------------------------------------------------------------------------ */
@@ -79,8 +79,8 @@ typedef struct _Zoom_parameters
   /* These parameters are always actual regardless zoom_mode. Reasons:
       1. Easy switch between modes.
       2. Use the values for calculations. */
-  float zoom_factor; /* zoom factor: device to window */
-  float center_point[2]; /* center point, device coordinates */
+  double zoom_factor; /* zoom factor: device to window */
+  double center_point[2]; /* center point, device coordinates */
 } Zoom_parameters;
 
 /* ------------------------------------------------------------------------------------------------------ */
@@ -100,22 +100,22 @@ typedef struct
   SANE_Value_Type surface_type;
   SANE_Unit surface_unit;
 
-  float orig_scanner_surface[4];/* the scanner defined corners of the scanner surface (device coords, not rotated) */
+  double orig_scanner_surface[4];/* the scanner defined corners of the scanner surface (device coords, not rotated) */
 
-  float preset_surface[4];	/* the corners of the reduced (by user) surface (device coords, not rotated) */
-  float scanner_surface[4];	/* preset_surface after bounding by orig_scanner_surface (device coords, not rotated) */
+  double preset_surface[4];	/* the corners of the reduced (by user) surface (device coords, not rotated) */
+  double scanner_surface[4];	/* preset_surface after bounding by orig_scanner_surface (device coords, not rotated) */
 
-  float image_surface[4]; /* visible area of the image (device coords, not rotated) */
-  float surface[4];		/* image_surface after rotation (device coords, rotated) */
+  double image_surface[4];	/* visible area of the image (device coords, not rotated) */
+  double surface[4];		/* image_surface after rotation (device coords, rotated) */
 
-  float win_image_surface[4]; /* visible area of the image in the window (window coords, rotated) */
+  double win_image_surface[4];	/* visible area of the image in the window (window coords, rotated) */
 
   /* Zoom parameters define the visible area of the image */
   Zoom_parameters current_zoom;
   Zoom_parameters previous_zoom;
 
-  float maximum_output_width;	/* maximum output width (photocopy) */
-  float maximum_output_height;	/* maximum output height (photocopy) */
+  double maximum_output_width;	/* maximum output width (photocopy) */
+  double maximum_output_height;	/* maximum output height (photocopy) */
   int paper_orientation;	/* orientation of the paper (photocopy) */
   int block_update_maximum_output_size_clipping; /* do not clip maximum output size */
 
@@ -140,16 +140,17 @@ typedef struct
 
   u_char *preview_row;
 
-  int rotation;
+  guint rotation;
 
   int scanning;
   int read_offset_16;
-  char last_offset_16_byte;
+  guchar last_offset_16_byte;
   int scan_incomplete;
   int invalid;
   int preview_channels;
   time_t image_last_time_updated;
-  gint input_tag;
+  gint input_active;
+  guint event_source_id;
   SANE_Parameters params;
   int image_offset;
   int image_x;
@@ -167,10 +168,10 @@ typedef struct
   GdkGC *gc_selection_maximum;
   int selection_drag;
   int selection_drag_edge;
-  float selection_pos[2];
+  double selection_pos[2];
   int selection_xedge;
   int selection_yedge;
-  float ratio;
+  double ratio;
 
   Tselection selection;				/* selected area to scan */
   Tselection previous_selection;		/* previous ... */
@@ -182,7 +183,7 @@ typedef struct
 #ifdef HAVE_LIBLCMS
   int cms_enable;
   int cms_proofing;
-  int cms_proofing_intent;
+  cmsUInt32Number cms_proofing_intent;
   int cms_gamut_check;
 #endif
 
@@ -230,7 +231,7 @@ Preview;
 extern Preview *preview_new(void);   /* Create a new preview based on the info in DIALOG.  */
 extern void preview_generate_preview_filenames(Preview *p); /* create new preview filenames */
 
-extern void preview_gamma_correction(Preview *p, int gamma_input_bits,
+extern void preview_gamma_correction(Preview *p, guint gamma_input_bits,
                                      u_char *gamma_red, u_char *gamma_green, u_char *gamma_blue,
                                      u_char *gamma_red_hist, u_char *gamma_green_hist, u_char *gamma_blue_hist,
                                      u_char *medium_gamma_red_hist, u_char *medium_gamma_green_hist, u_char *medium_gamma_blue_hist);
@@ -254,7 +255,7 @@ extern void preview_calculate_enh_histogram(const Preview *p, SANE_Int *count, S
                                             SANE_Int *count_green, SANE_Int *count_blue);
 
 extern void preview_redraw_rulers(Preview *p);					/* redraw preview rulers */
-extern void preview_set_maximum_output_size(Preview *p, float width, float height, int paper_orientation); /* set maximum outut size */
+extern void preview_set_maximum_output_size(Preview *p, double width, double height, int paper_orientation); /* set maximum outut size */
 extern void preview_select_full_preview_area(Preview *p);
 extern void preview_display_valid(Preview *p);
 extern void preview_create_batch_icon(const Preview *p, const Batch_Scan_Parameters *parameters);

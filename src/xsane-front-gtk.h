@@ -47,7 +47,7 @@ extern gint xsane_authorization_callback(SANE_String_Const resource,
 extern void xsane_progress_bar_set_fraction(GtkProgressBar *progress_bar, gdouble fraction);
 extern void xsane_progress_cancel(GtkWidget *widget, gpointer data);
 extern void xsane_progress_new(const char *bar_text, const char *info, GCallback callback, int *cancel_data_pointer);
-extern void xsane_progress_update(gfloat newval);
+extern void xsane_progress_update(gdouble newval);
 extern void xsane_progress_clear();
 extern GtkWidget *xsane_vendor_pixmap_new(GdkWindow *window, GtkWidget *parent); 
 extern GtkWidget *xsane_toggle_button_new_with_pixmap(GdkWindow *window, GtkWidget *parent, const char *xpm_d[], const char *desc,
@@ -62,16 +62,16 @@ extern void xsane_option_menu_new_with_pixmap(GdkWindow *window, GtkBox *parent,
                                               GtkWidget **data, int option,
                                               void *option_menu_callback, SANE_Int settable, const gchar *widget_name);
 extern void xsane_range_new(GtkBox *parent, const char *labeltext, const char *desc,
-                            float min, float max, float quant, float page_step,
+                            double min, double max, double quant, double page_step,
                             int digits, double *val, GtkWidget **data, void *xsane_range_callback, SANE_Int settable);
 extern void xsane_range_new_with_pixmap(GdkWindow *window, GtkBox *parent, const char *xpm_d[], const char *desc,
-                                        float min, float max, float quant, float page_step, int digits,
+                                        double min, double max, double quant, double page_step, int digits,
                                         double *val, GtkWidget **data, int option, void *xsane_range_callback, SANE_Int settable);
 extern void xsane_set_filename(gchar *filename);
 extern void xsane_outputfilename_new(GtkWidget *vbox);
-extern void xsane_separator_new(GtkWidget *xsane_parent, int dist);
-extern void xsane_vseparator_new(GtkWidget *xsane_parent, int dist);
-extern GtkWidget *xsane_info_table_text_new(GtkWidget *table, const gchar *text, int row, int colomn);
+extern void xsane_separator_new(GtkWidget *xsane_parent, guint dist);
+extern void xsane_vseparator_new(GtkWidget *xsane_parent, guint dist);
+extern GtkWidget *xsane_info_table_text_new(GtkWidget *table, const gchar *text, guint row, guint colomn);
 //extern GtkWidget *xsane_info_text_new(GtkWidget *parent, const gchar *text);
 extern void xsane_refresh_dialog(void);
 extern void xsane_update_param(void *arg);

@@ -255,11 +255,10 @@ void xsane_convert_text_to_filename(char **text)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-int xsane_get_filesize(const char *filename)
+size_t xsane_get_filesize(const char *filename)
 {
  FILE *infile;
- int pos;
- int size;
+ long int pos, size;
 
   infile = fopen(filename, "rb"); /* read binary (b for win32) */
   if (infile == NULL)
@@ -274,7 +273,7 @@ int xsane_get_filesize(const char *filename)
 
   fclose(infile);
 
- return size;
+ return (size_t) size;
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -305,9 +304,9 @@ void xsane_ensure_counter_in_filename(char **filename, int counter_len)
     if ( (position < *filename) || (*position < '0') || (*position >'9') ) /* we have no counter */
     {
      char buf[PATH_MAX];
-     int len;
+     size_t len;
 
-      len = position_point - (*filename); /* length until "." or end of string */
+      len = (size_t) (position_point - (*filename)); /* length until "." or end of string */
       strncpy(buf, *filename, len);
       snprintf(buf+len, sizeof(buf)-len, "-%0*d%s", counter_len,  counter, position_point);
       *filename = strdup(buf);
@@ -355,7 +354,7 @@ void xsane_update_counter_in_filename(char **filename, int skip, int step, int m
 
       position_counter++; /* go to first numeric charcter */
 
-      counter_len = position_point - position_counter;
+      counter_len = (int) (position_point - position_counter);
 
       if (counter_len) /* we have a counter */
       {
@@ -765,10 +764,10 @@ int xsane_copy_file(FILE *outfile, FILE *infile, GtkProgressBar *progress_bar, i
     if (bytes > 0)
     {
       fwrite(buf, 1, bytes, outfile);
-      bytes_sum += bytes;
+      bytes_sum += (long) bytes;
     }
 
-    xsane_progress_bar_set_fraction(progress_bar, (float) bytes_sum / size); /* update progress bar */
+    xsane_progress_bar_set_fraction(progress_bar, (double) bytes_sum / (double) size); /* update progress bar */
 
     if (ferror(infile))
     {
@@ -859,7 +858,7 @@ int xsane_copy_file_by_name(const char *output_filename, const char *input_filen
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 #ifdef HAVE_LIBLCMS
-cmsHTRANSFORM xsane_create_cms_transform(Image_info *image_info, int cms_function, int cms_intent, int cms_bpc)
+cmsHTRANSFORM xsane_create_cms_transform(Image_info *image_info, guint cms_function, cmsUInt32Number cms_intent, int cms_bpc)
 {
  cmsHPROFILE hInProfile = NULL;
  cmsHPROFILE hOutProfile = NULL;
@@ -1009,11 +1008,11 @@ int xsane_save_grayscale_image_as_lineart(FILE *outfile, FILE *imagefile, Image_
 
     for (x = 0; x < image_info->image_width; x++)
     {
-      bitval = fgetc(imagefile);
+      bitval = (u_char) fgetc(imagefile);
 
       if (!bitval) /* white gets 0 bit, black gets 1 bit */
       {
-        packed |= bit;
+        packed |= (u_char) bit;
       }
 
       if (bit == 1)
@@ -1047,7 +1046,7 @@ int xsane_save_grayscale_image_as_lineart(FILE *outfile, FILE *imagefile, Image_
      break;
     }
 
-    xsane_progress_bar_set_fraction(progress_bar, (float) y / image_info->image_height); /* update progress bar */
+    xsane_progress_bar_set_fraction(progress_bar, (double) y / (double) image_info->image_height); /* update progress bar */
 
     if (*cancel_save)
     {
@@ -1061,25 +1060,25 @@ int xsane_save_grayscale_image_as_lineart(FILE *outfile, FILE *imagefile, Image_
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 int xsane_save_scaled_image(FILE *outfile, FILE *imagefile, Image_info *image_info,
-                            float x_scale, float y_scale, GtkProgressBar *progress_bar,
+                            double x_scale, double y_scale, GtkProgressBar *progress_bar,
                             int *cancel_save)
 {
  int original_image_width  = image_info->image_width;
  int original_image_height = image_info->image_height;
- int new_image_width  = image_info->image_width  * x_scale + 0.5;
- int new_image_height = image_info->image_height * y_scale + 0.5;
+ int new_image_width  = (int) ((double) image_info->image_width  * x_scale + 0.5f);
+ int new_image_height = (int) ((double) image_info->image_height * y_scale + 0.5f);
  unsigned char *original_line;
  const guint16 *original_line16 = NULL;
  unsigned char *new_line;
- float *pixel_val;
- float *pixel_norm;
+ double *pixel_val;
+ double *pixel_norm;
  int bytespp = 1;
- float x, y;
+ double x, y;
  int c;
  int oldy;
  int x_new, y_new;
- float x_go, y_go;
- float factor, x_factor, y_factor;
+ double x_go, y_go;
+ double factor, x_factor, y_factor;
  guint16 color;
  int read_line;
 
@@ -1097,14 +1096,14 @@ int xsane_save_scaled_image(FILE *outfile, FILE *imagefile, Image_info *image_in
   image_info->resolution_x *= x_scale;
   image_info->resolution_y *= y_scale;
 
-  original_line = malloc(original_image_width * image_info->channels * bytespp);
+  original_line = malloc((size_t) (original_image_width * image_info->channels * bytespp));
   if (!original_line)
   {
     DBG(DBG_error, "xsane_save_scaled_image: out of memory\n");
    return -1;
   }
 
-  new_line = malloc(new_image_width * image_info->channels * bytespp);
+  new_line = malloc((size_t) (new_image_width * image_info->channels * bytespp));
   if (!new_line)
   {
     free(original_line);
@@ -1112,7 +1111,7 @@ int xsane_save_scaled_image(FILE *outfile, FILE *imagefile, Image_info *image_in
    return -1;
   }
 
-  pixel_val = malloc(new_image_width * image_info->channels * sizeof(float));
+  pixel_val = malloc((size_t) (new_image_width * image_info->channels * (int) sizeof(double)));
   if (!pixel_val)
   {
     free(original_line);
@@ -1121,7 +1120,7 @@ int xsane_save_scaled_image(FILE *outfile, FILE *imagefile, Image_info *image_in
    return -1;
   }               
 
-  pixel_norm = malloc(new_image_width * image_info->channels * sizeof(float));
+  pixel_norm = malloc((size_t) (new_image_width * image_info->channels * (int) sizeof(double)));
   if (!pixel_norm)
   {
     free(original_line);
@@ -1135,25 +1134,25 @@ int xsane_save_scaled_image(FILE *outfile, FILE *imagefile, Image_info *image_in
 
   read_line = TRUE;
 
-  memset(pixel_val,  0, new_image_width * image_info->channels * sizeof(float));
-  memset(pixel_norm, 0, new_image_width * image_info->channels * sizeof(float));
+  memset(pixel_val,  0, (size_t) (new_image_width * image_info->channels * (int) sizeof(double)));
+  memset(pixel_norm, 0, (size_t) (new_image_width * image_info->channels * (int) sizeof(double)));
 
   y_new = 0;
-  y_go = 1.0 / y_scale;
-  y_factor = 1.0;
-  y = 0.0;
+  y_go = 1.0f / y_scale;
+  y_factor = 1.0f;
+  y = 0.0f;
 
   while (y < original_image_height)
   {
     DBG(DBG_info2, "xsane_save_scaled_image: original line %d, new line %d\n", (int) y, y_new);
 
-    xsane_progress_bar_set_fraction(progress_bar, (float) y / original_image_height);
+    xsane_progress_bar_set_fraction(progress_bar, (double) y / (double) original_image_height);
 
     if (read_line)
     {
       DBG(DBG_info, "xsane_save_scaled_image: reading original line %d\n", (int) y);
       /* read one line */
-      if (fread(original_line, original_image_width, image_info->channels * bytespp, imagefile) != image_info->channels * bytespp)
+      if (fread(original_line, (size_t) original_image_width, (size_t) (image_info->channels * bytespp), imagefile) != image_info->channels * bytespp)
       {
         char buf[TEXTBUFSIZE];
 
@@ -1167,7 +1166,7 @@ int xsane_save_scaled_image(FILE *outfile, FILE *imagefile, Image_info *image_in
     }
 
     x_new = 0;
-    x_go = 1.0 / x_scale;
+    x_go = 1.0f / x_scale;
     x = 0.0;
     x_factor = 1.0;
 
@@ -1195,7 +1194,7 @@ int xsane_save_scaled_image(FILE *outfile, FILE *imagefile, Image_info *image_in
       if (x_go <= 0.0) /* change of pixel in new image */
       {
         x_new++;
-        x_go = 1.0 / x_scale;
+        x_go = 1.0f / x_scale;
 
         x_factor = x - (int) x; /* use pixel rest */
         if (x_factor > x_go)
@@ -1226,7 +1225,7 @@ int xsane_save_scaled_image(FILE *outfile, FILE *imagefile, Image_info *image_in
       {
         for (x_new = 0; x_new < new_image_width * image_info->channels; x_new++)
         {
-          new_line[x_new] = (int) (pixel_val[x_new] / pixel_norm[x_new]);
+          new_line[x_new] = (unsigned char) (pixel_val[x_new] / pixel_norm[x_new]);
         }
       }
       else /* bytespp == 2 */
@@ -1235,11 +1234,11 @@ int xsane_save_scaled_image(FILE *outfile, FILE *imagefile, Image_info *image_in
 
         for (x_new = 0; x_new < new_image_width * image_info->channels; x_new++)
         {
-          new_line16[x_new] = (int) (pixel_val[x_new] / pixel_norm[x_new]);
+          new_line16[x_new] = (guint16) (pixel_val[x_new] / pixel_norm[x_new]);
         }
       }
 
-      fwrite(new_line, new_image_width, image_info->channels * bytespp, outfile); /* write one line */
+      fwrite(new_line, (size_t) new_image_width, (size_t) (image_info->channels * bytespp), outfile); /* write one line */
 
       if (ferror(outfile))
       {
@@ -1253,11 +1252,11 @@ int xsane_save_scaled_image(FILE *outfile, FILE *imagefile, Image_info *image_in
       }
 
       /* reset values and norm factors */
-      memset(pixel_val,  0, new_image_width * image_info->channels * sizeof(float));
-      memset(pixel_norm, 0, new_image_width * image_info->channels * sizeof(float));
+      memset(pixel_val,  0, (size_t) (new_image_width * image_info->channels * (int) sizeof(double)));
+      memset(pixel_norm, 0, (size_t) (new_image_width * image_info->channels * (int) sizeof(double)));
 
       y_new++;
-      y_go = 1.0 / y_scale;
+      y_go = 1.0f / y_scale;
 
       y_factor = y - (int) y;
       if (y_factor > y_go)
@@ -1282,7 +1281,7 @@ int xsane_save_scaled_image(FILE *outfile, FILE *imagefile, Image_info *image_in
 
   if (read_line) /* we have to write one more line */
   {
-    fwrite(new_line, new_image_width, image_info->channels * bytespp, outfile); /* write one line */
+    fwrite(new_line, (size_t) new_image_width, (size_t) (image_info->channels * bytespp), outfile); /* write one line */
   }
 
   free(original_line);
@@ -1295,9 +1294,9 @@ int xsane_save_scaled_image(FILE *outfile, FILE *imagefile, Image_info *image_in
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 #if 0
-int xsane_save_scaled_image(FILE *outfile, FILE *imagefile, Image_info *image_info, float x_scale, float y_scale, GtkProgressBar *progress_bar, int *cancel_save)
+int xsane_save_scaled_image(FILE *outfile, FILE *imagefile, Image_info *image_info, double x_scale, double y_scale, GtkProgressBar *progress_bar, int *cancel_save)
 {
- float original_y;
+ double original_y;
  int old_original_y;
  int x, y, i;
  int original_image_width  = image_info->image_width;
@@ -1341,7 +1340,7 @@ int xsane_save_scaled_image(FILE *outfile, FILE *imagefile, Image_info *image_in
 
   for (y = 0; y < new_image_height; y++)
   {
-    xsane_progress_bar_set_fraction(progress_bar, (float) y / image_info->image_height);
+    xsane_progress_bar_set_fraction(progress_bar, (double) y / image_info->image_height);
 
     for (; ((int) original_y) - old_original_y; old_original_y += 1)
     {
@@ -1407,14 +1406,14 @@ int xsane_save_despeckle_image(FILE *outfile, FILE *imagefile, Image_info *image
 
   xsane_write_pnm_header(outfile, image_info, 0);
 
-  line_cache = malloc(color_width * bytespp * (2 * radius + 1));
+  line_cache = malloc((size_t) (color_width * bytespp * (2 * radius + 1)));
   if (!line_cache)
   {
     DBG(DBG_error, "xsane_despeckle_image: out of memory\n");
    return -1;
   }
 
-  if (fread(line_cache, color_width * bytespp, (2 * radius + 1), imagefile) != (2 * radius + 1))
+  if (fread(line_cache, (size_t) (color_width * bytespp), (size_t) (2 * radius + 1), imagefile) != (2 * radius + 1))
   {
     free(line_cache);
 
@@ -1422,7 +1421,7 @@ int xsane_save_despeckle_image(FILE *outfile, FILE *imagefile, Image_info *image
    return -1;
   }
 
-  color_cache = malloc((size_t) sizeof(guint16) * (2*radius+1)*(2*radius+1));
+  color_cache = malloc((size_t) ((int) sizeof(guint16) * (2*radius+1)*(2*radius+1)));
 
   if (!color_cache)
   {
@@ -1433,7 +1432,7 @@ int xsane_save_despeckle_image(FILE *outfile, FILE *imagefile, Image_info *image
 
   for (y = 0; y < image_info->image_height; y++)
   {
-    xsane_progress_bar_set_fraction(progress_bar, (float)  y / image_info->image_height);
+    xsane_progress_bar_set_fraction(progress_bar, (double)  y / (double) image_info->image_height);
 
     ymin = y - radius;
     ymax = y + radius;
@@ -1485,7 +1484,7 @@ int xsane_save_despeckle_image(FILE *outfile, FILE *imagefile, Image_info *image
 
         /* sort color_cache */
 
-        count = color_cache_ptr - color_cache;
+        count = (int) (color_cache_ptr - color_cache);
 
         if (count > 1)
         {
@@ -1501,7 +1500,7 @@ int xsane_save_despeckle_image(FILE *outfile, FILE *imagefile, Image_info *image
               {
                 val                = color_cache_ptr[0];
                 color_cache_ptr[0] = color_cache_ptr[d];
-                color_cache_ptr[d] = val;
+                color_cache_ptr[d] = (guint16) val;
               };
             }
           }
@@ -1530,7 +1529,7 @@ int xsane_save_despeckle_image(FILE *outfile, FILE *imagefile, Image_info *image
 
         /* sort color_cache */
 
-        count = color_cache_ptr - color_cache;
+        count = (int) (color_cache_ptr - color_cache);
 
         if (count > 1)
         {
@@ -1546,7 +1545,7 @@ int xsane_save_despeckle_image(FILE *outfile, FILE *imagefile, Image_info *image
               {
                 val                = color_cache_ptr[0];
                 color_cache_ptr[0] = color_cache_ptr[d];
-                color_cache_ptr[d] = val;
+                color_cache_ptr[d] = (guint16) val;
               };
             }
           }
@@ -1579,9 +1578,9 @@ int xsane_save_despeckle_image(FILE *outfile, FILE *imagefile, Image_info *image
     if ((y > radius) && (y < image_info->image_height - radius))
     {
       memcpy(line_cache, line_cache + color_width * bytespp, 
-             color_width * bytespp * 2 * radius);
+             (size_t) (color_width * bytespp * 2 * radius));
       if (fread(line_cache + color_width * bytespp * 2 * radius,
-            color_width * bytespp, 1, imagefile) != 1)
+            (size_t) (color_width * bytespp), 1, imagefile) != 1)
       {
         free(line_cache);
         free(color_cache);
@@ -1602,7 +1601,7 @@ int xsane_save_despeckle_image(FILE *outfile, FILE *imagefile, Image_info *image
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-int xsane_save_blur_image(FILE *outfile, FILE *imagefile, Image_info *image_info, float radius, GtkProgressBar *progress_bar, int *cancel_save)
+int xsane_save_blur_image(FILE *outfile, FILE *imagefile, Image_info *image_info, double radius, GtkProgressBar *progress_bar, int *cancel_save)
 {
  int x, y, sx, sy;
  int xmin, xmax;
@@ -1629,15 +1628,15 @@ int xsane_save_blur_image(FILE *outfile, FILE *imagefile, Image_info *image_info
 
   xsane_write_pnm_header(outfile, image_info, 0);
 
-  line_cache = malloc(image_info->image_width * image_info->channels * bytespp * (2 * intradius + 1));
+  line_cache = malloc((size_t) (image_info->image_width * image_info->channels * bytespp * (2 * intradius + 1)));
   if (!line_cache)
   {
     DBG(DBG_error, "xsane_blur_image: out of memory\n");
    return -1;
   }
 
-  if (fread(line_cache, image_info->image_width * image_info->channels * bytespp,
-      (2 * intradius + 1), imagefile) != (2 * intradius + 1))
+  if (fread(line_cache, (size_t) (image_info->image_width * image_info->channels * bytespp),
+      (size_t) (2 * intradius + 1), imagefile) != (2 * intradius + 1))
   {
     free(line_cache);
 
@@ -1647,7 +1646,7 @@ int xsane_save_blur_image(FILE *outfile, FILE *imagefile, Image_info *image_info
 
   for (y = 0; y < image_info->image_height; y++)
   {
-    xsane_progress_bar_set_fraction(progress_bar, (float)  y / image_info->image_height);
+    xsane_progress_bar_set_fraction(progress_bar, (double)  y / (double) image_info->image_height);
 
     for (x = 0; x < image_info->image_width * image_info->channels; x++)
     {
@@ -1785,7 +1784,7 @@ int xsane_save_blur_image(FILE *outfile, FILE *imagefile, Image_info *image_info
           }
         }
 
-        val16 = val / norm;
+        val16 = (guint16) (val / norm);
 
         /* write bytes in machine byte order */
         if ((fputc(bytes16[0], outfile) == EOF) || (fputc(bytes16[1], outfile) == EOF))
@@ -1812,9 +1811,9 @@ int xsane_save_blur_image(FILE *outfile, FILE *imagefile, Image_info *image_info
     if ((y > intradius) && (y < image_info->image_height - intradius))
     {
       memcpy(line_cache, line_cache + image_info->image_width * image_info->channels * bytespp, 
-             image_info->image_width * image_info->channels * bytespp * 2 * intradius);
+             (size_t) (image_info->image_width * image_info->channels * bytespp * 2 * intradius));
       if (fread(line_cache + image_info->image_width * image_info->channels * bytespp * 2 * intradius,
-            image_info->image_width * image_info->channels * bytespp, 1, imagefile) != 1)
+                (size_t) (image_info->image_width * image_info->channels * bytespp), 1, imagefile) != 1)
       {
         free(line_cache);
 
@@ -1863,7 +1862,7 @@ int xsane_save_blur_image(FILE *outfile, FILE *imagefile, Image_info *image_info
 
   for (y = 0; y < image_info->image_height; y++)
   {
-    xsane_progress_bar_set_fraction(progress_bar, (float)  y / image_info->image_height);
+    xsane_progress_bar_set_fraction(progress_bar, (double)  y / image_info->image_height);
 
     for (x = 0; x < image_info->image_width * image_info->channels; x++)
     {
@@ -1947,14 +1946,14 @@ int xsane_save_blur_image(FILE *outfile, FILE *imagefile, Image_info *image_info
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, Image_info *image_info, int rotation, GtkProgressBar *progress_bar, int *cancel_save)
+int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, Image_info *image_info, guint rotation, GtkProgressBar *progress_bar, int *cancel_save)
 /* returns true if operation was cancelled */
 {
  int x, y, pos0, bytespp, i;
  int pixel_width  = image_info->image_width;
  int pixel_height = image_info->image_height;
- float resolution_x = image_info->resolution_x;
- float resolution_y = image_info->resolution_y;
+ double resolution_x = image_info->resolution_x;
+ double resolution_y = image_info->resolution_y;
 
 #ifdef HAVE_MMAP
  char *mmaped_imagefile = NULL;
@@ -1964,7 +1963,7 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, Image_info *image_in
 
   *cancel_save = 0;
 
-  pos0 = ftell(imagefile); /* mark position to skip header */
+  pos0 = (int) ftell(imagefile); /* mark position to skip header */
 
   bytespp = image_info->channels;
 
@@ -1979,7 +1978,7 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, Image_info *image_in
   }
 
 #ifdef HAVE_MMAP
-  mmaped_imagefile = mmap(NULL, pixel_width * pixel_height * bytespp + pos0, PROT_READ, MAP_PRIVATE, fileno(imagefile), 0);
+  mmaped_imagefile = mmap(NULL, (size_t) (pixel_width * pixel_height * bytespp + pos0), PROT_READ, MAP_PRIVATE, fileno(imagefile), 0);
   if (mmaped_imagefile == (char *) -1) /* mmap failed */
   {
     DBG(DBG_info, "xsane_save_rotate_image: unable to memory map image file, using standard file access\n");
@@ -2001,7 +2000,7 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, Image_info *image_in
 
       for (y = 0; y < pixel_height; y++)
       {
-        xsane_progress_bar_set_fraction(progress_bar, (float) y / pixel_height);
+        xsane_progress_bar_set_fraction(progress_bar, (double) y / (double) pixel_height);
 
         for (x = 0; x < pixel_width; x++)
         {
@@ -2054,7 +2053,7 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, Image_info *image_in
 
       for (x=0; x<pixel_width; x++)
       {
-        xsane_progress_bar_set_fraction(progress_bar, (float) x / pixel_width);
+        xsane_progress_bar_set_fraction(progress_bar, (double) x / (double) pixel_width);
 
         for (y=pixel_height-1; y>=0; y--)
         {
@@ -2104,7 +2103,7 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, Image_info *image_in
 
       for (y = pixel_height-1; y >= 0; y--)
       {
-        xsane_progress_bar_set_fraction(progress_bar, (float) (pixel_height - y) / pixel_height);
+        xsane_progress_bar_set_fraction(progress_bar, (double) (pixel_height - y) / (double) pixel_height);
 
         for (x = pixel_width-1; x >= 0; x--)
         {
@@ -2159,7 +2158,7 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, Image_info *image_in
 
       for (x = pixel_width-1; x >= 0; x--)
       {
-        xsane_progress_bar_set_fraction(progress_bar, (float) (pixel_width - x) / pixel_width);
+        xsane_progress_bar_set_fraction(progress_bar, (double) (pixel_width - x) / (double) pixel_width);
 
         for (y = 0; y < pixel_height; y++)
         {
@@ -2208,7 +2207,7 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, Image_info *image_in
 
       for (y = 0; y < pixel_height; y++)
       {
-        xsane_progress_bar_set_fraction(progress_bar, (float) y / pixel_height);
+        xsane_progress_bar_set_fraction(progress_bar, (double) y / (double) pixel_height);
 
         for (x = pixel_width-1; x >= 0; x--)
         {
@@ -2263,7 +2262,7 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, Image_info *image_in
 
       for (x = 0; x < pixel_width; x++)
       {
-        xsane_progress_bar_set_fraction(progress_bar, (float) x / pixel_width);
+        xsane_progress_bar_set_fraction(progress_bar, (double) x / (double) pixel_width);
 
         for (y = 0; y < pixel_height; y++)
         {
@@ -2313,7 +2312,7 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, Image_info *image_in
 
       for (y = pixel_height-1; y >= 0; y--)
       {
-        xsane_progress_bar_set_fraction(progress_bar, (float) (pixel_height - y) / pixel_height);
+        xsane_progress_bar_set_fraction(progress_bar, (double) (pixel_height - y) / (double) pixel_height);
 
         for (x = 0; x < pixel_width; x++)
         {
@@ -2368,7 +2367,7 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, Image_info *image_in
 
       for (x = pixel_width-1; x >= 0; x--)
       {
-        xsane_progress_bar_set_fraction(progress_bar, (float) (pixel_width - x) / pixel_width);
+        xsane_progress_bar_set_fraction(progress_bar, (double) (pixel_width - x) / (double) pixel_width);
 
         for (y = pixel_height-1; y >= 0; y--)
         {
@@ -2416,7 +2415,7 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, Image_info *image_in
 #ifdef HAVE_MMAP
   if (mmaped_imagefile)
   {
-    munmap(mmaped_imagefile, pos0 + pixel_width * pixel_height * bytespp);
+    munmap(mmaped_imagefile, (size_t) (pos0 + pixel_width * pixel_height * bytespp));
   }
 #endif
 
@@ -2440,15 +2439,15 @@ void xsane_save_ps_create_document_header(FILE *outfile, int pages,
   {
     box_left        = paper_width - paper_left_margin - paper_height;
     box_bottom      = paper_bottom_margin;
-    box_right       = box_left   + ceil(paper_height);
-    box_top         = box_bottom + ceil(paper_width);
+    box_right       = (int) (box_left   + ceil(paper_height));
+    box_top         = (int) (box_bottom + ceil(paper_width));
   }
   else /* do not rotate, portrait mode */
   {
     box_left        = paper_left_margin;
     box_bottom      = paper_bottom_margin;
-    box_right       = box_left   + ceil(paper_width);
-    box_top         = box_bottom + ceil(paper_height);
+    box_right       = (int) (box_left   + ceil(paper_width));
+    box_top         = (int) (box_bottom + ceil(paper_height));
   }
 
   fprintf(outfile, "%%!PS-Adobe-3.0\n");
@@ -2508,7 +2507,7 @@ void xsane_save_ps_create_document_trailer(FILE *outfile, int pages)
 
 static void xsane_save_ps_create_image_header(FILE *outfile,
                                               const Image_info *image_info,
-                                              float width, float height,
+                                              double width, double height,
                                               int degree, int position_left, int position_bottom,
                                               int box_left, int box_bottom, int box_right, int box_top,
                                               int flatedecode)
@@ -2583,11 +2582,11 @@ static void xsane_save_ps_create_page_trailer(FILE *outfile)
 
 #ifdef HAVE_LIBZ
 /* Utility function for the PDF output */
-static int xsane_write_flatedecode(FILE *outfile, const unsigned char *line, int len, int finish)
+static int xsane_write_flatedecode(FILE *outfile, const unsigned char *line, size_t len, int finish)
 {
   static unsigned char *cbuf = NULL;
-  static int cbuflen = 0;
-  static int linelen = 0;
+  static size_t cbuflen = 0;
+  static size_t linelen = 0;
   int outlen;
   static int init = 0;
   static z_stream s;
@@ -2632,12 +2631,12 @@ static int xsane_write_flatedecode(FILE *outfile, const unsigned char *line, int
     init = 1;
   }
   
-  s.avail_in = len;
+  s.avail_in = (uInt) len;
   s.next_in = line;
 
   do
   {
-    s.avail_out = cbuflen;
+    s.avail_out = (uInt) cbuflen;
     s.next_out = cbuf;
 
     flush = (finish) ? Z_FINISH : Z_NO_FLUSH;
@@ -2651,9 +2650,9 @@ static int xsane_write_flatedecode(FILE *outfile, const unsigned char *line, int
      return 1;
     }
 
-    outlen = cbuflen - s.avail_out;
+    outlen = (int) cbuflen - (int) s.avail_out;
 
-    fwrite(cbuf, outlen, 1, outfile);
+    fwrite(cbuf, (size_t) outlen, 1, outfile);
   } while (s.avail_out == 0);
 
   if (finish)
@@ -2675,11 +2674,11 @@ static int xsane_write_flatedecode(FILE *outfile, const unsigned char *line, int
 
 #ifdef HAVE_LIBZ
 /* Utility function for the PostScript output */
-static int xsane_write_compressed_a85_flatedecode(FILE *outfile, const unsigned char *line, int len, int finish)
+static int xsane_write_compressed_a85_flatedecode(FILE *outfile, const unsigned char *line, size_t len, int finish)
 {
   static unsigned char *cbuf = NULL;
-  static int cbuflen = 0;
-  static int linelen = 0;
+  static size_t cbuflen = 0;
+  static size_t linelen = 0;
   int i, j;
   int outlen;
   static int init = 0;
@@ -2702,7 +2701,7 @@ static int xsane_write_compressed_a85_flatedecode(FILE *outfile, const unsigned 
     }
     /* buffer length = length + 0.1 * length + 12 (mandatory) */
     cbuflen = len + len / 10 + 12;
-    cbuf = malloc(cbuflen);
+    cbuf = malloc((size_t) cbuflen);
   }
 
   if (cbuf == NULL)
@@ -2729,12 +2728,12 @@ static int xsane_write_compressed_a85_flatedecode(FILE *outfile, const unsigned 
     init = 1;
   }
   
-  s.avail_in = len;
+  s.avail_in = (uInt) len;
   s.next_in = line;
 
   do
   {
-    s.avail_out = cbuflen;
+    s.avail_out = (uInt) cbuflen;
     s.next_out = cbuf;
 
     flush = (finish) ? Z_FINISH : Z_NO_FLUSH;
@@ -2748,7 +2747,7 @@ static int xsane_write_compressed_a85_flatedecode(FILE *outfile, const unsigned 
      return 1;
     }
 
-    outlen = cbuflen - s.avail_out;
+    outlen = (int) cbuflen - (int) s.avail_out;
 
     /* ASCII85 (base 85) encoding */
     for (i = 0; i < outlen; i++)
@@ -2789,7 +2788,7 @@ static int xsane_write_compressed_a85_flatedecode(FILE *outfile, const unsigned 
             /* The ASCII chars must be written in reverse order, hence -> a85block[4-j] */
             for (j = 0; j < 5; j++)
             {
-              a85block[4-j] = a85tuple % 85 + '!';
+              a85block[4-j] = (unsigned char) (a85tuple % 85 + '!');
               a85tuple /= 85;
             }
 
@@ -2823,7 +2822,7 @@ static int xsane_write_compressed_a85_flatedecode(FILE *outfile, const unsigned 
       a85count++;
       for (j = 0; j <= a85count; j++)
       {
-        a85block[j] = a85tuple % 85 + '!';
+        a85block[j] = (unsigned char) (a85tuple % 85 + '!');
         a85tuple /= 85;
       }
       /* Reverse order */
@@ -2863,11 +2862,11 @@ static int xsane_write_compressed_a85_flatedecode(FILE *outfile, const unsigned 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 /* Utility function for the PostScript output */
-static int xsane_write_compressed_a85(FILE *outfile, const unsigned char *line, int len, int finish)
+static int xsane_write_compressed_a85(FILE *outfile, const unsigned char *line, size_t len, int finish)
 {
   static const unsigned char *cbuf = NULL;
   int i, j;
-  int outlen;
+  size_t outlen;
   static int a85count = 0;
   static guint32 a85tuple = 0;
   static unsigned char a85block[6] = {0, 0, 0, 0, 0, 0};
@@ -2917,7 +2916,7 @@ static int xsane_write_compressed_a85(FILE *outfile, const unsigned char *line, 
             /* The ASCII chars must be written in reverse order, hence -> a85block[4-j] */
             for (j = 0; j < 5; j++)
             {
-              a85block[4-j] = a85tuple % 85 + '!';
+              a85block[4-j] = (unsigned char) (a85tuple % 85 + '!');
               a85tuple /= 85;
             }
 
@@ -2950,7 +2949,7 @@ static int xsane_write_compressed_a85(FILE *outfile, const unsigned char *line, 
       a85count++;
       for (j = 0; j <= a85count; j++)
       {
-        a85block[j] = a85tuple % 85 + '!';
+        a85block[j] = (unsigned char) (a85tuple % 85 + '!');
         a85tuple /= 85;
       }
       /* Reverse order */
@@ -2983,7 +2982,7 @@ static int xsane_write_compressed_a85(FILE *outfile, const unsigned char *line, 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 #ifdef HAVE_LIBLCMS
-static int xsane_write_CSA(FILE *outfile, const char *input_profile, int intent)
+static int xsane_write_CSA(FILE *outfile, const char *input_profile, cmsUInt32Number intent)
 {
  cmsHPROFILE hProfile;
  size_t n;
@@ -3012,7 +3011,7 @@ static int xsane_write_CSA(FILE *outfile, const char *input_profile, int intent)
   }
 
 #ifdef HAVE_LIBLCMS2
-  cmsGetPostScriptCSA(NULL, hProfile, intent, 0, buffer, n);
+  cmsGetPostScriptCSA(NULL, hProfile, intent, 0, buffer, (cmsUInt32Number) n);
 #else
   cmsGetPostScriptCSA(hProfile, intent, buffer, n);
 #endif
@@ -3029,7 +3028,7 @@ static int xsane_write_CSA(FILE *outfile, const char *input_profile, int intent)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static int xsane_write_CRD(FILE *outfile, const char *output_profile, int intent, int cms_bpc)
+static int xsane_write_CRD(FILE *outfile, const char *output_profile, cmsUInt32Number intent, int cms_bpc)
 {
  cmsHPROFILE hProfile;
  size_t n;
@@ -3064,7 +3063,7 @@ static int xsane_write_CRD(FILE *outfile, const char *output_profile, int intent
   }
 
 #ifdef HAVE_LIBLCMS2
-  cmsGetPostScriptCRD(NULL, hProfile, intent, flags, buffer, n);
+  cmsGetPostScriptCRD(NULL, hProfile, intent, flags, buffer, (cmsUInt32Number) n);
 #else
   cmsGetPostScriptCRDEx(hProfile, intent, flags, buffer, n);
 #endif
@@ -3087,7 +3086,7 @@ static int xsane_save_ps_pdf_bw(FILE *outfile, FILE *imagefile, const Image_info
                                 int *cancel_save)
 {
  int x, y;
- int bytes_per_line = (image_info->image_width+7)/8;
+ size_t bytes_per_line = (size_t) (image_info->image_width+7)/8;
  int ret = 0;
  unsigned char *line;
 
@@ -3110,11 +3109,11 @@ static int xsane_save_ps_pdf_bw(FILE *outfile, FILE *imagefile, const Image_info
 
   for (y = 0; y < image_info->image_height; y++)
   {
-    xsane_progress_bar_set_fraction(progress_bar, (float) y / image_info->image_height);
+    xsane_progress_bar_set_fraction(progress_bar, (double) y / (double) image_info->image_height);
 
     for (x = 0; x < bytes_per_line; x++)
     {
-      line[x] = fgetc(imagefile) ^ 255;
+      line[x] = (unsigned char) (fgetc(imagefile) ^ 255);
     }
 
     if (ascii85decode)
@@ -3182,8 +3181,8 @@ static int xsane_save_ps_pdf_gray(FILE *outfile, FILE *imagefile, const Image_in
  int x, y;
  int ret = 0;
  unsigned char *line = NULL, *linep = NULL, *line16 = NULL;
- int bytes_per_line;
- int bytes_per_line16 = 0;
+ size_t bytes_per_line;
+ size_t bytes_per_line16 = 0;
  size_t bytes_read;
 #ifdef HAVE_LIBLCMS
  unsigned char *line_raw = NULL;
@@ -3196,17 +3195,17 @@ static int xsane_save_ps_pdf_gray(FILE *outfile, FILE *imagefile, const Image_in
 
   if (image_info->depth > 8) /* reduce 16 bit images to 12 bit */
   {
-    bytes_per_line16 = image_info->image_width * 2;
+    bytes_per_line16 = (size_t) image_info->image_width * 2;
 
-    bytes_per_line   = (image_info->image_width/2) * 3;
+    bytes_per_line   = (size_t) (image_info->image_width/2) * 3;
 
     if (image_info->image_width & 1)
     {
       bytes_per_line += 2;
     }
 
-    DBG(DBG_info, "bytes_per_line16 = %d\n", bytes_per_line16);
-    DBG(DBG_info, "bytes_per_line   = %d\n", bytes_per_line);
+    DBG(DBG_info, "bytes_per_line16 = %zu\n", bytes_per_line16);
+    DBG(DBG_info, "bytes_per_line   = %zu\n", bytes_per_line);
   
     line16 = (unsigned char *) malloc(bytes_per_line16);
   
@@ -3224,9 +3223,9 @@ static int xsane_save_ps_pdf_gray(FILE *outfile, FILE *imagefile, const Image_in
   }
   else
   {
-    bytes_per_line   = image_info->image_width;
-    bytes_per_line16 = image_info->image_width;
-    DBG(DBG_info, "bytes_per_line = %d\n", bytes_per_line);
+    bytes_per_line   = (size_t) image_info->image_width;
+    bytes_per_line16 = (size_t) image_info->image_width;
+    DBG(DBG_info, "bytes_per_line = %zu\n", bytes_per_line);
   }
 
   line = (unsigned char *) malloc(bytes_per_line);
@@ -3291,16 +3290,16 @@ static int xsane_save_ps_pdf_gray(FILE *outfile, FILE *imagefile, const Image_in
 #ifdef HAVE_LIBLCMS
       if (do_transform && (hTransform != NULL))
       {
-        bytes_read = fread(line_raw, 2, image_info->image_width, imagefile);
+        bytes_read = fread(line_raw, 2, (size_t) (image_info->image_width), imagefile);
         if (bytes_read == image_info->image_width)
         {
-          cmsDoTransform(hTransform, line_raw, line16, image_info->image_width);
+          cmsDoTransform(hTransform, line_raw, line16, (cmsUInt32Number) image_info->image_width);
         }
       }
       else
 #endif
       {
-        bytes_read = fread(line16, 2, image_info->image_width, imagefile);
+        bytes_read = fread(line16, 2, (size_t) image_info->image_width, imagefile);
       }
 
       /* check for short read. */
@@ -3336,8 +3335,8 @@ static int xsane_save_ps_pdf_gray(FILE *outfile, FILE *imagefile, const Image_in
           break;
         }
 
-        *linep++ =  (line16[2*x+0] & 240)      |  (line16[2*x+3] >> 4); /* pixel0 low | pixel1 high */
-        *linep++ = ((line16[2*x+3] & 15) << 4) | ((line16[2*x+2] & 240) >> 4); /* pixel1 middle | pixel1 low */
+        *linep++ = (unsigned char) ((line16[2*x+0] & 240)      |  (line16[2*x+3] >> 4)); /* pixel0 low | pixel1 high */
+        *linep++ = (unsigned char) (((line16[2*x+3] & 15) << 4) | ((line16[2*x+2] & 240) >> 4)); /* pixel1 middle | pixel1 low */
       }
 #else
       for (x = 0; x < image_info->image_width; x=x+2)
@@ -3367,16 +3366,16 @@ static int xsane_save_ps_pdf_gray(FILE *outfile, FILE *imagefile, const Image_in
 #ifdef HAVE_LIBLCMS
       if (do_transform && (hTransform != NULL))
       {
-        bytes_read = fread(line_raw, 1, image_info->image_width, imagefile);
+        bytes_read = fread(line_raw, 1, (size_t) image_info->image_width, imagefile);
         if (bytes_read == image_info->image_width)
         {
-          cmsDoTransform(hTransform, line_raw, line, image_info->image_width);
+          cmsDoTransform(hTransform, line_raw, line, (cmsUInt32Number) image_info->image_width);
         }
       }
       else
 #endif
       {
-        bytes_read = fread(line, 1, image_info->image_width, imagefile);
+        bytes_read = fread(line, 1, (size_t) image_info->image_width, imagefile);
       }
     }
 
@@ -3446,7 +3445,7 @@ static int xsane_save_ps_pdf_gray(FILE *outfile, FILE *imagefile, const Image_in
      break;
     }
 
-    xsane_progress_bar_set_fraction(progress_bar, (float) y / image_info->image_height);
+    xsane_progress_bar_set_fraction(progress_bar, (double) y / (double) image_info->image_height);
 
     if (*cancel_save)
     {
@@ -3481,8 +3480,8 @@ static int xsane_save_ps_pdf_color(FILE *outfile, FILE *imagefile, const Image_i
  int x, y;
  int ret = 0;
  unsigned char *line = NULL, *linep = NULL, *line16 = NULL;
- int bytes_per_line;
- int bytes_per_line16 = 0;
+ size_t bytes_per_line;
+ size_t bytes_per_line16 = 0;
  size_t bytes_read;
 #ifdef HAVE_LIBLCMS
  unsigned char *line_raw = NULL;
@@ -3494,16 +3493,16 @@ static int xsane_save_ps_pdf_color(FILE *outfile, FILE *imagefile, const Image_i
 
   if (image_info->depth > 8) /* reduce 16 bit images to 12 bit */
   {
-    bytes_per_line16 = image_info->image_width * 3 * 2;
+    bytes_per_line16 = (size_t) image_info->image_width * 3 * 2;
 
-    bytes_per_line   = (image_info->image_width/2) * 3 * 3;
+    bytes_per_line   = (size_t) (image_info->image_width/2) * 3 * 3;
     if (image_info->image_width & 1)
     {
       bytes_per_line += 5;
     }
 
-    DBG(DBG_info, "bytes_per_line16 = %d\n", bytes_per_line16);
-    DBG(DBG_info, "bytes_per_line   = %d\n", bytes_per_line);
+    DBG(DBG_info, "bytes_per_line16 = %zu\n", bytes_per_line16);
+    DBG(DBG_info, "bytes_per_line   = %zu\n", bytes_per_line);
   
     line16 = (unsigned char *) malloc(bytes_per_line16);
   
@@ -3521,9 +3520,9 @@ static int xsane_save_ps_pdf_color(FILE *outfile, FILE *imagefile, const Image_i
   }
   else
   {
-    bytes_per_line   = image_info->image_width * 3;
-    bytes_per_line16 = image_info->image_width * 3;
-    DBG(DBG_info, "bytes_per_line = %d\n", bytes_per_line);
+    bytes_per_line   = (size_t) image_info->image_width * 3;
+    bytes_per_line16 = (size_t) image_info->image_width * 3;
+    DBG(DBG_info, "bytes_per_line = %zu\n", bytes_per_line);
   }
 
   line = (unsigned char *) malloc(bytes_per_line);
@@ -3578,7 +3577,7 @@ static int xsane_save_ps_pdf_color(FILE *outfile, FILE *imagefile, const Image_i
  
   for (y = 0; y < image_info->image_height; y++)
   {
-    xsane_progress_bar_set_fraction(progress_bar, (float) y / image_info->image_height);
+    xsane_progress_bar_set_fraction(progress_bar, (double) y / (double) image_info->image_height);
 
     linep = line;
 
@@ -3587,16 +3586,16 @@ static int xsane_save_ps_pdf_color(FILE *outfile, FILE *imagefile, const Image_i
 #ifdef HAVE_LIBLCMS
       if (do_transform && (hTransform != NULL))
       {
-        bytes_read = fread(line_raw, 6, image_info->image_width, imagefile);
+        bytes_read = fread(line_raw, 6, (size_t) image_info->image_width, imagefile);
         if (bytes_read == image_info->image_width)
         {
-          cmsDoTransform(hTransform, line_raw, line16, image_info->image_width);
+          cmsDoTransform(hTransform, line_raw, line16, (cmsUInt32Number) image_info->image_width);
         }
       }
       else
 #endif
       {
-        bytes_read = fread(line16, 6, image_info->image_width, imagefile);
+        bytes_read = fread(line16, 6, (size_t) image_info->image_width, imagefile);
       }
 
       /* check for short read */
@@ -3621,8 +3620,8 @@ static int xsane_save_ps_pdf_color(FILE *outfile, FILE *imagefile, const Image_i
       for (x = 0; x < image_info->image_width; x=x+2)
       {
         *linep++ =   line16[6*x+1]; /* red high+middle */
-        *linep++ =  (line16[6*x+0] & 240)      |  (line16[6*x+3] >> 4); /* red low | green high */
-        *linep++ = ((line16[6*x+3] & 15) << 4) | ((line16[6*x+2] & 240) >> 4); /* green middle | green low */
+        *linep++ =  (unsigned char)  ((line16[6*x+0] & 240)      |  (line16[6*x+3] >> 4)); /* red low | green high */
+        *linep++ =  (unsigned char) (((line16[6*x+3] & 15) << 4) | ((line16[6*x+2] & 240) >> 4)); /* green middle | green low */
 
         *linep++ =  line16[6*x+5]; /* blue high+middle */
 
@@ -3632,12 +3631,12 @@ static int xsane_save_ps_pdf_color(FILE *outfile, FILE *imagefile, const Image_i
           break;
         }
 
-        *linep++ =  (line16[6*x+4] & 240)      |  (line16[6*x+7] >> 4); /* blue low | red high */
-        *linep++ = ((line16[6*x+7] & 15) << 4) | ((line16[6*x+6] & 240) >> 4); /* red middle | red low */
+        *linep++ =  (unsigned char)  ((line16[6*x+4] & 240)      |  (line16[6*x+7] >> 4)); /* blue low | red high */
+        *linep++ =  (unsigned char) (((line16[6*x+7] & 15) << 4) | ((line16[6*x+6] & 240) >> 4)); /* red middle | red low */
 
         *linep++ =   line16[6*x+9]; /* green high+middle */
-        *linep++ =  (line16[6*x+8] & 240)       |  (line16[6*x+11] >> 4); /* green low | blue high */
-        *linep++ = ((line16[6*x+11] & 15) << 4) | ((line16[6*x+10] & 240) >> 4); /* blue middle | blue low */
+        *linep++ = (unsigned char)  ((line16[6*x+8] & 240)       |  (line16[6*x+11] >> 4)); /* green low | blue high */
+        *linep++ = (unsigned char) (((line16[6*x+11] & 15) << 4) | ((line16[6*x+10] & 240) >> 4)); /* blue middle | blue low */
       }
 #else
       for (x = 0; x < image_info->image_width; x=x+2)
@@ -3668,16 +3667,16 @@ static int xsane_save_ps_pdf_color(FILE *outfile, FILE *imagefile, const Image_i
 #ifdef HAVE_LIBLCMS
       if (do_transform && (hTransform != NULL))
       {
-        bytes_read = fread(line_raw, 3, image_info->image_width, imagefile);
+        bytes_read = fread(line_raw, 3, (size_t) image_info->image_width, imagefile);
         if (bytes_read == image_info->image_width)
         {
-          cmsDoTransform(hTransform, line_raw, line, image_info->image_width);
+          cmsDoTransform(hTransform, line_raw, line, (cmsUInt32Number) image_info->image_width);
         }
       }
       else
 #endif
       {
-        bytes_read = fread(line, 3, image_info->image_width, imagefile);
+        bytes_read = fread(line, 3, (size_t) image_info->image_width, imagefile);
       }
 
       /* check for short read again */
@@ -3770,9 +3769,9 @@ static int xsane_save_ps_pdf_color(FILE *outfile, FILE *imagefile, const Image_i
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 int xsane_save_ps_page(FILE *outfile, int page, FILE *imagefile, const Image_info *image_info,
-                       float width, float height, int paper_left_margin, int paper_bottom_margin,
+                       double width, double height, int paper_left_margin, int paper_bottom_margin,
                        int paper_width, int paper_height, int paper_orientation, int flatedecode,
-                       cmsHTRANSFORM hTransform, int apply_ICM_profile, int embed_CSA, const char *CSA_profile, int intent,
+                       cmsHTRANSFORM hTransform, int apply_ICM_profile, int embed_CSA, const char *CSA_profile, cmsUInt32Number intent,
                        GtkProgressBar *progress_bar, int *cancel_save)
 {
  int degree, position_left, position_bottom, box_left, box_bottom, box_right, box_top;
@@ -3785,16 +3784,16 @@ int xsane_save_ps_page(FILE *outfile, int page, FILE *imagefile, const Image_inf
     default:
     case 0: /* top left portrait */
       left   = 0.0;
-      bottom = paper_height - height;
+      bottom = paper_height - (int) height;
      break;
 
     case 1: /* top right portrait */
-      left   = paper_width  - width;
-      bottom = paper_height - height;
+      left   = paper_width  - (int) width;
+      bottom = paper_height - (int) height;
      break;
 
     case 2: /* bottom right portrait */
-      left   = paper_width - width;
+      left   = paper_width - (int) width;
       bottom = 0.0;
      break;
 
@@ -3804,23 +3803,23 @@ int xsane_save_ps_page(FILE *outfile, int page, FILE *imagefile, const Image_inf
      break;
 
     case 4: /* center portrait */
-      left   = paper_width  / 2.0 - width  / 2.0;
-      bottom = paper_height / 2.0 - height / 2.0;
+      left   = (int) (paper_width  / 2.0 - width  / 2.0);
+      bottom = (int) (paper_height / 2.0 - height / 2.0);
      break;
 
 
     case 8: /* top left landscape */
       left   = 0.0;
-      bottom = paper_width - height;
+      bottom = paper_width - (int) height;
      break;
 
     case 9: /* top right landscape */
-      left   = paper_height - width;
-      bottom = paper_width  - height;
+      left   = paper_height - (int) width;
+      bottom = paper_width  - (int) height;
      break;
 
     case 10: /* bottom right landscape */
-      left   = paper_height - width;
+      left   = paper_height - (int) width;
       bottom = 0.0;
      break;
 
@@ -3830,8 +3829,8 @@ int xsane_save_ps_page(FILE *outfile, int page, FILE *imagefile, const Image_inf
      break;
 
     case 12: /* center landscape */
-      left   = paper_height / 2.0 - width  / 2.0;
-      bottom = paper_width  / 2.0 - height / 2.0;
+      left   = (int) (paper_height / 2.0 - width  / 2.0);
+      bottom = (int) (paper_width  / 2.0 - height / 2.0);
      break;
   }
 
@@ -3841,10 +3840,10 @@ int xsane_save_ps_page(FILE *outfile, int page, FILE *imagefile, const Image_inf
     degree = 90;
     position_left   = left   + paper_bottom_margin;
     position_bottom = bottom - paper_width - paper_left_margin;
-    box_left        = paper_width - paper_left_margin - bottom - height;
+    box_left        = paper_width - paper_left_margin - bottom - (int) height;
     box_bottom      = left   + paper_bottom_margin;
-    box_right       = box_left   + ceil(height);
-    box_top         = box_bottom + ceil(width);
+    box_right       = box_left   + (int) ceil(height);
+    box_top         = box_bottom + (int) ceil(width);
   }
   else /* do not rotate, portrait mode */
   {
@@ -3853,8 +3852,8 @@ int xsane_save_ps_page(FILE *outfile, int page, FILE *imagefile, const Image_inf
     position_bottom = bottom + paper_bottom_margin;
     box_left        = left   + paper_left_margin;
     box_bottom      = bottom + paper_bottom_margin;
-    box_right       = box_left   + ceil(width);
-    box_top         = box_bottom + ceil(height);
+    box_right       = box_left   + (int) ceil(width);
+    box_top         = box_bottom + (int) ceil(height);
   }
 
   fprintf(outfile, "\n");
@@ -3917,11 +3916,11 @@ int xsane_save_ps_page(FILE *outfile, int page, FILE *imagefile, const Image_inf
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-int xsane_save_ps(FILE *outfile, FILE *imagefile, const Image_info *image_info, float width, float height,
+int xsane_save_ps(FILE *outfile, FILE *imagefile, const Image_info *image_info, double width, double height,
                   int paper_left_margin, int paper_bottom_margin, int paper_width, int paper_height,
                   int paper_orientation, int flatedecode,
 		  cmsHTRANSFORM hTransform, int apply_ICM_profile, int embed_CSA, const char *CSA_profile,
-                  int embed_CRD, const char *CRD_profile, int cms_bpc, int intent,
+                  int embed_CRD, const char *CRD_profile, int cms_bpc, guint intent,
                   GtkProgressBar *progress_bar, int *cancel_save)
 {
   DBG(DBG_proc, "xsane_save_ps\n");
@@ -3979,13 +3978,13 @@ static int xsane_embed_pdf_icm_profile(FILE *outfile, struct pdf_xref *xref, con
   }
 
   fseek(icm_profile, 0, SEEK_END);
-  size = ftell(icm_profile);
+  size = (size_t) ftell(icm_profile);
   fseek(icm_profile, 0, SEEK_SET);
   
   embed_buffer = malloc(size + 1);
   if (embed_buffer)
   {
-    xref->obj[icc_object] = ftell(outfile);
+    xref->obj[icc_object] = (unsigned long) ftell(outfile);
     fprintf(outfile, "%d 0 obj\n", icc_object);
     fprintf(outfile, "   << /N 3\n"); /* 3 channels */
     fprintf(outfile, "      /Alternate /DeviceRGB\n");
@@ -3999,12 +3998,12 @@ static int xsane_embed_pdf_icm_profile(FILE *outfile, struct pdf_xref *xref, con
     fprintf(outfile, "      /Length             >>\n");
 
     /* Position of the stream length, to be written later on */
-    xref->slenp = ftell(outfile) - 15;
+    xref->slenp = (unsigned long) ftell(outfile) - 15;
 
     fprintf(outfile, "stream\n");
 
     /* Start of the stream data */
-    xref->slen = ftell(outfile);
+    xref->slen = (unsigned long) ftell(outfile);
   
     embed_len = fread(embed_buffer, 1, size, icm_profile);
     embed_buffer[embed_len] = 0;
@@ -4023,9 +4022,9 @@ static int xsane_embed_pdf_icm_profile(FILE *outfile, struct pdf_xref *xref, con
     }
   
     /* Go back and write the length of the stream */
-    xref->slen = ftell(outfile) - xref->slen;
-    fseek(outfile, xref->slenp, SEEK_SET);
-    fprintf(outfile, "%lu", xref->slen);
+    xref->slen = (unsigned long) ftell(outfile) - xref->slen;
+    fseek(outfile, (long int) xref->slenp, SEEK_SET);
+    fprintf(outfile, "%zu", xref->slen);
     fseek(outfile, 0L, SEEK_END);
 
     fprintf(outfile, "endstream\n");
@@ -4056,7 +4055,7 @@ void xsane_save_pdf_create_document_header(FILE *outfile, struct pdf_xref *xref,
 
   fprintf(outfile, "%%PDF-1.4\n");
   fprintf(outfile, "\n");
-  xref->obj[1] = ftell(outfile);
+  xref->obj[1] = (unsigned long) ftell(outfile);
   fprintf(outfile, "1 0 obj\n");
   fprintf(outfile, "   << /Type /Catalog\n");
   fprintf(outfile, "      /Outlines 2 0 R\n");
@@ -4064,14 +4063,14 @@ void xsane_save_pdf_create_document_header(FILE *outfile, struct pdf_xref *xref,
   fprintf(outfile, "   >>\n");
   fprintf(outfile, "endobj\n");
   fprintf(outfile, "\n");
-  xref->obj[2] = ftell(outfile);
+  xref->obj[2] = (unsigned long) ftell(outfile);
   fprintf(outfile, "2 0 obj\n");
   fprintf(outfile, "   << /Type /Outlines\n");
   fprintf(outfile, "      /Count 0\n");
   fprintf(outfile, "   >>\n");
   fprintf(outfile, "endobj\n");
   fprintf(outfile, "\n");
-  xref->obj[3] = ftell(outfile);
+  xref->obj[3] = (unsigned long) ftell(outfile);
   fprintf(outfile, "3 0 obj\n");
   fprintf(outfile, "   << /Type /Pages\n");
   fprintf(outfile, "      /Kids [\n");
@@ -4094,7 +4093,7 @@ void xsane_save_pdf_create_document_header(FILE *outfile, struct pdf_xref *xref,
 /* page = [1 .. pages] */
 static void xsane_save_pdf_create_page_header(FILE *outfile, struct pdf_xref *xref, int page,
                                               const Image_info *image_info,
-                                              float width, float height,
+                                              double width, double height,
                                               int paper_left_margin, int paper_bottom_margin,
                                               int paper_width, int paper_height,
                                               int paper_orientation,
@@ -4103,7 +4102,7 @@ static void xsane_save_pdf_create_page_header(FILE *outfile, struct pdf_xref *xr
 {
  int position_left, position_bottom, box_left, box_bottom, box_right, box_top, depth;
  int left, bottom;
- float rad;
+ double rad;
  char *save_locale;
 
   DBG(DBG_proc, "xsane_save_pdf_create_page_header\n");
@@ -4113,16 +4112,16 @@ static void xsane_save_pdf_create_page_header(FILE *outfile, struct pdf_xref *xr
     default:
     case 0: /* top left portrait */
       left   = 0.0;
-      bottom = paper_height - height;
+      bottom = paper_height - (int) height;
      break;
 
     case 1: /* top right portrait */
-      left   = paper_width  - width;
-      bottom = paper_height - height;
+      left   = paper_width  - (int) width;
+      bottom = paper_height - (int) height;
      break;
 
     case 2: /* bottom right portrait */
-      left   = paper_width - width;
+      left   = paper_width - (int) width;
       bottom = 0.0;
      break;
 
@@ -4132,23 +4131,23 @@ static void xsane_save_pdf_create_page_header(FILE *outfile, struct pdf_xref *xr
      break;
 
     case 4: /* center portrait */
-      left   = paper_width  / 2.0 - width  / 2.0;
-      bottom = paper_height / 2.0 - height / 2.0;
+      left   = (int) (paper_width  / 2.0 - width  / 2.0);
+      bottom = (int) (paper_height / 2.0 - height / 2.0);
      break;
 
 
     case 8: /* top left landscape */
       left   = 0.0;
-      bottom = paper_width - height;
+      bottom = paper_width - (int) height;
      break;
 
     case 9: /* top right landscape */
-      left   = paper_height - width;
-      bottom = paper_width  - height;
+      left   = paper_height - (int) width;
+      bottom = paper_width  - (int) height;
      break;
 
     case 10: /* bottom right landscape */
-      left   = paper_height - width;
+      left   = paper_height - (int) width;
       bottom = 0.0;
      break;
 
@@ -4158,8 +4157,8 @@ static void xsane_save_pdf_create_page_header(FILE *outfile, struct pdf_xref *xr
      break;
 
     case 12: /* center landscape */
-      left   = paper_height / 2.0 - width  / 2.0;
-      bottom = paper_width  / 2.0 - height / 2.0;
+      left   = (int) (paper_height / 2.0 - width  / 2.0);
+      bottom = (int) (paper_width  / 2.0 - height / 2.0);
      break;
   }
 
@@ -4169,10 +4168,10 @@ static void xsane_save_pdf_create_page_header(FILE *outfile, struct pdf_xref *xr
     rad = -M_PI_2; /* pi / 2 */
     position_left   = left   + paper_bottom_margin;
     position_bottom = bottom - paper_width - paper_left_margin;
-    box_left        = paper_width - paper_left_margin - bottom - height;
+    box_left        = paper_width - paper_left_margin - bottom - (int) height;
     box_bottom      = left   + paper_bottom_margin;
-    box_right       = box_left   + ceil(height);
-    box_top         = box_bottom + ceil(width);
+    box_right       = box_left   + (int) ceil(height);
+    box_top         = box_bottom + (int) ceil(width);
   }
   else /* do not rotate, portrait mode */
   {
@@ -4181,8 +4180,8 @@ static void xsane_save_pdf_create_page_header(FILE *outfile, struct pdf_xref *xr
     position_bottom = bottom + paper_bottom_margin;
     box_left        = left   + paper_left_margin;
     box_bottom      = bottom + paper_bottom_margin;
-    box_right       = box_left   + ceil(width);
-    box_top         = box_bottom + ceil(height);
+    box_right       = box_left   + (int) ceil(width);
+    box_top         = box_bottom + (int) ceil(height);
   }
 
   depth = image_info->depth;
@@ -4192,7 +4191,7 @@ static void xsane_save_pdf_create_page_header(FILE *outfile, struct pdf_xref *xr
     depth = 8;
   }
 
-  xref->obj[page * 2 + 4] = ftell(outfile);
+  xref->obj[page * 2 + 4] = (unsigned long) ftell(outfile);
   fprintf(outfile, "%d 0 obj\n", page * 2 + 4);
   fprintf(outfile, "    << /Type /Page\n");
   fprintf(outfile, "       /Parent 3 0 R\n");
@@ -4204,18 +4203,18 @@ static void xsane_save_pdf_create_page_header(FILE *outfile, struct pdf_xref *xr
   fprintf(outfile, "\n");
 
   /* Offset of object 5, for xref */
-  xref->obj[page * 2 + 5] = ftell(outfile);
+  xref->obj[page * 2 + 5] = (unsigned long) ftell(outfile);
 
   fprintf(outfile, "%d 0 obj\n", page * 2 + 5);
   fprintf(outfile, "    << /Length             >>\n");
 
   /* Position of the stream length, to be written later on */
-  xref->slenp = ftell(outfile) - 15;
+  xref->slenp = (unsigned long) ftell(outfile) - 15;
 
   fprintf(outfile, "stream\n");
 
   /* Start of the stream data */
-  xref->slen = ftell(outfile);
+  xref->slen = (unsigned long) ftell(outfile);
 
   fprintf(outfile, "q\n");
   fprintf(outfile, "1 0 0 1 %d %d cm\n", position_left, position_bottom); /* translate */
@@ -4281,7 +4280,7 @@ void xsane_save_pdf_create_document_trailer(FILE *outfile, struct pdf_xref *xref
   /* PDF document trailer */
 
   /* Offset of object 6, for xref */
-  xref->obj[pages * 2 + 6] = ftell(outfile);
+  xref->obj[pages * 2 + 6] = (unsigned long) ftell(outfile);
 
   fprintf(outfile, "%d 0 obj\n", pages * 2 + 6);
   fprintf(outfile, "    [/PDF]\n");
@@ -4289,7 +4288,7 @@ void xsane_save_pdf_create_document_trailer(FILE *outfile, struct pdf_xref *xref
   fprintf(outfile, "\n");
 
   /* Offset of object 7, for xref */
-  xref->obj[pages * 2 + 7] = ftell(outfile);
+  xref->obj[pages * 2 + 7] = (unsigned long) ftell(outfile);
 
   fprintf(outfile, "%d 0 obj\n", pages * 2 + 7);
   fprintf(outfile, "   << /Title (XSane scanned image)\n");
@@ -4309,7 +4308,7 @@ void xsane_save_pdf_create_document_trailer(FILE *outfile, struct pdf_xref *xref
   fprintf(outfile, "\n");
 
   /* Offset of xref, for startxref below */
-  xref->xref = ftell(outfile);
+  xref->xref = (unsigned long) ftell(outfile);
 
   fprintf(outfile, "xref\n");
   fprintf(outfile, "0 %d\n", pages * 2 + 8);
@@ -4334,7 +4333,7 @@ void xsane_save_pdf_create_document_trailer(FILE *outfile, struct pdf_xref *xref
   fprintf(outfile, "       /Info %d 0 R\n", pages * 2 + 7);
   fprintf(outfile, "    >>\n");
   fprintf(outfile, "startxref\n");
-  fprintf(outfile, "%lu\n", xref->xref);
+  fprintf(outfile, "%zu\n", xref->xref);
   fprintf(outfile, "%%%%EOF\n");
 }
 
@@ -4347,9 +4346,9 @@ static void xsane_save_pdf_create_page_trailer(FILE *outfile, struct pdf_xref *x
   fprintf(outfile, "Q\n");
 
   /* Go back and write the length of the stream */
-  xref->slen = ftell(outfile) - xref->slen; /* we had a "-1" at the end but I do not understand the reason for -1, without looks better */
-  fseek(outfile, xref->slenp, SEEK_SET);
-  fprintf(outfile, "%lu", xref->slen);
+  xref->slen = (unsigned long) ftell(outfile) - xref->slen; /* we had a "-1" at the end but I do not understand the reason for -1, without looks better */
+  fseek(outfile, (long int) xref->slenp, SEEK_SET);
+  fprintf(outfile, "%zu", xref->slen);
   fseek(outfile, 0L, SEEK_END);
 
   fprintf(outfile, "endstream\n");
@@ -4360,7 +4359,7 @@ static void xsane_save_pdf_create_page_trailer(FILE *outfile, struct pdf_xref *x
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 int xsane_save_pdf_page(FILE *outfile, struct pdf_xref *xref, int page,
-                        FILE *imagefile, const Image_info *image_info, float width, float height,
+                        FILE *imagefile, const Image_info *image_info, double width, double height,
                         int paper_left_margin, int paper_bottom_margin, int paper_width, int paper_height,
                         int paper_orientation, int flatedecode,
                         cmsHTRANSFORM hTransform, int do_transform, int icc_object,
@@ -4408,10 +4407,10 @@ int xsane_save_pdf_page(FILE *outfile, struct pdf_xref *xref, int page,
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-int xsane_save_pdf(FILE *outfile, FILE *imagefile, const Image_info *image_info, float width, float height,
+int xsane_save_pdf(FILE *outfile, FILE *imagefile, const Image_info *image_info, double width, double height,
                    int paper_left_margin, int paper_bottom_margin, int paper_width, int paper_height,
                    int paper_orientation, int flatedecode,
-                   cmsHTRANSFORM hTransform, int apply_ICM_profile, int cms_function,
+                   cmsHTRANSFORM hTransform, int apply_ICM_profile, guint cms_function,
                    GtkProgressBar *progress_bar, int *cancel_save)
 {
  struct pdf_xref xref;
@@ -4483,16 +4482,16 @@ static void xsane_jpeg_error_exit(j_common_ptr cinfo)
 /* ---------------------------------------------------------- */
 
 #ifdef HAVE_LIBLCMS
-static void xsane_jpeg_write_icm_profile(j_compress_ptr cinfo_ptr, const JOCTET *icm_data_ptr, unsigned int icm_data_len)
+static void xsane_jpeg_write_icm_profile(j_compress_ptr cinfo_ptr, const JOCTET *icm_data_ptr, size_t icm_data_len)
 {
 #define ICM_MARKER  (JPEG_APP0 + 2)     /* JPEG marker code for ICM */
 #define ICM_OVERHEAD_LEN  14            /* size of non-profile data in APP2 */
 #define MAX_BYTES_IN_MARKER  65533      /* maximum data len of a JPEG marker */
 #define MAX_DATA_BYTES_IN_MARKER  (MAX_BYTES_IN_MARKER - ICM_OVERHEAD_LEN)
 
-  unsigned int num_markers;     /* total number of markers we'll write */
+  size_t num_markers;     /* total number of markers we'll write */
   int cur_marker = 1;           /* per spec, counting starts at 1 */
-  unsigned int length;          /* number of bytes to write in this marker */
+  size_t length;          /* number of bytes to write in this marker */
 
   /* Calculate the number of markers we'll need, rounding up of course */
   num_markers = icm_data_len / MAX_DATA_BYTES_IN_MARKER;
@@ -4561,7 +4560,7 @@ static void xsane_jpeg_embed_scanner_icm_profile(j_compress_ptr cinfo_ptr, const
   }
 
   fseek(icm_profile, 0, SEEK_END);
-  size = ftell(icm_profile);
+  size = (size_t) ftell(icm_profile);
   fseek(icm_profile, 0, SEEK_SET);
 
   embed_buffer = (cmsUInt8Number *) malloc(size + 1);
@@ -4582,7 +4581,7 @@ static void xsane_jpeg_embed_scanner_icm_profile(j_compress_ptr cinfo_ptr, const
 /* ---------------------------------------------------------- */
 
 int xsane_save_jpeg(FILE *outfile, int quality, FILE *imagefile, const Image_info *image_info,
-                    cmsHTRANSFORM hTransform, int apply_ICM_profile, int cms_function,
+                    cmsHTRANSFORM hTransform, int apply_ICM_profile, guint cms_function,
                     GtkProgressBar *progress_bar, int *cancel_save)
 {
  unsigned char *data;
@@ -4612,7 +4611,7 @@ int xsane_save_jpeg(FILE *outfile, int quality, FILE *imagefile, const Image_inf
     bytespp = 2;
   }
 
-  data = malloc(image_info->image_width * components * bytespp);
+  data = malloc((size_t) (image_info->image_width * components * bytespp));
 
   if (!data)
   {
@@ -4626,7 +4625,7 @@ int xsane_save_jpeg(FILE *outfile, int quality, FILE *imagefile, const Image_inf
   {
     DBG(DBG_info, "Doing CMS color conversion\n");
 
-    data_raw = malloc(image_info->image_width * components * bytespp);
+    data_raw = malloc((size_t) (image_info->image_width * components * bytespp));
 
     if (!data_raw)
     {
@@ -4645,8 +4644,8 @@ int xsane_save_jpeg(FILE *outfile, int quality, FILE *imagefile, const Image_inf
 
   jpeg_create_compress(&cinfo);
   jpeg_stdio_dest(&cinfo, outfile);
-  cinfo.image_width      = image_info->image_width;
-  cinfo.image_height     = image_info->image_height;
+  cinfo.image_width      = (JDIMENSION) image_info->image_width;
+  cinfo.image_height     = (JDIMENSION) image_info->image_height;
   cinfo.input_components = components;
   if (image_info->channels == 3)
   {
@@ -4661,8 +4660,8 @@ int xsane_save_jpeg(FILE *outfile, int quality, FILE *imagefile, const Image_inf
   jpeg_set_quality(&cinfo, quality, TRUE);
 
   cinfo.density_unit     = 1; /* dpi */
-  cinfo.X_density        = image_info->resolution_x;
-  cinfo.Y_density        = image_info->resolution_y;
+  cinfo.X_density        = (UINT16) image_info->resolution_x;
+  cinfo.Y_density        = (UINT16) image_info->resolution_y;
 
 #if 0
   cinfo.smoothing_factor = 0.0; /* 0 .. 100 */
@@ -4687,7 +4686,7 @@ int xsane_save_jpeg(FILE *outfile, int quality, FILE *imagefile, const Image_inf
 
   for (y = 0; y < image_info->image_height; y++)
   {
-    xsane_progress_bar_set_fraction(progress_bar, (float) y / image_info->image_height);
+    xsane_progress_bar_set_fraction(progress_bar, (double) y / (double) image_info->image_height);
 
     if (image_info->depth == 1)
     {
@@ -4720,16 +4719,16 @@ int xsane_save_jpeg(FILE *outfile, int quality, FILE *imagefile, const Image_inf
 #ifdef HAVE_LIBLCMS
       if (apply_ICM_profile && (cms_function != XSANE_CMS_FUNCTION_EMBED_SCANNER_ICM_PROFILE) && (hTransform != NULL))
       {
-        bytes_read = fread(data_raw, components * 2, image_info->image_width, imagefile);
+        bytes_read = fread(data_raw, (size_t) components * 2, (size_t) image_info->image_width, imagefile);
         if (bytes_read == image_info->image_width)
         {
-          cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+          cmsDoTransform(hTransform, data_raw, data, (cmsUInt32Number) image_info->image_width);
         }
       }
       else
 #endif
       {
-        bytes_read = fread(data, components * 2, image_info->image_width, imagefile);
+        bytes_read = fread(data, (size_t) components * 2, (size_t) image_info->image_width, imagefile);
       }
 
       /* check for short read. */
@@ -4750,7 +4749,7 @@ int xsane_save_jpeg(FILE *outfile, int quality, FILE *imagefile, const Image_inf
 
       for (x = 0; x < image_info->image_width * components; x++)
       {
-        data[x] = data16[x] / 256;
+        data[x] = (unsigned char) (data16[x] / 256);
       }
     }
     else /* 8 bits/sample */
@@ -4758,16 +4757,16 @@ int xsane_save_jpeg(FILE *outfile, int quality, FILE *imagefile, const Image_inf
 #ifdef HAVE_LIBLCMS
       if (apply_ICM_profile && (cms_function != XSANE_CMS_FUNCTION_EMBED_SCANNER_ICM_PROFILE) && (hTransform != NULL))
       {
-        bytes_read = fread(data_raw, components, image_info->image_width, imagefile);
+        bytes_read = fread(data_raw, (size_t) components, (size_t) image_info->image_width, imagefile);
         if (bytes_read == image_info->image_width)
         {
-          cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+          cmsDoTransform(hTransform, data_raw, data, (cmsUInt32Number) image_info->image_width);
         }
       }
       else
 #endif
       {
-        bytes_read = fread(data, components, image_info->image_width, imagefile);
+        bytes_read = fread(data, (size_t) components, (size_t) image_info->image_width, imagefile);
       }
 
       /* check for short read again. */
@@ -4792,7 +4791,7 @@ int xsane_save_jpeg(FILE *outfile, int quality, FILE *imagefile, const Image_inf
 
     if (*cancel_save)
     {
-      cinfo.image_height = y; /* correct image height */
+      cinfo.image_height = (JDIMENSION) y; /* correct image height */
       break;
     }
   }
@@ -4825,7 +4824,7 @@ static void xsane_tiff_embed_scanner_icm_profile(TIFF *tiffile, const char *icm_
   if((icm_profile = fopen(icm_filename, "rb")))
   {
     fseek(icm_profile, 0, SEEK_END);
-    size = ftell(icm_profile);
+    size = (size_t) ftell(icm_profile);
     fseek(icm_profile, 0, SEEK_SET);
 
     icm_profile_buffer = (char *) malloc(size + 1);
@@ -4866,7 +4865,7 @@ static void xsane_tiff_embed_scanner_icm_profile(TIFF *tiffile, const char *icm_
 /* pages > 0 => page = [1 .. pages] */
 int xsane_save_tiff_page(TIFF *tiffile, int page, int pages, int quality,
                          FILE *imagefile, const Image_info *image_info,
-                         cmsHTRANSFORM hTransform, int apply_ICM_profile, int cms_function,
+                         cmsHTRANSFORM hTransform, int apply_ICM_profile, guint cms_function,
                          GtkProgressBar *progress_bar, int *cancel_save)
 {
  char *data;
@@ -4932,7 +4931,7 @@ int xsane_save_tiff_page(TIFF *tiffile, int page, int pages, int quality,
   {
     DBG(DBG_info, "Doing CMS color conversion\n");
 
-    data_raw = (char *) malloc(image_info->image_width * components * bytes);
+    data_raw = (char *) malloc((size_t) (image_info->image_width * components * bytes));
 
     if (!data_raw)
     {
@@ -5014,7 +5013,7 @@ int xsane_save_tiff_page(TIFF *tiffile, int page, int pages, int quality,
     }
   }
 
-  TIFFSetField(tiffile, TIFFTAG_ROWSPERSTRIP, TIFFDefaultStripSize(tiffile, -1));
+  TIFFSetField(tiffile, TIFFTAG_ROWSPERSTRIP, TIFFDefaultStripSize(tiffile, (uint32_t) -1));
 
   if (pages)
   {
@@ -5022,25 +5021,25 @@ int xsane_save_tiff_page(TIFF *tiffile, int page, int pages, int quality,
     TIFFSetField(tiffile, TIFFTAG_PAGENUMBER, page, pages);
   }
 
-  w = TIFFScanlineSize(tiffile);
+  w = (int) TIFFScanlineSize(tiffile);
 
   for (y = 0; y < image_info->image_height; y++)
   {
-    xsane_progress_bar_set_fraction(progress_bar, (float) y / image_info->image_height);
+    xsane_progress_bar_set_fraction(progress_bar, (double) y / (double) image_info->image_height);
     
 #ifdef HAVE_LIBLCMS
     if ((cms_function != XSANE_CMS_FUNCTION_EMBED_SCANNER_ICM_PROFILE) && (hTransform != NULL))
     {
-      bytes_read = fread(data_raw, 1, w, imagefile);
+      bytes_read = fread(data_raw, 1, (size_t) w, imagefile);
       if (bytes_read == w)
       {
-        cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+        cmsDoTransform(hTransform, data_raw, data, (cmsUInt32Number) image_info->image_width);
       }
     }
     else
 #endif
     {
-      bytes_read = fread(data, 1, w, imagefile);
+      bytes_read = fread(data, 1, (size_t) w, imagefile);
     }
 
     /* check for short read */
@@ -5061,7 +5060,7 @@ int xsane_save_tiff_page(TIFF *tiffile, int page, int pages, int quality,
      return -1; /* error */
     }
 
-    if (TIFFWriteScanline(tiffile, data, y, 0) != 1)
+    if (TIFFWriteScanline(tiffile, data, (uint32_t) y, 0) != 1)
     {
      char buf[TEXTBUFSIZE];
 
@@ -5111,7 +5110,7 @@ static void xsane_png_embed_scanner_icm_profile(png_structp png_ptr, png_infop p
   if (icm_profile)
   {
     fseek(icm_profile, 0, SEEK_END);
-    size = ftell(icm_profile);
+    size = (size_t) ftell(icm_profile);
     fseek(icm_profile, 0, SEEK_SET);
 
     profile_buffer = malloc(size);
@@ -5121,7 +5120,7 @@ static void xsane_png_embed_scanner_icm_profile(png_structp png_ptr, png_infop p
       if (fread(profile_buffer, 1, size, icm_profile) == size)
       {
         png_set_iCCP(png_ptr, png_info_ptr, "ICC profile", 0,
-                     (png_const_bytep)profile_buffer, size);
+                     (png_const_bytep)profile_buffer, (png_uint_32) size);
       }
       else
       {
@@ -5150,7 +5149,7 @@ static void xsane_png_embed_scanner_icm_profile(png_structp png_ptr, png_infop p
 #ifdef HAVE_LIBPNG
 #ifdef HAVE_LIBZ
 int xsane_save_png(FILE *outfile, int compression, FILE *imagefile, const Image_info *image_info,
-                   cmsHTRANSFORM hTransform, int apply_ICM_profile, int cms_function,
+                   cmsHTRANSFORM hTransform, int apply_ICM_profile, guint cms_function,
                    GtkProgressBar *progress_bar, int *cancel_save)
 {
  png_structp png_ptr;
@@ -5217,24 +5216,24 @@ int xsane_save_png(FILE *outfile, int compression, FILE *imagefile, const Image_
   
   png_init_io(png_ptr, outfile);
   png_set_compression_level(png_ptr, compression);
-  png_set_IHDR(png_ptr, png_info_ptr, image_info->image_width, image_info->image_height, image_info->depth,
+  png_set_IHDR(png_ptr, png_info_ptr, (png_uint_32) image_info->image_width, (png_uint_32) image_info->image_height, image_info->depth,
                colortype, PNG_INTERLACE_NONE, PNG_COMPRESSION_TYPE_BASE, PNG_FILTER_TYPE_BASE);
 
   if (image_info->channels >=3)
   {
-    sig_bit.red   = image_info->depth;
-    sig_bit.green = image_info->depth;
-    sig_bit.blue  = image_info->depth;
+    sig_bit.red   = (png_byte) image_info->depth;
+    sig_bit.green = (png_byte) image_info->depth;
+    sig_bit.blue  = (png_byte) image_info->depth;
 
     if (image_info->channels == 4)
     {
-      sig_bit.alpha = image_info->depth;
+      sig_bit.alpha = (png_byte) image_info->depth;
     }
 
   }
   else
   {
-    sig_bit.gray  = image_info->depth;
+    sig_bit.gray  = (png_byte) image_info->depth;
 
     if (image_info->depth == 1)
     {
@@ -5246,8 +5245,8 @@ int xsane_save_png(FILE *outfile, int compression, FILE *imagefile, const Image_
   png_set_sBIT(png_ptr, png_info_ptr, &sig_bit);
 #if defined(PNG_pHYs_SUPPORTED)
   png_set_pHYs(png_ptr, png_info_ptr,
-               image_info->resolution_x * 100.0 / 2.54,
-               image_info->resolution_y * 100.0 / 2.54, PNG_RESOLUTION_METER);
+               (png_uint_32) (image_info->resolution_x * 100.0 / 2.54),
+               (png_uint_32) (image_info->resolution_y * 100.0 / 2.54), PNG_RESOLUTION_METER);
 #endif
 
 #if defined(PNG_iCCP_SUPPORTED)
@@ -5269,7 +5268,7 @@ int xsane_save_png(FILE *outfile, int compression, FILE *imagefile, const Image_
   png_write_info(png_ptr, png_info_ptr);
   png_set_shift(png_ptr, &sig_bit);
 
-  data = malloc(image_info->image_width * components);
+  data = malloc((size_t) (image_info->image_width * components));
 
   if (!data)
   {
@@ -5284,7 +5283,7 @@ int xsane_save_png(FILE *outfile, int compression, FILE *imagefile, const Image_
   {
     DBG(DBG_info, "Doing CMS color conversion\n");
 
-    data_raw = malloc(image_info->image_width * components);
+    data_raw = malloc((size_t) (image_info->image_width * components));
 
     if (!data_raw)
     {
@@ -5300,21 +5299,21 @@ int xsane_save_png(FILE *outfile, int compression, FILE *imagefile, const Image_
 
   for (y = 0; y < image_info->image_height; y++)
   {
-    xsane_progress_bar_set_fraction(progress_bar, (float) y / image_info->image_height);
+    xsane_progress_bar_set_fraction(progress_bar, (double) y / (double) image_info->image_height);
 
 #ifdef HAVE_LIBLCMS
     if ((cms_function != XSANE_CMS_FUNCTION_EMBED_SCANNER_ICM_PROFILE) && (hTransform != NULL))
     {
-      bytes_read = fread(data_raw, components, byte_width, imagefile);
+      bytes_read = fread(data_raw, (size_t) components, (size_t) byte_width, imagefile);
       if (bytes_read == byte_width)
       {
-        cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+        cmsDoTransform(hTransform, data_raw, data, (cmsUInt32Number) image_info->image_width);
       }
     }
     else
 #endif
     {
-      bytes_read = fread(data, components, byte_width, imagefile);
+      bytes_read = fread(data, (size_t) components, (size_t) byte_width, imagefile);
     }
 
     /* check for short read. */
@@ -5362,7 +5361,7 @@ int xsane_save_png(FILE *outfile, int compression, FILE *imagefile, const Image_
 #ifdef HAVE_LIBPNG
 #ifdef HAVE_LIBZ
 int xsane_save_png_16(FILE *outfile, int compression, FILE *imagefile, const Image_info *image_info,
-                      cmsHTRANSFORM hTransform, int apply_ICM_profile, int cms_function,
+                      cmsHTRANSFORM hTransform, int apply_ICM_profile, guint cms_function,
                       GtkProgressBar *progress_bar, int *cancel_save)
 {
  png_structp png_ptr;
@@ -5428,21 +5427,21 @@ int xsane_save_png_16(FILE *outfile, int compression, FILE *imagefile, const Ima
   
   png_init_io(png_ptr, outfile);
   png_set_compression_level(png_ptr, compression);
-  png_set_IHDR(png_ptr, png_info_ptr, image_info->image_width, image_info->image_height, 16,
+  png_set_IHDR(png_ptr, png_info_ptr, (png_uint_32) image_info->image_width, (png_uint_32) image_info->image_height, 16,
                colortype, PNG_INTERLACE_NONE, PNG_COMPRESSION_TYPE_BASE, PNG_FILTER_TYPE_BASE);
 
-  sig_bit.red   = image_info->depth;
-  sig_bit.green = image_info->depth;
-  sig_bit.blue  = image_info->depth;
-  sig_bit.alpha = image_info->depth;
-  sig_bit.gray  = image_info->depth;
+  sig_bit.red   = (png_byte) image_info->depth;
+  sig_bit.green = (png_byte) image_info->depth;
+  sig_bit.blue  = (png_byte) image_info->depth;
+  sig_bit.alpha = (png_byte) image_info->depth;
+  sig_bit.gray  = (png_byte) image_info->depth;
 
   png_set_sBIT(png_ptr, png_info_ptr, &sig_bit);
 
 #if defined(PNG_pHYs_SUPPORTED)
   png_set_pHYs(png_ptr, png_info_ptr,
-               image_info->resolution_x * 100.0 / 2.54,
-               image_info->resolution_y * 100.0 / 2.54, PNG_RESOLUTION_METER);
+               (png_uint_32) (image_info->resolution_x * 100.0 / 2.54),
+               (png_uint_32) (image_info->resolution_y * 100.0 / 2.54), PNG_RESOLUTION_METER);
 #endif
 
 #if defined(PNG_iCCP_SUPPORTED)
@@ -5465,7 +5464,7 @@ int xsane_save_png_16(FILE *outfile, int compression, FILE *imagefile, const Ima
   png_set_shift(png_ptr, &sig_bit);
   png_set_packing(png_ptr);
 
-  data = malloc(image_info->image_width * components * 2);
+  data = malloc((size_t) (image_info->image_width * components * 2));
 
   if (!data)
   {
@@ -5480,7 +5479,7 @@ int xsane_save_png_16(FILE *outfile, int compression, FILE *imagefile, const Ima
   {
     DBG(DBG_info, "Doing CMS color conversion\n");
 
-    data_raw = malloc(image_info->image_width * components * 2);
+    data_raw = malloc((size_t) (image_info->image_width * components * 2));
 
     if (!data_raw)
     {
@@ -5496,21 +5495,21 @@ int xsane_save_png_16(FILE *outfile, int compression, FILE *imagefile, const Ima
 
   for (y = 0; y < image_info->image_height; y++)
   {
-    xsane_progress_bar_set_fraction(progress_bar, (float) y / image_info->image_height);
+    xsane_progress_bar_set_fraction(progress_bar, (double) y / (double) image_info->image_height);
 
 #ifdef HAVE_LIBLCMS
     if ((cms_function != XSANE_CMS_FUNCTION_EMBED_SCANNER_ICM_PROFILE) && (hTransform != NULL))
     {
-      bytes_read = fread(data_raw, components * 2, image_info->image_width, imagefile);
+      bytes_read = fread(data_raw, (size_t) components * 2, (size_t) image_info->image_width, imagefile);
       if (bytes_read == image_info->image_width)
       {
-        cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+        cmsDoTransform(hTransform, data_raw, data, (cmsUInt32Number) image_info->image_width);
       }
     }
     else
 #endif
     {
-      bytes_read = fread(data, components * 2, image_info->image_width, imagefile);
+      bytes_read = fread(data, (size_t) components * 2, (size_t) image_info->image_width, imagefile);
     }
 
     /* check for short read. */
@@ -5586,7 +5585,7 @@ static int xsane_save_pnm_16_ascii_gray(FILE *outfile, FILE *imagefile, const Im
 
   *cancel_save = 0;
 
-  data = malloc(image_info->image_width * 2);
+  data = malloc((size_t) image_info->image_width * 2);
 
   if (!data)
   {
@@ -5602,7 +5601,7 @@ static int xsane_save_pnm_16_ascii_gray(FILE *outfile, FILE *imagefile, const Im
   {
     DBG(DBG_info, "Doing CMS color conversion\n");
 
-    data_raw = malloc(image_info->image_width * 2);
+    data_raw = malloc((size_t) image_info->image_width * 2);
 
     if (!data_raw)
     {
@@ -5622,16 +5621,16 @@ static int xsane_save_pnm_16_ascii_gray(FILE *outfile, FILE *imagefile, const Im
 #ifdef HAVE_LIBLCMS
     if ((apply_ICM_profile) && (hTransform != NULL))
     {
-      bytes_read = fread(data_raw, 2, image_info->image_width, imagefile);
+      bytes_read = fread(data_raw, 2, (size_t) image_info->image_width, imagefile);
       if (bytes_read == image_info->image_width)
       {
-        cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+        cmsDoTransform(hTransform, data_raw, data, (cmsUInt32Number) image_info->image_width);
       }
     }
     else
 #endif
     {
-      bytes_read = fread(data, 2, image_info->image_width, imagefile);
+      bytes_read = fread(data, 2, (size_t) image_info->image_width, imagefile);
     }
 
     /* check for short read. */
@@ -5677,7 +5676,7 @@ static int xsane_save_pnm_16_ascii_gray(FILE *outfile, FILE *imagefile, const Im
 
     count = 0;
 
-    xsane_progress_bar_set_fraction(progress_bar, (float) y / image_info->image_height);
+    xsane_progress_bar_set_fraction(progress_bar, (double) y / (double) image_info->image_height);
 
     if (*cancel_save)
     {
@@ -5715,7 +5714,7 @@ static int xsane_save_pnm_16_ascii_color(FILE *outfile, FILE *imagefile, const I
   *cancel_save = 0;
 
 
-  data = malloc(image_info->image_width * 6);
+  data = malloc((size_t) image_info->image_width * 6);
 
   if (!data)
   {
@@ -5731,7 +5730,7 @@ static int xsane_save_pnm_16_ascii_color(FILE *outfile, FILE *imagefile, const I
   {
     DBG(DBG_info, "Doing CMS color conversion\n");
 
-    data_raw = malloc(image_info->image_width * 6);
+    data_raw = malloc((size_t) image_info->image_width * 6);
 
     if (!data_raw)
     {
@@ -5751,16 +5750,16 @@ static int xsane_save_pnm_16_ascii_color(FILE *outfile, FILE *imagefile, const I
 #ifdef HAVE_LIBLCMS
     if ((apply_ICM_profile) && (hTransform != NULL))
     {
-      bytes_read = fread(data_raw, 6, image_info->image_width, imagefile);
+      bytes_read = fread(data_raw, 6, (size_t) image_info->image_width, imagefile);
       if (bytes_read == image_info->image_width)
       {
-        cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+        cmsDoTransform(hTransform, data_raw, data, (cmsUInt32Number) image_info->image_width);
       }
     }
     else
 #endif
     {
-      bytes_read = fread(data, 6, image_info->image_width, imagefile);
+      bytes_read = fread(data, 6, (size_t) image_info->image_width, imagefile);
     }
 
     /* check for short read. */
@@ -5807,7 +5806,7 @@ static int xsane_save_pnm_16_ascii_color(FILE *outfile, FILE *imagefile, const I
 
     count = 0;
 
-    xsane_progress_bar_set_fraction(progress_bar, (float) y / image_info->image_height);
+    xsane_progress_bar_set_fraction(progress_bar, (double) y / (double) image_info->image_height);
 
     if (*cancel_save)
     {
@@ -5843,7 +5842,7 @@ static int xsane_save_pnm_16_binary_gray(FILE *outfile, FILE *imagefile, const I
 
   *cancel_save = 0;
 
-  data = malloc(image_info->image_width * 2);
+  data = malloc((size_t) image_info->image_width * 2);
 
   if (!data)
   {
@@ -5859,7 +5858,7 @@ static int xsane_save_pnm_16_binary_gray(FILE *outfile, FILE *imagefile, const I
   {
     DBG(DBG_info, "Doing CMS color conversion\n");
 
-    data_raw = malloc(image_info->image_width * 2);
+    data_raw = malloc((size_t) image_info->image_width * 2);
 
     if (!data_raw)
     {
@@ -5879,16 +5878,16 @@ static int xsane_save_pnm_16_binary_gray(FILE *outfile, FILE *imagefile, const I
 #ifdef HAVE_LIBLCMS
     if (hTransform != NULL)
     {
-      bytes_read = fread(data_raw, 2, image_info->image_width, imagefile);
+      bytes_read = fread(data_raw, 2, (size_t) image_info->image_width, imagefile);
       if (bytes_read == image_info->image_width)
       {
-        cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+        cmsDoTransform(hTransform, data_raw, data, (cmsUInt32Number) image_info->image_width);
       }
     }
     else
 #endif
     {
-      bytes_read = fread(data, 2, image_info->image_width, imagefile);
+      bytes_read = fread(data, 2, (size_t) image_info->image_width, imagefile);
     }
 
     /* check for short read. */
@@ -5914,7 +5913,7 @@ static int xsane_save_pnm_16_binary_gray(FILE *outfile, FILE *imagefile, const I
       fputc(data[3*x+0] & 255, outfile);
     }
 
-    xsane_progress_bar_set_fraction(progress_bar, (float) y / image_info->image_height);
+    xsane_progress_bar_set_fraction(progress_bar, (double) y / (double) image_info->image_height);
 
     if (ferror(outfile))
     {
@@ -5961,7 +5960,7 @@ static int xsane_save_pnm_16_binary_color(FILE *outfile, FILE *imagefile, const 
 
   *cancel_save = 0;
 
-  data = malloc(image_info->image_width * 6);
+  data = malloc((size_t) image_info->image_width * 6);
 
   if (!data)
   {
@@ -5977,7 +5976,7 @@ static int xsane_save_pnm_16_binary_color(FILE *outfile, FILE *imagefile, const 
   {
     DBG(DBG_info, "Doing CMS color conversion\n");
 
-    data_raw = malloc(image_info->image_width * 6);
+    data_raw = malloc((size_t) image_info->image_width * 6);
 
     if (!data_raw)
     {
@@ -5997,16 +5996,16 @@ static int xsane_save_pnm_16_binary_color(FILE *outfile, FILE *imagefile, const 
 #ifdef HAVE_LIBLCMS
     if (hTransform != NULL)
     {
-      bytes_read = fread(data_raw, 6, image_info->image_width, imagefile);
+      bytes_read = fread(data_raw, 6, (size_t) image_info->image_width, imagefile);
       if (bytes_read == image_info->image_width)
       {
-        cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+        cmsDoTransform(hTransform, data_raw, data, (cmsUInt32Number) image_info->image_width);
       }
     }
     else
 #endif
     {
-      bytes_read = fread(data, 6, image_info->image_width, imagefile);
+      bytes_read = fread(data, 6, (size_t) image_info->image_width, imagefile);
     }
 
     /* check for short read. */
@@ -6036,7 +6035,7 @@ static int xsane_save_pnm_16_binary_color(FILE *outfile, FILE *imagefile, const 
       fputc(data[3*x+2] & 255, outfile);
     }
 
-    xsane_progress_bar_set_fraction(progress_bar, (float) y / image_info->image_height);
+    xsane_progress_bar_set_fraction(progress_bar, (double) y / (double) image_info->image_height);
 
     if (ferror(outfile))
     {
@@ -6083,7 +6082,7 @@ static int xsane_save_pnm_8_gray(FILE *outfile, FILE *imagefile, const Image_inf
 
   *cancel_save = 0;
 
-  data = malloc(image_info->image_width);
+  data = malloc((size_t) image_info->image_width);
 
   if (!data)
   {
@@ -6099,7 +6098,7 @@ static int xsane_save_pnm_8_gray(FILE *outfile, FILE *imagefile, const Image_inf
   {
     DBG(DBG_info, "Doing CMS color conversion\n");
 
-    data_raw = malloc(image_info->image_width);
+    data_raw = malloc((size_t) image_info->image_width);
 
     if (!data_raw)
     {
@@ -6119,16 +6118,16 @@ static int xsane_save_pnm_8_gray(FILE *outfile, FILE *imagefile, const Image_inf
 #ifdef HAVE_LIBLCMS
     if (hTransform != NULL)
     {
-      bytes_read = fread(data_raw, 1, image_info->image_width, imagefile);
+      bytes_read = fread(data_raw, 1, (size_t) image_info->image_width, imagefile);
       if (bytes_read == image_info->image_width)
       {
-        cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+        cmsDoTransform(hTransform, data_raw, data, (cmsUInt32Number) image_info->image_width);
       }
     }
     else
 #endif
     {
-      bytes_read = fread(data, 1, image_info->image_width, imagefile);
+      bytes_read = fread(data, 1, (size_t) image_info->image_width, imagefile);
     }
 
     /* check for short read. */
@@ -6153,7 +6152,7 @@ static int xsane_save_pnm_8_gray(FILE *outfile, FILE *imagefile, const Image_inf
       fputc(data[x], outfile);
     }
 
-    xsane_progress_bar_set_fraction(progress_bar, (float) y / image_info->image_height);
+    xsane_progress_bar_set_fraction(progress_bar, (double) y / (double) image_info->image_height);
 
     if (ferror(outfile))
     {
@@ -6199,7 +6198,7 @@ static int xsane_save_pnm_8_color(FILE *outfile, FILE *imagefile, const Image_in
 
   *cancel_save = 0;
 
-  data = malloc(image_info->image_width * 3);
+  data = malloc((size_t) image_info->image_width * 3);
 
   if (!data)
   {
@@ -6215,7 +6214,7 @@ static int xsane_save_pnm_8_color(FILE *outfile, FILE *imagefile, const Image_in
   {
     DBG(DBG_info, "Doing CMS color conversion\n");
 
-    data_raw = malloc(image_info->image_width * 3);
+    data_raw = malloc((size_t) image_info->image_width * 3);
 
     if (!data_raw)
     {
@@ -6235,16 +6234,16 @@ static int xsane_save_pnm_8_color(FILE *outfile, FILE *imagefile, const Image_in
 #ifdef HAVE_LIBLCMS
     if (hTransform != NULL)
     {
-      bytes_read = fread(data_raw, 3, image_info->image_width, imagefile);
+      bytes_read = fread(data_raw, 3, (size_t) image_info->image_width, imagefile);
       if (bytes_read == image_info->image_width)
       {
-        cmsDoTransform(hTransform, data_raw, data, image_info->image_width);
+        cmsDoTransform(hTransform, data_raw, data, (cmsUInt32Number) image_info->image_width);
       }
     }
     else
 #endif
     {
-      bytes_read = fread(data, 3, image_info->image_width, imagefile);
+      bytes_read = fread(data, 3, (size_t) image_info->image_width, imagefile);
     }
 
     /* check for short read. */
@@ -6271,7 +6270,7 @@ static int xsane_save_pnm_8_color(FILE *outfile, FILE *imagefile, const Image_in
       fputc(data[3*x+2], outfile);
     }
 
-    xsane_progress_bar_set_fraction(progress_bar, (float) y / image_info->image_height);
+    xsane_progress_bar_set_fraction(progress_bar, (double) y / (double) image_info->image_height);
 
     if (ferror(outfile))
     {
@@ -6541,7 +6540,7 @@ int xsane_save_image_as_text(const char *output_filename, const char *input_file
     while (!feof(ocr_progress))
     {
      int progress, subprogress;
-     float fprogress;
+     double fprogress;
  
       if (!fgets(buf, sizeof(buf), ocr_progress))
       {
@@ -6609,7 +6608,7 @@ int xsane_save_image_as_text(const char *output_filename, const char *input_file
 
 /* save image in destination file format. lineart images that are stored as grayscale image are reduced to lineart! */
 int xsane_save_image_as(const char *output_filename, const char *input_filename, int output_format,
-                        int apply_ICM_profile, int cms_function, int cms_intent, int cms_bpc,
+                        int apply_ICM_profile, guint cms_function, guint cms_intent, int cms_bpc,
                         GtkProgressBar *progress_bar, int *cancel_save)
 {
  FILE *outfile;
@@ -6725,7 +6724,7 @@ int xsane_save_image_as(const char *output_filename, const char *input_filename,
      return -1; /* error */
     }
 
-    xsane_save_tiff_page(tiffile, 0, 0, preferences.jpeg_quality, infile, &image_info, hTransform, apply_ICM_profile, cms_function, progress_bar, cancel_save);
+    xsane_save_tiff_page(tiffile, 0, 0, (int) preferences.jpeg_quality, infile, &image_info, hTransform, apply_ICM_profile, cms_function, progress_bar, cancel_save);
 
     TIFFClose(tiffile);
   }
@@ -6758,7 +6757,7 @@ int xsane_save_image_as(const char *output_filename, const char *input_filename,
 
 #ifdef HAVE_LIBJPEG
         case XSANE_JPEG:
-          xsane_save_jpeg(outfile, preferences.jpeg_quality, infile, &image_info, hTransform, apply_ICM_profile, cms_function, progress_bar, cancel_save);
+          xsane_save_jpeg(outfile, (int) preferences.jpeg_quality, infile, &image_info, hTransform, apply_ICM_profile, cms_function, progress_bar, cancel_save);
          break; /* switch format == XSANE_JPEG */
 #endif
 
@@ -6767,11 +6766,11 @@ int xsane_save_image_as(const char *output_filename, const char *input_filename,
         case XSANE_PNG:
           if (image_info.depth <= 8)
           {
-            xsane_save_png(outfile, preferences.png_compression, infile, &image_info, hTransform, apply_ICM_profile, cms_function, progress_bar, cancel_save);
+            xsane_save_png(outfile, (int) preferences.png_compression, infile, &image_info, hTransform, apply_ICM_profile, cms_function, progress_bar, cancel_save);
           }
           else
           {
-            xsane_save_png_16(outfile, preferences.png_compression, infile, &image_info, hTransform, apply_ICM_profile, cms_function, progress_bar, cancel_save);
+            xsane_save_png_16(outfile, (int) preferences.png_compression, infile, &image_info, hTransform, apply_ICM_profile, cms_function, progress_bar, cancel_save);
           }
          break; /* switch format == XSANE_PNG */
 #endif
@@ -6783,10 +6782,10 @@ int xsane_save_image_as(const char *output_filename, const char *input_filename,
 
         case XSANE_PS: /* save postscript, use original size */
         { 
-         float imagewidth, imageheight;
+         double imagewidth, imageheight;
 
-           imagewidth  = 72.0 * image_info.image_width/image_info.resolution_x; /* width in 1/72 inch */
-           imageheight = 72.0 * image_info.image_height/image_info.resolution_y; /* height in 1/72 inch */
+           imagewidth  = 72.0 * (double) image_info.image_width/image_info.resolution_x; /* width in 1/72 inch */
+           imageheight = 72.0 * (double) image_info.image_height/image_info.resolution_y; /* height in 1/72 inch */
 
             xsane_save_ps(outfile, infile,
                           &image_info,
@@ -6808,10 +6807,10 @@ int xsane_save_image_as(const char *output_filename, const char *input_filename,
 
         case XSANE_PDF: /* save PDF, use original size */
         { 
-         float imagewidth, imageheight;
+         double imagewidth, imageheight;
 
-           imagewidth  = 72.0 * image_info.image_width/image_info.resolution_x; /* width in 1/72 inch */
-           imageheight = 72.0 * image_info.image_height/image_info.resolution_y; /* height in 1/72 inch */
+           imagewidth  = 72.0 * (double) image_info.image_width/image_info.resolution_x; /* width in 1/72 inch */
+           imageheight = 72.0 * (double) image_info.image_height/image_info.resolution_y; /* height in 1/72 inch */
 
             xsane_save_pdf(outfile, infile,
                           &image_info,
@@ -6950,11 +6949,11 @@ static int xsane_decode_devname(const char *encoded_devname, int n, char *buf)
         ch = *src++;
         if (ch >= 'a' && ch <= 'f')
         {
-          val |= (ch - 'a') + 10;
+          val |= (char) ((ch - 'a') + 10);
         }
         else
         {
-          val |= (ch - '0');
+          val |= (char) (ch - '0');
         }
 
         *dst = val;
@@ -7171,7 +7170,7 @@ void null_print_func(gchar *msg)
 /* ---------------------------------------------------------------------------------------------------------------------- */
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, int cms_function,
+int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, guint cms_function,
                            GtkProgressBar *progress_bar, int *cancel_save)
 {
  int remaining;
@@ -7227,7 +7226,7 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, in
     bytes = 1;
   }
 
-  data = malloc(image_info.image_width * 3 * bytes);
+  data = malloc((size_t) (image_info.image_width * 3 * bytes));
   data16 = (guint16 *) data;
 
   if (!data)
@@ -7249,7 +7248,7 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, in
   {
     DBG(DBG_info, "Doing CMS color conversion\n");
 
-    data_raw = malloc(image_info.image_width * 3 * bytes);
+    data_raw = malloc((size_t) (image_info.image_width * 3 * bytes));
 
     if (!data_raw)
     {
@@ -7267,7 +7266,7 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, in
   x = 0;
   y = 0; 
   tile_offset = 0;
-  tile_size = image_info.image_width * gimp_tile_height();
+  tile_size = (size_t) image_info.image_width * gimp_tile_height();
 
   if (image_info.channels == 3) /* RGB */
   {
@@ -7299,16 +7298,16 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, in
     if (icm_profile)
     {
       fseek(icm_profile, 0, SEEK_END);
-      size = ftell(icm_profile);
+      size = (gint32) ftell(icm_profile);
       fseek(icm_profile, 0, SEEK_SET);
 
-      profile_buffer = malloc(size);
+      profile_buffer = malloc((size_t) size);
 
       if (profile_buffer)
       {
-        if (fread(profile_buffer, 1, size, icm_profile) == size)
+        if (fread(profile_buffer, 1, (size_t) size, icm_profile) == size)
         {
-          parasite = gimp_parasite_new("icc-profile", 0, size, profile_buffer);
+          parasite = gimp_parasite_new("icc-profile", 0, (guint32) size, profile_buffer);
           gimp_image_attach_parasite(image_ID, parasite);
           gimp_parasite_free(parasite);
         }
@@ -7357,7 +7356,7 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, in
          u_char mask;
          int j;
 
-          mask = fgetc(imagefile);
+          mask = (u_char) fgetc(imagefile);
           for (j = 7; j >= 0; --j)
           {
             u_char gl = (mask & (1 << j)) ? 0x00 : 0xff;
@@ -7367,7 +7366,7 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, in
 
             if (x >= image_info.image_width)
             {
-             int tile_height = gimp_tile_height();
+             int tile_height = (int) gimp_tile_height();
 
               x = 0;
               y++;
@@ -7380,7 +7379,7 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, in
                 tile_offset = 0;
               }
 
-              xsane_progress_bar_set_fraction(progress_bar, (float) y / image_info.image_height); /* update progress bar */
+              xsane_progress_bar_set_fraction(progress_bar, (double) y / (double) image_info.image_height); /* update progress bar */
 
               break; /* leave for j loop */
             }
@@ -7396,21 +7395,21 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, in
       case 8: /* 8 bit gray */
         for (y = 1; y <= image_info.image_height; y++)
         {
-         int tile_height = gimp_tile_height();
+         int tile_height = (int) gimp_tile_height();
 
 #ifdef HAVE_LIBLCMS
           if ((cms_function != XSANE_CMS_FUNCTION_EMBED_SCANNER_ICM_PROFILE) && apply_ICM_profile && (hTransform != NULL))
           {
-            bytes_read = fread(data_raw, 1, image_info.image_width, imagefile);
+            bytes_read = fread(data_raw, 1, (size_t) image_info.image_width, imagefile);
             if (bytes_read == image_info.image_width)
             {
-              cmsDoTransform(hTransform, data_raw, data, image_info.image_width);
+              cmsDoTransform(hTransform, data_raw, data, (cmsUInt32Number) image_info.image_width);
             }
           }
           else
 #endif
           {
-            bytes_read = fread(data, 1, image_info.image_width, imagefile);
+            bytes_read = fread(data, 1, (size_t) image_info.image_width, imagefile);
           }
 
           /* Check for short read. */
@@ -7437,7 +7436,7 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, in
             tile_offset = 0;
           }
 
-          xsane_progress_bar_set_fraction(progress_bar, (float) y / image_info.image_height); /* update progress bar */
+          xsane_progress_bar_set_fraction(progress_bar, (double) y / (double) image_info.image_height); /* update progress bar */
 
           if (*cancel_save)
           {
@@ -7450,21 +7449,21 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, in
       case 16: /* 16 bit gray has to be reduced to 8 bit */
         for (y = 1; y <= image_info.image_height; y++)
         {
-         int tile_height = gimp_tile_height();
+         int tile_height = (int) gimp_tile_height();
 
 #ifdef HAVE_LIBLCMS
           if ((cms_function != XSANE_CMS_FUNCTION_EMBED_SCANNER_ICM_PROFILE) && apply_ICM_profile && (hTransform != NULL))
           {
-            bytes_read = fread(data_raw, 2, image_info.image_width, imagefile);
+            bytes_read = fread(data_raw, 2, (size_t) image_info.image_width, imagefile);
             if (bytes_read == image_info.image_width)
             {
-              cmsDoTransform(hTransform, data_raw, data, image_info.image_width);
+              cmsDoTransform(hTransform, data_raw, data, (cmsUInt32Number) image_info.image_width);
             }
           }
           else
 #endif
           {
-            bytes_read = fread(data, 2, image_info.image_width, imagefile);
+            bytes_read = fread(data, 2, (size_t) image_info.image_width, imagefile);
           }
 
           if (bytes_read != image_info.image_width)
@@ -7480,7 +7479,7 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, in
 
           for (x = 0; x < image_info.image_width; x++)
 	  {
-            tile[tile_offset++] = data16[x]/256;
+            tile[tile_offset++] = (guchar) (data16[x]/256);
 	  }
 
           if (y % tile_height == 0)
@@ -7491,7 +7490,7 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, in
             tile_offset = 0;
           }
 
-          xsane_progress_bar_set_fraction(progress_bar, (float) y / image_info.image_height); /* update progress bar */
+          xsane_progress_bar_set_fraction(progress_bar, (double) y / (double) image_info.image_height); /* update progress bar */
 
           if (*cancel_save)
           {
@@ -7512,21 +7511,21 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, in
 
         for (y = 1; y <= image_info.image_height; y++)
         {
-         int tile_height = gimp_tile_height();
+         int tile_height = (int) gimp_tile_height();
 
 #ifdef HAVE_LIBLCMS
           if ((cms_function != XSANE_CMS_FUNCTION_EMBED_SCANNER_ICM_PROFILE) && apply_ICM_profile && (hTransform != NULL))
           {
-            bytes_read = fread(data_raw, 3, image_info.image_width, imagefile);
+            bytes_read = fread(data_raw, 3, (size_t) image_info.image_width, imagefile);
             if (bytes_read == image_info.image_width)
             {
-              cmsDoTransform(hTransform, data_raw, data, image_info.image_width);
+              cmsDoTransform(hTransform, data_raw, data, (cmsUInt32Number) image_info.image_width);
             }
           }
           else
 #endif
           {
-            bytes_read = fread(data, 3, image_info.image_width, imagefile);
+            bytes_read = fread(data, 3, (size_t) image_info.image_width, imagefile);
           }
 
           if (bytes_read != image_info.image_width)
@@ -7555,7 +7554,7 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, in
             tile_offset = 0;
           }
 
-          xsane_progress_bar_set_fraction(progress_bar, (float) y / image_info.image_height); /* update progress bar */
+          xsane_progress_bar_set_fraction(progress_bar, (double) y / (double) image_info.image_height); /* update progress bar */
 
           if (*cancel_save)
           {
@@ -7569,21 +7568,21 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, in
 
         for (y = 1; y <= image_info.image_height; y++)
         {
-         int tile_height = gimp_tile_height();
+         int tile_height = (int) gimp_tile_height();
 
 #ifdef HAVE_LIBLCMS
           if ((cms_function != XSANE_CMS_FUNCTION_EMBED_SCANNER_ICM_PROFILE) && apply_ICM_profile && (hTransform != NULL))
           {
-            bytes_read = fread(data_raw, 6, image_info.image_width, imagefile);
+            bytes_read = fread(data_raw, 6, (size_t) image_info.image_width, imagefile);
             if (bytes_read == image_info.image_width)
             {
-              cmsDoTransform(hTransform, data_raw, data, image_info.image_width);
+              cmsDoTransform(hTransform, data_raw, data, (cmsUInt32Number) image_info.image_width);
             }
           }
           else
 #endif
           {
-            bytes_read = fread(data, 6, image_info.image_width, imagefile);
+            bytes_read = fread(data, 6, (size_t) image_info.image_width, imagefile);
           }
 
           if (bytes_read != image_info.image_width)
@@ -7599,9 +7598,9 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, in
 
           for (x = 0; x < image_info.image_width; x++)
           {
-            tile[tile_offset++] = data16[3*x+0]/256;
-            tile[tile_offset++] = data16[3*x+1]/256;
-            tile[tile_offset++] = data16[3*x+2]/256;
+            tile[tile_offset++] = (guchar) (data16[3*x+0]/256);
+            tile[tile_offset++] = (guchar) (data16[3*x+1]/256);
+            tile[tile_offset++] = (guchar) (data16[3*x+2]/256);
           }
 
           if (y % tile_height == 0)
@@ -7612,7 +7611,7 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, in
             tile_offset = 0;
           }
 
-          xsane_progress_bar_set_fraction(progress_bar, (float) y / image_info.image_height); /* update progress bar */
+          xsane_progress_bar_set_fraction(progress_bar, (double) y / (double) image_info.image_height); /* update progress bar */
 
           if (*cancel_save)
           {
@@ -7656,7 +7655,7 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, in
                 tile_offset = 0;
               }
 
-              xsane_progress_bar_set_fraction(progress_bar, (float) y / image_info.image_height); /* update progress bar */
+              xsane_progress_bar_set_fraction(progress_bar, (double) y / image_info.image_height); /* update progress bar */
             }
           }
 
@@ -7679,7 +7678,7 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, in
     y = image_info.image_height;
   }
  
-  remaining = y % gimp_tile_height();
+  remaining = (int) ((guint) y % gimp_tile_height());
 
   if (remaining)
   {
@@ -7810,18 +7809,18 @@ int write_base64(int fd_socket, FILE *infile)
     c2 = getc(infile);
     if (c2 == EOF)
     {
-      write_3chars_as_base64(c1, 0, 0, 2, fd_socket);
+      write_3chars_as_base64((unsigned char) c1, 0, 0, 2, fd_socket);
     }
     else
     {
       c3 = getc(infile);
       if (c3 == EOF)
       {
-        write_3chars_as_base64(c1, c2, 0, 1, fd_socket);
+        write_3chars_as_base64((unsigned char) c1, (unsigned char) c2, 0, 1, fd_socket);
       }
       else
       {
-        write_3chars_as_base64(c1, c2, c3, 0, fd_socket);
+        write_3chars_as_base64((unsigned char) c1, (unsigned char) c2, (unsigned char) c3, 0, fd_socket);
       }
     }
 
@@ -7839,7 +7838,7 @@ int write_base64(int fd_socket, FILE *infile)
     xsane.email_progress_bytes += 3;
     if ((int)  ((xsane.email_progress_bytes * 100) / xsane.email_progress_size) != (int) (xsane.email_progress_val * 100))
     {
-      xsane.email_progress_val = (float) xsane.email_progress_bytes / xsane.email_progress_size;
+      xsane.email_progress_val = (double) xsane.email_progress_bytes / (double) xsane.email_progress_size;
       xsane_front_gtk_email_project_update_lockfile_status();
     }
   }
@@ -8225,7 +8224,7 @@ int open_socket(char *server, int port)
 int pop3_login(int fd_socket, const char *user, const char *passwd)
 {
  char buf[1024];
- int len;
+ ssize_t len;
 
   len = read(fd_socket, buf, sizeof(buf));
   if (len >= 0)
@@ -8240,7 +8239,7 @@ int pop3_login(int fd_socket, const char *user, const char *passwd)
   {
     return -1;
   }
-  len = read(fd_socket, buf, sizeof(buf));
+  len = (int) read(fd_socket, buf, sizeof(buf));
   if (len >= 0)
   {
     buf[len] = 0;
@@ -8257,7 +8256,7 @@ int pop3_login(int fd_socket, const char *user, const char *passwd)
   {
     return -1;
   }
-  len = read(fd_socket, buf, sizeof(buf));
+  len = (int) read(fd_socket, buf, sizeof(buf));
   if (len >= 0)
   {
     buf[len] = 0;
@@ -8288,7 +8287,7 @@ int pop3_login(int fd_socket, const char *user, const char *passwd)
 
 int asmtp_authentication(int fd_socket, int auth_type, const char *user, const char *passwd)
 {
- int len;
+ ssize_t len;
  char buf[1024];
 // ssize_t bytes_written;
 
@@ -8304,7 +8303,7 @@ int asmtp_authentication(int fd_socket, int auth_type, const char *user, const c
         return -1;
       }
       snprintf(buf, sizeof(buf), "%c%s%c%s", 0, user, 0, passwd);
-      if (write_string_base64(fd_socket, buf, strlen(user)+strlen(passwd)+2) != 0)
+      if (write_string_base64(fd_socket, buf, (int) (strlen(user)+strlen(passwd)+2)) != 0)
       {
         DBG(DBG_info, "=> error\n");
        return (-1);
@@ -8337,7 +8336,7 @@ int asmtp_authentication(int fd_socket, int auth_type, const char *user, const c
       }
 
       DBG(DBG_info2, "> (USERNAME)\n");
-      if (write_string_base64(fd_socket, user, strlen(user)) != 0)
+      if (write_string_base64(fd_socket, user, (int) strlen(user)) != 0)
       {
         DBG(DBG_info, "=> error\n");
        return (-1);
@@ -8356,7 +8355,7 @@ int asmtp_authentication(int fd_socket, int auth_type, const char *user, const c
       }
 
       DBG(DBG_info2, "> (PASSWORD)\n");
-      if (write_string_base64(fd_socket, passwd, strlen(passwd)) != 0)
+      if (write_string_base64(fd_socket, passwd, (int) strlen(passwd)) != 0)
       {
         DBG(DBG_info, "=> error\n");
        return (-1);
@@ -8407,7 +8406,7 @@ int asmtp_authentication(int fd_socket, int auth_type, const char *user, const c
 int write_smtp_header(int fd_socket, const char *from, const char *to, int auth_type, const char *user, const char *passwd)
 {
  char buf[1024];
- int len;
+ ssize_t len;
  char to_line[1024];
  char *to_pos = NULL;
  char *pos = NULL;
@@ -8577,7 +8576,7 @@ int write_smtp_header(int fd_socket, const char *from, const char *to, int auth_
 int write_smtp_footer(int fd_socket)
 {
  char buf[1024];
- int len;
+ ssize_t len;
 // ssize_t bytes_written;
 
   snprintf(buf, sizeof(buf), "\r\n.\r\n");

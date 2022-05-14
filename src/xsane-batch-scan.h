@@ -48,7 +48,7 @@ typedef struct
   double br_x;
   double br_y;
   SANE_Unit unit;
-  int rotation;
+  guint rotation;
   double resolution_x;
   double resolution_y;
   int bit_depth;
@@ -68,7 +68,7 @@ typedef struct
   int negative;
   GtkWidget *label;
   GtkWidget *gtk_preview;
-  int gtk_preview_size;
+  guint gtk_preview_size;
 } Batch_Scan_Parameters;
 
 /* ---------------------------------------------------------------------------------------------------------------------- */

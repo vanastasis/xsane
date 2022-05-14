@@ -97,8 +97,8 @@ typedef struct
     char   *working_directory;		/* directory where xsane saves images etc */
     char   *filename;			/* default filename */
     char   *filetype;			/* default filetype */
-    int    cms_function;		/* cms function (embed/srgb/working cs) */
-    int    cms_intent;			/* cms rendering intent */
+    guint  cms_function;		/* cms function (embed/srgb/working cs) */
+    cmsUInt32Number	cms_intent;	/* cms rendering intent */
     int    cms_bpc;			/* cms black point compensation */
     int    image_umask;			/* image umask (permisson mask) */
     int    directory_umask;		/* directory umask (permisson mask) */
@@ -176,7 +176,7 @@ typedef struct
     double preview_gamma_green;		/* green gamma value for previews */
     double preview_gamma_blue;		/* blue gamma value for previews */
     int    disable_gimp_preview_gamma;	/* fixed (1) or scrolled (0) main window */
-    int    preview_gamma_input_bits;	/* handle preview gamma and histogram with # bits */
+    guint  preview_gamma_input_bits;	/* handle preview gamma and histogram with # bits */
     int    preview_pipette_range;	/* dimension of a square that is used to pick pipette color */
     double xsane_gamma;
     double xsane_gamma_red;

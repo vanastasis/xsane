@@ -47,13 +47,13 @@
 /* forward declarations: */
 
 static int xsane_generate_dummy_filename(int conversion_level);
-static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition cond);
+static gboolean xsane_read_image_data(GIOChannel* source, GIOCondition cond, gpointer data);
 static RETSIGTYPE xsane_sigpipe_handler(int signal);
 static int xsane_test_multi_scan(void);
 void xsane_scan_done(SANE_Status status);
 void xsane_cancel(void);
 static void xsane_start_scan(void);
-gint xsane_scan_dialog(gpointer *data);
+gboolean xsane_scan_dialog(gpointer data);
 static void xsane_create_internal_gamma_tables(void);
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -134,7 +134,7 @@ static int xsane_generate_dummy_filename(int conversion_level)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition cond)
+static gboolean xsane_read_image_data(GIOChannel* source, GIOCondition cond, gpointer data)
 {
  SANE_Handle dev = xsane.dev;
  SANE_Status status;
@@ -171,17 +171,17 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
         {
           DBG(DBG_info, "not last frame\n");
 
-          if (xsane.input_tag >= 0)
+          if (xsane.input_active)
           {
-            gdk_input_remove(xsane.input_tag);
-            xsane.input_tag = -1;
+            g_source_remove(xsane.event_source_id);
+            xsane.input_active = FALSE;
           }
           xsane_start_scan();
           break; /* leave while loop */
         }
 
         xsane_scan_done(SANE_STATUS_EOF); /* image complete, stop scanning */
-        return;
+        return TRUE;
       }
 
       if (status == SANE_STATUS_CANCELLED)
@@ -189,7 +189,7 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
         xsane_scan_done(status); /* status = return of sane_read */
         snprintf(buf, sizeof(buf), "%s.", XSANE_STRSTATUS(status));
         xsane_back_gtk_warning(buf, TRUE);
-        return;
+        return TRUE;
       }
 
       if (status != SANE_STATUS_GOOD)
@@ -197,12 +197,12 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
         xsane_scan_done(status); /* status = return of sane_read */
         snprintf(buf, sizeof(buf), "%s %s.", ERR_DURING_READ, XSANE_STRSTATUS(status));
         xsane_back_gtk_error(buf, TRUE);
-        return;
+        return TRUE;
       }
 
       if (!len) /* nothing read */
       {
-        if (xsane.input_tag >= 0)
+        if (xsane.input_active)
         {
           break; /* leave xsane_read_image_data, will be called by gdk when select_fd event occurs */
         }
@@ -217,12 +217,12 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
         }
       }
 
-      xsane.bytes_read += len;
-      xsane_progress_update(xsane.bytes_read / (gfloat) xsane.num_bytes);
+      xsane.bytes_read += (size_t) len;
+      xsane_progress_update((gdouble) xsane.bytes_read / (gdouble) xsane.num_bytes);
 
       /* it is not allowed to call gtk_main_iteration when we have gdk_input active */
       /* because xsane_read_image_data will be called several times */
-      if (xsane.input_tag < 0)
+      if (!xsane.input_active)
       {
         while (gtk_events_pending())
         {
@@ -246,11 +246,11 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
 
               for (i=0; i < len; ++i) /* do gamma correction by xsane */
               {
-                *buf8ptr = xsane.gamma_data[(int) (*buf8ptr)];
+                *buf8ptr = (unsigned char) xsane.gamma_data[(int) (*buf8ptr)];
                 buf8ptr++;
               }
 
-              fwrite(buf8, 1, len, xsane.out); /* write gamma corrected data */
+              fwrite(buf8, 1, (size_t) len, xsane.out); /* write gamma corrected data */
             }
             else if ((xsane.param.depth == 1) && (xsane.expand_lineart_to_grayscale)) 
             {
@@ -262,13 +262,13 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
               /* to speed up transformation and saving the transformed  expanded (1bit->1byte) */
               /* is written in a buffer and saved as full buffer */
  
-              expanded_buf8 = malloc(len * 8); /* one byte for each pixel (bit) */
+              expanded_buf8 = malloc((size_t) len * 8); /* one byte for each pixel (bit) */
               if (!expanded_buf8)
               {
                 xsane_scan_done(-1); /* -1 = error */
                 snprintf(buf, sizeof(buf), "%s", ERR_NO_MEM);
                 xsane_back_gtk_error(buf, TRUE);
-               return;
+               return TRUE;
               }
  
               expanded_buf8ptr = expanded_buf8;
@@ -296,7 +296,7 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
             }
             else /* save direct to the file */
             {
-              fwrite(buf8, 1, len, xsane.out);
+              fwrite(buf8, 1, (size_t) len, xsane.out);
             }
           }
          break; /* SANE_FRAME_GRAY */
@@ -314,28 +314,28 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
               {
                 if (xsane.pixelcolor == 0)
                 {
-                  *buf8ptr = xsane.gamma_data_red[(int) (*buf8ptr)];
+                  *buf8ptr = (unsigned char) xsane.gamma_data_red[(int) (*buf8ptr)];
                   buf8ptr++;
                   xsane.pixelcolor++;
                 }
                 else if (xsane.pixelcolor == 1)
                 {
-                  *buf8ptr = xsane.gamma_data_green[(int) (*buf8ptr)];
+                  *buf8ptr = (unsigned char) xsane.gamma_data_green[(int) (*buf8ptr)];
                   buf8ptr++;
                   xsane.pixelcolor++;
                 }
                 else
                 {
-                  *buf8ptr = xsane.gamma_data_blue[(int) (*buf8ptr)];
+                  *buf8ptr = (unsigned char) xsane.gamma_data_blue[(int) (*buf8ptr)];
                   buf8ptr++;
                   xsane.pixelcolor = 0;
                 }
               }
-              fwrite(buf8, 1, len, xsane.out); /* write buffer */
+              fwrite(buf8, 1, (size_t) len, xsane.out); /* write buffer */
             }
             else /* gamma correction has been done by scanner */
             {
-              fwrite(buf8, 1, len, xsane.out); /* write buffer */
+              fwrite(buf8, 1, (size_t) len, xsane.out); /* write buffer */
             }
           }
          break;
@@ -368,7 +368,7 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
 
               for (i = 0; i < len; ++i)
               {
-                buf8[i] = gamma[(int) buf8[i]];
+                buf8[i] = (unsigned char) gamma[(int) buf8[i]];
               }
             }
 
@@ -394,11 +394,11 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
                long fpos = ftell(xsane.out);
 
                 fseek(xsane.out, 0, SEEK_CUR); /* sync between write and read */
-                if (fread(rgbbuf, 1, bytes - 1, xsane.out) != bytes - 1)
+                if (fread(rgbbuf, 1, (size_t) bytes - 1, xsane.out) != bytes - 1)
                 {
                   xsane_scan_done(-1); /* -1 = error */
                   DBG(DBG_error, "xsane_read_image_data: input truncated\n");
-                  return;
+                  return TRUE;
                 }
                 fseek(xsane.out, fpos, SEEK_SET);
               }
@@ -410,7 +410,7 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
               }
 
               /* write block back to disk */
-              fwrite(rgbbuf, 1, bytes, xsane.out);
+              fwrite(rgbbuf, 1, (size_t) bytes, xsane.out);
 
               pos += cnt;
               buf8ptr += cnt;
@@ -474,7 +474,7 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
         default:
           xsane_scan_done(-1); /* -1 = error */
           DBG(DBG_error, "xsane_read_image_data: %s %d\n", ERR_BAD_FRAME_FORMAT, xsane.param.format);
-          return;
+          return TRUE;
          break;
       }
     }
@@ -516,14 +516,14 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
 
       if (!xsane.scanning) /* scan may have been canceled while sane_read was executed */
       {
-        return; /* ok, the scan has been canceled */
+        return TRUE; /* ok, the scan has been canceled */
       }
 
 
       if (len % 2) /* odd number of bytes */
       {
         len--;
-        xsane.last_offset_16_byte = buf16[len];
+        xsane.last_offset_16_byte = (guchar) buf16[len];
         xsane.read_offset_16 = 1;
       }
       else /* even number of bytes */
@@ -536,17 +536,17 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
         if (!xsane.param.last_frame)
         {
           DBG(DBG_info, "not last frame\n");
-          if (xsane.input_tag >= 0)
+          if (xsane.input_active)
           {
-            gdk_input_remove(xsane.input_tag);
-            xsane.input_tag = -1;
+            g_source_remove(xsane.event_source_id);
+            xsane.input_active = FALSE;
           }
           xsane_start_scan();
           break; /* leave while loop */
         }
 
         xsane_scan_done(SANE_STATUS_EOF); /* image complete, stop scanning */
-        return;
+        return TRUE;
       }
 
       if (status == SANE_STATUS_CANCELLED)
@@ -554,7 +554,7 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
         xsane_scan_done(status); /* status = return of sane_read */
         snprintf(buf, sizeof(buf), "%s.", XSANE_STRSTATUS(status));
         xsane_back_gtk_warning(buf, TRUE);
-        return;
+        return TRUE;
       }
 
       if (status != SANE_STATUS_GOOD)
@@ -562,12 +562,12 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
         xsane_scan_done(status); /* status = return of sane_read */
         snprintf(buf, sizeof(buf), "%s %s.", ERR_DURING_READ, XSANE_STRSTATUS(status));
         xsane_back_gtk_error(buf, TRUE);
-        return;
+        return TRUE;
       }
 
       if (!len) /* nothing read */
       {
-        if (xsane.input_tag >= 0)
+        if (xsane.input_active)
         {
           break; /* leave xsane_read_image_data, will be called by gdk when select_fd event occurs */
         }
@@ -582,10 +582,10 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
         }
       }
 
-      xsane.bytes_read += len;
-      xsane_progress_update(xsane.bytes_read / (gfloat) xsane.num_bytes);
+      xsane.bytes_read += (size_t) len;
+      xsane_progress_update((gdouble) xsane.bytes_read / (gdouble) xsane.num_bytes);
 
-      if (xsane.input_tag < 0)
+      if (!xsane.input_active)
       {
         while (gtk_events_pending())
         {
@@ -610,12 +610,12 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
 
                 for (i=0; i < len/2; ++i)
                 {
-                  *buf8ptr = (xsane.gamma_data[(*buf16ptr)]) >> 8; /* reduce to 8 bit */
+                  *buf8ptr = (unsigned char) ((xsane.gamma_data[(*buf16ptr)]) >> 8); /* reduce to 8 bit */
                   buf8ptr++;
                   buf16ptr++;
                 }
 
-                fwrite(buf8, 1, len/2, xsane.out);
+                fwrite(buf8, 1, (size_t) len/2, xsane.out);
               }
               else /* gamma correction by scanner */
               {
@@ -624,12 +624,12 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
 
                 for (i=0; i < len/2; ++i)
                 {
-                  *buf8ptr = (*buf16ptr) >> 8; /* reduce to 8 bit */
+                  *buf8ptr = (unsigned char) ((*buf16ptr) >> 8); /* reduce to 8 bit */
                   buf8ptr++;
                   buf16ptr++;
                 }
 
-                fwrite(buf8, 1, len/2, xsane.out);
+                fwrite(buf8, 1, (size_t) len/2, xsane.out);
               }
             }
             else /* save as 16 bit image */
@@ -640,14 +640,14 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
 
                 for (i=0; i < len/2; ++i)
                 {
-                  *buf16ptr = xsane.gamma_data[(*buf16ptr)];
+                  *buf16ptr = (guint16) xsane.gamma_data[(*buf16ptr)];
                   buf16ptr++;
                 }
-                fwrite(buf16, 2, len/2, xsane.out);
+                fwrite(buf16, 2, (size_t) len/2, xsane.out);
               }
               else /* gamma correction by scanner */
               {
-                fwrite(buf16, 2, len/2, xsane.out);
+                fwrite(buf16, 2, (size_t) len/2, xsane.out);
               }
             }
           }
@@ -670,27 +670,27 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
                 {
                   if (xsane.pixelcolor == 0)
                   {
-                    *buf8ptr = (xsane.gamma_data_red[(*buf16ptr)]) >> 8; /* reduce to 8 bit */
+                    *buf8ptr = (unsigned char) ((xsane.gamma_data_red[(*buf16ptr)]) >> 8); /* reduce to 8 bit */
                     buf8ptr++;
                     buf16ptr++;
                     xsane.pixelcolor++;
                   }
                   else if (xsane.pixelcolor == 1)
                   {
-                    *buf8ptr = (xsane.gamma_data_green[(*buf16ptr)]) >> 8; /* reduce to 8 bit */
+                    *buf8ptr = (unsigned char) ((xsane.gamma_data_green[(*buf16ptr)]) >> 8); /* reduce to 8 bit */
                     buf8ptr++;
                     buf16ptr++;
                     xsane.pixelcolor++;
                   }
                   else
                   {
-                    *buf8ptr = (xsane.gamma_data_blue[(*buf16ptr)]) >> 8; /* reduce to 8 bit */
+                    *buf8ptr = (unsigned char) ((xsane.gamma_data_blue[(*buf16ptr)]) >> 8); /* reduce to 8 bit */
                     buf8ptr++;
                     buf16ptr++;
                     xsane.pixelcolor = 0;
                   }
                 }
-                fwrite(buf8, 1, len/2, xsane.out);
+                fwrite(buf8, 1, (size_t) len/2, xsane.out);
               }
               else /* gamma correction by scanner */
               {
@@ -699,12 +699,12 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
 
                 for (i=0; i < len/2; ++i)
                 {
-                  *buf8ptr = (*buf16ptr) >> 8; /* reduce to 8 bit */
+                  *buf8ptr = (unsigned char) ((*buf16ptr) >> 8); /* reduce to 8 bit */
                   buf8ptr++;
                   buf16ptr++;
                   xsane.pixelcolor++;
                 }
-                fwrite(buf8, 1, len/2, xsane.out);
+                fwrite(buf8, 1, (size_t) len/2, xsane.out);
               }
             }
             else /* save as 16 bit image */
@@ -717,28 +717,28 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
                 {
                   if (xsane.pixelcolor == 0)
                   {
-                    *buf16ptr = xsane.gamma_data_red[(*buf16ptr)];
+                    *buf16ptr = (guint16) xsane.gamma_data_red[(*buf16ptr)];
                     buf16ptr++;
                     xsane.pixelcolor++;
                   }
                   else if (xsane.pixelcolor == 1)
                   {
-                    *buf16ptr = xsane.gamma_data_green[(*buf16ptr)];
+                    *buf16ptr = (guint16) xsane.gamma_data_green[(*buf16ptr)];
                     buf16ptr++;
                     xsane.pixelcolor++;
                   }
                   else
                   {
-                    *buf16ptr = xsane.gamma_data_blue[(*buf16ptr)];
+                    *buf16ptr = (guint16) xsane.gamma_data_blue[(*buf16ptr)];
                     buf16ptr++;
                     xsane.pixelcolor = 0;
                   }
                 }
-                fwrite(buf16, 2, len/2, xsane.out);
+                fwrite(buf16, 2, (size_t) len/2, xsane.out);
               }
               else /* gamma correction by scanner */
               {
-                fwrite(buf16, 2, len/2, xsane.out);
+                fwrite(buf16, 2, (size_t) len/2, xsane.out);
               }
             }
           }
@@ -874,7 +874,7 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
         default:
           xsane_scan_done(-1); /* -1 = error */
           DBG(DBG_error, "xsane_read_image_data: %s %d\n", ERR_BAD_FRAME_FORMAT, xsane.param.format);
-          return;
+          return TRUE;
          break;
       }
     }
@@ -884,19 +884,19 @@ static void xsane_read_image_data(gpointer data, gint source, GdkInputCondition 
     xsane_scan_done(-1); /* -1 = error */
     snprintf(buf, sizeof(buf), "%s %d.", ERR_BAD_DEPTH, xsane.param.depth);
     xsane_back_gtk_error(buf, TRUE);
-    return;
+    return TRUE;
   }
 
   if (xsane.cancel_scan)
   {
     xsane.cancel_scan = FALSE; /* make sure we do not get an infinite loop */
     
-    xsane_read_image_data(0, -1, GDK_INPUT_READ);
+    xsane_read_image_data(NULL, G_IO_IN, NULL);
   }
 
   xsane.reading_data = FALSE;
 
- return;
+ return TRUE;
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -1017,10 +1017,10 @@ void xsane_scan_done(SANE_Status status)
   xsane.reading_data = FALSE;
   xsane.scanning = FALSE; /* set marker that sane_start is called */
 
-  if (xsane.input_tag >= 0)
+  if (xsane.input_active)
   {
-    gdk_input_remove(xsane.input_tag);
-    xsane.input_tag = -1;
+    g_source_remove(xsane.event_source_id);
+    xsane.input_active = FALSE;
   }
 
   xsane_progress_clear(); /* clear progress bar and reset cancel callback */
@@ -1057,7 +1057,7 @@ void xsane_scan_done(SANE_Status status)
 
   if (xsane.out) /* close file - this is dummy_file but if there is no conversion it is the wanted file */
   {
-   int pixel_height = xsane.bytes_read / xsane.param.bytes_per_line;
+   int pixel_height = (int) (xsane.bytes_read / (size_t) xsane.param.bytes_per_line);
 
     /* correct image height if necessary, e.g. when scanning with hand scanner */
 
@@ -1340,7 +1340,7 @@ void xsane_scan_done(SANE_Status status)
       if ((outfile != 0) && (infile != 0)) /* copy mode, use zoom size */
       {
        struct SIGACTION act;
-       float imagewidth, imageheight;
+       double imagewidth, imageheight;
 
        /*
         * TODO: This code is pointless so commented out to avoid a compiler
@@ -1374,8 +1374,8 @@ void xsane_scan_done(SANE_Status status)
 
         if (xsane_read_pnm_header(infile, &image_info) == 0)
         {
-          imagewidth  = 72.0 * image_info.image_width /image_info.resolution_x * xsane.zoom; /* desired width in 1/72 inch */
-          imageheight = 72.0 * image_info.image_height/image_info.resolution_y * xsane.zoom; /* desired height in 1/72 inch */
+          imagewidth  = 72.0 * (double) image_info.image_width /image_info.resolution_x * xsane.zoom; /* desired width in 1/72 inch */
+          imageheight = 72.0 * (double) image_info.image_height/image_info.resolution_y * xsane.zoom; /* desired height in 1/72 inch */
 
           memset (&act, 0, sizeof (act)); /* define broken pipe handler */
           act.sa_handler = xsane_sigpipe_handler;
@@ -1388,10 +1388,10 @@ void xsane_scan_done(SANE_Status status)
           xsane_save_ps(outfile, infile,
                         &image_info,
                         imagewidth, imageheight,
-                        preferences.printer[preferences.printernr]->leftoffset   * 72.0/MM_PER_INCH, /* paper_left_margin */
-                        preferences.printer[preferences.printernr]->bottomoffset * 72.0/MM_PER_INCH, /* paper_bottom_margin */
-                        preferences.printer[preferences.printernr]->width  * 72.0/MM_PER_INCH, /* usable paper_width */
-                        preferences.printer[preferences.printernr]->height * 72.0/MM_PER_INCH, /* usable paper_height */
+                        (int) (preferences.printer[preferences.printernr]->leftoffset   * 72.0/MM_PER_INCH), /* paper_left_margin */
+                        (int) (preferences.printer[preferences.printernr]->bottomoffset * 72.0/MM_PER_INCH), /* paper_bottom_margin */
+                        (int) (preferences.printer[preferences.printernr]->width  * 72.0/MM_PER_INCH), /* usable paper_width */
+                        (int) (preferences.printer[preferences.printernr]->height * 72.0/MM_PER_INCH), /* usable paper_height */
                         preferences.paper_orientation,
                         preferences.printer[preferences.printernr]->ps_flatedecoded, /* ps level 3 */
                         NULL /* hTransform */, xsane.enable_color_management,
@@ -1457,7 +1457,7 @@ void xsane_scan_done(SANE_Status status)
           xsane_update_counter_in_filename(&preferences.filename, preferences.skip_existing_numbers,
                                            preferences.filename_counter_step, preferences.filename_counter_len);
           xsane_set_filename(preferences.filename); /* update filename in entry */
-          gtk_editable_set_position(GTK_EDITABLE(xsane.outputfilename_entry), strlen(preferences.filename)); /* set cursor to right position of filename */
+          gtk_editable_set_position(GTK_EDITABLE(xsane.outputfilename_entry), (gint) strlen(preferences.filename)); /* set cursor to right position of filename */
         }
       }
       else /* external filename */
@@ -1614,7 +1614,7 @@ void xsane_scan_done(SANE_Status status)
 
     DBG(DBG_info, "ADF mode end of scan: increment page counter and restart scan\n");
     xsane.adf_page_counter += 1;
-    gtk_timeout_add(100, (GtkFunction)xsane_scan_dialog, NULL); /* wait 100ms then call xsane_scan_dialog(); */
+    g_timeout_add(100, xsane_scan_dialog, NULL); /* wait 100ms then call xsane_scan_dialog(); */
   }
   else if ( ( (status == SANE_STATUS_GOOD) || (status == SANE_STATUS_EOF) ) && (xsane.batch_loop  == BATCH_MODE_LOOP) )
   {
@@ -1660,7 +1660,7 @@ void xsane_cancel(void)
   }
   else /* we are not reading image data, so we have to call it now */
   {
-    xsane_read_image_data(0, -1, GDK_INPUT_READ);
+    xsane_read_image_data(NULL, G_IO_IN, NULL);
   }
 }
 
@@ -1717,7 +1717,7 @@ static void xsane_start_scan(void)
 
   xsane.depth = xsane.param.depth; /* bit depth for saving, can be changed: 1->8, 16->8 */
 
-  xsane.num_bytes = xsane.param.lines * xsane.param.bytes_per_line;
+  xsane.num_bytes = (size_t) xsane.param.lines * (size_t) xsane.param.bytes_per_line;
   xsane.bytes_read = 0;
   xsane.expand_lineart_to_grayscale = 0;
 
@@ -1870,19 +1870,22 @@ static void xsane_start_scan(void)
     gtk_main_iteration();
   }
 
-  xsane.input_tag = -1;
+  xsane.input_active = FALSE;
 
   xsane.lineart_to_grayscale_x = xsane.param.pixels_per_line;
 #ifndef BUGGY_GDK_INPUT_EXCEPTION
   if ((sane_set_io_mode(dev, SANE_TRUE) == SANE_STATUS_GOOD) && (sane_get_select_fd(dev, &fd) == SANE_STATUS_GOOD))
   {
     DBG(DBG_info, "gdk_input_add\n");
-    xsane.input_tag = gdk_input_add(fd, GDK_INPUT_READ | GDK_INPUT_EXCEPTION, xsane_read_image_data, 0);
+    GIOChannel *channel  = g_io_channel_unix_new(fd);
+    xsane.input_active = TRUE;
+    xsane.event_source_id = g_io_add_watch(channel, G_IO_IN | G_IO_HUP | G_IO_ERR | G_IO_PRI, xsane_read_image_data, NULL);
+    g_io_channel_unref(channel);
   }
   else
 #endif
   {
-    xsane_read_image_data(0, -1, GDK_INPUT_READ);
+    xsane_read_image_data(NULL, G_IO_IN, NULL);
   }
 }
 
@@ -1892,7 +1895,7 @@ static void xsane_start_scan(void)
 /* or by scan_done if automatic document feeder is selected */
 /* always returns 0 beacause ADF function calls it as timeout function */
 /* and return value 0 is used to tell the timeout handler to stop timer */
-gint xsane_scan_dialog(gpointer *data)
+gboolean xsane_scan_dialog(gpointer data)
 {
  char buf[TEXTBUFSIZE];
  const SANE_Option_Descriptor *opt;
@@ -2050,10 +2053,10 @@ gint xsane_scan_dialog(gpointer *data)
      int gamma_gray_max;
 
       opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.gamma_vector);
-      gamma_gray_size = opt->size / sizeof(opt->type);
+      gamma_gray_size = opt->size / (int) sizeof(opt->type);
       gamma_gray_max  = opt->constraint.range->max;
 
-      xsane.gamma_data = malloc(gamma_gray_size  * sizeof(SANE_Int));
+      xsane.gamma_data = malloc((size_t) gamma_gray_size  * sizeof(SANE_Int));
       xsane_create_gamma_curve(xsane.gamma_data, 0, 1.0, 0.0, 0.0, 0.0, 100.0, 1.0, gamma_gray_size, gamma_gray_max);
       xsane_back_gtk_update_vector(xsane.well_known.gamma_vector, xsane.gamma_data);
       free(xsane.gamma_data);
@@ -2061,20 +2064,20 @@ gint xsane_scan_dialog(gpointer *data)
     }
 
     opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.gamma_vector_r);
-    gamma_red_size = opt->size / sizeof(opt->type);
+    gamma_red_size = opt->size / (int) sizeof(opt->type);
     gamma_red_max  = opt->constraint.range->max;
 
     opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.gamma_vector_g);
-    gamma_green_size = opt->size / sizeof(opt->type);
+    gamma_green_size = opt->size / (int) sizeof(opt->type);
     gamma_green_max  = opt->constraint.range->max;
 
     opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.gamma_vector_b);
-    gamma_blue_size = opt->size / sizeof(opt->type);
+    gamma_blue_size = opt->size / (int) sizeof(opt->type);
     gamma_blue_max  = opt->constraint.range->max;
 
-    xsane.gamma_data_red   = malloc(gamma_red_size   * sizeof(SANE_Int));
-    xsane.gamma_data_green = malloc(gamma_green_size * sizeof(SANE_Int));
-    xsane.gamma_data_blue  = malloc(gamma_blue_size  * sizeof(SANE_Int));
+    xsane.gamma_data_red   = malloc((size_t) gamma_red_size   * sizeof(SANE_Int));
+    xsane.gamma_data_green = malloc((size_t) gamma_green_size * sizeof(SANE_Int));
+    xsane.gamma_data_blue  = malloc((size_t) gamma_blue_size  * sizeof(SANE_Int));
 
     if (xsane.xsane_mode == XSANE_COPY)
     {
@@ -2133,7 +2136,7 @@ gint xsane_scan_dialog(gpointer *data)
    int gamma_gray_max;
 
     opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.gamma_vector);
-    gamma_gray_size = opt->size / sizeof(opt->type);
+    gamma_gray_size = opt->size / (int) sizeof(opt->type);
     gamma_gray_max  = opt->constraint.range->max;
 
     if (xsane.xsane_mode == XSANE_COPY)
@@ -2145,7 +2148,7 @@ gint xsane_scan_dialog(gpointer *data)
       gamma = xsane.gamma;
     }
 
-    xsane.gamma_data = malloc(gamma_gray_size * sizeof(SANE_Int));
+    xsane.gamma_data = malloc((size_t) gamma_gray_size * sizeof(SANE_Int));
 
     if (xsane.xsane_channels > 1) /* color scan */
     {
@@ -2207,9 +2210,9 @@ static void xsane_create_internal_gamma_tables(void)
 
       DBG(DBG_info, "creating xsane internal color gamma tables with size %d\n", size);
 
-      xsane.gamma_data_red   = malloc(size * sizeof(SANE_Int));
-      xsane.gamma_data_green = malloc(size * sizeof(SANE_Int));
-      xsane.gamma_data_blue  = malloc(size * sizeof(SANE_Int));
+      xsane.gamma_data_red   = malloc((size_t) size * sizeof(SANE_Int));
+      xsane.gamma_data_green = malloc((size_t) size * sizeof(SANE_Int));
+      xsane.gamma_data_blue  = malloc((size_t) size * sizeof(SANE_Int));
 
       if (xsane.xsane_mode == XSANE_COPY)
       {
@@ -2248,9 +2251,9 @@ static void xsane_create_internal_gamma_tables(void)
 
       DBG(DBG_info, "creating xsane internal complete gamma tables with size %d\n", size);
 
-      xsane.gamma_data_red   = malloc(size * sizeof(SANE_Int));
-      xsane.gamma_data_green = malloc(size * sizeof(SANE_Int));
-      xsane.gamma_data_blue  = malloc(size * sizeof(SANE_Int));
+      xsane.gamma_data_red   = malloc((size_t) size * sizeof(SANE_Int));
+      xsane.gamma_data_green = malloc((size_t) size * sizeof(SANE_Int));
+      xsane.gamma_data_blue  = malloc((size_t) size * sizeof(SANE_Int));
 
       if (xsane.xsane_mode == XSANE_COPY)
       {
@@ -2306,7 +2309,7 @@ static void xsane_create_internal_gamma_tables(void)
         gamma = xsane.gamma;
       }
 
-      xsane.gamma_data = malloc(size * sizeof(SANE_Int));
+      xsane.gamma_data = malloc((size_t) size * sizeof(SANE_Int));
       xsane_create_gamma_curve(xsane.gamma_data, xsane.negative != xsane.medium_negative,
                                gamma, xsane.brightness, xsane.contrast,
                                xsane.medium_shadow_gray, xsane.medium_highlight_gray, xsane.medium_gamma_gray, 

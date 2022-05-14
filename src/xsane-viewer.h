@@ -47,24 +47,24 @@ typedef struct Viewer
   char *undo_filename;
   char *selection_filetype;
 
-  int cms_function;
+  guint cms_function;
 
   int allow_reduction_to_lineart;
   int keep_viewer_pnm_format;
-  float zoom;
+  double zoom;
   int image_saved;
   int cancel_save;
   ViewerModification allow_modification;
 
   int despeckle_radius;
-  float blur_radius;
+  double blur_radius;
 
   int enable_color_management;
   int cms_enable;
   int cms_bpc;
   int cms_proofing;
-  int cms_intent;
-  int cms_proofing_intent;
+  cmsUInt32Number cms_intent;
+  cmsUInt32Number cms_proofing_intent;
   int cms_gamut_check;
   int cms_gamut_alarm_color;
 

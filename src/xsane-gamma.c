@@ -55,8 +55,8 @@ void xsane_update_sliders(void);
 static gint xsane_slider_callback(GtkWidget *widget, GdkEvent *event, XsaneSlider *slider);
 void xsane_create_slider(XsaneSlider *slider);
 void xsane_create_histogram(GtkWidget *parent, const char *title, int width, int height, XsanePixmap *hist);
-/* void xsane_get_free_gamma_curve(gfloat *free_color_gamma_data, SANE_Int *gammadata, */
-void xsane_get_free_gamma_curve(gfloat *free_color_gamma_data, u_char *gammadata,
+/* void xsane_get_free_gamma_curve(gdouble *free_color_gamma_data, SANE_Int *gammadata, */
+void xsane_get_free_gamma_curve(gdouble *free_color_gamma_data, u_char *gammadata,
                                 int negative, double gamma, double brightness, double contrast,
                                 int len, int maxout);
 static void xsane_calculate_auto_enhancement(SANE_Int *count_raw,
@@ -65,11 +65,11 @@ void xsane_calculate_raw_histogram(void);
 void xsane_calculate_enh_histogram(void);
 void xsane_update_histogram(int update_raw);
 void xsane_histogram_toggle_button_callback(GtkWidget *widget, gpointer data);
-void xsane_create_preview_threshold_curve(u_char *gammadata, double threshold, int numbers);
+void xsane_create_preview_threshold_curve(u_char *gammadata, double threshold, guint numbers);
 void xsane_create_preview_gamma_curve(u_char *gammadata, int negative, double gamma,
                                       double brightness, double contrast,
                                       double medium_shadow, double medium_highlight, double medium_gamma, 
-                                      int numbers);
+                                      guint numbers);
 void xsane_create_gamma_curve(SANE_Int *gammadata,
                               int negative, double gamma, double brightness, double contrast,
                               double medium_shadow, double medium_highlight, double medium_gamma, 
@@ -138,18 +138,18 @@ static void xsane_draw_histogram_with_points(XsanePixmap *hist,
     {
       // inten is the height of ith column and inten1 is the haight of the
       // column right next to it
-      inten  = show_inten * count[i]     * scale;
-      inten1 = show_inten * count[i + 1] * scale;
+      inten  = (int) (show_inten * count[i]     * scale);
+      inten1 = (int) (show_inten * count[i + 1] * scale);
 
       if (xsane.xsane_channels > 1)
       {
-        red   = show_red   * count_red[i]   * scale;
-        green = show_green * count_green[i] * scale;
-        blue  = show_blue  * count_blue[i]  * scale;
+        red   = (int) (show_red   * count_red[i]   * scale);
+        green = (int) (show_green * count_green[i] * scale);
+        blue  = (int) (show_blue  * count_blue[i]  * scale);
 
-        red1   = show_red   * count_red[i + 1]   * scale;
-        green1 = show_green * count_green[i + 1] * scale;
-        blue1  = show_blue  * count_blue[i + 1]  * scale;
+        red1   = (int) (show_red   * count_red[i + 1]   * scale);
+        green1 = (int) (show_green * count_green[i + 1] * scale);
+        blue1  = (int) (show_blue  * count_blue[i + 1]  * scale);
       }
 
       if (inten > HIST_HEIGHT)
@@ -237,13 +237,13 @@ static void xsane_draw_histogram_with_lines(XsanePixmap *hist,
 
     for (i=0; i < HIST_WIDTH; i++)
     {
-      inten = show_inten * count[i] * scale;
+      inten = (int) (show_inten * count[i] * scale);
 
       if (xsane.xsane_channels > 1)
       {
-        red   = show_red   * count_red[i]   * scale;
-        green = show_green * count_green[i] * scale;
-        blue  = show_blue  * count_blue[i]  * scale;
+        red   = (int) (show_red   * count_red[i]   * scale);
+        green = (int) (show_green * count_green[i] * scale);
+        blue  = (int) (show_blue  * count_blue[i]  * scale);
       }
 
       if (inten > HIST_HEIGHT)
@@ -411,18 +411,18 @@ void xsane_establish_slider(XsaneSlider *slider)
 
   for (x = 0; x < 256; x++)
   {
-    buf[3*x+0+6] = x * slider->r;
-    buf[3*x+1+6] = x * slider->g;
-    buf[3*x+2+6] = x * slider->b;
+    buf[3*x+0+6] = (guchar) (x * slider->r);
+    buf[3*x+1+6] = (guchar) (x * slider->g);
+    buf[3*x+2+6] = (guchar) (x * slider->b);
   }
 
-  buf[258*3+0] = 255 * slider->r;
-  buf[258*3+1] = 255 * slider->g;
-  buf[258*3+2] = 255 * slider->b;
+  buf[258*3+0] = (guchar) (255 * slider->r);
+  buf[258*3+1] = (guchar) (255 * slider->g);
+  buf[258*3+2] = (guchar) (255 * slider->b);
 
-  buf[259*3+0] = 255 * slider->r;
-  buf[259*3+1] = 255 * slider->g;
-  buf[259*3+2] = 255 * slider->b;
+  buf[259*3+0] = (guchar) (255 * slider->r);
+  buf[259*3+1] = (guchar) (255 * slider->g);
+  buf[259*3+2] = (guchar) (255 * slider->b);
 
   for (y = 0; y < XSANE_SLIDER_HEIGHT; y++)
   {
@@ -535,18 +535,18 @@ void xsane_draw_slider_level(XsaneSlider *slider)
 
   for (i=0; i<256; i++)
   {
-    buf[3*i+0+6] = i * slider->r;
-    buf[3*i+1+6] = i * slider->g;
-    buf[3*i+2+6] = i * slider->b;
+    buf[3*i+0+6] = (guchar) (i * slider->r);
+    buf[3*i+1+6] = (guchar) (i * slider->g);
+    buf[3*i+2+6] = (guchar) (i * slider->b);
   }
 
-  buf[258*3+0] = 255 * slider->r;
-  buf[258*3+1] = 255 * slider->g;
-  buf[258*3+2] = 255 * slider->b;
+  buf[258*3+0] = (guchar) (255 * slider->r);
+  buf[258*3+1] = (guchar) (255 * slider->g);
+  buf[258*3+2] = (guchar) (255 * slider->b);
 
-  buf[259*3+0] = 255 * slider->r;
-  buf[259*3+1] = 255 * slider->g;
-  buf[259*3+2] = 255 * slider->b;
+  buf[259*3+0] = (guchar) (255 * slider->r);
+  buf[259*3+1] = (guchar) (255 * slider->g);
+  buf[259*3+2] = (guchar) (255 * slider->b);
 
   for (i=0; i<XSANE_SLIDER_HEIGHT; i++)
   {
@@ -583,9 +583,9 @@ static void xsane_set_slider(XsaneSlider *slider, double min, double mid, double
   slider->value[1] = mid;
   slider->value[2] = max;
 
-  slider->position[0] = min * 2.55;
-  slider->position[1] = mid * 2.55;
-  slider->position[2] = max * 2.55;
+  slider->position[0] = (int) (min * 2.55);
+  slider->position[1] = (int) (mid * 2.55);
+  slider->position[2] = (int) (max * 2.55);
 
   xsane_establish_slider(slider);
 }
@@ -596,9 +596,9 @@ void xsane_update_slider(XsaneSlider *slider)
 {
   DBG(DBG_proc, "xsane_update_slider\n");
 
-  slider->position[0] = 2.55 * slider->value[0];
-  slider->position[1] = 2.55 * slider->value[1];
-  slider->position[2] = 2.55 * slider->value[2];
+  slider->position[0] = (int) (2.55 * slider->value[0]);
+  slider->position[1] = (int) (2.55 * slider->value[1]);
+  slider->position[2] = (int) (2.55 * slider->value[2]);
 
   xsane_establish_slider(slider);
 }
@@ -646,13 +646,13 @@ void xsane_update_sliders()
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static gint xsane_batch_scan_gamma_event()
+static gboolean xsane_batch_scan_gamma_event(gpointer user_data)
 {
   DBG(DBG_proc, "xsane_batch_scan_gamma_event\n");
 
   xsane_batch_scan_update_icon_list(); /* update gamma of batch scan icons */
 
-  gtk_timeout_remove(xsane.batch_scan_gamma_timer);
+  g_source_remove(xsane.batch_scan_gamma_timer);
   xsane.batch_scan_gamma_timer = 0;
 
  return FALSE;
@@ -660,18 +660,18 @@ static gint xsane_batch_scan_gamma_event()
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static gint xsane_slider_hold_event()
+static gboolean xsane_slider_hold_event(gpointer user_data)
 {
   DBG(DBG_proc, "xsane_slider_hold_event\n");
 
   xsane_enhancement_by_histogram(TRUE);
 
-  gtk_timeout_remove(xsane.slider_timer);
+  g_source_remove(xsane.slider_timer);
   xsane.slider_timer = 0;
 
   if (xsane.slider_timer_restart)
   {
-    xsane.slider_timer = gtk_timeout_add(XSANE_CONTINUOUS_HOLD_TIME, xsane_slider_hold_event, 0);
+    xsane.slider_timer = g_timeout_add(XSANE_CONTINUOUS_HOLD_TIME, xsane_slider_hold_event, 0);
     xsane.slider_timer_restart = FALSE;
   }
 
@@ -708,12 +708,12 @@ static gint xsane_slider_callback(GtkWidget *widget, GdkEvent *event, XsaneSlide
         if (fabs(button_event->x - slider->position[i]) < distance)
 	{
 	  slider->active = i + 1;
-	  distance = fabs(button_event->x - slider->position[i]);
+	  distance = (int) fabs(button_event->x - slider->position[i]);
 	}
       }
       if (distance<10)
       {
-        x = button_event->x;
+        x = (int) button_event->x;
         update = TRUE;
       }
       else
@@ -768,7 +768,7 @@ static gint xsane_slider_callback(GtkWidget *widget, GdkEvent *event, XsaneSlide
       /* call xsane_enhancement_by_histogram by event handler */
       if (!xsane.slider_timer)
       {
-        xsane.slider_timer = gtk_timeout_add(XSANE_CONTINUOUS_HOLD_TIME, xsane_slider_hold_event, 0);
+        xsane.slider_timer = g_timeout_add(XSANE_CONTINUOUS_HOLD_TIME, xsane_slider_hold_event, 0);
       }
       else
       {
@@ -779,10 +779,10 @@ static gint xsane_slider_callback(GtkWidget *widget, GdkEvent *event, XsaneSlide
     {
       if (xsane.slider_timer) /* hold timer active? then remove it, we had a motion */
       {
-        gtk_timeout_remove(xsane.slider_timer);
+        g_source_remove(xsane.slider_timer);
       }          
       /* call xsane_slider_hold_event if mouse is not moved for ??? ms */
-      xsane.slider_timer = gtk_timeout_add(XSANE_HOLD_TIME, xsane_slider_hold_event, 0);
+      xsane.slider_timer = g_timeout_add(XSANE_HOLD_TIME, xsane_slider_hold_event, 0);
     }
   }
 
@@ -847,10 +847,10 @@ static void xsane_calculate_auto_enhancement(SANE_Int *count_raw,
     for (i=0; i<256; i++)
     {
       points       += count_raw[i];
-      points_mix   += 10 * log(1 + count_raw[i] + count_raw_red[i] + count_raw_green[i] + count_raw_blue[i]);
-      points_red   += 10 * log(1 + count_raw_red[i]);
-      points_green += 10 * log(1 + count_raw_green[i]);
-      points_blue  += 10 * log(1 + count_raw_blue[i]);
+      points_mix   += (int) (10 * log(1 + count_raw[i] + count_raw_red[i] + count_raw_green[i] + count_raw_blue[i]));
+      points_red   += (int) (10 * log(1 + count_raw_red[i]));
+      points_green += (int) (10 * log(1 + count_raw_green[i]));
+      points_blue  += (int) (10 * log(1 + count_raw_blue[i]));
     }
 
     limit = 1 + points / 5000;
@@ -873,14 +873,14 @@ static void xsane_calculate_auto_enhancement(SANE_Int *count_raw,
       val += count_raw[max] + count_raw_red[max] + count_raw_green[max] + count_raw_blue[max];
     }
 
-    limit_mid = points_mix / 2.0;
+    limit_mid = (int) (points_mix / 2.0);
 
     mid = 0;
     val = 0;
     while ( (val < limit_mid) && (mid < max - 1) )
     {
       mid++;
-      val += 10 * log(1 + count_raw[mid] + count_raw_red[mid] + count_raw_green[mid] + count_raw_blue[mid]);
+      val += (int) (10 * log(1 + count_raw[mid] + count_raw_red[mid] + count_raw_green[mid] + count_raw_blue[mid]));
     }
 
     xsane_bound_int(&mid, min, max);
@@ -903,14 +903,14 @@ static void xsane_calculate_auto_enhancement(SANE_Int *count_raw,
       val += count_raw_red[max_red];
     }
 
-    limit_mid = points_red / 2.0;
+    limit_mid = (int) (points_red / 2.0);
 
     mid_red = 0;
     val     = 0;
     while ( (val < limit_mid) && (mid_red < max_red - 1) )
     {
       mid_red++;
-      val += 10 * log(1 + count_raw_red[mid_red]);
+      val += (int) (10 * log(1 + count_raw_red[mid_red]));
     }
 
     xsane_bound_int(&mid_red, min_red, max_red);
@@ -933,14 +933,14 @@ static void xsane_calculate_auto_enhancement(SANE_Int *count_raw,
       val += count_raw_green[max_green];
     }
 
-    limit_mid = points_green / 2.0;
+    limit_mid = (int) (points_green / 2.0);
 
     mid_green = 0;
     val     = 0;
     while ( (val < limit_mid) && (mid_green < max_green - 1) )
     {
       mid_green++;
-      val += 10 * log(1 + count_raw_green[mid_green]);
+      val += (int) (10 * log(1 + count_raw_green[mid_green]));
     }
 
     xsane_bound_int(&mid_green, min_green, max_green);
@@ -963,14 +963,14 @@ static void xsane_calculate_auto_enhancement(SANE_Int *count_raw,
       val += count_raw_blue[max_blue];
     }
 
-    limit_mid = points_blue / 2.0;
+    limit_mid = (int) (points_blue / 2.0);
 
     mid_blue = 0;
     val      = 0;
     while ( (val < limit_mid) && (mid_blue < max_blue - 1) )
     {
       mid_blue++;
-      val += 10 * log(1 + count_raw_blue[mid_blue]);
+      val += (int) (10 * log(1 + count_raw_blue[mid_blue]));
     }
 
     xsane_bound_int(&mid_blue, min_blue, max_blue);
@@ -1203,16 +1203,16 @@ void xsane_histogram_toggle_button_callback(GtkWidget *widget, gpointer data)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void xsane_create_preview_threshold_curve(u_char *gammadata, double threshold, int numbers)
+void xsane_create_preview_threshold_curve(u_char *gammadata, double threshold, guint numbers)
 {
  int i;
- int maxin = numbers-1;
+ int maxin = (int) numbers-1;
  int threshold_level;
 
   DBG(DBG_proc, "xsane_create_preview_threshold_curve\n");
 
   xsane_bound_double(&threshold, 0.0, 100.0);
-  threshold_level = maxin * threshold / 100.0;
+  threshold_level = (int) (maxin * threshold / 100.0);
 
   for (i=0; i < threshold_level; i++)
   {
@@ -1230,7 +1230,7 @@ void xsane_create_preview_threshold_curve(u_char *gammadata, double threshold, i
 void xsane_create_preview_gamma_curve(u_char *gammadata, int negative, double gamma,
                                       double brightness, double contrast,
                                       double medium_shadow, double medium_highlight, double medium_gamma, 
-                                      int numbers)
+                                      guint numbers)
 {
  int i;
  double midin;
@@ -1414,7 +1414,7 @@ void xsane_create_preview_gamma_curve(u_char *gammadata, int negative, double ga
 void xsane_create_preview_gamma_curve(u_char *gammadata, int negative, double gamma,
                                       double brightness, double contrast,
                                       double medium_shadow, double medium_highlight, double medium_gamma, 
-                                      int numbers)
+                                      guint numbers)
 {
  int i;
  double midin;
@@ -1423,7 +1423,7 @@ void xsane_create_preview_gamma_curve(u_char *gammadata, int negative, double ga
  double b;
  double medium_m;
  double medium_mid;
- int maxin = numbers-1;
+ int maxin = (int) numbers-1;
 
   medium_m   = 100.0/(medium_highlight - medium_shadow);
   medium_mid = (medium_shadow + medium_highlight)/200.0 * maxin;
@@ -1572,7 +1572,7 @@ void xsane_update_gamma_curve(int update_raw)
   {
     if (!xsane.preview_gamma_data_red)
     {
-      xsane.preview_gamma_size = pow(2, preferences.preview_gamma_input_bits);
+      xsane.preview_gamma_size = (guint) pow(2, preferences.preview_gamma_input_bits);
 
       xsane.preview_gamma_data_red   = malloc(xsane.preview_gamma_size);
       xsane.preview_gamma_data_green = malloc(xsane.preview_gamma_size);
@@ -2053,9 +2053,9 @@ void xsane_enhancement_by_gamma(void)
 
   if (xsane.batch_scan_gamma_timer)
   {
-    gtk_timeout_remove(xsane.batch_scan_gamma_timer);
+    g_source_remove(xsane.batch_scan_gamma_timer);
   }
-  xsane.batch_scan_gamma_timer = gtk_timeout_add(XSANE_CONTINUOUS_HOLD_TIME * 4, xsane_batch_scan_gamma_event, 0);
+  xsane.batch_scan_gamma_timer = g_timeout_add(XSANE_CONTINUOUS_HOLD_TIME * 4, xsane_batch_scan_gamma_event, 0);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -2474,13 +2474,13 @@ void xsane_create_histogram_dialog(const char *devicetext)
 #ifdef HAVE_WORKING_GTK_GAMMACURVE
 /* xsane_get_free_gamma_curve transforms gamma table with 65536 entries and value range 0.0-1.0 to requested gamma table */
 /* it combines the color gamma table given by gamma_widget and the gray gamma table (xsane.gamma_curve_gray) */
-/* void xsane_get_free_gamma_curve(gfloat *free_color_gamma_data, SANE_Int *gammadata, */
-void xsane_get_free_gamma_curve(gfloat *free_color_gamma_data, u_char *gammadata,
+/* void xsane_get_free_gamma_curve(gdouble *free_color_gamma_data, SANE_Int *gammadata, */
+void xsane_get_free_gamma_curve(gdouble *free_color_gamma_data, u_char *gammadata,
                                 int negative, double gamma, double brightness, double contrast,
                                 int len, int maxout)
 {
  int i;
- gfloat factor;
+ gdouble factor;
  double midin;
  double val;
  double m;
@@ -2589,7 +2589,7 @@ static gint xsane_gamma_win_delete(GtkWidget *widget, gpointer data)
 
 GtkWidget* xsane_gamma_curve_notebook_page_new(GtkWidget *notebook, char *title)
 {
- gfloat fmin, fmax, *vector;
+ gdouble fmin, fmax, *vector;
  GtkWidget *curve, *gamma, *vbox, *label;
  int  optlen;
 

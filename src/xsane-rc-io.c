@@ -54,7 +54,7 @@ void xsane_rc_io_w_space(Wire *w, size_t howmuch)
     switch (w->direction)
     {
       case WIRE_ENCODE:
-        nbytes = w->buffer.curr - w->buffer.start;
+        nbytes = (size_t) (w->buffer.curr - w->buffer.start);
         w->buffer.curr = w->buffer.start;
         while (nbytes > 0)
         {
@@ -65,7 +65,7 @@ void xsane_rc_io_w_space(Wire *w, size_t howmuch)
             return;
           }
           w->buffer.curr += nwritten;
-          nbytes -= nwritten;
+          nbytes -= (size_t) nwritten;
         }
 
         w->buffer.curr = w->buffer.start;
@@ -73,7 +73,7 @@ void xsane_rc_io_w_space(Wire *w, size_t howmuch)
         break;
 
       case WIRE_DECODE:
-        left_over = w->buffer.end - w->buffer.curr;
+        left_over = (size_t) (w->buffer.end - w->buffer.curr);
 
         if ((signed)left_over < 0)
         {
@@ -100,7 +100,7 @@ void xsane_rc_io_w_space(Wire *w, size_t howmuch)
             w->status = errno;
             return;
           }
-          left_over += nread;
+          left_over += (size_t) nread;
           w->buffer.end += nread;
         } while (left_over < howmuch);
         break;
@@ -154,7 +154,7 @@ void xsane_rc_io_w_array(Wire *w, SANE_Word *len_ptr, char **v, WireCodecFunc w_
     *len_ptr = len;
     if (len)
     {
-      *v = malloc(len * element_size);
+      *v = malloc((size_t) len * element_size);
 
       if (*v == 0)
       {
@@ -586,7 +586,7 @@ static unsigned xsane_rc_io_get_digit(Wire *w)
   DBG(DBG_wire, "xsane_rc_io_get_digit\n");
 
   xsane_rc_io_w_space(w, 1);
-  digit = tolower(*w->buffer.curr++) - '0';
+  digit = (unsigned) (tolower(*w->buffer.curr++) - '0');
 
   if (digit > 9)
   {
@@ -607,7 +607,7 @@ static SANE_Byte xsane_rc_io_get_byte(Wire *w)
 {
   DBG(DBG_wire, "xsane_rc_io_get_byte\n");
 
-  return xsane_rc_io_get_digit(w) << 4 | xsane_rc_io_get_digit(w);
+  return (SANE_Byte) (xsane_rc_io_get_digit(w) << 4 | xsane_rc_io_get_digit(w));
 }
 
 /* ---------------------------------------------------------------------------------------------------------------- */
@@ -848,7 +848,7 @@ void xsane_rc_io_w_word(Wire *w, SANE_Word *v)
 
       do
       {
-        buf[i--] = '0' + (val % 10);
+        buf[i--] = (char) ('0' + (val % 10));
         val /= 10;
       }
       while (val);
@@ -858,9 +858,9 @@ void xsane_rc_io_w_word(Wire *w, SANE_Word *v)
 	buf[i--] = '-';
       }
 
-      xsane_rc_io_w_space(w, sizeof(buf) - i);
-      memcpy(w->buffer.curr, buf + i + 1, sizeof(buf) - i - 1);
-      w->buffer.curr += sizeof(buf) - i - 1;
+      xsane_rc_io_w_space(w, sizeof(buf) - (size_t) i);
+      memcpy(w->buffer.curr, buf + i + 1, sizeof(buf) - (size_t) i - 1);
+      w->buffer.curr += sizeof(buf) - (size_t) i - 1;
       *w->buffer.curr++ = '\n';
       break;
 

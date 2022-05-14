@@ -32,8 +32,8 @@
 
 #define BITS_PER_LONG   (8*sizeof(u_long))
 
-#define SET(set, bit) ((set)[(bit)/BITS_PER_LONG] |= (1UL << (bit)%BITS_PER_LONG))
-#define IS_SET(set, bit) (((set)[(bit)/BITS_PER_LONG] & (1UL << (bit)%BITS_PER_LONG)) != 0) 
+#define SET(set, bit) ((set)[((size_t) bit)/BITS_PER_LONG] |= (1UL << ((size_t) bit)%BITS_PER_LONG))
+#define IS_SET(set, bit) (((set)[((size_t) bit)/BITS_PER_LONG] & (1UL << ((size_t) bit)%BITS_PER_LONG)) != 0) 
 
 #define DPOFFSET(field)  ((char *) &((Xsane *) 0)->field - (char *) 0) 
 
@@ -116,7 +116,7 @@ static int xsane_device_preferences_load_values(Wire *w, SANE_Handle device)
  char *word_array;
  SANE_String_Const name, str;
  u_long *caused_reload;
- SANE_Int num_options;
+ SANE_Word num_options;
  SANE_Status status;
  int i, keep_going;
  SANE_Word word;
@@ -135,7 +135,7 @@ static int xsane_device_preferences_load_values(Wire *w, SANE_Handle device)
   keep_going = 0;
 
   xsane_control_option(device, 0, SANE_ACTION_GET_VALUE, &num_options, 0);
-  size = (num_options + BITS_PER_LONG - 1) / BITS_PER_LONG * sizeof(long);
+  size = ((size_t) num_options + BITS_PER_LONG - 1) / BITS_PER_LONG * sizeof(long);
   caused_reload = alloca(size);
   memset(caused_reload, 0, size);
 
@@ -209,10 +209,10 @@ static int xsane_device_preferences_load_values(Wire *w, SANE_Handle device)
 
         case SANE_TYPE_STRING:
           xsane_rc_io_w_string(w, &str);
-          buf = malloc(opt->size);
+          buf = malloc((size_t) opt->size);
           if (!w->status) /* got a string ? */
           {
-            strncpy(buf, str, opt->size);
+            strncpy(buf, str, (size_t) opt->size);
             buf[opt->size - 1] = '\0';
             xsane_rc_io_w_free(w, (WireCodecFunc) xsane_rc_io_w_string, &str);
             status = xsane_control_option(device, i, SANE_ACTION_SET_VALUE, buf, &info);
@@ -288,11 +288,11 @@ static int xsane_device_preferences_save_values(Wire *w, SANE_Handle device)
         }
         else
         {
-         SANE_Int len = opt->size / sizeof(SANE_Word);
+         SANE_Int len = (size_t) opt->size / sizeof(SANE_Word);
 
           if (opt->size > word_array_size)
           {
-             word_array_size = ((opt->size + 32*sizeof(SANE_Word)) & ~(32*sizeof(SANE_Word) - 1));
+             word_array_size = (((size_t) opt->size + 32*sizeof(SANE_Word)) & ~(32*sizeof(SANE_Word) - 1));
              if (word_array)
              {
                word_array = realloc(word_array, word_array_size);
@@ -324,7 +324,7 @@ static int xsane_device_preferences_save_values(Wire *w, SANE_Handle device)
       case SANE_TYPE_STRING:
         if (opt->size > str_size)
         {
-          str_size = (opt->size + 1024) & ~1023;
+          str_size = ((size_t) opt->size + 1024) & (size_t) ~1023;
 
           if (str)
           {

@@ -275,7 +275,7 @@ typedef DWORD cmsUInt32Number;
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-#if GTK_MAJOR_VERSION == 2
+#if GTK_MAJOR_VERSION >= 2
 # define HAVE_GTK2
 # ifndef _WIN32
 #  define USE_GTK2_WINDOW_GET_POSITION
@@ -330,10 +330,10 @@ enum
 typedef struct
 {
   char *name;
-  float xoffset;
-  float yoffset;
-  float width;
-  float height;
+  double xoffset;
+  double yoffset;
+  double width;
+  double height;
 } pref_default_preset_area_t;
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -376,7 +376,7 @@ typedef struct
   {
     gchar *label;
     struct DialogElement *elem;
-    gint index;
+    guint index;
   }
 MenuItem;
 
@@ -387,7 +387,7 @@ typedef struct DialogElement
     GtkWidget *widget;
     GtkWidget *widget2;
     GObject *data;
-    int menu_size;		/* # of items in menu (if any) */
+    guint menu_size;		/* # of items in menu (if any) */
     MenuItem *menu;
   }
 DialogElement;
@@ -425,8 +425,8 @@ typedef struct Image_info
     int reduce_to_lineart;
 
     int enable_color_management;
-    int cms_function;
-    int cms_intent;
+    guint cms_function;
+    cmsUInt32Number cms_intent;
     int cms_bpc;
 
     char icm_profile[PATH_MAX];
@@ -648,7 +648,7 @@ typedef struct Xsane
     SANE_Handle *dev;
     const char *dev_name;
     WellKnownOptions well_known;
-    int num_elements;
+    guint num_elements;
     DialogElement *element;
     u_int rebuild : 1;
     int pixelcolor;
@@ -721,7 +721,7 @@ typedef struct Xsane
     GCallback cancel_callback;
     Viewer    *viewer_list;
     Preview   *preview;
-    int preview_gamma_size;
+    guint preview_gamma_size;
     int mode;
 
     int main_window_fixed;
@@ -736,13 +736,14 @@ typedef struct Xsane
     size_t num_bytes;
     size_t bytes_read;
     int read_offset_16;
-    char last_offset_16_byte;
+    guchar last_offset_16_byte;
     int  lineart_to_grayscale_x;
     GtkProgressBar *progress_bar;
-    int input_tag;
+    gboolean input_active;
+    guint event_source_id;
     SANE_Parameters param;
     int adf_page_counter;
-    int scan_rotation;
+    guint scan_rotation;
 
     /* for standalone mode: */
     GtkWidget *filename_entry;
@@ -860,7 +861,7 @@ typedef struct Xsane
     GtkWidget *adf_pages_max_entry;
     GtkWidget *copy_number_entry;
 
-    gfloat *free_gamma_data, *free_gamma_data_red, *free_gamma_data_green, *free_gamma_data_blue;
+    double *free_gamma_data, *free_gamma_data_red, *free_gamma_data_green, *free_gamma_data_blue;
     SANE_Int *gamma_data, *gamma_data_red, *gamma_data_green, *gamma_data_blue;
     u_char *preview_gamma_data_red, *preview_gamma_data_green, *preview_gamma_data_blue;
     u_char *histogram_gamma_data_red, *histogram_gamma_data_green, *histogram_gamma_data_blue;
@@ -870,13 +871,13 @@ typedef struct Xsane
     char *fax_filename;
     char *fax_receiver;
 
-    float email_progress_val;
-    int   email_progress_size;
-    int   email_progress_bytes;
-    char *email_status;
-    char *email_filename;
-    char *email_receiver;
-    char *email_subject;
+    double email_progress_val;
+    int    email_progress_size;
+    int    email_progress_bytes;
+    char  *email_status;
+    char  *email_filename;
+    char  *email_receiver;
+    char  *email_subject;
 
     char *multipage_status;
     char *multipage_filename;

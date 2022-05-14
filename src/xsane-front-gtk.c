@@ -195,7 +195,7 @@ double xsane_find_best_resolution(int well_known_option, double dpi)
      int factor;
      double diff;
 
-      factor = (int) (dpi - min) / quant;
+      factor = (int) ((int) (dpi - min) / quant);
 
       diff = dpi - min - factor * quant;
       bestdpi = min + factor * quant;
@@ -238,7 +238,7 @@ double xsane_find_best_resolution(int well_known_option, double dpi)
       val = opt->constraint.word_list[i];
       if (opt->type == SANE_TYPE_FIXED)
       {
-        val = SANE_UNFIX(val);
+        val = (SANE_Word) SANE_UNFIX(val);
       }
 
       if (abs(val - (int)dpi) < diff)
@@ -290,7 +290,7 @@ double xsane_set_resolution(int well_known_option, double resolution)
   switch (opt->type)
   {
     case SANE_TYPE_INT:
-      dpi = bestdpi;
+      dpi = (SANE_Word) bestdpi;
     break;
 
     case SANE_TYPE_FIXED:
@@ -399,21 +399,21 @@ void xsane_define_maximum_output_size()
         if (preferences.paper_orientation >= 8) /* rotate: landscape */
         {
           preview_set_maximum_output_size(xsane.preview,
-                                          preferences.printer[preferences.printernr]->height / xsane.zoom,
-                                          preferences.printer[preferences.printernr]->width  / xsane.zoom,
+                                          (double) (preferences.printer[preferences.printernr]->height / xsane.zoom),
+                                          (double) (preferences.printer[preferences.printernr]->width  / xsane.zoom),
                                           preferences.paper_orientation);
         }
         else /* do not rotate: portrait */
         {
           preview_set_maximum_output_size(xsane.preview,
-                                          preferences.printer[preferences.printernr]->width  / xsane.zoom,
-                                          preferences.printer[preferences.printernr]->height / xsane.zoom,
+                                          (double) (preferences.printer[preferences.printernr]->width  / xsane.zoom),
+                                          (double) (preferences.printer[preferences.printernr]->height / xsane.zoom),
                                           preferences.paper_orientation);
         }
        break;
 
       case XSANE_FAX:
-        preview_set_maximum_output_size(xsane.preview, preferences.fax_width, preferences.fax_height, 0);
+        preview_set_maximum_output_size(xsane.preview, (double) preferences.fax_width, (double) preferences.fax_height, 0);
        break;
 
       case XSANE_EMAIL:
@@ -449,7 +449,7 @@ void xsane_authorization_button_callback(GtkWidget *widget, gpointer data)
 {
   DBG(DBG_proc, "xsane_authorization_button_callback\n");
 
-  authorization_flag = (long) data;
+  authorization_flag = GPOINTER_TO_INT(data);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -463,8 +463,8 @@ gint xsane_authorization_callback(SANE_String_Const resource,
  char buf[SANE_MAX_PASSWORD_LEN+SANE_MAX_USERNAME_LEN+128];
  const gchar *input;
  char *resource_string;
- int len;
- int resource_len;
+ size_t len;
+ size_t resource_len;
  int secure_password_transmission = 0;
  char password_filename[PATH_MAX];
  struct stat password_stat;
@@ -478,7 +478,7 @@ gint xsane_authorization_callback(SANE_String_Const resource,
   {
     DBG(DBG_info, "xsane_authorization_callback: secure (MD5) password transmission requested\n");
     secure_password_transmission = 1;
-    resource_len = strstr(resource, "$MD5$") - resource;
+    resource_len = (size_t)(strstr(resource, "$MD5$") - resource);
   }
   else
   {
@@ -567,7 +567,7 @@ gint xsane_authorization_callback(SANE_String_Const resource,
     authorize_dialog = gtk_window_new(GTK_WINDOW_TOPLEVEL);
     gtk_window_set_position(GTK_WINDOW(authorize_dialog), GTK_WIN_POS_CENTER);
     gtk_window_set_resizable(GTK_WINDOW(authorize_dialog), FALSE);
-    g_signal_connect(G_OBJECT(authorize_dialog), "delete_event", G_CALLBACK(xsane_authorization_button_callback), (void *) -1); /* -1 = cancel */
+    g_signal_connect(G_OBJECT(authorize_dialog), "delete_event", G_CALLBACK(xsane_authorization_button_callback), GINT_TO_POINTER(-1)); /* -1 = cancel */
     snprintf(buf, sizeof(buf), "%s %s", xsane.prog_name, WINDOW_AUTHORIZE);
     gtk_window_set_title(GTK_WINDOW(authorize_dialog), buf);
     xsane_set_window_icon(authorize_dialog, 0);
@@ -638,7 +638,7 @@ gint xsane_authorization_callback(SANE_String_Const resource,
 #else
     button = gtk_button_new_with_label(BUTTON_CANCEL);
 #endif
-    g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_authorization_button_callback), (void *) -1);
+    g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_authorization_button_callback), GINT_TO_POINTER(-1));
     gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 10); /* x-space around cancel-button */
     gtk_widget_show(button);
 
@@ -648,7 +648,7 @@ gint xsane_authorization_callback(SANE_String_Const resource,
     button = gtk_button_new_with_label(BUTTON_OK);
 #endif
     gtk_widget_set_can_default(button, TRUE);
-    g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_authorization_button_callback), (void *) 1);
+    g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_authorization_button_callback), GINT_TO_POINTER(1));
     gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 10); /* x-space around OK-button */
     gtk_widget_grab_default(button);
     gtk_widget_show(button);
@@ -796,7 +796,7 @@ void xsane_progress_clear()
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void xsane_progress_update(gfloat newval)
+void xsane_progress_update(gdouble newval)
 {
   DBG(DBG_proc, "xsane_progress_update\n");
 
@@ -929,9 +929,9 @@ GtkWidget *xsane_button_new_with_pixmap(GdkWindow *window, GtkWidget *parent, co
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static int xsane_option_menu_lookup(MenuItem menu_items[], const char *string)
+static guint xsane_option_menu_lookup(MenuItem menu_items[], const char *string)
 {
- int i;
+ guint i;
 
   DBG(DBG_proc, "xsane_option_menu_lookup\n");
 
@@ -956,7 +956,7 @@ static void xsane_option_menu_callback(GtkWidget *widget, gpointer data)
 
   DBG(DBG_proc, "xsane_option_menu_callback\n");
 
-  opt_num = elem - xsane.element;
+  opt_num = (int) (elem - xsane.element);
   opt = xsane_get_option_descriptor(xsane.dev, opt_num);
   switch (opt->type)
   {
@@ -991,7 +991,8 @@ void xsane_option_menu_new(GtkWidget *parent, char *str_list[], const char *val,
  DialogElement *elem;
  int dup_string;
  char *strval;
- int i, num_items;
+ guint i;
+ guint num_items;
 
   DBG(DBG_proc, "xsane_option_menu_new\n");
 
@@ -1099,7 +1100,7 @@ static void xsane_range_display_value_right_callback(GtkAdjustment *adjust, gpoi
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 void xsane_range_new(GtkBox *parent, const char *labeltext, const char *desc,
-                     float min, float max, float quant, float page_step,
+                     double min, double max, double quant, double page_step,
                      int digits, double *val, GtkWidget **data, void *xsane_range_callback, SANE_Int settable)
 {
  GtkWidget *hbox;
@@ -1136,7 +1137,7 @@ void xsane_range_new(GtkBox *parent, const char *labeltext, const char *desc,
   if (preferences.show_range_mode & 4)
   {
     gtk_adjustment_set_page_size(GTK_ADJUSTMENT(*data), 0);
-    spinbutton = gtk_spin_button_new(GTK_ADJUSTMENT(*data), 0, digits);
+    spinbutton = gtk_spin_button_new(GTK_ADJUSTMENT(*data), 0, (guint) digits);
     if (preferences.show_range_mode & 3) /* slider also visible */
     {
       gtk_widget_set_size_request(spinbutton, 60, -1);
@@ -1186,7 +1187,7 @@ void xsane_range_new(GtkBox *parent, const char *labeltext, const char *desc,
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 void xsane_range_new_with_pixmap(GdkWindow *window, GtkBox *parent, const char *xpm_d[], const char *desc,
-                                 float min, float max, float quant, float page_step,
+                                 double min, double max, double quant, double page_step,
                                  int digits, double *val, GtkWidget **data, int option,
                                  void *xsane_range_callback, SANE_Int settable)
 {
@@ -1230,7 +1231,7 @@ void xsane_range_new_with_pixmap(GdkWindow *window, GtkBox *parent, const char *
   if (preferences.show_range_mode & 4)
   {
     gtk_adjustment_set_page_size(GTK_ADJUSTMENT(*data), 0);
-    spinbutton = gtk_spin_button_new(GTK_ADJUSTMENT(*data), 0, digits);
+    spinbutton = gtk_spin_button_new(GTK_ADJUSTMENT(*data), 0, (guint) digits);
     gtk_widget_set_size_request(spinbutton, 60, -1);
     xsane_back_gtk_set_tooltip(xsane.tooltips, spinbutton, desc);
     gtk_spin_button_set_wrap(GTK_SPIN_BUTTON(spinbutton), FALSE);
@@ -1338,7 +1339,7 @@ static void xsane_browse_filename_callback(GtkWidget *widget, gpointer data)
 #ifdef HAVE_LIBLCMS
   if (xsane.enable_color_management)
   {
-    gtk_option_menu_set_history(GTK_OPTION_MENU(xsane.cms_function_option_menu), preferences.cms_function);
+    gtk_option_menu_set_history(GTK_OPTION_MENU(xsane.cms_function_option_menu), (guint) preferences.cms_function);
   }
 #endif
 
@@ -1356,7 +1357,7 @@ void xsane_set_filename(gchar *filename)
 {
   g_signal_handlers_block_by_func(G_OBJECT(xsane.outputfilename_entry), G_CALLBACK(xsane_outputfilename_changed_callback), NULL);
   gtk_entry_set_text(GTK_ENTRY(xsane.outputfilename_entry), (char *) filename); /* update filename in entry */
-  gtk_editable_set_position(GTK_EDITABLE(xsane.outputfilename_entry), strlen(filename)); /* set cursor to right position of filename */
+  gtk_editable_set_position(GTK_EDITABLE(xsane.outputfilename_entry), (gint) strlen(filename)); /* set cursor to right position of filename */
 
   g_signal_handlers_unblock_by_func(G_OBJECT(xsane.outputfilename_entry), G_CALLBACK(xsane_outputfilename_changed_callback), NULL);
 }
@@ -1453,8 +1454,9 @@ void xsane_outputfilename_new(GtkWidget *vbox)
  GdkBitmap *mask;
  GdkPixmap *pixmap;
  gchar buf[200];
- int i,j;
- int select_item = 0;
+ guint i;
+ int j;
+ guint select_item = 0;
 
   DBG(DBG_proc, "xsane_outputfilename_new\n");
 
@@ -1472,7 +1474,7 @@ void xsane_outputfilename_new(GtkWidget *vbox)
   xsane_back_gtk_set_tooltip(xsane.tooltips, text, DESC_FILENAME);
   gtk_entry_set_max_length(GTK_ENTRY(text), 255);
   gtk_entry_set_text(GTK_ENTRY(text), (char *) preferences.filename);
-  gtk_editable_set_position(GTK_EDITABLE(text), strlen(preferences.filename)); /* set cursor to right position of filename */
+  gtk_editable_set_position(GTK_EDITABLE(text), (gint) strlen(preferences.filename)); /* set cursor to right position of filename */
 
   gtk_box_pack_end(GTK_BOX(hbox), text, TRUE, TRUE, 5);
   g_signal_connect(G_OBJECT(text), "changed", G_CALLBACK(xsane_outputfilename_changed_callback), NULL);
@@ -1537,7 +1539,7 @@ void xsane_outputfilename_new(GtkWidget *vbox)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void xsane_separator_new(GtkWidget *xsane_parent, int dist)
+void xsane_separator_new(GtkWidget *xsane_parent, guint dist)
 {
  GtkWidget *xsane_separator;
 
@@ -1550,7 +1552,7 @@ void xsane_separator_new(GtkWidget *xsane_parent, int dist)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void xsane_vseparator_new(GtkWidget *xsane_parent, int dist)
+void xsane_vseparator_new(GtkWidget *xsane_parent, guint dist)
 {
  GtkWidget *xsane_vseparator;
 
@@ -1564,7 +1566,7 @@ void xsane_vseparator_new(GtkWidget *xsane_parent, int dist)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-GtkWidget *xsane_info_table_text_new(GtkWidget *table, const gchar *text, int row, int colomn)
+GtkWidget *xsane_info_table_text_new(GtkWidget *table, const gchar *text, guint row, guint colomn)
 {
  GtkWidget *hbox, *label;
 
@@ -1649,7 +1651,7 @@ void xsane_update_param(void *arg)
 
   if (sane_get_parameters(xsane.dev, &xsane.param) == SANE_STATUS_GOOD)
   {
-   float size = (float) xsane.param.bytes_per_line * (float) xsane.param.lines;
+   double size = (double) xsane.param.bytes_per_line * (double) xsane.param.lines;
    int depth = xsane.param.depth;
 
     if ( (depth == 16) && (preferences.reduce_16bit_to_8bit) )
@@ -1662,7 +1664,7 @@ void xsane_update_param(void *arg)
 
     if (xsane.param.format >= SANE_FRAME_RED && xsane.param.format <= SANE_FRAME_BLUE)
     {
-      size *= 3.0;
+      size *= (double) 3.0;
       depth *= 3;
     }
     else if (xsane.param.format == SANE_FRAME_RGB)
@@ -2017,7 +2019,7 @@ int xsane_display_eula(int ask_for_accept)
    
       while (!feof(infile))
       {
-        nchars = fread(buffer, 1, 4096, infile);
+        nchars = (int) fread(buffer, 1, 4096, infile);
         gtk_text_buffer_insert_at_cursor(text_buffer, buffer, nchars);
       }
  
@@ -2261,7 +2263,7 @@ void xsane_display_gpl(void)
    
       while (!feof(infile))
       {
-        nchars = fread(buffer, 1, 4096, infile);
+        nchars = (int) fread(buffer, 1, 4096, infile);
         gtk_text_buffer_insert_at_cursor(text_buffer, buffer, nchars);
       }
  
