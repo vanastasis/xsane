@@ -1188,10 +1188,20 @@ static void xsane_scanmode_menu_callback(GtkWidget *widget, gpointer data)
 /* ----------------------------------------------------------------------------------------------------------------- */
 
 #ifdef HAVE_LIBLCMS
-static void xsane_cms_function_menu_callback(GtkWidget *widget, gpointer data)
+static void xsane_cms_function_combobox_callback(GtkWidget *widget, gpointer data)
 {
-  preferences.cms_function = GPOINTER_TO_UINT(data);
-  DBG(DBG_proc, "xsane_cms_function_menu_callback(%d)\n", preferences.cms_function);
+  GValue value={0,};
+
+  DBG(DBG_proc, "xsane_cms_function_combobox_callback(%d)\n", preferences.cms_function);
+
+  GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(widget));
+  GtkTreeIter iter;
+  gtk_combo_box_get_active_iter(GTK_COMBO_BOX(widget), &iter);
+  gtk_tree_model_get_value(model, &iter, 1, &value);
+
+  preferences.cms_function = g_value_get_uint(&value);
+
+  g_value_unset(&value);
 }
 #endif
 
@@ -1523,9 +1533,9 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
       gdk_drawable_unref(mask);
       gtk_widget_show(pixmapwidget);
   
-      xsane.cms_function_option_menu = xsane_back_gtk_cms_function_menu_new(preferences.cms_function, G_CALLBACK(xsane_cms_function_menu_callback));
-      gtk_box_pack_end(GTK_BOX(hbox), xsane.cms_function_option_menu, TRUE, TRUE, 5);
-      gtk_widget_show(xsane.cms_function_option_menu);
+      xsane.cms_function_combobox = xsane_back_gtk_cms_function_combobox_new(preferences.cms_function, G_CALLBACK(xsane_cms_function_combobox_callback));
+      gtk_box_pack_end(GTK_BOX(hbox), xsane.cms_function_combobox, TRUE, TRUE, 5);
+      gtk_widget_show(xsane.cms_function_combobox);
     }
 #endif
 

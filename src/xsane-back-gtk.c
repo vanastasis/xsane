@@ -1042,43 +1042,39 @@ GtkWidget *xsane_back_gtk_filetype_combobox_new(const char *filetype, GCallback 
 
 /* ----------------------------------------------------------------------------------------------------------------- */
 
-GtkWidget *xsane_back_gtk_cms_function_menu_new(guint select_cms_function, GCallback cms_function_menu_callback)
+GtkWidget *xsane_back_gtk_cms_function_combobox_new(guint select_cms_function, GCallback cms_function_combobox_callback)
 {
- GtkWidget *xsane_cms_function_menu, *xsane_cms_function_item;
- GtkWidget *xsane_cms_function_option_menu;
+ GtkWidget *xsane_cms_function_combobox;
 
-  xsane_cms_function_menu = gtk_menu_new();
+  GtkListStore *store = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_UINT);
+  GtkTreeIter iter;
 
-  xsane_cms_function_item = gtk_menu_item_new_with_label(MENU_ITEM_CMS_FUNCTION_EMBED_SCANNER_ICM_PROFILE);
-  if (cms_function_menu_callback)
+  gtk_list_store_append(store, &iter);
+  gtk_list_store_set(store, &iter, 0, MENU_ITEM_CMS_FUNCTION_EMBED_SCANNER_ICM_PROFILE, 1, XSANE_CMS_FUNCTION_EMBED_SCANNER_ICM_PROFILE, -1);
+
+  gtk_list_store_append(store, &iter);
+  gtk_list_store_set(store, &iter, 0, MENU_ITEM_CMS_FUNCTION_CONVERT_TO_SRGB, 1, XSANE_CMS_FUNCTION_CONVERT_TO_SRGB, -1);
+
+  gtk_list_store_append(store, &iter);
+  gtk_list_store_set(store, &iter, 0, MENU_ITEM_FUNCTION_CONVERT_TO_WORKING_CS, 1, XSANE_CMS_FUNCTION_CONVERT_TO_WORKING_CS, -1);
+
+  xsane_cms_function_combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
+  g_object_unref(store);
+
+  xsane_back_gtk_set_tooltip(xsane.tooltips, xsane_cms_function_combobox, DESC_CMS_FUNCTION);
+
   {
-    g_signal_connect(G_OBJECT(xsane_cms_function_item), "activate", G_CALLBACK(cms_function_menu_callback), (void *) XSANE_CMS_FUNCTION_EMBED_SCANNER_ICM_PROFILE);
+    GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
+    gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(xsane_cms_function_combobox), renderer, TRUE);
+    gtk_cell_layout_set_cell_data_func(GTK_CELL_LAYOUT(xsane_cms_function_combobox), renderer, xsane_col_renderer, GINT_TO_POINTER(0), NULL);
   }
-  gtk_container_add(GTK_CONTAINER(xsane_cms_function_menu), xsane_cms_function_item);
-  gtk_widget_show(xsane_cms_function_item);
 
-  xsane_cms_function_item = gtk_menu_item_new_with_label(MENU_ITEM_CMS_FUNCTION_CONVERT_TO_SRGB);
-  if (cms_function_menu_callback)
-  {
-    g_signal_connect(G_OBJECT(xsane_cms_function_item), "activate", G_CALLBACK(cms_function_menu_callback), (void *) XSANE_CMS_FUNCTION_CONVERT_TO_SRGB);
+  gtk_combo_box_set_active(GTK_COMBO_BOX(xsane_cms_function_combobox), (gint) select_cms_function);
+  if (cms_function_combobox_callback) {
+    g_signal_connect(G_OBJECT(xsane_cms_function_combobox), "changed", G_CALLBACK(cms_function_combobox_callback), NULL);
   }
-  gtk_container_add(GTK_CONTAINER(xsane_cms_function_menu), xsane_cms_function_item);
-  gtk_widget_show(xsane_cms_function_item);
 
-  xsane_cms_function_item = gtk_menu_item_new_with_label(MENU_ITEM_FUNCTION_CONVERT_TO_WORKING_CS);
-  if (cms_function_menu_callback)
-  {
-    g_signal_connect(G_OBJECT(xsane_cms_function_item), "activate", G_CALLBACK(cms_function_menu_callback), (void *) XSANE_CMS_FUNCTION_CONVERT_TO_WORKING_CS);
-  }
-  gtk_container_add(GTK_CONTAINER(xsane_cms_function_menu), xsane_cms_function_item);
-  gtk_widget_show(xsane_cms_function_item);
-
-  xsane_cms_function_option_menu = gtk_option_menu_new();
-  xsane_back_gtk_set_tooltip(xsane.tooltips, xsane_cms_function_option_menu, DESC_CMS_FUNCTION);
-  gtk_option_menu_set_menu(GTK_OPTION_MENU(xsane_cms_function_option_menu), xsane_cms_function_menu);
-  gtk_option_menu_set_history(GTK_OPTION_MENU(xsane_cms_function_option_menu), select_cms_function);
-
- return (xsane_cms_function_option_menu);
+ return (xsane_cms_function_combobox);
 }
 
 /* ----------------------------------------------------------------------------------------------------------------- */
@@ -1174,7 +1170,7 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
 {
  int ok = 0;
  GtkWidget *xsane_filetype_combobox;
- GtkWidget *xsane_cms_function_option_menu = NULL;
+ GtkWidget *xsane_cms_function_combobox = NULL;
  gint result;
  const gchar *accept_text = NULL;
  const gchar *reject_text = NULL;
@@ -1464,9 +1460,9 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
       gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 0);
       gtk_widget_show(label);
   
-      xsane_cms_function_option_menu = xsane_back_gtk_cms_function_menu_new(*cms_function, NULL);
-      gtk_box_pack_start(GTK_BOX(hbox), xsane_cms_function_option_menu, TRUE, TRUE, 2);
-      gtk_widget_show(xsane_cms_function_option_menu);
+      xsane_cms_function_combobox = xsane_back_gtk_cms_function_combobox_new(*cms_function, NULL);
+      gtk_box_pack_start(GTK_BOX(hbox), xsane_cms_function_combobox, TRUE, TRUE, 2);
+      gtk_widget_show(xsane_cms_function_combobox);
     }
 #endif
 
@@ -1501,7 +1497,14 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
 #ifdef HAVE_LIBLCMS 
     if ((cms_function) && (show_extra_widgets & XSANE_GET_FILENAME_SHOW_CMS_FUNCTION))
     {
-      *cms_function = (guint) gtk_option_menu_get_history(GTK_OPTION_MENU(xsane_cms_function_option_menu));
+      GValue value={0,};
+
+      GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(xsane_cms_function_combobox));
+      GtkTreeIter iter;
+      gtk_combo_box_get_active_iter(GTK_COMBO_BOX(xsane_cms_function_combobox), &iter);
+      gtk_tree_model_get_value(model, &iter, 1, &value);
+      *cms_function = g_value_get_uint(&value);
+      g_value_unset(&value);
 
       DBG(DBG_info, "selected cms_function = %d\n", *cms_function);
     }

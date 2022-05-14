@@ -88,7 +88,7 @@ extern void xsane_back_gtk_warning(const gchar *warning_message, int wait);
 extern void xsane_back_gtk_info(const gchar *info_message, int wait);
 extern void xsane_back_gtk_filetype_combobox_set_active(GtkWidget *xsane_filetype_combobox, const char *filetype);
 extern GtkWidget *xsane_back_gtk_filetype_combobox_new(const char *filetype, GCallback filetype_callback);
-extern GtkWidget *xsane_back_gtk_cms_function_menu_new(guint cms_select_function, GCallback cms_function_menu_callback);
+extern GtkWidget *xsane_back_gtk_cms_function_combobox_new(guint cms_select_function, GCallback cms_function_combobox_callback);
 extern int xsane_back_gtk_get_filename(const char *label, const char *default_name, size_t max_len, char *filename, char **filetype, guint *cms_function,
                                        XsaneFileChooserAction action, int show_filetype_menu, int enable_filters, int activate_filter);
 

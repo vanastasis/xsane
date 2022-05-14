@@ -1339,7 +1339,7 @@ static void xsane_browse_filename_callback(GtkWidget *widget, gpointer data)
 #ifdef HAVE_LIBLCMS
   if (xsane.enable_color_management)
   {
-    gtk_option_menu_set_history(GTK_OPTION_MENU(xsane.cms_function_option_menu), (guint) preferences.cms_function);
+    gtk_combo_box_set_active(GTK_COMBO_BOX(xsane.cms_function_combobox), (gint) preferences.cms_function);
   }
 #endif
 

@@ -751,7 +751,7 @@ typedef struct Xsane
     GtkWidget *filetype_combobox;
 
     /* for all modes */
-    GtkWidget *cms_function_option_menu;
+    GtkWidget *cms_function_combobox;
 
     /* saving and transformation values: */
     FILE *out;
