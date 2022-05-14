@@ -721,12 +721,21 @@ static void xsane_resolution_scale_update(GtkAdjustment *adj, double *val)
 
 static void xsane_resolution_list_callback(GtkWidget *widget, gpointer data)
 {
- MenuItem *menu_item = data;
- SANE_Word val;
- const gchar *name = gtk_widget_get_name(gtk_widget_get_parent(widget));
- int printer_resolution; 
+  SANE_Word val;
+  const gchar *name = gtk_widget_get_name(widget);
+  int printer_resolution;
+  GValue value={0,};
 
   DBG(DBG_proc, "xsane_resolution_list_callback\n");
+  DBG(DBG_info, "widget name: %s\n", name);
+
+  GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(widget));
+  GtkTreeIter iter;
+  gtk_combo_box_get_active_iter(GTK_COMBO_BOX(widget), &iter);
+  gtk_tree_model_get_value(model, &iter, 1, &value);
+  MenuItem *menu_item = g_value_get_pointer(&value);
+  g_value_unset(&value);
+
 
   switch (xsane.param.format)
   {
@@ -909,7 +918,7 @@ static int xsane_resolution_widget_new(GtkWidget *parent, int well_known_option,
             str_list[j] = 0;
             sprintf(str, "%d", (int) val);
 
-            xsane_option_menu_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(parent), image_xpm, desc, str_list, str, opt->constraint_type, &resolution_widget, well_known_option,
+            xsane_combobox_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(parent), image_xpm, desc, str_list, str, opt->constraint_type, &resolution_widget, well_known_option,
                                               xsane_resolution_list_callback, SANE_OPTION_IS_SETTABLE(opt->cap), widget_name);
 
             free(str_list);
@@ -963,7 +972,7 @@ static int xsane_resolution_widget_new(GtkWidget *parent, int well_known_option,
           }
 
 
-          xsane_option_menu_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(parent), image_xpm, desc,
+          xsane_combobox_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(parent), image_xpm, desc,
                                             str_list, str, opt->constraint_type, &resolution_widget, well_known_option,
                                             xsane_resolution_list_callback, SANE_OPTION_IS_SETTABLE(opt->cap), widget_name);
           free(str_list);
@@ -1139,14 +1148,21 @@ static int xsane_zoom_widget_new(GtkWidget *parent)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void xsane_scanmode_menu_callback(GtkWidget *widget, gpointer data)
+static void xsane_scanmode_combobox_callback(GtkWidget *widget, gpointer data)
 {
- MenuItem *menu_item = data;
- DialogElement *elem = menu_item->elem;
  int opt_num;
  int printer_resolution;
+ GValue value={0,};
 
-  DBG(DBG_proc, "xsane_scanmode_menu_callback\n");
+  DBG(DBG_proc, "xsane_scanmode_combobox_callback\n");
+
+  GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(widget));
+  GtkTreeIter iter;
+  gtk_combo_box_get_active_iter(GTK_COMBO_BOX(widget), &iter);
+  gtk_tree_model_get_value(model, &iter, 1, &value);
+  MenuItem *menu_item = g_value_get_pointer(&value);
+  g_value_unset(&value);
+  DialogElement *elem = menu_item->elem;
 
   opt_num = (int) (elem - xsane.element);
   xsane_back_gtk_set_option(opt_num, menu_item->label, SANE_ACTION_SET_VALUE);
@@ -1567,7 +1583,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
           status = xsane_control_option(xsane.dev, xsane.well_known.scansource, SANE_ACTION_GET_VALUE, set, 0);
           if (status == SANE_STATUS_GOOD)
           {
-            xsane_option_menu_new(hbox, (char **) opt->constraint.string_list, set, opt->constraint_type,
+            xsane_combobox_new(hbox, (char **) opt->constraint.string_list, set, opt->constraint_type,
                                   xsane.well_known.scansource, _BGT(opt->desc), 0,
                                   SANE_OPTION_IS_SETTABLE(opt->cap), 0);
           }
@@ -1614,8 +1630,8 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
           status = xsane_control_option(xsane.dev, xsane.well_known.scanmode, SANE_ACTION_GET_VALUE, set, 0);
           if (status == SANE_STATUS_GOOD)
           {
-            xsane_option_menu_new(hbox, (char **) opt->constraint.string_list, set, opt->constraint_type,
-                                  xsane.well_known.scanmode, _BGT(opt->desc), xsane_scanmode_menu_callback,
+            xsane_combobox_new(hbox, (char **) opt->constraint.string_list, set, opt->constraint_type,
+                                  xsane.well_known.scanmode, _BGT(opt->desc), xsane_scanmode_combobox_callback,
                                   SANE_OPTION_IS_SETTABLE(opt->cap), 0);
           }
           else
