@@ -2866,7 +2866,7 @@ static void xsane_ocr_notebook(GtkWidget *notebook)
 static void xsane_display_notebook(GtkWidget *notebook)
 {
  GtkWidget *setup_vbox, *vbox, *hbox, *button, *label, *text;
- GtkWidget *show_range_mode_option_menu, *show_range_mode_menu, *show_range_mode_item;
+ GtkWidget *show_range_mode_combobox;
  char buf[64];
  int i, select = 1;
 
@@ -2944,29 +2944,38 @@ static void xsane_display_notebook(GtkWidget *notebook)
   gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 2);
   gtk_widget_show(label);
 
-  show_range_mode_option_menu = gtk_option_menu_new();
-  gtk_widget_set_size_request(show_range_mode_option_menu, XSANE_SETUP_DISPLAY_ENTRY_SIZE, -1);
-  xsane_back_gtk_set_tooltip(xsane.tooltips, show_range_mode_option_menu, DESC_SHOW_RANGE_MODE);
-  gtk_box_pack_end(GTK_BOX(hbox), show_range_mode_option_menu, FALSE, FALSE, 2);
-  gtk_widget_show(show_range_mode_option_menu);
-  gtk_widget_show(hbox);
-
-  show_range_mode_menu = gtk_menu_new();
+  GtkListStore *store = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_INT);
+  GtkTreeIter iter;
 
   for (i=1; i <= SHOW_RANGE_MODE_NUMBER; i++)
   {
-    show_range_mode_item = gtk_menu_item_new_with_label(show_range_mode_strings[i-1].name);
-    gtk_container_add(GTK_CONTAINER(show_range_mode_menu), show_range_mode_item);
-    g_signal_connect(G_OBJECT(show_range_mode_item), "activate", G_CALLBACK(xsane_setup_show_range_mode_callback), GINT_TO_POINTER(show_range_mode_strings[i-1].number));
-    gtk_widget_show(show_range_mode_item);
+    gtk_list_store_append(store, &iter);
+    gtk_list_store_set(store, &iter, 0, show_range_mode_strings[i-1].name, 1, show_range_mode_strings[i-1].number, -1);
     if (show_range_mode_strings[i-1].number == preferences.show_range_mode)
     {
       select = i-1;
     }
   }
 
-  gtk_option_menu_set_menu(GTK_OPTION_MENU(show_range_mode_option_menu), show_range_mode_menu);
-  gtk_option_menu_set_history(GTK_OPTION_MENU(show_range_mode_option_menu), (guint) select);
+  show_range_mode_combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
+  g_object_unref(store);
+
+  xsane_back_gtk_set_tooltip(xsane.tooltips, show_range_mode_combobox, DESC_SHOW_RANGE_MODE);
+
+  {
+    GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
+    gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(show_range_mode_combobox), renderer, TRUE);
+    gtk_cell_layout_set_cell_data_func(GTK_CELL_LAYOUT(show_range_mode_combobox), renderer, xsane_col_renderer, GINT_TO_POINTER(0), NULL);
+  }
+
+  gtk_combo_box_set_active(GTK_COMBO_BOX(show_range_mode_combobox), select);
+  g_signal_connect(G_OBJECT(show_range_mode_combobox), "changed", G_CALLBACK(xsane_setup_show_range_mode_callback), NULL);
+
+  gtk_widget_set_size_request(show_range_mode_combobox, XSANE_SETUP_DISPLAY_ENTRY_SIZE, -1);
+  gtk_box_pack_end(GTK_BOX(hbox), show_range_mode_combobox, FALSE, FALSE, 2);
+  gtk_widget_show(show_range_mode_combobox);
+  gtk_widget_show(hbox);
+
   xsane_setup.show_range_mode = preferences.show_range_mode;
   
   xsane_separator_new(vbox, 2);
@@ -3174,7 +3183,18 @@ static void xsane_setup_authentication_type_callback(GtkWidget *widget, gpointer
 
 static void xsane_setup_show_range_mode_callback(GtkWidget *widget, gpointer data)
 {
-  xsane_setup.show_range_mode = GPOINTER_TO_INT(data);
+  GValue value={0,};
+
+  DBG(DBG_proc,"xsane_setup_show_range_mode_callback\n");
+
+  GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(widget));
+  GtkTreeIter iter;
+  gtk_combo_box_get_active_iter(GTK_COMBO_BOX(widget), &iter);
+  gtk_tree_model_get_value(model, &iter, 1, &value);
+
+  xsane_setup.show_range_mode = g_value_get_int(&value);
+
+  g_value_unset(&value);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
