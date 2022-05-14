@@ -490,26 +490,54 @@ static void xsane_setup_filename_counter_len_callback(GtkWidget *widget, gpointe
 #ifdef HAVE_LIBTIFF
 static void xsane_setup_tiff_compression16_callback(GtkWidget *widget, gpointer data)
 {
+  GValue value={0,};
+
   DBG(DBG_proc, "xsane_setup_tiff_compression16_callback\n");
 
-  xsane_setup.tiff_compression16_nr = GPOINTER_TO_INT(data);
+  GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(widget));
+  GtkTreeIter iter;
+  gtk_combo_box_get_active_iter(GTK_COMBO_BOX(widget), &iter);
+  gtk_tree_model_get_value(model, &iter, 1, &value);
+
+  xsane_setup.tiff_compression16_nr = g_value_get_int(&value);
+
+  g_value_unset(&value);
 }
 
 /* -------------------------------------- */
 
 static void xsane_setup_tiff_compression8_callback(GtkWidget *widget, gpointer data)
 {
+  GValue value={0,};
+
   DBG(DBG_proc, "xsane_setup_tiff_compression8_callback\n");
 
-  xsane_setup.tiff_compression8_nr = GPOINTER_TO_INT(data);
+  GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(widget));
+  GtkTreeIter iter;
+  gtk_combo_box_get_active_iter(GTK_COMBO_BOX(widget), &iter);
+  gtk_tree_model_get_value(model, &iter, 1, &value);
+
+  xsane_setup.tiff_compression8_nr = g_value_get_int(&value);
+
+  g_value_unset(&value);
 }
 
 /* -------------------------------------- */
 
 static void xsane_setup_tiff_compression1_callback(GtkWidget *widget, gpointer data)
 {
+  GValue value={0,};
+
   DBG(DBG_proc, "xsane_setup_tiff_compression1_callback\n");
-  xsane_setup.tiff_compression1_nr = GPOINTER_TO_INT(data);
+
+  GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(widget));
+  GtkTreeIter iter;
+  gtk_combo_box_get_active_iter(GTK_COMBO_BOX(widget), &iter);
+  gtk_tree_model_get_value(model, &iter, 1, &value);
+
+  xsane_setup.tiff_compression1_nr = g_value_get_int(&value);
+
+  g_value_unset(&value);
 }
 #endif
 
@@ -1823,7 +1851,7 @@ static void xsane_filetype_notebook(GtkWidget *notebook)
 #ifdef HAVE_LIBTIFF
  int i, select = 1;
 
- GtkWidget *tiff_compression_option_menu, *tiff_compression_menu, *tiff_compression_item;
+ GtkWidget *tiff_compression_combobox;
 
  typedef struct tiff_compression_t
  {
@@ -1977,29 +2005,38 @@ static void xsane_filetype_notebook(GtkWidget *notebook)
   gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 2);
   gtk_widget_show(label);
 
-  tiff_compression_option_menu = gtk_option_menu_new();
-  xsane_back_gtk_set_tooltip(xsane.tooltips, tiff_compression_option_menu, DESC_TIFF_COMPRESSION_16);
-  gtk_box_pack_end(GTK_BOX(hbox), tiff_compression_option_menu, FALSE, FALSE, 2);
-  gtk_widget_set_size_request(tiff_compression_option_menu, XSANE_SETUP_FILETYPE_MENU_SIZE, -1);
-  gtk_widget_show(tiff_compression_option_menu);
-  gtk_widget_show(hbox);
-
-  tiff_compression_menu = gtk_menu_new();
+  GtkListStore *store = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_INT);
+  GtkTreeIter iter;
 
   for (i=1; i <= TIFF_COMPRESSION16_NUMBER; i++)
   {
-    tiff_compression_item = gtk_menu_item_new_with_label(tiff_compression16_strings[i-1].name);
-    gtk_container_add(GTK_CONTAINER(tiff_compression_menu), tiff_compression_item);
-    g_signal_connect(G_OBJECT(tiff_compression_item), "activate", G_CALLBACK(xsane_setup_tiff_compression16_callback), GINT_TO_POINTER(tiff_compression16_strings[i-1].number));
-    gtk_widget_show(tiff_compression_item);
+    gtk_list_store_append(store, &iter);
+    gtk_list_store_set(store, &iter, 0, tiff_compression16_strings[i-1].name, 1, tiff_compression16_strings[i-1].number, -1);
     if (tiff_compression16_strings[i-1].number == preferences.tiff_compression16_nr)
     {
       select = i-1;
     }
   }
 
-  gtk_option_menu_set_menu(GTK_OPTION_MENU(tiff_compression_option_menu), tiff_compression_menu);
-  gtk_option_menu_set_history(GTK_OPTION_MENU(tiff_compression_option_menu), (guint) select);
+  tiff_compression_combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
+  g_object_unref(store);
+
+  xsane_back_gtk_set_tooltip(xsane.tooltips, tiff_compression_combobox, DESC_TIFF_COMPRESSION_16);
+
+  {
+    GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
+    gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(tiff_compression_combobox), renderer, TRUE);
+    gtk_cell_layout_set_cell_data_func(GTK_CELL_LAYOUT(tiff_compression_combobox), renderer, xsane_col_renderer, GINT_TO_POINTER(0), NULL);
+  }
+
+  gtk_combo_box_set_active(GTK_COMBO_BOX(tiff_compression_combobox), select);
+  g_signal_connect(G_OBJECT(tiff_compression_combobox), "changed", G_CALLBACK(xsane_setup_tiff_compression16_callback), NULL);
+
+  gtk_box_pack_end(GTK_BOX(hbox), tiff_compression_combobox, FALSE, FALSE, 2);
+  gtk_widget_set_size_request(tiff_compression_combobox, XSANE_SETUP_FILETYPE_MENU_SIZE, -1);
+  gtk_widget_show(tiff_compression_combobox);
+  gtk_widget_show(hbox);
+
   xsane_setup.tiff_compression16_nr = preferences.tiff_compression16_nr;
 
   /* TIFF 8 BIT IMAGES COMPRESSION */
@@ -2012,29 +2049,37 @@ static void xsane_filetype_notebook(GtkWidget *notebook)
   gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 2);
   gtk_widget_show(label);
 
-  tiff_compression_option_menu = gtk_option_menu_new();
-  xsane_back_gtk_set_tooltip(xsane.tooltips, tiff_compression_option_menu, DESC_TIFF_COMPRESSION_8);
-  gtk_box_pack_end(GTK_BOX(hbox), tiff_compression_option_menu, FALSE, FALSE, 2);
-  gtk_widget_set_size_request(tiff_compression_option_menu, XSANE_SETUP_FILETYPE_MENU_SIZE, -1);
-  gtk_widget_show(tiff_compression_option_menu);
-  gtk_widget_show(hbox);
-
-  tiff_compression_menu = gtk_menu_new();
+  store = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_INT);
 
   for (i=1; i <= TIFF_COMPRESSION8_NUMBER; i++)
   {
-    tiff_compression_item = gtk_menu_item_new_with_label(tiff_compression8_strings[i-1].name);
-    gtk_container_add(GTK_CONTAINER(tiff_compression_menu), tiff_compression_item);
-    g_signal_connect(G_OBJECT(tiff_compression_item), "activate", G_CALLBACK(xsane_setup_tiff_compression8_callback), GINT_TO_POINTER(tiff_compression8_strings[i-1].number));
-    gtk_widget_show(tiff_compression_item);
+    gtk_list_store_append(store, &iter);
+    gtk_list_store_set(store, &iter, 0, tiff_compression8_strings[i-1].name, 1, tiff_compression8_strings[i-1].number, -1);
     if (tiff_compression8_strings[i-1].number == preferences.tiff_compression8_nr)
     {
       select = i-1;
     }
   }
 
-  gtk_option_menu_set_menu(GTK_OPTION_MENU(tiff_compression_option_menu), tiff_compression_menu);
-  gtk_option_menu_set_history(GTK_OPTION_MENU(tiff_compression_option_menu), (guint) select);
+  tiff_compression_combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
+  g_object_unref(store);
+
+  xsane_back_gtk_set_tooltip(xsane.tooltips, tiff_compression_combobox, DESC_TIFF_COMPRESSION_8);
+
+  {
+    GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
+    gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(tiff_compression_combobox), renderer, TRUE);
+    gtk_cell_layout_set_cell_data_func(GTK_CELL_LAYOUT(tiff_compression_combobox), renderer, xsane_col_renderer, GINT_TO_POINTER(0), NULL);
+  }
+
+  gtk_combo_box_set_active(GTK_COMBO_BOX(tiff_compression_combobox), select);
+  g_signal_connect(G_OBJECT(tiff_compression_combobox), "changed", G_CALLBACK(xsane_setup_tiff_compression8_callback), NULL);
+
+  gtk_box_pack_end(GTK_BOX(hbox), tiff_compression_combobox, FALSE, FALSE, 2);
+  gtk_widget_set_size_request(tiff_compression_combobox, XSANE_SETUP_FILETYPE_MENU_SIZE, -1);
+  gtk_widget_show(tiff_compression_combobox);
+  gtk_widget_show(hbox);
+
   xsane_setup.tiff_compression8_nr = preferences.tiff_compression8_nr;
 
   /* TIFF 1 BIT IMAGES COMPRESSION */
@@ -2047,29 +2092,38 @@ static void xsane_filetype_notebook(GtkWidget *notebook)
   gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 2);
   gtk_widget_show(label);
 
-  tiff_compression_option_menu = gtk_option_menu_new();
-  xsane_back_gtk_set_tooltip(xsane.tooltips, tiff_compression_option_menu, DESC_TIFF_COMPRESSION_1);
-  gtk_box_pack_end(GTK_BOX(hbox), tiff_compression_option_menu, FALSE, FALSE, 2);
-  gtk_widget_set_size_request(tiff_compression_option_menu, XSANE_SETUP_FILETYPE_MENU_SIZE, -1);
-  gtk_widget_show(tiff_compression_option_menu);
-  gtk_widget_show(hbox);
-
-  tiff_compression_menu = gtk_menu_new();
+  store = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_INT);
 
   for (i=1; i <= TIFF_COMPRESSION1_NUMBER; i++)
   {
-    tiff_compression_item = gtk_menu_item_new_with_label(tiff_compression1_strings[i-1].name);
-    gtk_container_add(GTK_CONTAINER(tiff_compression_menu), tiff_compression_item);
-    g_signal_connect(G_OBJECT(tiff_compression_item), "activate", G_CALLBACK(xsane_setup_tiff_compression1_callback), GINT_TO_POINTER(tiff_compression1_strings[i-1].number));
-    gtk_widget_show(tiff_compression_item);
+    gtk_list_store_append(store, &iter);
+    gtk_list_store_set(store, &iter, 0, tiff_compression1_strings[i-1].name, 1, tiff_compression1_strings[i-1].number, -1);
     if (tiff_compression1_strings[i-1].number == preferences.tiff_compression1_nr)
     {
       select = i-1;
     }
   }
 
-  gtk_option_menu_set_menu(GTK_OPTION_MENU(tiff_compression_option_menu), tiff_compression_menu);
-  gtk_option_menu_set_history(GTK_OPTION_MENU(tiff_compression_option_menu), (guint) select);
+  tiff_compression_combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
+  g_object_unref(store);
+
+  xsane_back_gtk_set_tooltip(xsane.tooltips, tiff_compression_combobox, DESC_TIFF_COMPRESSION_1);
+
+  {
+    GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
+    gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(tiff_compression_combobox), renderer, TRUE);
+    gtk_cell_layout_set_cell_data_func(GTK_CELL_LAYOUT(tiff_compression_combobox), renderer, xsane_col_renderer, GINT_TO_POINTER(0), NULL);
+  }
+
+  gtk_combo_box_set_active(GTK_COMBO_BOX(tiff_compression_combobox), select);
+  g_signal_connect(G_OBJECT(tiff_compression_combobox), "changed", G_CALLBACK(xsane_setup_tiff_compression1_callback), NULL);
+
+  gtk_box_pack_end(GTK_BOX(hbox), tiff_compression_combobox, FALSE, FALSE, 2);
+  gtk_widget_set_size_request(tiff_compression_combobox, XSANE_SETUP_FILETYPE_MENU_SIZE, -1);
+  gtk_widget_show(tiff_compression_combobox);
+  gtk_widget_show(hbox);
+
+
   xsane_setup.tiff_compression1_nr = preferences.tiff_compression1_nr;
 #endif
 
