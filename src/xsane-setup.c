@@ -3201,8 +3201,19 @@ static void xsane_setup_show_range_mode_callback(GtkWidget *widget, gpointer dat
 
 static void xsane_setup_lineart_mode_callback(GtkWidget *widget, gpointer data)
 {
-  xsane_setup.lineart_mode = GPOINTER_TO_INT(data);
+  GValue value={0,};
+
+  DBG(DBG_proc, "xsane_setup_lineart_mode_callback\n");
+
+  GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(widget));
+  GtkTreeIter iter;
+  gtk_combo_box_get_active_iter(GTK_COMBO_BOX(widget), &iter);
+  gtk_tree_model_get_value(model, &iter, 1, &value);
+
+  xsane_setup.lineart_mode = g_value_get_int(&value);
   xsane_enhance_notebook_sensitivity(xsane_setup.lineart_mode);
+
+  g_value_unset(&value);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -3233,7 +3244,7 @@ static void xsane_setup_preview_pipette_range_callback(GtkWidget *widget, gpoint
 static void xsane_enhance_notebook(GtkWidget *notebook)
 {
  GtkWidget *setup_vbox, *vbox, *hbox, *button, *label, *text;
- GtkWidget *lineart_mode_option_menu, *lineart_mode_menu, *lineart_mode_item;
+ GtkWidget *lineart_mode_combobox;
  GtkWidget *gray_option_menu, *gray_menu, *gray_item;
  GtkWidget *preview_pipette_range_option_menu, *preview_pipette_range_menu, *preview_pipette_range_item;
  const SANE_Option_Descriptor *opt;
@@ -3280,28 +3291,37 @@ static void xsane_enhance_notebook(GtkWidget *notebook)
   gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 2);
   gtk_widget_show(label);
 
-  lineart_mode_option_menu = gtk_option_menu_new();
-  xsane_back_gtk_set_tooltip(xsane.tooltips, lineart_mode_option_menu, DESC_LINEART_MODE);
-  gtk_box_pack_end(GTK_BOX(hbox), lineart_mode_option_menu, FALSE, FALSE, 2);
-  gtk_widget_show(lineart_mode_option_menu);
-  gtk_widget_show(hbox);
-
-  lineart_mode_menu = gtk_menu_new();
+  GtkListStore *store = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_INT);
+  GtkTreeIter iter;
 
   for (i=1; i <= LINEART_MODE_NUMBER; i++)
   {
-    lineart_mode_item = gtk_menu_item_new_with_label(lineart_mode_strings[i-1].name);
-    gtk_container_add(GTK_CONTAINER(lineart_mode_menu), lineart_mode_item);
-    g_signal_connect(G_OBJECT(lineart_mode_item), "activate", G_CALLBACK(xsane_setup_lineart_mode_callback), GINT_TO_POINTER(lineart_mode_strings[i-1].number));
-    gtk_widget_show(lineart_mode_item);
+    gtk_list_store_append(store, &iter);
+    gtk_list_store_set(store, &iter, 0, lineart_mode_strings[i-1].name, 1, lineart_mode_strings[i-1].number, -1);
     if (lineart_mode_strings[i-1].number == xsane.lineart_mode)
     {
       select = i-1;
     }
   }
 
-  gtk_option_menu_set_menu(GTK_OPTION_MENU(lineart_mode_option_menu), lineart_mode_menu);
-  gtk_option_menu_set_history(GTK_OPTION_MENU(lineart_mode_option_menu), (guint) select);
+  lineart_mode_combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
+  g_object_unref(store);
+
+  xsane_back_gtk_set_tooltip(xsane.tooltips, lineart_mode_combobox, DESC_LINEART_MODE);
+
+  {
+    GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
+    gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(lineart_mode_combobox), renderer, TRUE);
+    gtk_cell_layout_set_cell_data_func(GTK_CELL_LAYOUT(lineart_mode_combobox), renderer, xsane_col_renderer, GINT_TO_POINTER(0), NULL);
+  }
+
+  gtk_combo_box_set_active(GTK_COMBO_BOX(lineart_mode_combobox), select);
+  g_signal_connect(G_OBJECT(lineart_mode_combobox), "changed", G_CALLBACK(xsane_setup_lineart_mode_callback), NULL);
+
+  gtk_box_pack_end(GTK_BOX(hbox), lineart_mode_combobox, FALSE, FALSE, 2);
+  gtk_widget_show(lineart_mode_combobox);
+  gtk_widget_show(hbox);
+
   xsane_setup.lineart_mode = xsane.lineart_mode;
 
   /* threshold minimum value: */
