@@ -1071,7 +1071,7 @@ typedef struct XsaneSetup
   GtkWidget *ocr_gui_outfd_option_entry;
   GtkWidget *ocr_progress_keyword_entry;
 
-  GtkWidget *cms_intent_option_menu;
+  GtkWidget *cms_intent_combobox;
   GtkWidget *cms_bpc_button;
   GtkWidget *embed_scanner_icm_profile_for_gimp_button;
   GtkWidget *scanner_default_color_icm_profile_entry;

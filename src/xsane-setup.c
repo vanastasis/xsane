@@ -471,9 +471,18 @@ static void xsane_setup_printer_delete(GtkWidget *widget, gpointer data)
 
 static void xsane_setup_filename_counter_len_callback(GtkWidget *widget, gpointer data)
 {
+  GValue value={0,};
+
   DBG(DBG_proc, "xsane_setup_filename_counter_len_callback\n");
 
-  xsane_setup.filename_counter_len = GPOINTER_TO_INT(data);
+  GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(widget));
+  GtkTreeIter iter;
+  gtk_combo_box_get_active_iter(GTK_COMBO_BOX(widget), &iter);
+  gtk_tree_model_get_value(model, &iter, 1, &value);
+
+  xsane_setup.filename_counter_len = g_value_get_int(&value);
+
+  g_value_unset(&value);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -588,7 +597,17 @@ static void xsane_setup_color_management_apply_changes(GtkWidget *widget, gpoint
 {
   DBG(DBG_proc, "xsane_setup_colormagaement_apply_changes\n");
 
-  preferences.cms_intent = GPOINTER_TO_UINT(g_object_get_data(G_OBJECT(gtk_menu_get_active(GTK_MENU(gtk_option_menu_get_menu(GTK_OPTION_MENU(xsane_setup.cms_intent_option_menu))))), "Selection"));
+  {
+    GValue value={0,};
+
+    GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(xsane_setup.cms_intent_combobox));
+    GtkTreeIter iter;
+    gtk_combo_box_get_active_iter(GTK_COMBO_BOX(xsane_setup.cms_intent_combobox), &iter);
+    gtk_tree_model_get_value(model, &iter, 1, &value);
+    preferences.cms_intent = g_value_get_uint(&value);
+    g_value_unset(&value);
+  }
+
   xsane_update_bool(xsane_setup.cms_bpc_button, &preferences.cms_bpc);
 
   if (xsane.scanner_default_color_icm_profile)
@@ -1637,7 +1656,7 @@ static void xsane_setup_browse_working_color_space_icm_profile_callback(GtkWidge
 static void xsane_saving_notebook(GtkWidget *notebook)
 {
  GtkWidget *setup_vbox, *vbox, *hbox, *button, *label, *text;
- GtkWidget *filename_counter_len_option_menu, *filename_counter_len_menu, *filename_counter_len_item;
+ GtkWidget *filename_counter_len_combobox;
  char buf[64];
  int i, select = 1;
 
@@ -1724,13 +1743,8 @@ static void xsane_saving_notebook(GtkWidget *notebook)
   gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 2);
   gtk_widget_show(label);
 
-  filename_counter_len_option_menu = gtk_option_menu_new();
-  xsane_back_gtk_set_tooltip(xsane.tooltips, filename_counter_len_option_menu, DESC_FILENAME_COUNTER_LEN);
-  gtk_box_pack_end(GTK_BOX(hbox), filename_counter_len_option_menu, FALSE, FALSE, 2);
-  gtk_widget_show(filename_counter_len_option_menu);
-  gtk_widget_show(hbox);
-
-  filename_counter_len_menu = gtk_menu_new();
+  GtkListStore *store = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_INT);
+  GtkTreeIter iter;
 
   for (i=0; i <= 9; i++)
   {
@@ -1742,18 +1756,30 @@ static void xsane_saving_notebook(GtkWidget *notebook)
     {
       snprintf(buf, sizeof(buf), MENU_ITEM_COUNTER_LEN_INACTIVE);
     }
-    filename_counter_len_item = gtk_menu_item_new_with_label(buf);
-    gtk_container_add(GTK_CONTAINER(filename_counter_len_menu), filename_counter_len_item);
-    g_signal_connect(G_OBJECT(filename_counter_len_item), "activate", G_CALLBACK(xsane_setup_filename_counter_len_callback), GINT_TO_POINTER(i));
-    gtk_widget_show(filename_counter_len_item);
+    gtk_list_store_append(store, &iter);
+    gtk_list_store_set(store, &iter, 0, buf, 1, i, -1);
     if (preferences.filename_counter_len == i)
     {
       select = i;
     }
   }
 
-  gtk_option_menu_set_menu(GTK_OPTION_MENU(filename_counter_len_option_menu), filename_counter_len_menu);
-  gtk_option_menu_set_history(GTK_OPTION_MENU(filename_counter_len_option_menu), (guint) select);
+  filename_counter_len_combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
+  g_object_unref(store);
+
+  xsane_back_gtk_set_tooltip(xsane.tooltips, filename_counter_len_combobox, DESC_FILENAME_COUNTER_LEN);
+  gtk_box_pack_end(GTK_BOX(hbox), filename_counter_len_combobox, FALSE, FALSE, 2);
+
+  {
+    GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
+    gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(filename_counter_len_combobox), renderer, TRUE);
+    gtk_cell_layout_set_cell_data_func(GTK_CELL_LAYOUT(filename_counter_len_combobox), renderer, xsane_col_renderer, GINT_TO_POINTER(0), NULL);
+  }
+  gtk_combo_box_set_active(GTK_COMBO_BOX(filename_counter_len_combobox), select);
+  g_signal_connect(G_OBJECT(filename_counter_len_combobox), "changed", G_CALLBACK(xsane_setup_filename_counter_len_callback), NULL);
+
+  gtk_widget_show(filename_counter_len_combobox);
+  gtk_widget_show(hbox);
   xsane_setup.filename_counter_len = preferences.filename_counter_len;
 
   xsane_separator_new(vbox, 4);
@@ -3441,7 +3467,7 @@ static void xsane_enhance_notebook(GtkWidget *notebook)
 #define XSANE_SETUP_CMS_ENTRY_SIZE 300
 static void xsane_color_management_notebook(GtkWidget *notebook)
 {
- GtkWidget *setup_vbox, *vbox, *hbox, *button, *label, *text, *option_menu, *menu, *menu_item;
+ GtkWidget *setup_vbox, *vbox, *hbox, *button, *label, *text, *combobox;
  int selection = 0;
 
   DBG(DBG_proc, "xsane_color_management_notebook\n");
@@ -3479,33 +3505,20 @@ static void xsane_color_management_notebook(GtkWidget *notebook)
   gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 2);
   gtk_widget_show(label);
 
-  option_menu = gtk_option_menu_new();
-  xsane_back_gtk_set_tooltip(xsane.tooltips, option_menu, DESC_RENDERING_INTENT);
-  gtk_box_pack_end(GTK_BOX(hbox), option_menu, FALSE, FALSE, 2);
-  gtk_widget_show(option_menu);
-  gtk_widget_show(hbox);
+  GtkListStore *store = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_UINT);
+  GtkTreeIter iter;
 
-  menu = gtk_menu_new();
+  gtk_list_store_append(store, &iter);
+  gtk_list_store_set(store, &iter, 0, SUBMENU_ITEM_CMS_INTENT_PERCEPTUAL,            1, INTENT_PERCEPTUAL           , -1);
 
-  menu_item = gtk_menu_item_new_with_label(SUBMENU_ITEM_CMS_INTENT_PERCEPTUAL);
-  g_object_set_data(G_OBJECT(menu_item), "Selection", (void *) INTENT_PERCEPTUAL);
-  gtk_container_add(GTK_CONTAINER(menu), menu_item);
-  gtk_widget_show(menu_item);
+  gtk_list_store_append(store, &iter);
+  gtk_list_store_set(store, &iter, 0, SUBMENU_ITEM_CMS_INTENT_RELATIVE_COLORIMETRIC, 1, INTENT_RELATIVE_COLORIMETRIC, -1);
 
-  menu_item = gtk_menu_item_new_with_label(SUBMENU_ITEM_CMS_INTENT_RELATIVE_COLORIMETRIC);
-  g_object_set_data(G_OBJECT(menu_item), "Selection", (void *) INTENT_RELATIVE_COLORIMETRIC);
-  gtk_container_add(GTK_CONTAINER(menu), menu_item);
-  gtk_widget_show(menu_item);
+  gtk_list_store_append(store, &iter);
+  gtk_list_store_set(store, &iter, 0, SUBMENU_ITEM_CMS_INTENT_ABSOLUTE_COLORIMETRIC, 1, INTENT_ABSOLUTE_COLORIMETRIC, -1);
 
-  menu_item = gtk_menu_item_new_with_label(SUBMENU_ITEM_CMS_INTENT_ABSOLUTE_COLORIMETRIC);
-  g_object_set_data(G_OBJECT(menu_item), "Selection", (void *) INTENT_ABSOLUTE_COLORIMETRIC);
-  gtk_container_add(GTK_CONTAINER(menu), menu_item);
-  gtk_widget_show(menu_item);
-
-  menu_item = gtk_menu_item_new_with_label(SUBMENU_ITEM_CMS_INTENT_SATURATION);
-  g_object_set_data(G_OBJECT(menu_item), "Selection", (void *) INTENT_SATURATION);
-  gtk_container_add(GTK_CONTAINER(menu), menu_item);
-  gtk_widget_show(menu_item);
+  gtk_list_store_append(store, &iter);
+  gtk_list_store_set(store, &iter, 0, SUBMENU_ITEM_CMS_INTENT_SATURATION,            1, INTENT_SATURATION           , -1);
 
   if (preferences.cms_intent == INTENT_PERCEPTUAL)
   {
@@ -3524,9 +3537,25 @@ static void xsane_color_management_notebook(GtkWidget *notebook)
     selection = 3;
   }
 
-  gtk_option_menu_set_menu(GTK_OPTION_MENU(option_menu), menu);
-  gtk_option_menu_set_history(GTK_OPTION_MENU(option_menu), (guint) selection);
-  xsane_setup.cms_intent_option_menu = option_menu;
+  combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
+  g_object_unref(store);
+
+  xsane_back_gtk_set_tooltip(xsane.tooltips, combobox, DESC_RENDERING_INTENT);
+
+  {
+    GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
+    gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(combobox), renderer, TRUE);
+    gtk_cell_layout_set_cell_data_func(GTK_CELL_LAYOUT(combobox), renderer, xsane_col_renderer, GINT_TO_POINTER(0), NULL);
+  }
+
+  gtk_box_pack_end(GTK_BOX(hbox), combobox, FALSE, FALSE, 2);
+
+  gtk_combo_box_set_active(GTK_COMBO_BOX(combobox), selection);
+
+  gtk_widget_show(combobox);
+  gtk_widget_show(hbox);
+
+  xsane_setup.cms_intent_combobox = combobox;
 
   xsane_separator_new(vbox, 4);
 
