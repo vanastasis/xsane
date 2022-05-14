@@ -70,7 +70,7 @@ static void xsane_update_scale(GtkWidget *widget, double *val);
 static int xsane_update_double(GtkWidget *widget, double *val);
 static void xsane_setup_printer_update(void);
 static void xsane_setup_printer_callback(GtkWidget *widget, gpointer data);
-static void xsane_setup_printer_menu_build(GtkWidget *option_menu);
+static void xsane_setup_printer_model_build(GtkWidget *combobox);
 static void xsane_setup_printer_apply_changes(GtkWidget *widget, gpointer data);
 static void xsane_setup_printer_new(GtkWidget *widget, gpointer data);
 static void xsane_setup_printer_delete(GtkWidget *widget, gpointer data);
@@ -318,40 +318,48 @@ static void xsane_setup_printer_update()
 
 static void xsane_setup_printer_callback(GtkWidget *widget, gpointer data)
 {
+  GValue value={0,};
+
+  GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(widget));
+  GtkTreeIter iter;
+  gtk_combo_box_get_active_iter(GTK_COMBO_BOX(widget), &iter);
+  gtk_tree_model_get_value(model, &iter, 1, &value);
+  int printernr = g_value_get_int(&value);
+  g_value_unset(&value);
+
   DBG(DBG_proc, "xsane_setup_printer_callback\n");
 
-  preferences.printernr = GPOINTER_TO_INT(data);
+  preferences.printernr = printernr;
   xsane_setup_printer_update();
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void xsane_setup_printer_menu_build(GtkWidget *option_menu)
+static void xsane_setup_printer_model_build(GtkWidget *combobox)
 {
- GtkWidget *printer_menu, *printer_item;
- int i;
+  int i;
+  GtkListStore *store = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_INT);
+  GtkTreeIter iter;
 
-  DBG(DBG_proc, "xsane_setup_printer_menu_build\n");
-
-  printer_menu = gtk_menu_new();
+  DBG(DBG_proc, "xsane_setup_printer_model_build\n");
 
   for (i=0; i < preferences.printerdefinitions; i++)
   {
-    printer_item = gtk_menu_item_new_with_label(preferences.printer[i]->name);
-    gtk_container_add(GTK_CONTAINER(printer_menu), printer_item);
-    g_signal_connect(G_OBJECT(printer_item), "activate", G_CALLBACK(xsane_setup_printer_callback), GINT_TO_POINTER(i));
-    gtk_widget_show(printer_item);
+    gtk_list_store_append(store, &iter);
+    gtk_list_store_set(store, &iter, 0, preferences.printer[i]->name, 1, i, -1);
   }
 
-  gtk_option_menu_set_menu(GTK_OPTION_MENU(option_menu), printer_menu);
-  gtk_option_menu_set_history(GTK_OPTION_MENU(option_menu), (guint) preferences.printernr);
+  gtk_combo_box_set_model(GTK_COMBO_BOX(combobox), GTK_TREE_MODEL(store));
+
+
+  gtk_combo_box_set_active(GTK_COMBO_BOX(combobox), preferences.printernr);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 static void xsane_setup_printer_apply_changes(GtkWidget *widget, gpointer data)
 {
- GtkWidget *option_menu = (GtkWidget *) data;
+ GtkWidget *combobox = (GtkWidget *) data;
 
   DBG(DBG_proc, "xsane_setup_printer_apply_changes\n");
 
@@ -403,9 +411,9 @@ static void xsane_setup_printer_apply_changes(GtkWidget *widget, gpointer data)
   xsane_update_bool(xsane_setup.printer_ps_flatedecoded_button,  &preferences.printer[preferences.printernr]->ps_flatedecoded);
 #endif
 
-  if (option_menu)
+  if (combobox)
   {
-    xsane_setup_printer_menu_build(option_menu);
+    xsane_setup_printer_model_build(combobox);
   }
 
   xsane_define_maximum_output_size();
@@ -415,21 +423,21 @@ static void xsane_setup_printer_apply_changes(GtkWidget *widget, gpointer data)
 
 static void xsane_setup_printer_new(GtkWidget *widget, gpointer data)
 {
- GtkWidget *option_menu = (GtkWidget *) data;
+ GtkWidget *combobox = (GtkWidget *) data;
 
   DBG(DBG_proc, "xsane_setup_printer_new\n");
 
   xsane_new_printer();
   xsane_setup_printer_update();
 
-  xsane_setup_printer_menu_build(option_menu);
+  xsane_setup_printer_model_build(combobox);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 static void xsane_setup_printer_delete(GtkWidget *widget, gpointer data)
 {
- GtkWidget *option_menu = (GtkWidget *) data;
+ GtkWidget *combobox = (GtkWidget *) data;
  int i;
 
   DBG(DBG_proc, "xsane_setup_printer_delete\n");
@@ -456,7 +464,7 @@ static void xsane_setup_printer_delete(GtkWidget *widget, gpointer data)
 
   xsane_setup_printer_update();
 
-  xsane_setup_printer_menu_build(option_menu);
+  xsane_setup_printer_model_build(combobox);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -1079,7 +1087,7 @@ static void xsane_setup_browse_printer_icm_profile_callback(GtkWidget *widget, g
 static void xsane_printer_notebook(GtkWidget *notebook)
 {
  GtkWidget *setup_vbox, *vbox, *hbox, *title_hbox, *button_box, *button, *label, *text, *table, *separator;
- GtkWidget *printer_option_menu;
+ GtkWidget *printer_combobox;
  char buf[64];
 
   DBG(DBG_proc, "xsane_printer_notebook\n");
@@ -1108,13 +1116,22 @@ static void xsane_printer_notebook(GtkWidget *notebook)
   gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 2);
   gtk_widget_show(label);
 
-  printer_option_menu = gtk_option_menu_new();
-  xsane_back_gtk_set_tooltip(xsane.tooltips, printer_option_menu, DESC_PRINTER_SETUP);
-  gtk_box_pack_end(GTK_BOX(hbox), printer_option_menu, FALSE, FALSE, 2);
-  gtk_widget_show(printer_option_menu);
+  printer_combobox = gtk_combo_box_new();
+  xsane_back_gtk_set_tooltip(xsane.tooltips, printer_combobox, DESC_PRINTER_SETUP);
+  gtk_box_pack_end(GTK_BOX(hbox), printer_combobox, FALSE, FALSE, 2);
+  gtk_widget_show(printer_combobox);
   gtk_widget_show(hbox);
 
-  xsane_setup_printer_menu_build(printer_option_menu);
+  xsane_setup_printer_model_build(printer_combobox);
+
+  {
+    GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
+    gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(printer_combobox), renderer, TRUE);
+    gtk_cell_layout_set_cell_data_func(GTK_CELL_LAYOUT(printer_combobox), renderer, xsane_col_renderer, GINT_TO_POINTER(0), NULL);
+  }
+
+  g_signal_connect(G_OBJECT(printer_combobox), "changed", G_CALLBACK(xsane_setup_printer_callback), NULL);
+
 
   /* printername : */
 
@@ -1480,12 +1497,12 @@ static void xsane_printer_notebook(GtkWidget *notebook)
   gtk_widget_show(button_box);
 
   button = gtk_button_new_with_label(BUTTON_ADD_PRINTER);
-  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_printer_new), printer_option_menu);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_printer_new), printer_combobox);
   gtk_box_pack_start(GTK_BOX(button_box), button, TRUE, TRUE, 0);
   gtk_widget_show(button);
 
   button = gtk_button_new_with_label(BUTTON_DELETE_PRINTER);
-  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_printer_delete), printer_option_menu);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_printer_delete), printer_combobox);
   gtk_box_pack_start(GTK_BOX(button_box), button, TRUE, TRUE, 8);
   gtk_widget_show(button);
 
@@ -1494,7 +1511,7 @@ static void xsane_printer_notebook(GtkWidget *notebook)
 #else
   button = gtk_button_new_with_label(BUTTON_APPLY);
 #endif
-  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_printer_apply_changes), printer_option_menu);
+  g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_printer_apply_changes), printer_combobox);
   gtk_box_pack_start(GTK_BOX(button_box), button, TRUE, TRUE, 0);
   gtk_widget_show(button);
 }
