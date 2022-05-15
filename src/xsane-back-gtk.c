@@ -650,12 +650,11 @@ static void xsane_back_gtk_decision_reject_callback(GtkWidget *widget, gpointer 
 
 /* ----------------------------------------------------------------------------------------------------------------- */
 
-gint xsane_back_gtk_decision(const gchar *title, gchar **xpm_d, const gchar *message,
+gint xsane_back_gtk_decision(const gchar *title, const gchar **xpm_d, const gchar *message,
                              const gchar *oktext, const gchar *rejecttext, int wait)
 {
  GtkWidget *main_vbox, *hbox, *label, *button, *frame;
- GdkPixmap *pixmap;
- GdkBitmap *mask;
+ GdkPixbuf *pixbuf;
  GtkWidget *pixmapwidget;
  GtkWidget *decision_dialog;
  GtkAccelGroup *accelerator_group;
@@ -701,12 +700,11 @@ gint xsane_back_gtk_decision(const gchar *title, gchar **xpm_d, const gchar *mes
   /* the info icon */
   if (xpm_d)
   {
-    pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(decision_dialog), &mask, xsane.bg_trans, xpm_d);
-    pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
+    pixbuf = gdk_pixbuf_new_from_xpm_data(xpm_d);
+    pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
     gtk_box_pack_start(GTK_BOX(hbox), pixmapwidget, FALSE, FALSE, 10);
     gtk_widget_show(pixmapwidget);
-    gdk_drawable_unref(pixmap);
-    gdk_drawable_unref(mask);
+    g_object_unref(pixbuf);
   }
 
   /* the message */
@@ -788,13 +786,13 @@ gboolean xsane_back_gtk_ipc_dialog_callback(GIOChannel* source, GIOCondition con
   bytes = read(xsane.ipc_pipefd[0], message, sizeof(message)-1);
   message[bytes] = 0;
 
-  xsane_back_gtk_decision(ERR_HEADER_CHILD_PROCESS_ERROR, (gchar **) error_xpm, message, BUTTON_CLOSE, 0 /* no reject text */, FALSE);
+  xsane_back_gtk_decision(ERR_HEADER_CHILD_PROCESS_ERROR, error_xpm, message, BUTTON_CLOSE, 0 /* no reject text */, FALSE);
   return TRUE;
 }
 
 /* ----------------------------------------------------------------------------------------------------------------- */
 
-void xsane_back_gtk_message(const gchar *title, gchar **icon_xpm, const gchar *message, int wait)
+void xsane_back_gtk_message(const gchar *title, const gchar **icon_xpm, const gchar *message, int wait)
 {
   DBG(DBG_proc, "xsane_back_gtk_message\n");
 
@@ -812,12 +810,12 @@ void xsane_back_gtk_error(const gchar *error, int wait)
    SANE_Int old_sensitivity = xsane.sensitivity;
 
     xsane_set_sensitivity(FALSE);
-    xsane_back_gtk_message(ERR_HEADER_ERROR, (gchar**) error_xpm, error, wait);
+    xsane_back_gtk_message(ERR_HEADER_ERROR, error_xpm, error, wait);
     xsane_set_sensitivity(old_sensitivity);
   }
   else
   {
-    xsane_back_gtk_message(ERR_HEADER_ERROR, (gchar **) error_xpm, error, wait);
+    xsane_back_gtk_message(ERR_HEADER_ERROR, error_xpm, error, wait);
   }
 }
 
@@ -832,12 +830,12 @@ void xsane_back_gtk_warning(const gchar *warning, int wait)
    SANE_Int old_sensitivity = xsane.sensitivity;
 
     xsane_set_sensitivity(FALSE);
-    xsane_back_gtk_message(ERR_HEADER_WARNING, (gchar**) warning_xpm, warning, wait);
+    xsane_back_gtk_message(ERR_HEADER_WARNING, warning_xpm, warning, wait);
     xsane_set_sensitivity(old_sensitivity);
   }
   else
   {
-    xsane_back_gtk_message(ERR_HEADER_WARNING, (gchar**) warning_xpm, warning, wait);
+    xsane_back_gtk_message(ERR_HEADER_WARNING, warning_xpm, warning, wait);
   }
 }
 
@@ -852,12 +850,12 @@ void xsane_back_gtk_info(const gchar *info, int wait)
    SANE_Int old_sensitivity = xsane.sensitivity;
 
     xsane_set_sensitivity(FALSE);
-    xsane_back_gtk_message(ERR_HEADER_INFO, (gchar**) info_xpm, info, wait);
+    xsane_back_gtk_message(ERR_HEADER_INFO, info_xpm, info, wait);
     xsane_set_sensitivity(old_sensitivity);
   }
   else
   {
-    xsane_back_gtk_message(ERR_HEADER_INFO, (gchar**) info_xpm, info, wait);
+    xsane_back_gtk_message(ERR_HEADER_INFO, info_xpm, info, wait);
   }
 }
 

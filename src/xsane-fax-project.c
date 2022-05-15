@@ -968,13 +968,13 @@ static void xsane_fax_entry_insert_callback(GtkWidget *widget, gpointer list)
 			else
 			{
 				snprintf(buf, sizeof(buf), "%s %s", ERR_FILE_READ_FAIL, filename);
-				xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+				xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
 			}
 		  }
 		  else /* file could not be created */
 		  {
 			snprintf(buf, sizeof(buf), "%s %s", ERR_OPEN_FAILED, filename);
-			xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+			xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
 		  }
 
 		  free(destfilename);
@@ -982,13 +982,13 @@ static void xsane_fax_entry_insert_callback(GtkWidget *widget, gpointer list)
 		else
 		{
 		  snprintf(buf, sizeof(buf), ERR_FILE_NOT_POSTSCRIPT, filename);
-		  xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+		  xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
 		}
       }
       else
       {
 		  snprintf(buf, sizeof(buf), ERR_FILE_READ_FAIL, filename);
-		  xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+		  xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
       }
 
       fclose(sourcefile);
@@ -997,7 +997,7 @@ static void xsane_fax_entry_insert_callback(GtkWidget *widget, gpointer list)
     {
      char buf[TEXTBUFSIZE];
       snprintf(buf, sizeof(buf), ERR_FILE_NOT_EXISTS, filename);
-      xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+      xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
     }
   }
 

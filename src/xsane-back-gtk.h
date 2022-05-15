@@ -79,10 +79,10 @@ extern const SANE_Option_Descriptor *xsane_get_option_descriptor(SANE_Handle han
 extern SANE_Status xsane_control_option(SANE_Handle handle, SANE_Int option, SANE_Action action, void *val, SANE_Int *info);
 extern int xsane_back_gtk_make_path(size_t max_len, char *filename_ret, const char *prog_name, const char *dir_name,
                                     const char *prefix, const char *dev_name, const char *postfix, int local);
-extern gint xsane_back_gtk_decision(const gchar *title, gchar **icon_xpm, const gchar *message, const gchar *oktext,
+extern gint xsane_back_gtk_decision(const gchar *title, const gchar **icon_xpm, const gchar *message, const gchar *oktext,
                                     const gchar *rejecttext, int wait);
 extern gboolean xsane_back_gtk_ipc_dialog_callback(GIOChannel* source, GIOCondition cond, gpointer data);
-extern void xsane_back_gtk_message(const gchar *title, gchar **icon_xpm, const gchar *message, int wait);
+extern void xsane_back_gtk_message(const gchar *title, const gchar **icon_xpm, const gchar *message, int wait);
 extern void xsane_back_gtk_error(const gchar *error_message, int wait);
 extern void xsane_back_gtk_warning(const gchar *warning_message, int wait);
 extern void xsane_back_gtk_info(const gchar *info_message, int wait);

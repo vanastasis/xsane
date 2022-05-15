@@ -2584,7 +2584,7 @@ static gint xsane_scan_win_delete(GtkWidget *w, gpointer data)
    char buf[TEXTBUFSIZE];
 
     snprintf(buf, sizeof(buf), WARN_UNSAVED_IMAGES, unsaved_images);
-    if (xsane_back_gtk_decision(ERR_HEADER_WARNING, (gchar **) warning_xpm, buf, BUTTON_DO_NOT_CLOSE, BUTTON_DISCARD_ALL_IMAGES, TRUE /* wait */))
+    if (xsane_back_gtk_decision(ERR_HEADER_WARNING, warning_xpm, buf, BUTTON_DO_NOT_CLOSE, BUTTON_DISCARD_ALL_IMAGES, TRUE /* wait */))
     {
       return TRUE;
     }
@@ -5947,7 +5947,7 @@ static int xsane_init(int argc, char **argv)
 #ifndef HAVE_OS2_H
   if (!getuid()) /* root ? */
   {
-    if (xsane_back_gtk_decision(ERR_HEADER_WARNING, (gchar **) warning_xpm, WARN_XSANE_AS_ROOT,
+    if (xsane_back_gtk_decision(ERR_HEADER_WARNING, warning_xpm, WARN_XSANE_AS_ROOT,
         BUTTON_CANCEL, BUTTON_CONT_AT_OWN_RISK, TRUE /* wait */) == TRUE)
     {
       return 2; /* User selected CANCEL */
@@ -6084,7 +6084,7 @@ static void xsane_help_no_devices(void)
  char buf[1024];
 
   snprintf(buf, sizeof(buf), "%s\n\n%s", ERR_NO_DEVICES, HELP_NO_DEVICES);
-  xsane_back_gtk_decision(WINDOW_NO_DEVICES, (gchar**) no_device_xpm, buf, BUTTON_CLOSE, NULL, TRUE);
+  xsane_back_gtk_decision(WINDOW_NO_DEVICES, no_device_xpm, buf, BUTTON_CLOSE, NULL, TRUE);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -6128,7 +6128,7 @@ void xsane_interface(int argc, char **argv)
 
       snprintf(buf, sizeof(buf), "%s\n", ERR_NO_DEVICES);
 
-      if (xsane_back_gtk_decision(WINDOW_NO_DEVICES, (gchar**) no_device_xpm, buf, BUTTON_HELP, BUTTON_CLOSE, TRUE))
+      if (xsane_back_gtk_decision(WINDOW_NO_DEVICES, no_device_xpm, buf, BUTTON_HELP, BUTTON_CLOSE, TRUE))
       {
         xsane_help_no_devices();
       }

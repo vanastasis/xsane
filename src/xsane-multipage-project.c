@@ -925,7 +925,7 @@ static void xsane_multipage_save_file()
       fclose(testfile);
 
       snprintf(buf, sizeof(buf), WARN_FILE_EXISTS, multipage_filename);
-      if (xsane_back_gtk_decision(ERR_HEADER_WARNING, (gchar **) warning_xpm, buf, BUTTON_OVERWRITE, BUTTON_CANCEL, TRUE /* wait */) == FALSE)
+      if (xsane_back_gtk_decision(ERR_HEADER_WARNING, warning_xpm, buf, BUTTON_OVERWRITE, BUTTON_CANCEL, TRUE /* wait */) == FALSE)
       {
         xsane_set_sensitivity(TRUE);
         xsane_multipage_project_set_sensitive(TRUE);
@@ -1165,7 +1165,7 @@ static void xsane_multipage_save_file()
                                                                                                                                 
       snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, strerror(errno));
       DBG(DBG_error, "%s\n", buf);
-      xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+      xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
       cancel_save = 1;
     } 
 
@@ -1181,7 +1181,7 @@ static void xsane_multipage_save_file()
                                                                                                                                 
       snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, strerror(errno));
       DBG(DBG_error, "%s\n", buf);
-      xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+      xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
       cancel_save = 1;
     }
 

@@ -1942,7 +1942,7 @@ gboolean xsane_scan_dialog(gpointer data)
         fclose(testfile);
 
         snprintf(buf, sizeof(buf), WARN_FILE_EXISTS, xsane.output_filename);
-        if (xsane_back_gtk_decision(ERR_HEADER_WARNING, (gchar **) warning_xpm, buf, BUTTON_OVERWRITE, BUTTON_CANCEL, TRUE /* wait */) == FALSE)
+        if (xsane_back_gtk_decision(ERR_HEADER_WARNING, warning_xpm, buf, BUTTON_OVERWRITE, BUTTON_CANCEL, TRUE /* wait */) == FALSE)
         {
           xsane_set_sensitivity(TRUE);
           return FALSE;
@@ -1975,7 +1975,7 @@ gboolean xsane_scan_dialog(gpointer data)
                 
       {
         snprintf(buf, sizeof(buf), TEXT_REDUCE_16BIT_TO_8BIT);
-        if (xsane_back_gtk_decision(ERR_HEADER_INFO, (gchar **) info_xpm, buf, BUTTON_REDUCE, BUTTON_CANCEL, TRUE /* wait */) == FALSE)
+        if (xsane_back_gtk_decision(ERR_HEADER_INFO, info_xpm, buf, BUTTON_REDUCE, BUTTON_CANCEL, TRUE /* wait */) == FALSE)
         {
           xsane_set_sensitivity(TRUE);
          return FALSE;
