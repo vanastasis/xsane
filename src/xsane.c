@@ -1258,8 +1258,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
  GtkWidget *xsane_medium_option_menu, *xsane_medium_menu, *xsane_medium_item;
  GtkWidget *button;
  GtkWidget *pixmapwidget;
- GdkBitmap *mask;
- GdkPixmap *pixmap;
+ GdkPixbuf *pixbuf;
  GObject *adjustment;
  const SANE_Option_Descriptor *opt;
  int i;
@@ -1284,11 +1283,10 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
   gtk_box_pack_start(GTK_BOX(xsane_vbox_xsane_modus), hbox, FALSE, FALSE, 2);
   gtk_widget_show(hbox);
 
-  pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(xsane.histogram_dialog), &mask, xsane.bg_trans, (gchar **) adf_xpm);
-  pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
+  pixbuf = gdk_pixbuf_new_from_xpm_data(adf_xpm);
+  pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
   gtk_box_pack_start(GTK_BOX(hbox), pixmapwidget, FALSE, FALSE, 2);
-  gdk_drawable_unref(pixmap);
-  gdk_drawable_unref(mask);
+  g_object_unref(pixbuf);
   gtk_widget_show(pixmapwidget);
 
   /* adf pages maximum */
@@ -1337,11 +1335,10 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
     g_signal_connect(G_OBJECT(xsane_modus_combo_box), "changed", G_CALLBACK(xsane_modus_callback), NULL);
     gtk_widget_show(xsane_modus_combo_box);
 
-    pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(xsane.histogram_dialog), &mask, xsane.bg_trans, (gchar **) target_xpm); /* XSANE_MODE */
-    pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
+    pixbuf = gdk_pixbuf_new_from_xpm_data(target_xpm);
+    pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
     gtk_box_pack_end(GTK_BOX(hbox), pixmapwidget, FALSE, FALSE, 2);
-    gdk_drawable_unref(pixmap);
-    gdk_drawable_unref(mask);
+    g_object_unref(pixbuf);
     gtk_widget_show(pixmapwidget);
 
     xsane.xsanemode_widget = xsane_modus_combo_box;
@@ -1365,11 +1362,10 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
     hbox = gtk_hbox_new(FALSE, 5);
     gtk_box_pack_start(GTK_BOX(xsane_vbox_xsane_modus), hbox, FALSE, FALSE, 2);
 
-    pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(xsane.histogram_dialog), &mask, xsane.bg_trans, (gchar **) printer_xpm);
-    pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
+    pixbuf = gdk_pixbuf_new_from_xpm_data(printer_xpm);
+    pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
     gtk_box_pack_start(GTK_BOX(hbox), pixmapwidget, FALSE, FALSE, 2);
-    gdk_drawable_unref(pixmap);
-    gdk_drawable_unref(mask);
+    g_object_unref(pixbuf);
     gtk_widget_show(pixmapwidget);
 
 
@@ -1442,12 +1438,10 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
            xpm_d = paper_orientation_landscape_center_xpm;
          break;
       }
-      {
-        gtk_list_store_append(store, &iter);
-        GdkPixbuf *pixbuf = gdk_pixbuf_new_from_xpm_data(xpm_d);
-        gtk_list_store_set(store, &iter, 0, pixbuf, 1, i, -1);
-        g_object_unref(pixbuf);
-      }
+      gtk_list_store_append(store, &iter);
+      pixbuf = gdk_pixbuf_new_from_xpm_data(xpm_d);
+      gtk_list_store_set(store, &iter, 0, pixbuf, 1, i, -1);
+      g_object_unref(pixbuf);
     }
 
     paper_orientation_combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
@@ -1528,11 +1522,10 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
       gtk_box_pack_start(GTK_BOX(xsane_vbox_xsane_modus), hbox, FALSE, FALSE, 2);
       gtk_widget_show(hbox);
   
-      pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(xsane.histogram_dialog), &mask, xsane.bg_trans, (gchar **) cms_xpm);
-      pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
+      pixbuf = gdk_pixbuf_new_from_xpm_data(cms_xpm);
+      pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
       gtk_box_pack_start(GTK_BOX(hbox), pixmapwidget, FALSE, FALSE, 2);
-      gdk_drawable_unref(pixmap);
-      gdk_drawable_unref(mask);
+      g_object_unref(pixbuf);
       gtk_widget_show(pixmapwidget);
   
       xsane.cms_function_combobox = xsane_back_gtk_cms_function_combobox_new(preferences.cms_function, G_CALLBACK(xsane_cms_function_combobox_callback));
@@ -1550,11 +1543,10 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
       hbox = gtk_hbox_new(FALSE, 5);
       gtk_box_pack_start(GTK_BOX(xsane_vbox_xsane_modus), hbox, FALSE, FALSE, 2);
 
-      pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(xsane.histogram_dialog), &mask, xsane.bg_trans, (gchar **) scanner_xpm);
-      pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
+      pixbuf = gdk_pixbuf_new_from_xpm_data(scanner_xpm);
+      pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
       gtk_box_pack_start(GTK_BOX(hbox), pixmapwidget, FALSE, FALSE, 2);
-      gdk_drawable_unref(pixmap);
-      gdk_drawable_unref(mask);
+      g_object_unref(pixbuf);
       gtk_widget_show(pixmapwidget);
 
       switch (opt->constraint_type)
@@ -1597,11 +1589,10 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
       hbox = gtk_hbox_new(FALSE, 5);
       gtk_box_pack_start(GTK_BOX(xsane_vbox_xsane_modus), hbox, FALSE, FALSE, 2);
 
-      pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(xsane.histogram_dialog), &mask, xsane.bg_trans, (gchar **) colormode_xpm);
-      pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
+      pixbuf = gdk_pixbuf_new_from_xpm_data(colormode_xpm);
+      pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
       gtk_box_pack_start(GTK_BOX(hbox), pixmapwidget, FALSE, FALSE, 2);
-      gdk_drawable_unref(pixmap);
-      gdk_drawable_unref(mask);
+      g_object_unref(pixbuf);
       gtk_widget_show(pixmapwidget);
 
       switch (opt->constraint_type)
@@ -1645,16 +1636,15 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
 
     if (xsane.medium_calibration)
     {
-      pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(xsane.histogram_dialog), &mask, xsane.bg_trans, (gchar **) medium_edit_xpm);
+      pixbuf = gdk_pixbuf_new_from_xpm_data(medium_edit_xpm);
     }
     else
     {
-      pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(xsane.histogram_dialog), &mask, xsane.bg_trans, (gchar **) medium_xpm);
+      pixbuf = gdk_pixbuf_new_from_xpm_data(medium_xpm);
     }
-    pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
+    pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
     gtk_box_pack_start(GTK_BOX(hbox), pixmapwidget, FALSE, FALSE, 2);
-    gdk_drawable_unref(pixmap);
-    gdk_drawable_unref(mask);
+    g_object_unref(pixbuf);
     gtk_widget_show(pixmapwidget);
 
     xsane_medium_menu = gtk_menu_new();
@@ -5745,11 +5735,10 @@ static int xsane_init(int argc, char **argv)
 {
  GtkWidget *device_scanning_dialog;
  GtkWidget *main_vbox, *hbox;
- GdkPixmap *pixmap;
- GdkBitmap *mask;
  GtkWidget *pixmapwidget;
  GtkWidget *label;
  GtkWidget *frame;
+ GdkPixbuf *pixbuf;
  struct stat st;
  char filename[PATH_MAX];
  char buf[TEXTBUFSIZE];
@@ -6001,12 +5990,11 @@ static int xsane_init(int argc, char **argv)
   gtk_widget_show(hbox);
 
   /* add device icon */
-  pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(device_scanning_dialog), &mask, xsane.bg_trans, (gchar **) device_xpm);
-  pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
+  pixbuf = gdk_pixbuf_new_from_xpm_data(device_xpm);
+  pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
   gtk_box_pack_start(GTK_BOX(hbox), pixmapwidget, FALSE, FALSE, 10);
   gtk_widget_show(pixmapwidget);
-  gdk_drawable_unref(pixmap);
-  gdk_drawable_unref(mask);
+  g_object_unref(pixbuf);
 
   /* add text */
   snprintf(buf, sizeof(buf), "  %s  ", TEXT_SCANNING_DEVICES);
