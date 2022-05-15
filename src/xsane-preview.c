@@ -5113,168 +5113,163 @@ static void preview_add_batch(GtkWidget *window, Preview *data)
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
+static void preview_cursor_free(guchar* pixels, gpointer data)
+{
+ DBG(DBG_proc, "preview_cursor_free\n");
+ free(pixels);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
+static GdkPixbuf *preview_get_cursor_pixbuf(const gchar *bitmap, const gchar *mask, guint width, guint height)
+{
+  DBG(DBG_proc, "preview_get_cursor_pixbuf\n");
+
+  guchar *data = malloc(width*height*4);
+  if (data==NULL) return NULL;
+  memset(data, 0, width*height*4);
+  guint destpos = 0;
+  for (guint i = 0; i < width*height/8; ++i) {
+    for(guint shift=0; shift<8;++shift) {
+      const guchar bit = 1 << shift;
+      if (!(bitmap[i] & bit)) {  // These are reversed in the original data
+        data[destpos]   = 0xFF;
+        data[destpos+1] = 0xFF;
+        data[destpos+2] = 0xFF;
+      }
+      if (mask[i] & bit) {
+        data[destpos+3] = 0xFF;
+      }
+      destpos += 4;
+    }
+  }
+ GdkPixbuf* pixbuf = gdk_pixbuf_new_from_data (data, GDK_COLORSPACE_RGB, TRUE, 8, (gint) width, (gint) height, (gint) width * 4, preview_cursor_free, NULL);
+ return pixbuf;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
 
 static void preview_pipette_white(GtkWidget *window, gpointer data)
 {
+ GdkPixbuf *pixbuf;
  Preview *p=data;
- GdkCursor *cursor;
- GdkColor fg;
- GdkColor bg;
- GdkPixmap *pixmap;
- GdkPixmap *mask;
 
   DBG(DBG_proc, "preview_pipette_white\n");
 
   p->mode = MODE_PIPETTE_WHITE;
 
-  pixmap = gdk_bitmap_create_from_data(gtk_widget_get_window(p->top), cursor_pipette_white, CURSOR_PIPETTE_WIDTH, CURSOR_PIPETTE_HEIGHT);
-  mask   = gdk_bitmap_create_from_data(gtk_widget_get_window(p->top), cursor_pipette_mask,  CURSOR_PIPETTE_WIDTH, CURSOR_PIPETTE_HEIGHT);
+  pixbuf = preview_get_cursor_pixbuf(cursor_pipette_white, cursor_pipette_mask, CURSOR_PIPETTE_WIDTH, CURSOR_PIPETTE_HEIGHT);
 
-  fg.red   = 0;
-  fg.green = 0;
-  fg.blue  = 0;
+  if (pixbuf) {
+    GdkDisplay *display = gtk_widget_get_display(window);
 
-  bg.red   = 65535;
-  bg.green = 65535;
-  bg.blue  = 65535;
+    GdkCursor *cursor = gdk_cursor_new_from_pixbuf(display, pixbuf, CURSOR_PIPETTE_HOT_X, CURSOR_PIPETTE_HOT_Y);
 
-  cursor = gdk_cursor_new_from_pixmap(pixmap, mask, &fg, &bg, CURSOR_PIPETTE_HOT_X, CURSOR_PIPETTE_HOT_Y);
-
-  gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
-  gdk_cursor_unref(cursor);
-  p->cursornr = -1;
+    gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
+    gdk_cursor_unref(cursor);
+    g_object_unref(pixbuf);
+    p->cursornr = -1;
+  }
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 static void preview_pipette_gray(GtkWidget *window, gpointer data)
 {
+ GdkPixbuf *pixbuf;
  Preview *p=data;
- GdkCursor *cursor;
- GdkColor fg;
- GdkColor bg;
- GdkPixmap *pixmap;
- GdkPixmap *mask;
 
   DBG(DBG_proc, "preview_pipette_gray\n");
 
   p->mode = MODE_PIPETTE_GRAY;
 
-  pixmap = gdk_bitmap_create_from_data(gtk_widget_get_window(p->top), cursor_pipette_gray, CURSOR_PIPETTE_WIDTH, CURSOR_PIPETTE_HEIGHT);
-  mask   = gdk_bitmap_create_from_data(gtk_widget_get_window(p->top), cursor_pipette_mask, CURSOR_PIPETTE_WIDTH, CURSOR_PIPETTE_HEIGHT);
+  pixbuf = preview_get_cursor_pixbuf(cursor_pipette_gray, cursor_pipette_mask, CURSOR_PIPETTE_WIDTH, CURSOR_PIPETTE_HEIGHT);
 
-  fg.red   = 0;
-  fg.green = 0;
-  fg.blue  = 0;
+  if (pixbuf) {
+    GdkDisplay *display = gtk_widget_get_display(window);
 
-  bg.red   = 65535;
-  bg.green = 65535;
-  bg.blue  = 65535;
+    GdkCursor *cursor = gdk_cursor_new_from_pixbuf(display, pixbuf, CURSOR_PIPETTE_HOT_X, CURSOR_PIPETTE_HOT_Y);
 
-  cursor = gdk_cursor_new_from_pixmap(pixmap, mask, &fg, &bg, CURSOR_PIPETTE_HOT_X, CURSOR_PIPETTE_HOT_Y);
-
-  gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
-  gdk_cursor_unref(cursor);
-  p->cursornr = -1;
+    gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
+    gdk_cursor_unref(cursor);
+    g_object_unref(pixbuf);
+    p->cursornr = -1;
+  }
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 static void preview_pipette_black(GtkWidget *window, gpointer data)
 {
+ GdkPixbuf *pixbuf;
  Preview *p=data;
- GdkCursor *cursor;
- GdkColor fg;
- GdkColor bg;
- GdkPixmap *pixmap;
- GdkPixmap *mask;
 
   DBG(DBG_proc, "preview_pipette_black\n");
 
   p->mode = MODE_PIPETTE_BLACK;
 
-  pixmap = gdk_bitmap_create_from_data(gtk_widget_get_window(p->top), cursor_pipette_black, CURSOR_PIPETTE_WIDTH, CURSOR_PIPETTE_HEIGHT);
-  mask   = gdk_bitmap_create_from_data(gtk_widget_get_window(p->top), cursor_pipette_mask , CURSOR_PIPETTE_WIDTH, CURSOR_PIPETTE_HEIGHT);
+  pixbuf = preview_get_cursor_pixbuf(cursor_pipette_black, cursor_pipette_mask, CURSOR_PIPETTE_WIDTH, CURSOR_PIPETTE_HEIGHT);
 
-  fg.red   = 0;
-  fg.green = 0;
-  fg.blue  = 0;
+  if (pixbuf) {
+    GdkDisplay *display = gtk_widget_get_display(window);
 
-  bg.red   = 65535;
-  bg.green = 65535;
-  bg.blue  = 65535;
+    GdkCursor *cursor = gdk_cursor_new_from_pixbuf(display, pixbuf, CURSOR_PIPETTE_HOT_X, CURSOR_PIPETTE_HOT_Y);
 
-  cursor = gdk_cursor_new_from_pixmap(pixmap, mask, &fg, &bg, CURSOR_PIPETTE_HOT_X, CURSOR_PIPETTE_HOT_Y);
-
-  gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
-  gdk_cursor_unref(cursor);
-  p->cursornr = -1;
+    gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
+    gdk_cursor_unref(cursor);
+    g_object_unref(pixbuf);
+    p->cursornr = -1;
+  }
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 static void preview_init_autoraise_scan_area(GtkWidget *window, gpointer data)
 {
+ GdkPixbuf *pixbuf;
  Preview *p=data;
- GdkCursor *cursor;
- GdkColor fg;
- GdkColor bg;
- GdkPixmap *pixmap;
- GdkPixmap *mask;
 
   DBG(DBG_proc, "preview_init_autoraise_scan_area\n");
 
   p->mode = MODE_AUTORAISE_SCAN_AREA;
 
-  pixmap = gdk_bitmap_create_from_data(gtk_widget_get_window(p->top), cursor_autoraise_scan_area,      CURSOR_AUTORAISE_SCAN_AREA_WIDTH, CURSOR_AUTORAISE_SCAN_AREA_HEIGHT);
-  mask   = gdk_bitmap_create_from_data(gtk_widget_get_window(p->top), cursor_autoraise_scan_area_mask, CURSOR_AUTORAISE_SCAN_AREA_WIDTH, CURSOR_AUTORAISE_SCAN_AREA_HEIGHT);
+  pixbuf = preview_get_cursor_pixbuf(cursor_autoraise_scan_area, cursor_autoraise_scan_area_mask, CURSOR_AUTORAISE_SCAN_AREA_WIDTH, CURSOR_AUTORAISE_SCAN_AREA_HEIGHT);
 
-  fg.red   = 0;
-  fg.green = 0;
-  fg.blue  = 0;
+  if (pixbuf) {
+    GdkDisplay *display = gtk_widget_get_display(window);
 
-  bg.red   = 65535;
-  bg.green = 65535;
-  bg.blue  = 65535;
+    GdkCursor *cursor = gdk_cursor_new_from_pixbuf(display, pixbuf, CURSOR_AUTORAISE_SCAN_AREA_HOT_X, CURSOR_AUTORAISE_SCAN_AREA_HOT_Y);
 
-  cursor = gdk_cursor_new_from_pixmap(pixmap, mask, &fg, &bg, CURSOR_AUTORAISE_SCAN_AREA_HOT_X, CURSOR_AUTORAISE_SCAN_AREA_HOT_Y);
-
-  gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
-  gdk_cursor_unref(cursor);
-  p->cursornr = -1;
+    gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
+    gdk_cursor_unref(cursor);
+    g_object_unref(pixbuf);
+    p->cursornr = -1;
+  }
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 static void preview_zoom_in(GtkWidget *window, gpointer data)
 {
+ GdkPixbuf *pixbuf;
  Preview *p=data;
- GdkCursor *cursor;
- GdkColor fg;
- GdkColor bg;
- GdkPixmap *pixmap;
- GdkPixmap *mask;
 
   DBG(DBG_proc, "preview_zoom\n");
 
   p->mode = MODE_ZOOM_IN;
 
-  pixmap = gdk_bitmap_create_from_data(gtk_widget_get_window(p->top), cursor_zoom,      CURSOR_ZOOM_WIDTH, CURSOR_ZOOM_HEIGHT);
-  mask   = gdk_bitmap_create_from_data(gtk_widget_get_window(p->top), cursor_zoom_mask, CURSOR_ZOOM_WIDTH, CURSOR_ZOOM_HEIGHT);
+  pixbuf = preview_get_cursor_pixbuf(cursor_zoom, cursor_zoom_mask, CURSOR_ZOOM_WIDTH, CURSOR_ZOOM_HEIGHT);
 
-  fg.red   = 0;
-  fg.green = 0;
-  fg.blue  = 0;
+  if (pixbuf) {
+    GdkDisplay *display = gtk_widget_get_display(window);
 
-  bg.red   = 65535;
-  bg.green = 65535;
-  bg.blue  = 65535;
+    GdkCursor *cursor = gdk_cursor_new_from_pixbuf(display, pixbuf, CURSOR_ZOOM_HOT_X, CURSOR_ZOOM_HOT_Y);
 
-  cursor = gdk_cursor_new_from_pixmap(pixmap, mask, &fg, &bg, CURSOR_ZOOM_HOT_X, CURSOR_ZOOM_HOT_Y);
-
-  gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
-  gdk_cursor_unref(cursor);
-  p->cursornr = -1;
+    gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
+    gdk_cursor_unref(cursor);
+    g_object_unref(pixbuf);
+    p->cursornr = -1;
+  }
 }
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
