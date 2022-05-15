@@ -5507,10 +5507,7 @@ static int xsane_select_device_by_mouse_callback(GtkWidget * widget, GdkEventBut
 static void xsane_choose_device(void)
 {
  GtkWidget *main_vbox, *vbox, *hbox, *button_box, *button, *device_frame, *device_vbox, *pixmapwidget, *label;
- GdkBitmap *mask = NULL;
- GdkPixmap *pixmap = NULL;
- GtkStyle *style;
- GdkColor *bg_trans;
+ GdkPixbuf *pixbuf;
  GSList *owner;
  GtkAccelGroup *device_selection_accelerator_group;
  gint i;
@@ -5566,16 +5563,14 @@ static void xsane_choose_device(void)
   /* xsane logo */
   gtk_widget_realize(xsane.choose_device_dialog);
 
-  style = gtk_widget_get_style(xsane.choose_device_dialog);
-  bg_trans = &style->bg[GTK_STATE_NORMAL];
-
   xsane_back_gtk_make_path(sizeof(filename), filename, "xsane", 0, "xsane-logo", 0, ".xpm", XSANE_PATH_SYSTEM);
-  pixmap = gdk_pixmap_create_from_xpm(gtk_widget_get_window(xsane.choose_device_dialog), &mask, bg_trans, filename);
-  pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
-  gtk_box_pack_start(GTK_BOX(vbox), pixmapwidget, FALSE, FALSE, 0);
-  gtk_widget_show(pixmapwidget);
-  gdk_drawable_unref(pixmap);
-  gdk_drawable_unref(mask);
+  pixbuf = gdk_pixbuf_new_from_file(filename, NULL);
+  if (pixbuf) {
+    pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
+    gtk_box_pack_start(GTK_BOX(vbox), pixmapwidget, FALSE, FALSE, 0);
+    gtk_widget_show(pixmapwidget);
+    g_object_unref(pixbuf);
+  }
 
   xsane_set_window_icon(xsane.choose_device_dialog, 0);
 
