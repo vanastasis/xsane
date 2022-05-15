@@ -996,24 +996,24 @@ void xsane_create_batch_scan_dialog(const char *devicetext)
   gtk_container_set_border_width(GTK_CONTAINER(xsane.batch_scan_button_box), 0);
   gtk_widget_show(xsane.batch_scan_button_box); 
 
-  xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, empty_batch_xpm, DESC_BATCH_LIST_EMPTY, G_CALLBACK(xsane_batch_scan_empty_list), NULL);
-  xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, load_xpm,        DESC_BATCH_LIST_LOAD,  G_CALLBACK(xsane_batch_scan_load_list),  NULL);
-  xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, save_xpm,        DESC_BATCH_LIST_SAVE,  G_CALLBACK(xsane_batch_scan_save_list),  NULL);
+  xsane_button_new_with_pixbuf(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, empty_batch_xpm, DESC_BATCH_LIST_EMPTY, G_CALLBACK(xsane_batch_scan_empty_list), NULL);
+  xsane_button_new_with_pixbuf(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, load_xpm,        DESC_BATCH_LIST_LOAD,  G_CALLBACK(xsane_batch_scan_load_list),  NULL);
+  xsane_button_new_with_pixbuf(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, save_xpm,        DESC_BATCH_LIST_SAVE,  G_CALLBACK(xsane_batch_scan_save_list),  NULL);
 
   xsane_vseparator_new(xsane.batch_scan_button_box, 3);
 
-  xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, add_batch_xpm,   DESC_BATCH_ADD, G_CALLBACK(xsane_batch_scan_add),    NULL);
+  xsane_button_new_with_pixbuf(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, add_batch_xpm,   DESC_BATCH_ADD, G_CALLBACK(xsane_batch_scan_add),    NULL);
 
   xsane_vseparator_new(xsane.batch_scan_button_box, 3);
 
-  xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, del_batch_xpm,   DESC_BATCH_DEL, G_CALLBACK(xsane_batch_scan_delete), NULL);
+  xsane_button_new_with_pixbuf(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, del_batch_xpm,   DESC_BATCH_DEL, G_CALLBACK(xsane_batch_scan_delete), NULL);
 
-  xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, ascii_xpm,       DESC_BATCH_RENAME, G_CALLBACK(xsane_batch_scan_rename_callback), NULL);
-  xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, rotate90_xpm,    DESC_ROTATE90,     G_CALLBACK(xsane_batch_scan_rotate_mirror), GUINT_TO_POINTER(1));
-  xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, rotate180_xpm,   DESC_ROTATE180,    G_CALLBACK(xsane_batch_scan_rotate_mirror), GUINT_TO_POINTER(2));
-  xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, rotate270_xpm,   DESC_ROTATE270,    G_CALLBACK(xsane_batch_scan_rotate_mirror), GUINT_TO_POINTER(3));
-  xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, mirror_x_xpm,    DESC_MIRROR_X,     G_CALLBACK(xsane_batch_scan_rotate_mirror), GUINT_TO_POINTER(4));
-  xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, mirror_y_xpm,    DESC_MIRROR_Y,     G_CALLBACK(xsane_batch_scan_rotate_mirror), GUINT_TO_POINTER(6));
+  xsane_button_new_with_pixbuf(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, ascii_xpm,       DESC_BATCH_RENAME, G_CALLBACK(xsane_batch_scan_rename_callback), NULL);
+  xsane_button_new_with_pixbuf(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, rotate90_xpm,    DESC_ROTATE90,     G_CALLBACK(xsane_batch_scan_rotate_mirror), GUINT_TO_POINTER(1));
+  xsane_button_new_with_pixbuf(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, rotate180_xpm,   DESC_ROTATE180,    G_CALLBACK(xsane_batch_scan_rotate_mirror), GUINT_TO_POINTER(2));
+  xsane_button_new_with_pixbuf(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, rotate270_xpm,   DESC_ROTATE270,    G_CALLBACK(xsane_batch_scan_rotate_mirror), GUINT_TO_POINTER(3));
+  xsane_button_new_with_pixbuf(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, mirror_x_xpm,    DESC_MIRROR_X,     G_CALLBACK(xsane_batch_scan_rotate_mirror), GUINT_TO_POINTER(4));
+  xsane_button_new_with_pixbuf(gtk_widget_get_window(xsane.batch_scan_dialog), xsane.batch_scan_button_box, mirror_y_xpm,    DESC_MIRROR_Y,     G_CALLBACK(xsane_batch_scan_rotate_mirror), GUINT_TO_POINTER(6));
 
 
   /* the scolled window with the list */

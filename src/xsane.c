@@ -852,7 +852,7 @@ static int xsane_resolution_widget_new(GtkWidget *parent, int well_known_option,
 
           if (!preferences.show_resolution_list) /* user wants slider */ 
           {
-            xsane_range_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(parent), image_xpm, desc,
+            xsane_range_new_with_pixbuf(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(parent), image_xpm, desc,
                                         min, max, quant, quant*10, 0, resolution, &resolution_widget,
                                         well_known_option, xsane_resolution_scale_update, SANE_OPTION_IS_SETTABLE(opt->cap));
           }
@@ -918,7 +918,7 @@ static int xsane_resolution_widget_new(GtkWidget *parent, int well_known_option,
             str_list[j] = 0;
             sprintf(str, "%d", (int) val);
 
-            xsane_combobox_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(parent), image_xpm, desc, str_list, str, opt->constraint_type, &resolution_widget, well_known_option,
+            xsane_combobox_new_with_pixbuf(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(parent), image_xpm, desc, str_list, str, opt->constraint_type, &resolution_widget, well_known_option,
                                               xsane_resolution_list_callback, SANE_OPTION_IS_SETTABLE(opt->cap), widget_name);
 
             free(str_list);
@@ -972,7 +972,7 @@ static int xsane_resolution_widget_new(GtkWidget *parent, int well_known_option,
           }
 
 
-          xsane_combobox_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(parent), image_xpm, desc,
+          xsane_combobox_new_with_pixbuf(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(parent), image_xpm, desc,
                                             str_list, str, opt->constraint_type, &resolution_widget, well_known_option,
                                             xsane_resolution_list_callback, SANE_OPTION_IS_SETTABLE(opt->cap), widget_name);
           free(str_list);
@@ -1133,7 +1133,7 @@ static int xsane_zoom_widget_new(GtkWidget *parent)
   }
 
   opt = xsane_get_option_descriptor(xsane.dev, well_known_option);
-  xsane_range_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(parent), zoom_xpm, DESC_ZOOM, min, max, 0.01, 0.1, 2,
+  xsane_range_new_with_pixbuf(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(parent), zoom_xpm, DESC_ZOOM, min, max, 0.01, 0.1, 2,
                               &xsane.zoom, &xsane.zoom_widget, well_known_option, xsane_zoom_update,
                               SANE_OPTION_IS_SETTABLE(opt->cap));
 
@@ -1800,7 +1800,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
       case XSANE_LINEART_XSANE:
         if (xsane.well_known.threshold > 0)
         {
-          xsane_range_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), threshold_xpm, DESC_THRESHOLD,
+          xsane_range_new_with_pixbuf(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), threshold_xpm, DESC_THRESHOLD,
                                       xsane.threshold_min, xsane.threshold_max, 1.0, 10.0, 0,
                                       &xsane.threshold, &xsane.threshold_widget, 0, xsane_gamma_changed, TRUE);
           xsane_threshold_changed();
@@ -1855,54 +1855,54 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
     xsane_separator_new(xsane_vbox_xsane_modus, 2);
   }
 
-  xsane_range_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), Gamma_xpm, DESC_GAMMA,
+  xsane_range_new_with_pixbuf(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), Gamma_xpm, DESC_GAMMA,
                               XSANE_GAMMA_MIN, XSANE_GAMMA_MAX, 0.01, 0.1, 2,
                               &xsane.gamma, &xsane.gamma_widget, 0, xsane_gamma_changed, TRUE);
   if ( (xsane.xsane_channels > 1) && (!xsane.enhancement_rgb_default) )
   {
-    xsane_range_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), Gamma_red_xpm, DESC_GAMMA_R,
+    xsane_range_new_with_pixbuf(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), Gamma_red_xpm, DESC_GAMMA_R,
                                 XSANE_GAMMA_MIN, XSANE_GAMMA_MAX, 0.01, 0.1, 2,
                                 &xsane.gamma_red  , &xsane.gamma_red_widget, 0, xsane_gamma_changed, TRUE);
-    xsane_range_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), Gamma_green_xpm, DESC_GAMMA_G,
+    xsane_range_new_with_pixbuf(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), Gamma_green_xpm, DESC_GAMMA_G,
                                 XSANE_GAMMA_MIN, XSANE_GAMMA_MAX, 0.01, 0.1, 2,
                                 &xsane.gamma_green, &xsane.gamma_green_widget, 0, xsane_gamma_changed, TRUE);
-    xsane_range_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), Gamma_blue_xpm, DESC_GAMMA_B,
+    xsane_range_new_with_pixbuf(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), Gamma_blue_xpm, DESC_GAMMA_B,
                                 XSANE_GAMMA_MIN, XSANE_GAMMA_MAX, 0.01, 0.1, 2,
                                 &xsane.gamma_blue , &xsane.gamma_blue_widget, 0, xsane_gamma_changed, TRUE);
 
     xsane_separator_new(xsane_vbox_xsane_modus, 2);
   }
 
-  xsane_range_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), brightness_xpm, DESC_BRIGHTNESS,
+  xsane_range_new_with_pixbuf(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), brightness_xpm, DESC_BRIGHTNESS,
                               xsane.brightness_min, xsane.brightness_max, 0.1, 1.0, 1,
                               &xsane.brightness, &xsane.brightness_widget, 0, xsane_gamma_changed, TRUE);
   if ( (xsane.xsane_channels > 1) && (!xsane.enhancement_rgb_default) )
   {
-    xsane_range_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), brightness_red_xpm, DESC_BRIGHTNESS_R,
+    xsane_range_new_with_pixbuf(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), brightness_red_xpm, DESC_BRIGHTNESS_R,
                                 xsane.brightness_min, xsane.brightness_max, 0.1, 1.0, 1,
                                 &xsane.brightness_red  , &xsane.brightness_red_widget, 0, xsane_gamma_changed, TRUE);
-    xsane_range_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), brightness_green_xpm, DESC_BRIGHTNESS_G,
+    xsane_range_new_with_pixbuf(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), brightness_green_xpm, DESC_BRIGHTNESS_G,
                                 xsane.brightness_min, xsane.brightness_max, 0.1, 1.0, 1,
                                 &xsane.brightness_green, &xsane.brightness_green_widget, 0, xsane_gamma_changed, TRUE);
-    xsane_range_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), brightness_blue_xpm, DESC_BRIGHTNESS_B,
+    xsane_range_new_with_pixbuf(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), brightness_blue_xpm, DESC_BRIGHTNESS_B,
                                 xsane.brightness_min, xsane.brightness_max, 0.1, 1.0, 1,
                                 &xsane.brightness_blue,  &xsane.brightness_blue_widget, 0, xsane_gamma_changed, TRUE);
 
     xsane_separator_new(xsane_vbox_xsane_modus, 2);
   }
 
-  xsane_range_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), contrast_xpm, DESC_CONTRAST,
+  xsane_range_new_with_pixbuf(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), contrast_xpm, DESC_CONTRAST,
                               xsane.contrast_gray_min, xsane.contrast_max, 0.1, 1.0, 1,
                               &xsane.contrast, &xsane.contrast_widget, 0, xsane_gamma_changed, TRUE);
   if ( (xsane.xsane_channels > 1) && (!xsane.enhancement_rgb_default) )
   {
-    xsane_range_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), contrast_red_xpm, DESC_CONTRAST_R,
+    xsane_range_new_with_pixbuf(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), contrast_red_xpm, DESC_CONTRAST_R,
                                 xsane.contrast_min, xsane.contrast_max, 0.1, 1.0, 1,
                                 &xsane.contrast_red  , &xsane.contrast_red_widget, 0, xsane_gamma_changed, TRUE);
-    xsane_range_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), contrast_green_xpm, DESC_CONTRAST_G,
+    xsane_range_new_with_pixbuf(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), contrast_green_xpm, DESC_CONTRAST_G,
                                 xsane.contrast_min, xsane.contrast_max, 0.1, 1.0, 1,
                                 &xsane.contrast_green, &xsane.contrast_green_widget, 0, xsane_gamma_changed, TRUE);
-    xsane_range_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), contrast_blue_xpm, DESC_CONTRAST_B,
+    xsane_range_new_with_pixbuf(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(xsane_vbox_xsane_modus), contrast_blue_xpm, DESC_CONTRAST_B,
                                 xsane.contrast_min, xsane.contrast_max, 0.1, 1.0, 1,
                                 &xsane.contrast_blue,  &xsane.contrast_blue_widget, 0, xsane_gamma_changed, TRUE);
   }
@@ -1915,31 +1915,31 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
 
   if (xsane.xsane_channels > 1)
   {
-    button = xsane_toggle_button_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), xsane_hbox_xsane_enhancement, rgb_default_xpm, DESC_RGB_DEFAULT,
+    button = xsane_toggle_button_new_with_pixbuf(gtk_widget_get_window(xsane.xsane_window), xsane_hbox_xsane_enhancement, rgb_default_xpm, DESC_RGB_DEFAULT,
                                                  &xsane.enhancement_rgb_default, xsane_enhancement_rgb_default_callback);
     gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_KEY_B, GDK_CONTROL_MASK, DEF_GTK_ACCEL_LOCKED);
   }
 
-  button = xsane_toggle_button_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), xsane_hbox_xsane_enhancement, negative_xpm, DESC_NEGATIVE,
+  button = xsane_toggle_button_new_with_pixbuf(gtk_widget_get_window(xsane.xsane_window), xsane_hbox_xsane_enhancement, negative_xpm, DESC_NEGATIVE,
                                                &xsane.negative, xsane_enhancement_negative_callback);
   gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_KEY_N, GDK_CONTROL_MASK, DEF_GTK_ACCEL_LOCKED);
 
-  button = xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), xsane_hbox_xsane_enhancement, enhance_xpm, DESC_ENH_AUTO,
+  button = xsane_button_new_with_pixbuf(gtk_widget_get_window(xsane.xsane_window), xsane_hbox_xsane_enhancement, enhance_xpm, DESC_ENH_AUTO,
                                         G_CALLBACK(xsane_auto_enhancement_callback), NULL);
   gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_KEY_A, GDK_CONTROL_MASK, DEF_GTK_ACCEL_LOCKED);
 
-  button = xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), xsane_hbox_xsane_enhancement, default_enhancement_xpm, DESC_ENH_DEFAULT,
+  button = xsane_button_new_with_pixbuf(gtk_widget_get_window(xsane.xsane_window), xsane_hbox_xsane_enhancement, default_enhancement_xpm, DESC_ENH_DEFAULT,
                                         G_CALLBACK(xsane_enhancement_restore_default), NULL);
   gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_KEY_0, GDK_CONTROL_MASK, DEF_GTK_ACCEL_LOCKED);
 
 
   if (!xsane.medium_calibration) /* do not display "M R" when we are we running in medium calibration mode */
   {
-    button = xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), xsane_hbox_xsane_enhancement, restore_enhancement_xpm, DESC_ENH_RESTORE,
+    button = xsane_button_new_with_pixbuf(gtk_widget_get_window(xsane.xsane_window), xsane_hbox_xsane_enhancement, restore_enhancement_xpm, DESC_ENH_RESTORE,
                                           G_CALLBACK(xsane_enhancement_restore), NULL);
     gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_KEY_R, GDK_CONTROL_MASK, DEF_GTK_ACCEL_LOCKED);
 
-    button = xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), xsane_hbox_xsane_enhancement, store_enhancement_xpm, DESC_ENH_STORE,
+    button = xsane_button_new_with_pixbuf(gtk_widget_get_window(xsane.xsane_window), xsane_hbox_xsane_enhancement, store_enhancement_xpm, DESC_ENH_STORE,
                                           G_CALLBACK(xsane_enhancement_store), NULL);
     gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_KEY_plus, GDK_CONTROL_MASK, DEF_GTK_ACCEL_LOCKED);
   }

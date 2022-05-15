@@ -3850,35 +3850,35 @@ Preview *preview_new(void)
 
 
   /* add new selection for batch scanning */
-  p->add_batch  = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, add_batch_xpm, DESC_ADD_BATCH, G_CALLBACK(preview_add_batch), p);
+  p->add_batch  = xsane_button_new_with_pixbuf(gtk_widget_get_window(p->top), p->button_box, add_batch_xpm, DESC_ADD_BATCH, G_CALLBACK(preview_add_batch), p);
 
   xsane_vseparator_new(p->button_box, 3);
 
   /* White, gray and black pipette button */
-  p->pipette_white = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, pipette_white_xpm, DESC_PIPETTE_WHITE, G_CALLBACK(preview_pipette_white), p);
-  p->pipette_gray  = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, pipette_gray_xpm,  DESC_PIPETTE_GRAY,  G_CALLBACK(preview_pipette_gray),  p);
-  p->pipette_black = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, pipette_black_xpm, DESC_PIPETTE_BLACK, G_CALLBACK(preview_pipette_black), p);
+  p->pipette_white = xsane_button_new_with_pixbuf(gtk_widget_get_window(p->top), p->button_box, pipette_white_xpm, DESC_PIPETTE_WHITE, G_CALLBACK(preview_pipette_white), p);
+  p->pipette_gray  = xsane_button_new_with_pixbuf(gtk_widget_get_window(p->top), p->button_box, pipette_gray_xpm,  DESC_PIPETTE_GRAY,  G_CALLBACK(preview_pipette_gray),  p);
+  p->pipette_black = xsane_button_new_with_pixbuf(gtk_widget_get_window(p->top), p->button_box, pipette_black_xpm, DESC_PIPETTE_BLACK, G_CALLBACK(preview_pipette_black), p);
 
   xsane_vseparator_new(p->button_box, 3);
 
   /* Zoom not, zoom out and zoom in button */
-  p->zoom_not    = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, zoom_not_xpm,  DESC_ZOOM_FULL, G_CALLBACK(preview_zoom_not),  p);
-  p->zoom_out    = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, zoom_out_xpm,  DESC_ZOOM_OUT,  G_CALLBACK(preview_zoom_out),  p);
-  p->zoom_in     = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, zoom_in_xpm,   DESC_ZOOM_IN,   G_CALLBACK(preview_zoom_in),   p);
-  p->zoom_area   = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, zoom_area_xpm, DESC_ZOOM_AREA, G_CALLBACK(preview_zoom_area), p);
-  p->zoom_undo   = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, zoom_undo_xpm, DESC_ZOOM_UNDO, G_CALLBACK(preview_zoom_undo), p);
+  p->zoom_not    = xsane_button_new_with_pixbuf(gtk_widget_get_window(p->top), p->button_box, zoom_not_xpm,  DESC_ZOOM_FULL, G_CALLBACK(preview_zoom_not),  p);
+  p->zoom_out    = xsane_button_new_with_pixbuf(gtk_widget_get_window(p->top), p->button_box, zoom_out_xpm,  DESC_ZOOM_OUT,  G_CALLBACK(preview_zoom_out),  p);
+  p->zoom_in     = xsane_button_new_with_pixbuf(gtk_widget_get_window(p->top), p->button_box, zoom_in_xpm,   DESC_ZOOM_IN,   G_CALLBACK(preview_zoom_in),   p);
+  p->zoom_area   = xsane_button_new_with_pixbuf(gtk_widget_get_window(p->top), p->button_box, zoom_area_xpm, DESC_ZOOM_AREA, G_CALLBACK(preview_zoom_area), p);
+  p->zoom_undo   = xsane_button_new_with_pixbuf(gtk_widget_get_window(p->top), p->button_box, zoom_undo_xpm, DESC_ZOOM_UNDO, G_CALLBACK(preview_zoom_undo), p);
 
   xsane_vseparator_new(p->button_box, 3);
 
-  p->full_area   = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, auto_select_preview_area_xpm, DESC_AUTOSELECT_SCAN_AREA, G_CALLBACK(preview_autoselect_scan_area_callback), p);
-  p->autoraise   = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, auto_raise_preview_area_xpm,  DESC_AUTORAISE_SCAN_AREA,  G_CALLBACK(preview_init_autoraise_scan_area),      p);
-  p->autoselect  = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, full_preview_area_xpm,        DESC_FULL_PREVIEW_AREA,    G_CALLBACK(preview_full_preview_area_callback),    p);
+  p->full_area   = xsane_button_new_with_pixbuf(gtk_widget_get_window(p->top), p->button_box, auto_select_preview_area_xpm, DESC_AUTOSELECT_SCAN_AREA, G_CALLBACK(preview_autoselect_scan_area_callback), p);
+  p->autoraise   = xsane_button_new_with_pixbuf(gtk_widget_get_window(p->top), p->button_box, auto_raise_preview_area_xpm,  DESC_AUTORAISE_SCAN_AREA,  G_CALLBACK(preview_init_autoraise_scan_area),      p);
+  p->autoselect  = xsane_button_new_with_pixbuf(gtk_widget_get_window(p->top), p->button_box, full_preview_area_xpm,        DESC_FULL_PREVIEW_AREA,    G_CALLBACK(preview_full_preview_area_callback),    p);
 
-  p->autoselect  = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, area_135_film_half_frame_xpm, DESC_135_FILM_HALF_FRAME_AREA, G_CALLBACK(preview_135_film_half_frame_area_callback),   p);
+  p->autoselect  = xsane_button_new_with_pixbuf(gtk_widget_get_window(p->top), p->button_box, area_135_film_half_frame_xpm, DESC_135_FILM_HALF_FRAME_AREA, G_CALLBACK(preview_135_film_half_frame_area_callback),   p);
 
   xsane_vseparator_new(p->button_box, 3);
 
-  delete_images  = xsane_button_new_with_pixmap(gtk_widget_get_window(p->top), p->button_box, delete_images_xpm,            DESC_DELETE_IMAGES,        G_CALLBACK(preview_delete_images_callback),        p);
+  delete_images  = xsane_button_new_with_pixbuf(gtk_widget_get_window(p->top), p->button_box, delete_images_xpm,            DESC_DELETE_IMAGES,        G_CALLBACK(preview_delete_images_callback),        p);
 
   gtk_widget_add_accelerator(p->zoom_not,   "clicked", xsane.accelerator_group, GDK_KEY_KP_Multiply, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED); /* Alt keypad_* */
   gtk_widget_add_accelerator(p->zoom_out,   "clicked", xsane.accelerator_group, GDK_KEY_KP_Subtract, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED); /* Alt keypad_- */

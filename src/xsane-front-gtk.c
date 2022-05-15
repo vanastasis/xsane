@@ -867,25 +867,23 @@ GtkWidget *xsane_vendor_pixmap_new(GdkWindow *window, GtkWidget *parent)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-GtkWidget *xsane_toggle_button_new_with_pixmap(GdkWindow *window, GtkWidget *parent, const char *xpm_d[], const char *desc,
+GtkWidget *xsane_toggle_button_new_with_pixbuf(GdkWindow *window, GtkWidget *parent, const char *xpm_d[], const char *desc,
                                          int *state, void *xsane_toggle_button_callback)
 {
  GtkWidget *button;
  GtkWidget *pixmapwidget;
- GdkBitmap *mask;
- GdkPixmap *pixmap;
+ GdkPixbuf *pixbuf;
 
-  DBG(DBG_proc, "xsane_toggle_button_new_with_pixmap\n");
+  DBG(DBG_proc, "xsane_toggle_button_new_with_pixbuf\n");
 
   button = gtk_toggle_button_new();
   xsane_back_gtk_set_tooltip(xsane.tooltips, button, desc);
 
-  pixmap = gdk_pixmap_create_from_xpm_d(window, &mask, xsane.bg_trans, (gchar **) xpm_d);
-  pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
+  pixbuf = gdk_pixbuf_new_from_xpm_data(xpm_d);
+  pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
   gtk_container_add(GTK_CONTAINER(button), pixmapwidget);
   gtk_widget_show(pixmapwidget);
-  gdk_drawable_unref(pixmap);
-  gdk_drawable_unref(mask);
+  g_object_unref(pixbuf);
 
   gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(button), *state);
   g_signal_connect(G_OBJECT(button), "toggled", G_CALLBACK(xsane_toggle_button_callback), (gpointer) state);
@@ -897,25 +895,23 @@ GtkWidget *xsane_toggle_button_new_with_pixmap(GdkWindow *window, GtkWidget *par
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-GtkWidget *xsane_button_new_with_pixmap(GdkWindow *window, GtkWidget *parent, const char *xpm_d[], const char *desc,
+GtkWidget *xsane_button_new_with_pixbuf(GdkWindow *window, GtkWidget *parent, const char *xpm_d[], const char *desc,
                                   void *xsane_button_callback, gpointer data)
 {
  GtkWidget *button;
  GtkWidget *pixmapwidget;
- GdkBitmap *mask;
- GdkPixmap *pixmap;
+ GdkPixbuf *pixbuf;
 
-  DBG(DBG_proc, "xsane_button_new_with_pixmap\n");
+  DBG(DBG_proc, "xsane_button_new_with_pixbuf\n");
 
   button = gtk_button_new();
   xsane_back_gtk_set_tooltip(xsane.tooltips, button, desc);
 
-  pixmap = gdk_pixmap_create_from_xpm_d(window, &mask, xsane.bg_trans, (gchar **) xpm_d);
-  pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
+  pixbuf = gdk_pixbuf_new_from_xpm_data(xpm_d);
+  pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
   gtk_container_add(GTK_CONTAINER(button), pixmapwidget);
   gtk_widget_show(pixmapwidget);
-  gdk_drawable_unref(pixmap);
-  gdk_drawable_unref(mask);
+  g_object_unref(pixbuf);
 
   if (xsane_button_callback)
   {
@@ -1077,24 +1073,24 @@ void xsane_combobox_new(GtkWidget *parent, char *str_list[], const char *val, SA
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void xsane_combobox_new_with_pixmap(GdkWindow *window, GtkBox *parent, const char *xpm_d[], const char *desc,
+void xsane_combobox_new_with_pixbuf(GdkWindow *window, GtkBox *parent, const char *xpm_d[], const char *desc,
                                        char *str_list[], const char *val, SANE_Constraint_Type constraint_type,
                                        GtkWidget **data, int option,
                                        void *combobox_callback, SANE_Int settable, const gchar *widget_name)
 {
  GtkWidget *hbox;
  GtkWidget *pixmapwidget;
- GdkBitmap *mask;
- GdkPixmap *pixmap;
+ GdkPixbuf *pixbuf;
 
-  DBG(DBG_proc, "xsane_combobox_new_with_pixmap\n");
+  DBG(DBG_proc, "xsane_combobox_new_with_pixbuf\n");
 
   hbox = gtk_hbox_new(FALSE, 5);
   gtk_box_pack_start(parent, hbox, FALSE, FALSE, 2);
 
-  pixmap = gdk_pixmap_create_from_xpm_d(window, &mask, xsane.bg_trans, (gchar **) xpm_d);
-  pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
+  pixbuf = gdk_pixbuf_new_from_xpm_data(xpm_d);
+  pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
   gtk_box_pack_start(GTK_BOX(hbox), pixmapwidget, FALSE, FALSE, 2);
+  g_object_unref(pixbuf);
   gtk_widget_show(pixmapwidget);
 
   xsane_combobox_new(hbox, str_list, val, constraint_type, option, desc, combobox_callback, settable, widget_name);
@@ -1203,7 +1199,7 @@ void xsane_range_new(GtkBox *parent, const char *labeltext, const char *desc,
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void xsane_range_new_with_pixmap(GdkWindow *window, GtkBox *parent, const char *xpm_d[], const char *desc,
+void xsane_range_new_with_pixbuf(GdkWindow *window, GtkBox *parent, const char *xpm_d[], const char *desc,
                                  double min, double max, double quant, double page_step,
                                  int digits, double *val, GtkWidget **data, int option,
                                  void *xsane_range_callback, SANE_Int settable)
@@ -1212,21 +1208,19 @@ void xsane_range_new_with_pixmap(GdkWindow *window, GtkBox *parent, const char *
  GtkWidget *slider = NULL;
  GtkWidget *spinbutton;
  GtkWidget *pixmapwidget;
- GdkBitmap *mask;
- GdkPixmap *pixmap;
+ GdkPixbuf *pixbuf;
  GtkWidget *value_label;
 
-  DBG(DBG_proc, "xsane_slider_new_with_pixmap\n");
+  DBG(DBG_proc, "xsane_range_new_with_pixbuf\n");
 
   hbox = gtk_hbox_new(FALSE, 5);
   gtk_box_pack_start(parent, hbox, FALSE, FALSE, 2);
 
-  pixmap = gdk_pixmap_create_from_xpm_d(window, &mask, xsane.bg_trans, (gchar **) xpm_d);
-  pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
+  pixbuf = gdk_pixbuf_new_from_xpm_data(xpm_d);
+  pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
   gtk_box_pack_start(GTK_BOX(hbox), pixmapwidget, FALSE, FALSE, 2);
   gtk_widget_show(pixmapwidget);
-  gdk_drawable_unref(pixmap);
-  gdk_drawable_unref(mask);
+  g_object_unref(pixbuf);
 
   *data = (GtkWidget *) gtk_adjustment_new(*val, min, max, quant, page_step, 0);
 
@@ -1481,8 +1475,7 @@ void xsane_outputfilename_new(GtkWidget *vbox)
  GtkWidget *xsane_filename_counter_step_combobox;
  GtkWidget *xsane_label;
  GtkWidget *pixmapwidget;
- GdkBitmap *mask;
- GdkPixmap *pixmap;
+ GdkPixbuf *pixbuf;
  gchar buf[200];
  guint i;
  int j;
@@ -1495,7 +1488,7 @@ void xsane_outputfilename_new(GtkWidget *vbox)
   hbox = gtk_hbox_new(FALSE, 0);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
-  button = xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), hbox, file_xpm, DESC_BROWSE_FILENAME,
+  button = xsane_button_new_with_pixbuf(gtk_widget_get_window(xsane.xsane_window), hbox, file_xpm, DESC_BROWSE_FILENAME,
                                         G_CALLBACK(xsane_browse_filename_callback), NULL);
   gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_KEY_F, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED);
 
@@ -1522,12 +1515,11 @@ void xsane_outputfilename_new(GtkWidget *vbox)
 
   /* filename counter step */
 
-  pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(xsane.xsane_window), &mask, xsane.bg_trans, (gchar **) step_xpm);
-  pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
+  pixbuf = gdk_pixbuf_new_from_xpm_data(step_xpm);
+  pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
   gtk_box_pack_start(GTK_BOX(hbox), pixmapwidget, FALSE, FALSE, 2);
   gtk_widget_show(pixmapwidget);
-  gdk_drawable_unref(pixmap);
-  gdk_drawable_unref(mask);
+  g_object_unref(pixbuf);
  
   GtkListStore *store = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_INT);
   GtkTreeIter iter;

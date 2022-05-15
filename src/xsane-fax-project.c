@@ -118,7 +118,7 @@ void xsane_fax_dialog()
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 2);
   gtk_box_pack_start(GTK_BOX(fax_scan_vbox), hbox, FALSE, FALSE, 1);
 
-  xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.dialog), hbox, fax_xpm, DESC_FAX_PROJECT_BROWSE,
+  xsane_button_new_with_pixbuf(gtk_widget_get_window(xsane.dialog), hbox, fax_xpm, DESC_FAX_PROJECT_BROWSE,
                               G_CALLBACK(xsane_fax_project_browse_filename_callback), NULL);
 
   text = gtk_entry_new();
@@ -217,8 +217,8 @@ void xsane_fax_dialog()
   gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
   gtk_widget_show(button);
 
-  xsane_button_new_with_pixmap(gtk_widget_get_window(fax_dialog), hbox, move_up_xpm,   0, G_CALLBACK(xsane_fax_entry_move_up_callback),   list);
-  xsane_button_new_with_pixmap(gtk_widget_get_window(fax_dialog), hbox, move_down_xpm, 0, G_CALLBACK(xsane_fax_entry_move_down_callback), list);
+  xsane_button_new_with_pixbuf(gtk_widget_get_window(fax_dialog), hbox, move_up_xpm,   0, G_CALLBACK(xsane_fax_entry_move_up_callback),   list);
+  xsane_button_new_with_pixbuf(gtk_widget_get_window(fax_dialog), hbox, move_down_xpm, 0, G_CALLBACK(xsane_fax_entry_move_down_callback), list);
 
   gtk_widget_show(hbox);
 
