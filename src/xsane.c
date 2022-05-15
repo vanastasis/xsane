@@ -3648,10 +3648,7 @@ static void xsane_about_translation_dialog(GtkWidget *widget, gpointer data)
  char buf[1024];
  char filename[PATH_MAX];
  GtkWidget *pixmapwidget;
- GdkBitmap *mask;
- GdkPixmap *pixmap;
- GtkStyle *style;
- GdkColor *bg_trans;
+ GdkPixbuf *pixbuf;
  GtkAccelGroup *accelerator_group;
 
   DBG(DBG_proc, "xsane_about_translation_dialog\n");
@@ -3686,17 +3683,14 @@ static void xsane_about_translation_dialog(GtkWidget *widget, gpointer data)
   /* xsane logo */
   gtk_widget_realize(about_translation_dialog);
 
-  style = gtk_widget_get_style(about_translation_dialog);
-  bg_trans = &style->bg[GTK_STATE_NORMAL];
-
   xsane_back_gtk_make_path(sizeof(filename), filename, "xsane", 0, "xsane-logo", 0, ".xpm", XSANE_PATH_SYSTEM);
-  pixmap = gdk_pixmap_create_from_xpm(gtk_widget_get_window(about_translation_dialog), &mask, bg_trans, filename);
-  pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
-  gtk_box_pack_start(GTK_BOX(vbox), pixmapwidget, FALSE, FALSE, 2);
-  gtk_widget_show(pixmapwidget);
-  gdk_drawable_unref(pixmap);
-  gdk_drawable_unref(mask);
-
+  pixbuf = gdk_pixbuf_new_from_file(filename, NULL);
+  if (pixbuf) {
+    pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
+    gtk_box_pack_start(GTK_BOX(vbox), pixmapwidget, FALSE, FALSE, 2);
+    gtk_widget_show(pixmapwidget);
+    g_object_unref(pixbuf);
+  }
 
   xsane_separator_new(vbox, 5);
 
