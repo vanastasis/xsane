@@ -7040,8 +7040,7 @@ static void xsane_gimp_query(void)
  static int nreturn_vals = 0;
  char mpath[1024];
  char name[1024];
- size_t len;
- int i, j;
+ int i;
 
   DBG(DBG_proc, "xsane_gimp_query\n");
 
