@@ -87,8 +87,7 @@ void xsane_fax_dialog()
  GtkWidget *text;
  GtkWidget *pages_frame;
  GtkWidget *pixmapwidget;
- GdkBitmap *mask;
- GdkPixmap *pixmap;
+ GdkPixbuf *pixbuf;
 
   DBG(DBG_proc, "xsane_fax_dialog\n");
 
@@ -146,11 +145,10 @@ void xsane_fax_dialog()
 
   gtk_widget_realize(fax_dialog);
 
-  pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(fax_dialog), &mask, xsane.bg_trans, (gchar **) faxreceiver_xpm);
-  pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
+  pixbuf = gdk_pixbuf_new_from_xpm_data(faxreceiver_xpm);
+  pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
   gtk_box_pack_start(GTK_BOX(hbox), pixmapwidget, FALSE, FALSE, 2);
-  gdk_drawable_unref(pixmap);
-  gdk_drawable_unref(mask);
+  g_object_unref(pixbuf);
 
   text = gtk_entry_new();
   xsane_back_gtk_set_tooltip(xsane.tooltips, text, DESC_FAXRECEIVER);
