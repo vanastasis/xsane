@@ -123,8 +123,7 @@ void xsane_email_dialog()
  GtkWidget *attachment_frame, *text_frame;
  GtkWidget *label;
  GtkWidget *filetype_combobox;
- GdkPixmap *pixmap;
- GdkBitmap *mask;
+ GdkPixbuf *pixbuf;
  char buf[64];
  int filetype_nr;
  int select_item;
@@ -185,11 +184,10 @@ void xsane_email_dialog()
 
   gtk_widget_realize(email_dialog);
 
-  pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(email_dialog), &mask, xsane.bg_trans, (gchar **) emailreceiver_xpm);
-  pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
+  pixbuf = gdk_pixbuf_new_from_xpm_data(emailreceiver_xpm);
+  pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
   gtk_box_pack_start(GTK_BOX(hbox), pixmapwidget, FALSE, FALSE, 2);
-  gdk_drawable_unref(pixmap);
-  gdk_drawable_unref(mask);
+  g_object_unref(pixbuf);
 
   text = gtk_entry_new();
   gtk_entry_set_max_length(GTK_ENTRY(text), 128);
@@ -211,11 +209,10 @@ void xsane_email_dialog()
 
   gtk_widget_realize(email_dialog);
 
-  pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(email_dialog), &mask, xsane.bg_trans, (gchar **) subject_xpm);
-  pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
+  pixbuf = gdk_pixbuf_new_from_xpm_data(subject_xpm);
+  pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
   gtk_box_pack_start(GTK_BOX(hbox), pixmapwidget, FALSE, FALSE, 2);
-  gdk_drawable_unref(pixmap);
-  gdk_drawable_unref(mask);
+  g_object_unref(pixbuf);
 
   text = gtk_entry_new();
   xsane_back_gtk_set_tooltip(xsane.tooltips, text, DESC_EMAIL_SUBJECT);
