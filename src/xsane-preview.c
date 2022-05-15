@@ -3774,8 +3774,7 @@ Preview *preview_new(void)
  GtkWidget *rotation_combobox;
  GtkWidget *ratio_combobox;
  GtkWidget *delete_images;
- GdkBitmap *mask;
- GdkPixmap *pixmap = NULL;
+ GdkPixbuf *pixbuf;
  GtkWidget *pixmapwidget;
  Preview *p;
  guint i;
@@ -3994,12 +3993,11 @@ Preview *preview_new(void)
 
 
   /* select maximum scan area */
-  pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(p->top), &mask, xsane.bg_trans, (gchar **) size_xpm);
-  pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
+  pixbuf = gdk_pixbuf_new_from_xpm_data(size_xpm);
+  pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
   gtk_box_pack_start(GTK_BOX(p->menu_box), pixmapwidget, FALSE, FALSE, 2);
   gtk_widget_show(pixmapwidget);
-  gdk_drawable_unref(pixmap);
-  gdk_drawable_unref(mask);
+  g_object_unref(pixbuf);
 
   preset_area_option_menu = gtk_option_menu_new();
   xsane_back_gtk_set_tooltip(xsane.tooltips, preset_area_option_menu, DESC_PRESET_AREA);
@@ -4011,12 +4009,11 @@ Preview *preview_new(void)
   xsane_vseparator_new(p->menu_box, 3);
 
   /* select rotation */
-  pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(p->top), &mask, xsane.bg_trans, (gchar **) rotation_xpm);
-  pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
+  pixbuf = gdk_pixbuf_new_from_xpm_data(rotation_xpm);
+  pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
   gtk_box_pack_start(GTK_BOX(p->menu_box), pixmapwidget, FALSE, FALSE, 2);
   gtk_widget_show(pixmapwidget);
-  gdk_drawable_unref(pixmap);
-  gdk_drawable_unref(mask);
+  g_object_unref(pixbuf);
 
   GtkListStore *store = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_UINT);
   GtkTreeIter iter;
@@ -4066,12 +4063,11 @@ Preview *preview_new(void)
   xsane_vseparator_new(p->menu_box, 3);
 
   /* the preview aspect ratio menu */
-  pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(p->top), &mask, xsane.bg_trans, (gchar **) aspect_ratio_xpm);
-  pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
+  pixbuf = gdk_pixbuf_new_from_xpm_data(aspect_ratio_xpm);
+  pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
   gtk_box_pack_start(GTK_BOX(p->menu_box), pixmapwidget, FALSE, FALSE, 2);
   gtk_widget_show(pixmapwidget);
-  gdk_drawable_unref(pixmap);
-  gdk_drawable_unref(mask);
+  g_object_unref(pixbuf);
 
   store = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_DOUBLE);
 
@@ -4125,33 +4121,29 @@ Preview *preview_new(void)
 
 
   /* the (in)valid pixmaps */
-  pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(p->top), &mask, xsane.bg_trans, (gchar **) valid_xpm);
-  p->valid_pixmap = gtk_image_new_from_pixmap(pixmap, mask);
+  pixbuf = gdk_pixbuf_new_from_xpm_data(valid_xpm);
+  p->valid_pixmap = gtk_image_new_from_pixbuf(pixbuf);
   gtk_box_pack_start(GTK_BOX(action_box), p->valid_pixmap, FALSE, FALSE, 0);
   gtk_widget_show(p->valid_pixmap);
-  gdk_drawable_unref(pixmap);
-  gdk_drawable_unref(mask);
+  g_object_unref(pixbuf);
 
-  pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(p->top), &mask, xsane.bg_trans, (gchar **) scanning_xpm);
-  p->scanning_pixmap = gtk_image_new_from_pixmap(pixmap, mask);
+  pixbuf = gdk_pixbuf_new_from_xpm_data(scanning_xpm);
+  p->scanning_pixmap = gtk_image_new_from_pixbuf(pixbuf);
   gtk_box_pack_start(GTK_BOX(action_box), p->scanning_pixmap, FALSE, FALSE, 0);
   gtk_widget_show(p->scanning_pixmap);
-  gdk_drawable_unref(pixmap);
-  gdk_drawable_unref(mask);
+  g_object_unref(pixbuf);
 
-  pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(p->top), &mask, xsane.bg_trans, (gchar **) incomplete_xpm);
-  p->incomplete_pixmap = gtk_image_new_from_pixmap(pixmap, mask);
+  pixbuf = gdk_pixbuf_new_from_xpm_data(incomplete_xpm);
+  p->incomplete_pixmap = gtk_image_new_from_pixbuf(pixbuf);
   gtk_box_pack_start(GTK_BOX(action_box), p->incomplete_pixmap, FALSE, FALSE, 0);
   gtk_widget_show(p->incomplete_pixmap);
-  gdk_drawable_unref(pixmap);
-  gdk_drawable_unref(mask);
+  g_object_unref(pixbuf);
 
-  pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(p->top), &mask, xsane.bg_trans, (gchar **) invalid_xpm);
-  p->invalid_pixmap = gtk_image_new_from_pixmap(pixmap, mask);
+  pixbuf = gdk_pixbuf_new_from_xpm_data(invalid_xpm);
+  p->invalid_pixmap = gtk_image_new_from_pixbuf(pixbuf);
   gtk_box_pack_start(GTK_BOX(action_box), p->invalid_pixmap, FALSE, FALSE, 0);
   gtk_widget_show(p->invalid_pixmap);
-  gdk_drawable_unref(pixmap);
-  gdk_drawable_unref(mask);
+  g_object_unref(pixbuf);
 
   /* Start button */
   p->start = gtk_button_new_with_label(BUTTON_PREVIEW_ACQUIRE);
