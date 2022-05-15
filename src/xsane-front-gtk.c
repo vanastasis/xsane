@@ -817,34 +817,32 @@ void xsane_progress_update(gdouble newval)
 
 /* add the scanner vendor's logo if available */
 /* when the logo is not available use the xsane logo */
-GtkWidget *xsane_vendor_pixmap_new(GdkWindow *window, GtkWidget *parent)
+GtkWidget *xsane_vendor_pixbuf_new(GdkWindow *window, GtkWidget *parent)
 {
  char filename[PATH_MAX];
  GtkWidget *hbox, *vbox;
  GtkWidget *pixmapwidget = NULL;
- GdkBitmap *mask = NULL;
- GdkPixmap *pixmap = NULL;
- GdkColor *bg_trans = NULL;
+ GdkPixbuf *pixbuf = NULL;
 
   if (xsane.devlist[xsane.selected_dev]->vendor)
   {
     xsane_back_gtk_make_path(sizeof(filename), filename, "xsane", NULL, NULL, xsane.devlist[xsane.selected_dev]->vendor, "-logo.xpm", XSANE_PATH_SYSTEM);
-    pixmap = gdk_pixmap_create_from_xpm(window, &mask, bg_trans, filename);
+    pixbuf = gdk_pixbuf_new_from_file(filename, NULL);
   }
 
-  if (!pixmap) /* vendor logo not available, use backend logo */
+  if (!pixbuf) /* vendor logo not available, use backend logo */
   {
     xsane_back_gtk_make_path(sizeof(filename), filename, "xsane", NULL, NULL, xsane.backend, "-logo.xpm", XSANE_PATH_SYSTEM);
-    pixmap = gdk_pixmap_create_from_xpm(window, &mask, bg_trans, filename);
+    pixbuf = gdk_pixbuf_new_from_file(filename, NULL);
   }
 
-  if (!pixmap) /* backend logo not available, use xsane logo */
+  if (!pixbuf) /* backend logo not available, use xsane logo */
   {
     xsane_back_gtk_make_path(sizeof(filename), filename, "xsane", NULL, NULL, "sane-xsane", "-logo.xpm", XSANE_PATH_SYSTEM);
-    pixmap = gdk_pixmap_create_from_xpm(window, &mask, bg_trans, filename);
+    pixbuf = gdk_pixbuf_new_from_file(filename, NULL);
   }
 
-  if (pixmap) /* ok, we have a pixmap, so let's show it */
+  if (pixbuf) /* ok, we have a pixmap, so let's show it */
   {
     vbox = gtk_vbox_new(FALSE, 0);
     gtk_box_pack_end(GTK_BOX(parent), vbox, FALSE, FALSE, 0);
@@ -855,10 +853,9 @@ GtkWidget *xsane_vendor_pixmap_new(GdkWindow *window, GtkWidget *parent)
     gtk_container_set_border_width(GTK_CONTAINER(hbox), 0);
     gtk_widget_show(hbox);
 
-    pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask); /* now add the pixmap */
+    pixmapwidget = gtk_image_new_from_pixbuf(pixbuf); /* now add the pixmap */
     gtk_box_pack_start(GTK_BOX(hbox), pixmapwidget, FALSE /* expand */, FALSE /* fill */, 2);
-    gdk_drawable_unref(pixmap);
-    gdk_drawable_unref(mask);
+    g_object_unref(pixbuf);
     gtk_widget_show(pixmapwidget);
   }
 

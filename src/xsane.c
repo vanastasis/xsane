@@ -5233,7 +5233,7 @@ static void xsane_device_dialog(void)
 
 #if 0
   /* add vendor's logo */
-  xsane_vendor_pixmap_new(xsane.dialog->window, xsane_window);
+  xsane_vendor_pixbuf_new(xsane.dialog->window, xsane_window);
 #endif
 
 
@@ -5256,7 +5256,7 @@ static void xsane_device_dialog(void)
   gtk_widget_show(xsane_vbox_standard);
 
   /* add vendor's logo */
-  xsane_vendor_pixmap_new(gtk_widget_get_window(xsane.standard_options_dialog), xsane_vbox_standard);
+  xsane_vendor_pixbuf_new(gtk_widget_get_window(xsane.standard_options_dialog), xsane_vbox_standard);
 
   /* create  a subwindow so the standard dialog keeps its position on rebuilds: */
   xsane.standard_window = gtk_hbox_new(/* homogeneous */ FALSE, 0);
@@ -5283,7 +5283,7 @@ static void xsane_device_dialog(void)
   gtk_widget_show(xsane_vbox_advanced);
 
   /* add vendor's logo */
-  xsane_vendor_pixmap_new(gtk_widget_get_window(xsane.advanced_options_dialog), xsane_vbox_advanced);
+  xsane_vendor_pixbuf_new(gtk_widget_get_window(xsane.advanced_options_dialog), xsane_vbox_advanced);
 
   /* create  a subwindow so the advanced dialog keeps its position on rebuilds: */
   xsane.advanced_window = gtk_hbox_new(/* homogeneous */ FALSE, 0);

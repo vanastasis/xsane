@@ -49,7 +49,7 @@ extern void xsane_progress_cancel(GtkWidget *widget, gpointer data);
 extern void xsane_progress_new(const char *bar_text, const char *info, GCallback callback, int *cancel_data_pointer);
 extern void xsane_progress_update(gdouble newval);
 extern void xsane_progress_clear();
-extern GtkWidget *xsane_vendor_pixmap_new(GdkWindow *window, GtkWidget *parent); 
+extern GtkWidget *xsane_vendor_pixbuf_new(GdkWindow *window, GtkWidget *parent); 
 extern GtkWidget *xsane_toggle_button_new_with_pixbuf(GdkWindow *window, GtkWidget *parent, const char *xpm_d[], const char *desc,
                                                 int *state, void *xsane_toggle_button_callback);
 extern GtkWidget *xsane_button_new_with_pixbuf(GdkWindow *window, GtkWidget *parent, const char *xpm_d[], const char *desc, 
