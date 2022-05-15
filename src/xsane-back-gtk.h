@@ -123,6 +123,6 @@ extern void xsane_back_gtk_text_entry_new(GtkWidget *parent, const char *name, c
                 DialogElement *elem, GtkTooltips *tooltips, const char *desc, SANE_Int settable);
 extern void xsane_back_gtk_push_button_callback(GtkWidget *widget, gpointer data);
 extern const char *xsane_back_gtk_unit_string(SANE_Unit unit);
-extern void xsane_set_window_icon(GtkWidget *gtk_window, gchar **xpm_d);
+extern void xsane_set_window_icon(GtkWidget *gtk_window, const gchar **xpm_d);
 
 #endif

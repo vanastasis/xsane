@@ -5589,7 +5589,7 @@ static void xsane_choose_device(void)
   gdk_drawable_unref(pixmap);
   gdk_drawable_unref(mask);
 
-  xsane_set_window_icon(xsane.choose_device_dialog, (gchar **) 0);
+  xsane_set_window_icon(xsane.choose_device_dialog, 0);
 
   snprintf(buf, sizeof(buf), "%s %s\n", XSANE_COPYRIGHT_SIGN, XSANE_COPYRIGHT_TXT);
   label = gtk_label_new(buf);

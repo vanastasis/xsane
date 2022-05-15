@@ -711,8 +711,7 @@ typedef struct Xsane
     GtkWidget *email_text_widget;
     GtkWidget *email_html_mode_widget;
 
-    GdkPixmap *window_icon_pixmap;
-    GdkBitmap *window_icon_mask;        
+    GdkPixbuf *window_icon_pixbuf;
 
     GtkWidget *hruler;
     GtkWidget *vruler;

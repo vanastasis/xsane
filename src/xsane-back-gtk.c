@@ -2759,32 +2759,31 @@ void xsane_back_gtk_destroy_dialog(void)
 }
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void xsane_set_window_icon(GtkWidget *gtk_window, gchar **xpm_d)
+void xsane_set_window_icon(GtkWidget *gtk_window, const gchar **xpm_d)
 {
- GdkPixmap *pixmap;
- GdkBitmap *mask;
+ GdkPixbuf *pixbuf;
 
   DBG(DBG_proc, "xsane_set_window_icon\n");
 
   gtk_widget_realize(gtk_window);
   if (xpm_d)
   {
-    pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(gtk_window), &mask, xsane.bg_trans, xpm_d);
+    pixbuf = gdk_pixbuf_new_from_xpm_data(xpm_d);
   }
   else
   {
-    if (xsane.window_icon_pixmap)
+    if (xsane.window_icon_pixbuf)
     {
-      pixmap = xsane.window_icon_pixmap;
-      mask   = xsane.window_icon_mask;
+      pixbuf = xsane.window_icon_pixbuf;
     }
     else
     {
-      pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(gtk_window), &mask, xsane.bg_trans, (gchar **) xsane_window_icon_xpm);
+      pixbuf = gdk_pixbuf_new_from_xpm_data(xsane_window_icon_xpm);
     }
   }
-
-  gdk_window_set_icon(gtk_widget_get_window(gtk_window), 0, pixmap, mask);
+  GtkWidget *toplevel = gtk_widget_get_toplevel(gtk_window);
+  if (GTK_IS_WINDOW(toplevel))
+    gtk_window_set_icon(GTK_WINDOW(toplevel), pixbuf);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */ 
