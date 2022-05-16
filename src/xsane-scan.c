@@ -1467,7 +1467,6 @@ void xsane_scan_done(SANE_Status status)
     }
     else if (xsane.xsane_mode == XSANE_MULTIPAGE)
     {
-     GtkWidget *list_item;
      char *page;
      char *type;
      char *extension;
@@ -1484,11 +1483,12 @@ void xsane_scan_done(SANE_Status status)
         type = strdup("");
       }
 
-      list_item = gtk_list_item_new_with_label(page);
-      g_object_set_data(G_OBJECT(list_item), "list_item_data", page);
-      g_object_set_data(G_OBJECT(list_item), "list_item_type", type);
-      gtk_container_add(GTK_CONTAINER(xsane.project_list), list_item);
-      gtk_widget_show(list_item);
+      GtkListStore *store = GTK_LIST_STORE(gtk_tree_view_get_model(GTK_TREE_VIEW(xsane.project_list)));
+      GtkTreeIter iter;
+      gtk_list_store_append(store, &iter);
+      gtk_list_store_set(store, &iter, 0, page, 1, page, 2, type, -1);
+      GtkTreeSelection *selection = gtk_tree_view_get_selection(GTK_TREE_VIEW(xsane.project_list));
+      gtk_tree_selection_select_iter(selection, &iter);
 
       xsane_update_counter_in_filename(&xsane.multipage_filename, TRUE, 1, preferences.filename_counter_len);
       xsane_multipage_project_save();
@@ -1506,7 +1506,6 @@ void xsane_scan_done(SANE_Status status)
     }
     else if (xsane.xsane_mode == XSANE_FAX)
     {
-     GtkWidget *list_item;
      char *page;
      char *type;
      char *extension;
@@ -1523,11 +1522,12 @@ void xsane_scan_done(SANE_Status status)
         type = strdup("");
       }
 
-      list_item = gtk_list_item_new_with_label(page);
-      g_object_set_data(G_OBJECT(list_item), "list_item_data", page);
-      g_object_set_data(G_OBJECT(list_item), "list_item_type", type);
-      gtk_container_add(GTK_CONTAINER(xsane.project_list), list_item);
-      gtk_widget_show(list_item);
+      GtkListStore *store = GTK_LIST_STORE(gtk_tree_view_get_model(GTK_TREE_VIEW(xsane.project_list)));
+      GtkTreeIter iter;
+      gtk_list_store_append(store, &iter);
+      gtk_list_store_set(store, &iter, 0, page, 1, page, 2, type, -1);
+      GtkTreeSelection *selection = gtk_tree_view_get_selection(GTK_TREE_VIEW(xsane.project_list));
+      gtk_tree_selection_select_iter(selection, &iter);
 
       xsane_update_counter_in_filename(&xsane.fax_filename, TRUE, 1, preferences.filename_counter_len);
       xsane_fax_project_save();
@@ -1546,7 +1546,6 @@ void xsane_scan_done(SANE_Status status)
 #ifdef XSANE_ACTIVATE_EMAIL
     else if (xsane.xsane_mode == XSANE_EMAIL)
     {
-     GtkWidget *list_item;
      char *page;
      char *type;
      char *extension;
@@ -1563,11 +1562,12 @@ void xsane_scan_done(SANE_Status status)
         type = strdup("");
       }
 
-      list_item = gtk_list_item_new_with_label(page);
-      g_object_set_data(G_OBJECT(list_item), "list_item_data", page);
-      g_object_set_data(G_OBJECT(list_item), "list_item_type", type);
-      gtk_container_add(GTK_CONTAINER(xsane.project_list), list_item);
-      gtk_widget_show(list_item);
+      GtkListStore *store = GTK_LIST_STORE(gtk_tree_view_get_model(GTK_TREE_VIEW(xsane.project_list)));
+      GtkTreeIter iter;
+      gtk_list_store_append(store, &iter);
+      gtk_list_store_set(store, &iter, 0, page, 1, page, 2, type, -1);
+      GtkTreeSelection *selection = gtk_tree_view_get_selection(GTK_TREE_VIEW(xsane.project_list));
+      gtk_tree_selection_select_iter(selection, &iter);
 
       xsane_update_counter_in_filename(&xsane.email_filename, TRUE, 1, preferences.filename_counter_len);
       xsane_email_project_save();

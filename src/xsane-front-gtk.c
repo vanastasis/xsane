@@ -2715,6 +2715,20 @@ void xsane_col_renderer(GtkCellLayout* cell_layout, GtkCellRenderer* cell, GtkTr
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
+void xsane_tree_view_col_renderer(GtkTreeViewColumn* tree_column, GtkCellRenderer* cell, GtkTreeModel* tree_model,
+                                  GtkTreeIter* iter, gpointer data)
+{
+  gint column = GPOINTER_TO_INT(data);
+  GValue value={0,};
+
+  DBG(DBG_proc3, "xsane_col_renderer\n");
+  gtk_tree_model_get_value(tree_model, iter, column, &value);
+  g_object_set(cell, "text", g_value_get_string(&value), NULL);
+  g_value_unset(&value);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
 void xsane_col_renderer_pixbuf(GtkCellLayout* cell_layout, GtkCellRenderer* cell, GtkTreeModel* tree_model,
                                 GtkTreeIter* iter, gpointer data)
 {
@@ -2748,4 +2762,51 @@ void xsane_combobox_realize_callback(GtkWidget *widget, gpointer data)
   }
 
   gtk_widget_set_size_request(widget, ModusWantedSize.width,ModusWantedSize.height);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
+gboolean xsane_get_previous_iter(GtkTreeModel* model, GtkTreeIter* iter, GtkTreeIter* piter)
+{
+  if (!iter) {
+   return FALSE;
+  }
+  gboolean FoundPrevious = FALSE;
+  gchar *path = gtk_tree_model_get_string_from_iter(model, iter);
+  gboolean StillItems = gtk_tree_model_get_iter_first(model, piter);
+  while (StillItems) {
+    GtkTreeIter niter = *piter;
+    gboolean NextIsValid = gtk_tree_model_iter_next(model, &niter);
+    if (NextIsValid) {
+      gchar *nextpath = gtk_tree_model_get_string_from_iter(model, &niter);
+      if (!strcmp(path, nextpath)) {
+        g_free(path);
+        g_free(nextpath);
+        return TRUE;
+      }
+      g_free(nextpath);
+    }
+    StillItems = gtk_tree_model_iter_next(model, piter);
+  }
+  g_free(path);
+  return FALSE;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
+GtkTreeView* xsane_get_simple_list_treeview(void)
+{
+  GtkTreeView *list = gtk_tree_view_new();
+  GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
+  GtkTreeViewColumn *column = gtk_tree_view_column_new();
+  gtk_tree_view_column_pack_start(column, renderer, TRUE);
+  gtk_tree_view_column_set_cell_data_func(column, renderer, xsane_tree_view_col_renderer, GINT_TO_POINTER(0), NULL);
+  gtk_tree_view_append_column(GTK_TREE_VIEW(list), column);
+  GtkTreeSelection *selection = gtk_tree_view_get_selection(GTK_TREE_VIEW(list));
+  gtk_tree_selection_set_mode(selection, GTK_SELECTION_BROWSE);
+  GtkListStore *store = gtk_list_store_new(3, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING);
+  gtk_tree_view_set_model(GTK_TREE_VIEW(list), GTK_TREE_MODEL(store));
+  g_object_unref(store);
+  gtk_tree_view_set_headers_visible(GTK_TREE_VIEW(list), FALSE);
+  return list;
 }
