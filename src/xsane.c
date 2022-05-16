@@ -623,7 +623,7 @@ static void xsane_printer_callback(GtkWidget *widget, gpointer data)
   GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(widget));
   GtkTreeIter iter;
   gtk_combo_box_get_active_iter(GTK_COMBO_BOX(widget), &iter);
-  gtk_tree_model_get_value(model, &iter, 1, &value);
+  gtk_tree_model_get_value(model, &iter, 2, &value);
   preferences.printernr = g_value_get_int(&value);
   g_value_unset(&value);
 
@@ -1248,29 +1248,6 @@ static void xsane_modus_add_row(GtkListStore *store, guint modus, gchar *modus_n
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void xsane_modus_realize_callback(GtkWidget *widget, gpointer data)
-{
-  GtkCellRenderer *renderer = GTK_CELL_RENDERER(data);
-  DBG(DBG_proc, "xsane_modus_realize_callback\n");
-
-  // We do not want to show the accelerator column, widget size is fine as without it
-  GtkRequisition ModusWantedSize;
-  gtk_widget_size_request(widget, &ModusWantedSize);
-  // without the following, the combobox displays the second column for short titles
-  gtk_cell_renderer_set_fixed_size(renderer, ModusWantedSize.width, -1);
-
-  {
-    GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
-    gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(widget), renderer, TRUE); // Accels will not be aligned if set to false
-    gtk_cell_layout_set_cell_data_func(GTK_CELL_LAYOUT(widget), renderer, xsane_col_renderer, GINT_TO_POINTER(1), NULL);
-    g_object_set(renderer, "xalign", 1.0, NULL); // right-aligned
-  }
-
-  gtk_widget_set_size_request(widget, ModusWantedSize.width,ModusWantedSize.height);
-}
-
-/* ---------------------------------------------------------------------------------------------------------------------- */
-
 GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
 {
  GtkWidget *hbox;
@@ -1348,7 +1325,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
       GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
       gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(xsane_modus_combo_box), renderer, TRUE);
       gtk_cell_layout_set_cell_data_func(GTK_CELL_LAYOUT(xsane_modus_combo_box), renderer, xsane_col_renderer, GINT_TO_POINTER(0), NULL);
-      g_signal_connect(G_OBJECT(xsane_modus_combo_box), "realize", G_CALLBACK(xsane_modus_realize_callback), (gpointer) renderer);
+      g_signal_connect(G_OBJECT(xsane_modus_combo_box), "realize", G_CALLBACK(xsane_combobox_realize_callback), (gpointer) renderer);
     }
 
     xsane_back_gtk_set_tooltip(xsane.tooltips, xsane_modus_combo_box, DESC_XSANE_MODE);
@@ -1499,12 +1476,19 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
     g_signal_connect(G_OBJECT(paper_orientation_combobox), "changed", G_CALLBACK(xsane_paper_orientation_callback), NULL);
     gtk_widget_show(paper_orientation_combobox);
 
-    store = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_INT);
+    store = gtk_list_store_new(3, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_INT);
 
     for (i=0; i < preferences.printerdefinitions; i++)
     {
-      gtk_list_store_append(store, &iter);
-      gtk_list_store_set(store, &iter, 0, preferences.printer[i]->name, 1, i, -1);
+      if (i < 12) {
+        gchar *accel = gtk_accelerator_get_label((guint) (GDK_KEY_F1+i), GDK_SHIFT_MASK);
+        gtk_list_store_append(store, &iter);
+        gtk_list_store_set(store, &iter, 0, preferences.printer[i]->name, 1, accel, 2, i, -1);
+        g_free(accel);
+      } else {
+        gtk_list_store_append(store, &iter);
+        gtk_list_store_set(store, &iter, 0, preferences.printer[i]->name, 1, "", 2, i, -1);
+      }
     }
 
     xsane_printer_combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
@@ -1517,6 +1501,8 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
       GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
       gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(xsane_printer_combobox), renderer, TRUE);
       gtk_cell_layout_set_cell_data_func(GTK_CELL_LAYOUT(xsane_printer_combobox), renderer, xsane_col_renderer, GINT_TO_POINTER(0), NULL);
+      g_signal_connect(G_OBJECT(xsane_printer_combobox), "realize", G_CALLBACK(xsane_combobox_realize_callback), (gpointer) renderer);
+
     }
 
     gtk_combo_box_set_active(GTK_COMBO_BOX(xsane_printer_combobox), preferences.printernr);

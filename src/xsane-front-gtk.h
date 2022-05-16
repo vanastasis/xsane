@@ -93,6 +93,7 @@ extern void xsane_col_renderer(GtkCellLayout* cell_layout, GtkCellRenderer* cell
                                GtkTreeIter* iter, gpointer data);
 extern void xsane_col_renderer_pixbuf(GtkCellLayout* cell_layout, GtkCellRenderer* cell, GtkTreeModel* tree_model,
                                       GtkTreeIter* iter, gpointer data);
+extern void xsane_combobox_realize_callback(GtkWidget *widget, gpointer data);
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
