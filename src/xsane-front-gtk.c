@@ -2655,6 +2655,12 @@ gboolean xsane_keypress_callback(GtkWidget *self, GdkEventKey *event, gpointer u
 {
   DBG(DBG_proc, "xsane_keypress_callback\n");
 
+  if (DBG_LEVEL >= DBG_info) {
+    gchar *accel = gtk_accelerator_get_label(event->keyval, event->state);
+    DBG(DBG_info, "Keypress %s\n", accel);
+    g_free(accel);
+  }
+
   if ( (xsane.mode == XSANE_STANDALONE) && (xsane.mode_selection) ) /* display xsane mode selection menu */
   {
     for (guint i = 0; i < sizeof(modus_accel)/sizeof(Modus_Accel); ++i) {
