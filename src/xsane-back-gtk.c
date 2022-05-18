@@ -2289,6 +2289,7 @@ void xsane_back_gtk_combobox_new(GtkWidget *parent, const char *name, char *str_
 
   combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
   g_object_unref(store);
+  g_object_ref(combobox); // XXX Is this a gtk bug? Without this line the combobox gets destroyed?!
 
   xsane_back_gtk_set_tooltip(tooltips, combobox, desc);
 
