@@ -385,8 +385,7 @@ void xsane_email_dialog()
   gtk_container_add(GTK_CONTAINER(attachment_frame), scrolled_window);
   gtk_widget_show(scrolled_window);
 
-  list = gtk_list_new();
-/*  gtk_list_set_selection_mode(list, GTK_SELECTION_BROWSE); */
+  list = xsane_get_simple_list_treeview();
 
   gtk_scrolled_window_add_with_viewport(GTK_SCROLLED_WINDOW(scrolled_window), list);
   gtk_widget_show(list);
@@ -614,7 +613,6 @@ static void xsane_email_project_load()
  char *extension;
  char buf[TEXTBUFSIZE];
  char filename[PATH_MAX];
- GtkWidget *list_item;
  guint i;
  int c;
 
@@ -654,7 +652,8 @@ static void xsane_email_project_load()
   gtk_text_set_point(GTK_TEXT(xsane.email_text_widget), 0);
   gtk_text_forward_delete(GTK_TEXT(xsane.email_text_widget), gtk_text_get_length(GTK_TEXT(xsane.email_text_widget)));
 #endif
-  gtk_list_remove_items(GTK_LIST(xsane.project_list), GTK_LIST(xsane.project_list)->children);
+  GtkListStore *store = GTK_LIST_STORE(gtk_tree_view_get_model(GTK_TREE_VIEW(xsane.project_list)));
+  gtk_list_store_clear(store);
 
   snprintf(filename, sizeof(filename), "%s/xsane-mail-list", preferences.email_project);
   projectfile = fopen(filename, "rb"); /* read binary (b for win32) */
@@ -766,6 +765,8 @@ static void xsane_email_project_load()
 
     gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(xsane.email_html_mode_widget), xsane.email_html_mode);
 
+    GtkTreeIter iter;
+    guint LineNo=0;
 
     while (!feof(projectfile))
     {
@@ -797,11 +798,11 @@ static void xsane_email_project_load()
 
       if (c > 1)
       {
-        list_item = gtk_list_item_new_with_label(page);
-        g_object_set_data(G_OBJECT(list_item), "list_item_data", strdup(page));
-        g_object_set_data(G_OBJECT(list_item), "list_item_type", type);
-        gtk_container_add(GTK_CONTAINER(xsane.project_list), list_item);
-        gtk_widget_show(list_item);
+        gtk_list_store_append(store, &iter);
+        gtk_list_store_set(store, &iter, 0, page, 1, page, 2, type, -1);
+        GtkTreeSelection *selection = gtk_tree_view_get_selection(GTK_TREE_VIEW(xsane.project_list));
+        if (!LineNo) gtk_tree_selection_select_iter(selection, &iter);
+        ++LineNo;
       }
     }
 
@@ -859,25 +860,31 @@ static void xsane_email_project_load()
 
 static void xsane_email_project_delete()
 {
- char *page;
- char *type;
  char file[PATH_MAX];
- GList *list = (GList *) GTK_LIST(xsane.project_list)->children;
- GObject *list_item;
+ GtkTreeView *list = GTK_TREE_VIEW(xsane.project_list);
 
   DBG(DBG_proc, "xsane_email_project_delete\n");
 
-  while (list)
+  GtkTreeModel *model = gtk_tree_view_get_model(list);
+  GtkTreeIter iter;
+
+  gboolean IterValid = gtk_tree_model_get_iter_first(model, &iter);
+
+  while (IterValid)
   {
-    list_item = G_OBJECT(list->data);
-    page = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
-    type = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
+    GValue value_name={0,}, value_type={0,};
+    gtk_tree_model_get_value(model, &iter, 1, &value_name);
+    gtk_tree_model_get_value(model, &iter, 2, &value_type);
+    char *page = strdup(g_value_get_string(&value_name));
+    const char *type = g_value_get_string(&value_type);
+
     xsane_convert_text_to_filename(&page);
     snprintf(file, sizeof(file), "%s/%s%s", preferences.email_project, page, type);
     free(page);
-    free(type);
     remove(file);
-    list = list->next;
+    g_value_unset(&value_name);
+    g_value_unset(&value_type);
+    IterValid = gtk_tree_model_iter_next(model, &iter);
   }
   snprintf(file, sizeof(file), "%s/xsane-mail-list", preferences.email_project);
   remove(file);
@@ -909,12 +916,9 @@ static void xsane_email_project_update_project_status()
 void xsane_email_project_save()
 {
  FILE *projectfile;
- GList *list = (GList *) GTK_LIST(xsane.project_list)->children;
- GObject *list_item;
- char *page;
- char *type;
  gchar *email_text;
  char filename[PATH_MAX];
+ GtkTreeView *list = GTK_TREE_VIEW(xsane.project_list);
 
   DBG(DBG_proc, "xsane_email_project_save\n");
 
@@ -986,14 +990,22 @@ void xsane_email_project_save()
     fprintf(projectfile, "ascii\n");
   }
 
+  GtkTreeModel *model = gtk_tree_view_get_model(list);
+  GtkTreeIter iter;
+  gboolean IterValid = gtk_tree_model_get_iter_first(model, &iter);
 
-  while (list)
+  while (IterValid)
   {
-    list_item = G_OBJECT(list->data);
-    page = (char *) g_object_get_data(G_OBJECT(list_item), "list_item_data");
-    type = (char *) g_object_get_data(G_OBJECT(list_item), "list_item_type");
+    GValue value_data={0,};
+    GValue value_type={0,};
+    gtk_tree_model_get_value(model, &iter, 1, &value_data);
+    gtk_tree_model_get_value(model, &iter, 2, &value_type);
+    const char *page = g_value_get_string(&value_data);
+    const char *type = g_value_get_string(&value_type);
     fprintf(projectfile, "%s%s\n", page, type);
-    list = list->next;
+    g_value_unset(&value_data);
+    g_value_unset(&value_type);
+    IterValid = gtk_tree_model_iter_next(model, &iter);
   }
 
   /* save email text */
@@ -1173,95 +1185,93 @@ static void xsane_email_html_mode_callback(GtkWidget * widget)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void xsane_email_entry_move_up_callback(GtkWidget *widget, gpointer list)
+static void xsane_email_entry_move_up_callback(GtkWidget *widget, gpointer data)
 {
- GList *select;
- GList *item = GTK_LIST(list)->children;
- GtkWidget *list_item_1;
- GtkWidget *list_item_2;
- int position;
- int newpos;
+ GtkTreeView *list = GTK_TREE_VIEW(data);
 
   DBG(DBG_proc, "xsane_email_entry_move_up\n");
 
-  select = GTK_LIST(list)->selection;
-  if (select)
+  GtkTreeModel *model = gtk_tree_view_get_model(list);
+  GtkTreeSelection *selection = gtk_tree_view_get_selection(list);
+  GtkTreeIter iter, piter;
+  gboolean ThereIsSelection = gtk_tree_selection_get_selected(selection, NULL, &iter);
+  // gboolean ThereIsPrevious = gtk_tree_model_iter_previous(GTK_TREE_MODEL(model), &piter); // does not exist in gtk2
+  gboolean FoundPrevious = xsane_get_previous_iter(model, &iter, &piter);
+
+  if (ThereIsSelection && FoundPrevious)
   {
-    list_item_1 = select->data;
+   // gtk_list_store_swap(GTK_LIST_STORE(model), &iter, &piter); // not working
+    GValue  val[3] = {{0,}, {0,}, {0,}};
+    GValue pval[3] = {{0,}, {0,}, {0,}};
+    int columns[3] = {0,1,2};
 
-    position = gtk_list_child_position(GTK_LIST(list), list_item_1);
-    position--; /* move up */
-    newpos = position;
+    gtk_tree_model_get_value(model,  &iter, 0, &val[0]);
+    gtk_tree_model_get_value(model,  &iter, 1, &val[1]);
+    gtk_tree_model_get_value(model,  &iter, 2, &val[2]);
+    gtk_tree_model_get_value(model, &piter, 0, &pval[0]);
+    gtk_tree_model_get_value(model, &piter, 1, &pval[1]);
+    gtk_tree_model_get_value(model, &piter, 2, &pval[2]);
 
-    if (position >= 0)
+    gtk_list_store_set_valuesv(GTK_LIST_STORE(model), &iter,   columns, pval, 3);
+    gtk_list_store_set_valuesv(GTK_LIST_STORE(model), &piter,  columns, val,  3);
+
+    g_value_unset(&val[0]);  g_value_unset(&val[1]);  g_value_unset(&val[2]);
+    g_value_unset(&pval[0]); g_value_unset(&pval[1]); g_value_unset(&pval[2]);
+
+    gtk_tree_selection_select_iter(selection, &piter);
+
+    if (xsane.email_status)
     {
-      while (position>0)
-      {
-        item = item->next;
-        position--;
-      }
-
-      list_item_2 = item->data;
-      if (list_item_2)
-      {
-        xsane_front_gtk_list_entries_swap(list_item_1, list_item_2);
-        gtk_list_select_item(GTK_LIST(list), newpos);
-
-        if (xsane.email_status)
-        {
-          free(xsane.email_status);
-        }
-        xsane.email_status = strdup(TEXT_PROJECT_STATUS_CHANGED);
-        xsane_email_project_save();
-      }
+      free(xsane.email_status);
     }
+    xsane.email_status = strdup(TEXT_PROJECT_STATUS_CHANGED);
+    xsane_email_project_save();
   }
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void xsane_email_entry_move_down_callback(GtkWidget *widget, gpointer list)
+static void xsane_email_entry_move_down_callback(GtkWidget *widget, gpointer data)
 {
- GList *select;
- GList *item = GTK_LIST(list)->children;
- GtkWidget *list_item_1;
- GtkWidget *list_item_2;
- int position;
- int newpos;
+ GtkTreeView *list = GTK_TREE_VIEW(data);
 
   DBG(DBG_proc, "xsane_email_entry_move_down\n");
 
-  select = GTK_LIST(list)->selection;
-  if (select)
+  GtkTreeModel *model = gtk_tree_view_get_model(list);
+  GtkTreeSelection *selection = gtk_tree_view_get_selection(list);
+  GtkTreeIter iter, niter;
+  gboolean ThereIsSelection = gtk_tree_selection_get_selected(selection, NULL, &iter);
+  niter = iter;
+  gboolean ThereIsNext = gtk_tree_model_iter_next(model, &niter);
+
+  if (ThereIsSelection && ThereIsNext)
   {
-    list_item_1 = select->data;
+    // gtk_list_store_swap(GTK_LIST_STORE(model), &iter, &niter); // not working
+    GValue  val[3] = {{0,}, {0,}, {0,}};
+    GValue pval[3] = {{0,}, {0,}, {0,}};
+    int columns[3] = {0,1,2};
 
-    position = gtk_list_child_position(GTK_LIST(list), list_item_1);
-    position++; /* move down */
-    newpos = position;
+    gtk_tree_model_get_value(model,  &iter, 0, &val[0]);
+    gtk_tree_model_get_value(model,  &iter, 1, &val[1]);
+    gtk_tree_model_get_value(model,  &iter, 2, &val[2]);
+    gtk_tree_model_get_value(model, &niter, 0, &pval[0]);
+    gtk_tree_model_get_value(model, &niter, 1, &pval[1]);
+    gtk_tree_model_get_value(model, &niter, 2, &pval[2]);
 
-    while ((position>0) && (item))
+    gtk_list_store_set_valuesv(GTK_LIST_STORE(model), &iter,   columns, pval, 3);
+    gtk_list_store_set_valuesv(GTK_LIST_STORE(model), &niter,  columns, val,  3);
+
+    g_value_unset(&val[0]);  g_value_unset(&val[1]);  g_value_unset(&val[2]);
+    g_value_unset(&pval[0]); g_value_unset(&pval[1]); g_value_unset(&pval[2]);
+
+    gtk_tree_selection_select_iter(selection, &niter);
+
+    if (xsane.email_status)
     {
-      item = item->next;
-      position--;
+      free(xsane.email_status);
     }
-
-    if (item)
-    {
-      list_item_2 = item->data;
-      if (list_item_2)
-      {
-        xsane_front_gtk_list_entries_swap(list_item_1, list_item_2);
-        gtk_list_select_item(GTK_LIST(list), newpos);
-
-        if (xsane.email_status)
-        {
-          free(xsane.email_status);
-        }
-        xsane.email_status = strdup(TEXT_PROJECT_STATUS_CHANGED);
-        xsane_email_project_save();
-      }
-    }
+    xsane.email_status = strdup(TEXT_PROJECT_STATUS_CHANGED);
+    xsane_email_project_save();
   }
 }
 
@@ -1278,10 +1288,9 @@ static void xsane_email_entry_rename_button_callback(GtkWidget *widget, gpointer
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void xsane_email_entry_rename_callback(GtkWidget *widget, gpointer list)
+static void xsane_email_entry_rename_callback(GtkWidget *widget, gpointer data)
 {
- GtkWidget *list_item;
- GList *selection;
+ GtkTreeView *list = GTK_TREE_VIEW(data);
  char *oldpage;
  char *newpage;
  char *type;
@@ -1290,8 +1299,12 @@ static void xsane_email_entry_rename_callback(GtkWidget *widget, gpointer list)
 
   DBG(DBG_proc, "xsane_email_entry_rename_callback\n");
 
-  selection = GTK_LIST(list)->selection;
-  if (selection)
+  GtkTreeModel *model = gtk_tree_view_get_model(list);
+  GtkTreeSelection *selection = gtk_tree_view_get_selection(list);
+  GtkTreeIter iter;
+  gboolean ThereIsSelection = gtk_tree_selection_get_selected(selection, NULL, &iter);
+
+  if (ThereIsSelection)
   {
    GtkWidget *rename_dialog;
    GtkWidget *text;
@@ -1299,9 +1312,13 @@ static void xsane_email_entry_rename_callback(GtkWidget *widget, gpointer list)
    GtkWidget *vbox, *hbox;
    char filename[PATH_MAX]; 
 
-    list_item = selection->data;
-    oldpage = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
-    type    = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
+    GValue  val_data = {0,}, val_type = {0,};
+    gtk_tree_model_get_value(model,  &iter, 1, &val_data);
+    gtk_tree_model_get_value(model,  &iter, 2, &val_type);
+    oldpage = strdup(g_value_get_string(&val_data));
+    type    = strdup(g_value_get_string(&val_type));
+    g_value_unset(&val_data);
+    g_value_unset(&val_type);
 
     xsane_set_sensitivity(FALSE);
 
@@ -1369,8 +1386,7 @@ static void xsane_email_entry_rename_callback(GtkWidget *widget, gpointer list)
 
     if (xsane_email_entry_rename == 1)
     {
-      gtk_label_set_text(GTK_LABEL(gtk_container_get_children(GTK_CONTAINER(list_item))->data), newpage);
-      g_object_set_data(G_OBJECT(list_item), "list_item_data", strdup(newpage));
+      gtk_list_store_set(GTK_LIST_STORE(model),  &iter, 0, newpage, 1, newpage,  -1);
 
       xsane_convert_text_to_filename(&oldpage);
       xsane_convert_text_to_filename(&newpage);
@@ -1399,28 +1415,48 @@ static void xsane_email_entry_rename_callback(GtkWidget *widget, gpointer list)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void xsane_email_entry_delete_callback(GtkWidget *widget, gpointer list)
+static void xsane_email_entry_delete_callback(GtkWidget *widget, gpointer data)
 {
- GObject *list_item;
- GList *selection;
+ GtkTreeView *list = GTK_TREE_VIEW(data);
  char *page;
  char *type;
- char file[PATH_MAX];
+ char filename[PATH_MAX];
 
   DBG(DBG_proc, "xsane_email_entry_delete_callback\n");
 
-  selection = GTK_LIST(list)->selection;
-  if (selection)
+  GtkTreeModel *model = gtk_tree_view_get_model(list);
+  GtkTreeSelection *selection = gtk_tree_view_get_selection(list);
+  GtkTreeIter iter, piter, niter;
+  gboolean ThereIsSelection = gtk_tree_selection_get_selected(selection, NULL, &iter);
+
+  if (ThereIsSelection)
   {
-    list_item = G_OBJECT(selection->data);
-    page = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
-    type = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
+    GValue  val_data = {0,}, val_type = {0,};
+
+    gtk_tree_model_get_value(model,  &iter, 1, &val_data);
+    gtk_tree_model_get_value(model,  &iter, 2, &val_type);
+
+    page = strdup(g_value_get_string(&val_data));
+    type = strdup(g_value_get_string(&val_type));
+    g_value_unset(&val_data);
+    g_value_unset(&val_type);
+
     xsane_convert_text_to_filename(&page);
-    snprintf(file, sizeof(file), "%s/%s%s", preferences.email_project, page, type);
+    snprintf(filename, sizeof(filename), "%s/%s%s", preferences.email_project, page, type);
     free(page);
     free(type);
-    remove(file);
-    gtk_widget_destroy(GTK_WIDGET(list_item));
+    remove(filename);
+
+    piter = iter;
+    gboolean PreviousExists = xsane_get_previous_iter(model, &iter, &piter);
+    niter = iter;
+    gboolean NextExists = gtk_tree_model_iter_next(model, &niter);
+    gtk_list_store_remove(GTK_LIST_STORE(model), &iter);
+    if (NextExists) {
+      gtk_tree_selection_select_iter(selection, &niter);
+    } else if (PreviousExists) {
+      gtk_tree_selection_select_iter(selection, &piter);
+    }
 
     if (xsane.email_status)
     {
@@ -1433,22 +1469,32 @@ static void xsane_email_entry_delete_callback(GtkWidget *widget, gpointer list)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void xsane_email_show_callback(GtkWidget *widget, gpointer list)
+static void xsane_email_show_callback(GtkWidget *widget, gpointer data)
 {
- GObject *list_item;
- GList *selection;
+ GtkTreeView *list = GTK_TREE_VIEW(data);
  char *page;
  char *type;
  char filename[PATH_MAX];
 
   DBG(DBG_proc, "xsane_email_entry_show_callback\n");
 
-  selection = GTK_LIST(list)->selection;
-  if (selection)
+  GtkTreeModel *model = gtk_tree_view_get_model(list);
+  GtkTreeSelection *selection = gtk_tree_view_get_selection(list);
+  GtkTreeIter iter;
+  gboolean ThereIsSelection = gtk_tree_selection_get_selected(selection, NULL, &iter);
+
+  if (ThereIsSelection)
   {
-    list_item = G_OBJECT(selection->data);
-    page = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
-    type = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
+    GValue  val_data = {0,}, val_type = {0,};
+
+    gtk_tree_model_get_value(model,  &iter, 1, &val_data);
+    gtk_tree_model_get_value(model,  &iter, 2, &val_type);
+
+    page = strdup(g_value_get_string(&val_data));
+    type = strdup(g_value_get_string(&val_type));
+    g_value_unset(&val_data);
+    g_value_unset(&val_type);
+
     xsane_convert_text_to_filename(&page);
     snprintf(filename, sizeof(filename), "%s/%s%s", preferences.email_project, page, type);
     free(page);
@@ -1461,10 +1507,9 @@ static void xsane_email_show_callback(GtkWidget *widget, gpointer list)
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 #if 0
-static void xsane_email_edit_callback(GtkWidget *widget, gpointer list)
+static void xsane_email_edit_callback(GtkWidget *widget, gpointer data)
 {
- GObject *list_item;
- GList *selection;
+ GtkTreeView *list = GTK_TREE_VIEW(data);
  char *page;
  char *type;
  char filename[PATH_MAX];
@@ -1474,12 +1519,23 @@ static void xsane_email_edit_callback(GtkWidget *widget, gpointer list)
 
   DBG(DBG_proc, "xsane_email_entry_show_callback\n");
 
-  selection = GTK_LIST(list)->selection;
-  if (selection)
+  GtkTreeModel *model = gtk_tree_view_get_model(list);
+  GtkTreeSelection *selection = gtk_tree_view_get_selection(list);
+  GtkTreeIter iter;
+  gboolean ThereIsSelection = gtk_tree_selection_get_selected(selection, NULL, &iter);
+
+  if (ThereIsSelection)
   {
-    list_item = G_OBJECT(selection->data);
-    page = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
-    type = strdup((char *) g_object_get_data(list_item, "list_item_type"));
+    GValue  val_data = {0,}, val_type = {0,};
+
+    gtk_tree_model_get_value(model,  &iter, 1, &val_data);
+    gtk_tree_model_get_value(model,  &iter, 2, &val_type);
+
+    page = strdup(g_value_get_string(&val_data));
+    type = strdup(g_value_get_string(&val_type));
+    g_value_unset(&val_data);
+    g_value_unset(&val_type);
+
     xsane_convert_text_to_filename(&page);
     snprintf(filename, sizeof(filename), "%s/%s%s", preferences.email_project, page, type);
     free(page);
@@ -2006,11 +2062,8 @@ static void xsane_email_send_process()
 
 static void xsane_email_send()
 {
+ GtkTreeView *list = GTK_TREE_VIEW(xsane.project_list);
  pid_t pid;
- char *image;
- char *type;
- GList *list = (GList *) GTK_LIST(xsane.project_list)->children;
- GObject *list_item;
  char source_filename[PATH_MAX];
  char email_filename[PATH_MAX];
  int output_format;
@@ -2035,20 +2088,30 @@ static void xsane_email_send()
   xsane.email_progress_size  = 0;
   xsane.email_progress_bytes = 0;
 
-  while (list)
+  GtkTreeModel *model = gtk_tree_view_get_model(list);
+  GtkTreeIter iter;
+
+  gboolean IterValid = gtk_tree_model_get_iter_first(model, &iter);
+
+  while (IterValid)
   {
-    list_item = G_OBJECT(list->data);
-    image = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
-    type  = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
+    GValue  val_data = {0,}, val_type = {0,};
+    gtk_tree_model_get_value(model,  &iter, 1, &val_data);
+    gtk_tree_model_get_value(model,  &iter, 2, &val_type);
+    char *image = strdup(g_value_get_string(&val_data));
+    const char *type  = g_value_get_string(&val_type);
+    g_value_unset(&val_data);
+
     xsane_convert_text_to_filename(&image);
     snprintf(source_filename, sizeof(source_filename), "%s/%s%s", preferences.email_project, image, type);
     snprintf(email_filename, sizeof(email_filename), "%s/mail-%s%s", preferences.email_project, image, preferences.email_filetype);
     free(image);
-    free(type);
+    g_value_unset(&val_type);
     DBG(DBG_info, "converting %s to %s\n", source_filename, email_filename);
     output_format = xsane_identify_output_format(email_filename, NULL, NULL);
     xsane_save_image_as(email_filename, source_filename, output_format, xsane.enable_color_management, preferences.cms_function, preferences.cms_intent, preferences.cms_bpc, xsane.project_progress_bar, &cancel_save);
-    list = list->next;
+
+    IterValid = gtk_tree_model_iter_next(model, &iter);
     xsane.email_progress_size += (int) xsane_get_filesize(email_filename);
   }
 
