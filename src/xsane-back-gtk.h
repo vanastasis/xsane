@@ -72,7 +72,6 @@ extern int xsane_back_gtk_message_dialog_active;
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 extern void xsane_bound_int(int *value, int min, int max);
-extern void xsane_bound_float(float *value, float min, float max);
 extern void xsane_bound_double(double *value, double min, double max);
 extern int xsane_check_bound_double(double value, double min, double max);
 extern const SANE_Option_Descriptor *xsane_get_option_descriptor(SANE_Handle handle, SANE_Int option);

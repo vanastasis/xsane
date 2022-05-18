@@ -64,30 +64,6 @@ void xsane_bound_int(int *value, int min, int max)
 
 /* ----------------------------------------------------------------------------------------------------------------- */
  
-void xsane_bound_float(float *value, float min, float max)
-{
-  DBG(DBG_proc3, "xsane_bound_float\n");
- 
-  if (min > max)
-  {
-    float help = min;
-    min = max;
-    max = help;
-  }
- 
-  if (*value < min)
-  {
-    *value = min;
-  }
- 
-  if (*value > max)
-  {
-    *value = max;
-  }
-}
-
-/* ----------------------------------------------------------------------------------------------------------------- */
- 
 void xsane_bound_double(double *value, double min, double max)
 {
   DBG(DBG_proc3, "xsane_bound_double\n");

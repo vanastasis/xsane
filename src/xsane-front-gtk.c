@@ -2541,30 +2541,6 @@ int xsane_front_gtk_getname_dialog(const char *dialog_title, const char *desc_te
                                                                                                                                  
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void xsane_front_gtk_list_entries_swap(GtkWidget *list_item_1, GtkWidget *list_item_2)
-{
- char *page1;
- char *page2;
- char *type1;
- char *type2;
-
-  DBG(DBG_proc, "xsane_front_gtk_list_entries_swap\n");
-
-  page1 = (char *) g_object_get_data(G_OBJECT(list_item_1), "list_item_data");
-  type1 = (char *) g_object_get_data(G_OBJECT(list_item_1), "list_item_type");
-  page2 = (char *) g_object_get_data(G_OBJECT(list_item_2), "list_item_data");
-  type2 = (char *) g_object_get_data(G_OBJECT(list_item_2), "list_item_type");
-
-  gtk_label_set_text(GTK_LABEL(gtk_container_get_children(GTK_CONTAINER(list_item_1))->data), page2);
-  gtk_label_set_text(GTK_LABEL(gtk_container_get_children(GTK_CONTAINER(list_item_2))->data), page1);
-  g_object_set_data(G_OBJECT(list_item_1), "list_item_data", page2);
-  g_object_set_data(G_OBJECT(list_item_1), "list_item_type", type2);
-  g_object_set_data(G_OBJECT(list_item_2), "list_item_data", page1);
-  g_object_set_data(G_OBJECT(list_item_2), "list_item_type", type1);
-}
-
-/* ---------------------------------------------------------------------------------------------------------------------- */
-
 void xsane_front_gtk_add_process_to_list(pid_t pid)
 {
  XsaneChildprocess *newprocess;
