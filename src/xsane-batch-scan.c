@@ -465,8 +465,6 @@ static void xsane_batch_scan_scan_list(void)
 
   DBG(DBG_proc, "xsane_batch_scan_scan_list\n");
 
-  gtk_list_scroll_vertical(GTK_LIST(xsane.batch_scan_list), GTK_SCROLL_JUMP, 0.0);
-
   while (gtk_events_pending())
   {
     gtk_main_iteration();
@@ -547,8 +545,6 @@ static void xsane_batch_scan_scan_list(void)
       break; /* cancel or error occured */
     }
     IterValid = gtk_tree_model_iter_next(model, &iter);
-
-    gtk_list_scroll_vertical(GTK_LIST(xsane.batch_scan_list), GTK_SCROLL_STEP_FORWARD, 1.0);
   }
 
   val_start = SANE_FALSE;

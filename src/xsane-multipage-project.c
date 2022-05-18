@@ -190,7 +190,6 @@ void xsane_multipage_dialog()
     select_item = filetype_nr;
   }
 
-
 #ifdef HAVE_LIBTIFF
   gtk_list_store_append(store, &iter);
   gtk_list_store_set(store, &iter, 0, MENU_ITEM_FILETYPE_TIFF, 1, XSANE_FILETYPE_TIFF, -1);
@@ -235,13 +234,13 @@ void xsane_multipage_dialog()
   gtk_container_add(GTK_CONTAINER(pages_frame), scrolled_window);
   gtk_widget_show(scrolled_window);
 
-  list = gtk_list_new();
+  list = xsane_get_simple_list_treeview();
+
 /*  gtk_list_set_selection_mode(list, GTK_SELECTION_BROWSE); */
 
   gtk_scrolled_window_add_with_viewport(GTK_SCROLLED_WINDOW(scrolled_window), list);
   gtk_widget_show(list);
   xsane.project_list = list;
-
 
   /* button box, active when project exists */
   hbox = gtk_hbox_new(FALSE, 2);
@@ -330,7 +329,6 @@ static void xsane_multipage_project_load()
  FILE *projectfile;
  char page[TEXTBUFSIZE];
  char filename[PATH_MAX];
- GtkWidget *list_item;
  int i;
  int c;
 
@@ -348,7 +346,8 @@ static void xsane_multipage_project_load()
     xsane.multipage_filename = NULL;
   }
 
-  gtk_list_remove_items(GTK_LIST(xsane.project_list), GTK_LIST(xsane.project_list)->children);
+  GtkListStore *store = GTK_LIST_STORE(gtk_tree_view_get_model(GTK_TREE_VIEW(xsane.project_list)));
+  gtk_list_store_clear(store);
 
   snprintf(filename, sizeof(filename), "%s/xsane-multipage-list", preferences.multipage_project);
   projectfile = fopen(filename, "rb"); /* read binary (b for win32) */
@@ -403,6 +402,9 @@ static void xsane_multipage_project_load()
     snprintf(filename, sizeof(filename), "%s/%s", preferences.multipage_project, page);
     xsane.multipage_filename=strdup(filename);
 
+    GtkTreeIter iter;
+    guint LineNo=0;
+
     while (!feof(projectfile))
     {
       i=0;
@@ -431,11 +433,11 @@ static void xsane_multipage_project_load()
           type = strdup("");
         }
                                                                                                                                 
-        list_item = gtk_list_item_new_with_label(page);
-        g_object_set_data(G_OBJECT(list_item), "list_item_data", strdup(page));
-        g_object_set_data(G_OBJECT(list_item), "list_item_type", type);
-        gtk_container_add(GTK_CONTAINER(xsane.project_list), list_item);
-        gtk_widget_show(list_item);
+        gtk_list_store_append(store, &iter);
+        gtk_list_store_set(store, &iter, 0, page, 1, page, 2, type, -1);
+        GtkTreeSelection *selection = gtk_tree_view_get_selection(GTK_TREE_VIEW(xsane.project_list));
+        if (!LineNo) gtk_tree_selection_select_iter(selection, &iter);
+        ++LineNo;
       }
     }
 
@@ -469,25 +471,30 @@ static void xsane_multipage_project_load()
 
 static void xsane_multipage_project_delete()
 {
- char *page;
- char *type;
  char file[PATH_MAX];
- GList *list = (GList *) GTK_LIST(xsane.project_list)->children;
- GObject *list_item;
+ GtkTreeView *list = GTK_TREE_VIEW(xsane.project_list);
 
   DBG(DBG_proc, "xsane_multipage_project_delete\n");
 
-  while (list)
+  GtkTreeModel *model = gtk_tree_view_get_model(list);
+  GtkTreeIter iter;
+
+  gboolean IterValid = gtk_tree_model_get_iter_first(model, &iter);
+
+  while (IterValid)
   {
-    list_item = G_OBJECT(list->data);
-    page = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
-    type = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
+    GValue value_name={0,}, value_type={0,};
+    gtk_tree_model_get_value(model, &iter, 1, &value_name);
+    gtk_tree_model_get_value(model, &iter, 2, &value_type);
+    char *page = strdup(g_value_get_string(&value_name));
+    const char *type = g_value_get_string(&value_type);
     xsane_convert_text_to_filename(&page);
     snprintf(file, sizeof(file), "%s/%s%s", preferences.multipage_project, page, type);
     free(page);
-    free(type);
     remove(file);
-    list = list->next;
+    g_value_unset(&value_name);
+    g_value_unset(&value_type);
+    IterValid = gtk_tree_model_iter_next(model, &iter);
   }
   snprintf(file, sizeof(file), "%s/xsane-multipage-list", preferences.multipage_project);
   remove(file);
@@ -502,11 +509,8 @@ static void xsane_multipage_project_delete()
 void xsane_multipage_project_save()
 {
  FILE *projectfile;
- GList *list = (GList *) GTK_LIST(xsane.project_list)->children;
- GObject *list_item;
- char *page;
- char *type;
  char filename[PATH_MAX];
+ GtkTreeView *list = GTK_TREE_VIEW(xsane.project_list);
 
   DBG(DBG_proc, "xsane_multipage_project_save\n");
 
@@ -551,13 +555,22 @@ void xsane_multipage_project_save()
     fprintf(projectfile, "\n");
   }
 
-  while (list)
+  GtkTreeModel *model = gtk_tree_view_get_model(list);
+  GtkTreeIter iter;
+  gboolean IterValid = gtk_tree_model_get_iter_first(model, &iter);
+
+  while (IterValid)
   {
-    list_item = G_OBJECT(list->data);
-    page = (char *) g_object_get_data(G_OBJECT(list_item), "list_item_data");
-    type = (char *) g_object_get_data(G_OBJECT(list_item), "list_item_type");
+    GValue value_data={0,};
+    GValue value_type={0,};
+    gtk_tree_model_get_value(model, &iter, 1, &value_data);
+    gtk_tree_model_get_value(model, &iter, 2, &value_type);
+    const char *page = g_value_get_string(&value_data);
+    const char *type = g_value_get_string(&value_type);
     fprintf(projectfile, "%s%s\n", page, type);
-    list = list->next;
+    g_value_unset(&value_data);
+    g_value_unset(&value_type);
+    IterValid = gtk_tree_model_iter_next(model, &iter);
   }
 
   fclose(projectfile);
@@ -659,122 +672,40 @@ static void xsane_multipage_project_changed_callback(GtkWidget *widget, gpointer
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void xsane_multipage_entry_move_up_callback(GtkWidget *widget, gpointer list)
+static void xsane_multipage_entry_move_up_callback(GtkWidget *widget, gpointer data)
 {
- GList *selection;
- GList *item = GTK_LIST(list)->children;
- GtkWidget *list_item_1;
- GtkWidget *list_item_2;
- int position;
- int newpos;
+ GtkTreeView *list = GTK_TREE_VIEW(data);
 
   DBG(DBG_proc, "xsane_multipage_entry_move_up\n");
 
-  selection = GTK_LIST(list)->selection;
-  if (selection)
+  GtkTreeModel *model = gtk_tree_view_get_model(list);
+  GtkTreeSelection *selection = gtk_tree_view_get_selection(list);
+  GtkTreeIter iter, piter;
+  gboolean ThereIsSelection = gtk_tree_selection_get_selected(selection, NULL, &iter);
+  // gboolean ThereIsPrevious = gtk_tree_model_iter_previous(GTK_TREE_MODEL(model), &piter); // does not exist in gtk2
+  gboolean FoundPrevious = xsane_get_previous_iter(model, &iter, &piter);
+
+  if (ThereIsSelection && FoundPrevious)
   {
-    list_item_1 = selection->data;
+   // gtk_list_store_swap(GTK_LIST_STORE(model), &iter, &piter); // not working
+    GValue  val[3] = {{0,}, {0,}, {0,}};
+    GValue pval[3] = {{0,}, {0,}, {0,}};
+    int columns[3] = {0,1,2};
 
-    position = gtk_list_child_position(GTK_LIST(list), list_item_1);
-    position--; /* move up */
-    newpos = position;
+    gtk_tree_model_get_value(model,  &iter, 0, &val[0]);
+    gtk_tree_model_get_value(model,  &iter, 1, &val[1]);
+    gtk_tree_model_get_value(model,  &iter, 2, &val[2]);
+    gtk_tree_model_get_value(model, &piter, 0, &pval[0]);
+    gtk_tree_model_get_value(model, &piter, 1, &pval[1]);
+    gtk_tree_model_get_value(model, &piter, 2, &pval[2]);
 
-    if (position >= 0)
-    {
-      while (position>0)
-      {
-        item = item->next;
-        position--;
-      }
+    gtk_list_store_set_valuesv(GTK_LIST_STORE(model), &iter,   columns, pval, 3);
+    gtk_list_store_set_valuesv(GTK_LIST_STORE(model), &piter,  columns, val,  3);
 
-      list_item_2 = item->data;
-      if (list_item_2)
-      {
-        xsane_front_gtk_list_entries_swap(list_item_1, list_item_2);
-        gtk_list_select_item(GTK_LIST(list), newpos);
+    g_value_unset(&val[0]);  g_value_unset(&val[1]);  g_value_unset(&val[2]);
+    g_value_unset(&pval[0]); g_value_unset(&pval[1]); g_value_unset(&pval[2]);
 
-        if (xsane.multipage_status)
-        {
-          free(xsane.multipage_status);
-        }
-        xsane.multipage_status = strdup(TEXT_PROJECT_STATUS_CHANGED);
-        xsane_multipage_project_save();
-      }
-    }
-  }
-}
-
-/* ---------------------------------------------------------------------------------------------------------------------- */
-
-static void xsane_multipage_entry_move_down_callback(GtkWidget *widget, gpointer list)
-{
- GList *selection;
- GList *item = GTK_LIST(list)->children;
- GtkWidget *list_item_1;
- GtkWidget *list_item_2;
- int position;
- int newpos;
-
-  DBG(DBG_proc, "xsane_multipage_entry_move_down\n");
-
-  selection = GTK_LIST(list)->selection;
-  if (selection)
-  {
-    list_item_1 = selection->data;
-
-    position = gtk_list_child_position(GTK_LIST(list), list_item_1);
-    position++; /* move down */
-    newpos = position;
-
-    while ((position>0) && (item))
-    {
-      item = item->next;
-      position--;
-    }
-
-    if (item)
-    {
-      list_item_2 = item->data;
-      if (list_item_2)
-      {
-        xsane_front_gtk_list_entries_swap(list_item_1, list_item_2);
-        gtk_list_select_item(GTK_LIST(list), newpos);
-
-        if (xsane.multipage_status)
-        {
-          free(xsane.multipage_status);
-        }
-        xsane.multipage_status = strdup(TEXT_PROJECT_STATUS_CHANGED);
-        xsane_multipage_project_save();
-      }
-    }
-  }
-}
-
-/* ---------------------------------------------------------------------------------------------------------------------- */
-
-static void xsane_multipage_entry_delete_callback(GtkWidget *widget, gpointer list)
-{
- GObject *list_item;
- GList *selection;
- char *page;
- char *type;
- char file[PATH_MAX];
-
-  DBG(DBG_proc, "xsane_multipage_entry_delete_callback\n");
-
-  selection = GTK_LIST(list)->selection;
-  if (selection)
-  {
-    list_item = G_OBJECT(selection->data);
-    page = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
-    type = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
-    xsane_convert_text_to_filename(&page);
-    snprintf(file, sizeof(file), "%s/%s%s", preferences.multipage_project, page, type);
-    free(page);
-    free(type);
-    remove(file);
-    gtk_widget_destroy(GTK_WIDGET(list_item));
+    gtk_tree_selection_select_iter(selection, &piter);
 
     if (xsane.multipage_status)
     {
@@ -787,22 +718,132 @@ static void xsane_multipage_entry_delete_callback(GtkWidget *widget, gpointer li
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void xsane_multipage_show_callback(GtkWidget *widget, gpointer list)
+static void xsane_multipage_entry_move_down_callback(GtkWidget *widget, gpointer data)
 {
- GObject *list_item;
- GList *selection;
+ GtkTreeView *list = GTK_TREE_VIEW(data);
+
+  DBG(DBG_proc, "xsane_multipage_entry_move_down\n");
+
+  GtkTreeModel *model = gtk_tree_view_get_model(list);
+  GtkTreeSelection *selection = gtk_tree_view_get_selection(list);
+  GtkTreeIter iter, niter;
+  gboolean ThereIsSelection = gtk_tree_selection_get_selected(selection, NULL, &iter);
+  niter = iter;
+  gboolean ThereIsNext = gtk_tree_model_iter_next(model, &niter);
+
+  if (ThereIsSelection && ThereIsNext)
+  {
+    // gtk_list_store_swap(GTK_LIST_STORE(model), &iter, &niter); // not working
+    GValue  val[3] = {{0,}, {0,}, {0,}};
+    GValue pval[3] = {{0,}, {0,}, {0,}};
+    int columns[3] = {0,1,2};
+
+    gtk_tree_model_get_value(model,  &iter, 0, &val[0]);
+    gtk_tree_model_get_value(model,  &iter, 1, &val[1]);
+    gtk_tree_model_get_value(model,  &iter, 2, &val[2]);
+    gtk_tree_model_get_value(model, &niter, 0, &pval[0]);
+    gtk_tree_model_get_value(model, &niter, 1, &pval[1]);
+    gtk_tree_model_get_value(model, &niter, 2, &pval[2]);
+
+    gtk_list_store_set_valuesv(GTK_LIST_STORE(model), &iter,   columns, pval, 3);
+    gtk_list_store_set_valuesv(GTK_LIST_STORE(model), &niter,  columns, val,  3);
+
+    g_value_unset(&val[0]);  g_value_unset(&val[1]);  g_value_unset(&val[2]);
+    g_value_unset(&pval[0]); g_value_unset(&pval[1]); g_value_unset(&pval[2]);
+
+    gtk_tree_selection_select_iter(selection, &niter);
+
+    if (xsane.multipage_status)
+    {
+      free(xsane.multipage_status);
+    }
+    xsane.multipage_status = strdup(TEXT_PROJECT_STATUS_CHANGED);
+    xsane_multipage_project_save();
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
+static void xsane_multipage_entry_delete_callback(GtkWidget *widget, gpointer data)
+{
+ GtkTreeView *list = GTK_TREE_VIEW(data);
+ char *page;
+ char *type;
+ char filename[PATH_MAX];
+
+  DBG(DBG_proc, "xsane_multipage_entry_delete_callback\n");
+
+  GtkTreeModel *model = gtk_tree_view_get_model(list);
+  GtkTreeSelection *selection = gtk_tree_view_get_selection(list);
+  GtkTreeIter iter, piter, niter;
+  gboolean ThereIsSelection = gtk_tree_selection_get_selected(selection, NULL, &iter);
+
+  if (ThereIsSelection)
+  {
+    GValue  val_data = {0,}, val_type = {0,};
+
+    gtk_tree_model_get_value(model,  &iter, 1, &val_data);
+    gtk_tree_model_get_value(model,  &iter, 2, &val_type);
+
+    page = strdup(g_value_get_string(&val_data));
+    type = strdup(g_value_get_string(&val_type));
+    g_value_unset(&val_data);
+    g_value_unset(&val_type);
+
+    xsane_convert_text_to_filename(&page);
+    snprintf(filename, sizeof(filename), "%s/%s%s", preferences.multipage_project, page, type);
+    free(page);
+    free(type);
+    remove(filename);
+
+    piter = iter;
+    gboolean PreviousExists = xsane_get_previous_iter(model, &iter, &piter);
+    niter = iter;
+    gboolean NextExists = gtk_tree_model_iter_next(model, &niter);
+    gtk_list_store_remove(GTK_LIST_STORE(model), &iter);
+    if (NextExists) {
+      gtk_tree_selection_select_iter(selection, &niter);
+    } else if (PreviousExists) {
+      gtk_tree_selection_select_iter(selection, &piter);
+    }
+
+    if (xsane.multipage_status)
+    {
+      free(xsane.multipage_status);
+    }
+    xsane.multipage_status = strdup(TEXT_PROJECT_STATUS_CHANGED);
+    xsane_multipage_project_save();
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
+static void xsane_multipage_show_callback(GtkWidget *widget, gpointer data)
+{
+ GtkTreeView *list = GTK_TREE_VIEW(data);
  char *page;
  char *type;
  char filename[PATH_MAX];
 
   DBG(DBG_proc, "xsane_multipage_entry_show_callback\n");
 
-  selection = GTK_LIST(list)->selection;
-  if (selection)
+  GtkTreeModel *model = gtk_tree_view_get_model(list);
+  GtkTreeSelection *selection = gtk_tree_view_get_selection(list);
+  GtkTreeIter iter;
+  gboolean ThereIsSelection = gtk_tree_selection_get_selected(selection, NULL, &iter);
+
+  if (ThereIsSelection)
   {
-    list_item = G_OBJECT(selection->data);
-    page = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
-    type = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
+    GValue  val_data = {0,}, val_type = {0,};
+
+    gtk_tree_model_get_value(model,  &iter, 1, &val_data);
+    gtk_tree_model_get_value(model,  &iter, 2, &val_type);
+
+    page = strdup(g_value_get_string(&val_data));
+    type = strdup(g_value_get_string(&val_type));
+    g_value_unset(&val_data);
+    g_value_unset(&val_type);
+
     xsane_convert_text_to_filename(&page);
     snprintf(filename, sizeof(filename), "%s/%s%s", preferences.multipage_project, page, type);
     free(page);
@@ -814,10 +855,9 @@ static void xsane_multipage_show_callback(GtkWidget *widget, gpointer list)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void xsane_multipage_edit_callback(GtkWidget *widget, gpointer list)
+static void xsane_multipage_edit_callback(GtkWidget *widget, gpointer data)
 {
- GObject *list_item;
- GList *selection;
+ GtkTreeView *list = GTK_TREE_VIEW(data);
  char *page;
  char *type;
  char filename[PATH_MAX];
@@ -826,12 +866,21 @@ static void xsane_multipage_edit_callback(GtkWidget *widget, gpointer list)
 
   DBG(DBG_proc, "xsane_multipage_entry_show_callback\n");
 
-  selection = GTK_LIST(list)->selection;
-  if (selection)
+  GtkTreeModel *model = gtk_tree_view_get_model(list);
+  GtkTreeSelection *selection = gtk_tree_view_get_selection(list);
+  GtkTreeIter iter;
+  gboolean ThereIsSelection = gtk_tree_selection_get_selected(selection, NULL, &iter);
+
+  if (ThereIsSelection)
   {
-    list_item = G_OBJECT(selection->data);
-    page = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
-    type = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
+    GValue  val_data = {0,}, val_type = {0,};
+    gtk_tree_model_get_value(model,  &iter, 1, &val_data);
+    gtk_tree_model_get_value(model,  &iter, 2, &val_type);
+    page = strdup(g_value_get_string(&val_data));
+    type = strdup(g_value_get_string(&val_type));
+    g_value_unset(&val_data);
+    g_value_unset(&val_type);
+
     xsane_convert_text_to_filename(&page);
     snprintf(filename, sizeof(filename), "%s/%s%s", preferences.multipage_project, page, type);
     free(page);
@@ -854,10 +903,7 @@ static void xsane_multipage_edit_callback(GtkWidget *widget, gpointer list)
 
 static void xsane_multipage_save_file()
 {
- char *image;
- char *type;
- GList *list = (GList *) GTK_LIST(xsane.project_list)->children;
- GObject *list_item;
+ GtkTreeView *list = GTK_TREE_VIEW(xsane.project_list);
  char source_filename[PATH_MAX];
  char multipage_filename[PATH_MAX];
  int output_format;
@@ -898,18 +944,29 @@ static void xsane_multipage_save_file()
   snprintf(multipage_filename, sizeof(multipage_filename), "%s%s", preferences.multipage_project, preferences.multipage_filetype);
   output_format = xsane_identify_output_format(multipage_filename, NULL, NULL);
 
-  while (list)
+  GtkTreeModel *model = gtk_tree_view_get_model(list);
+  GtkTreeIter iter;
+  gboolean IterValid = gtk_tree_model_get_iter_first(model, &iter);
+
+  while (IterValid)
   {
-    list_item = G_OBJECT(list->data);
-    image = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
-    type  = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
+    GValue value_data={0,};
+    GValue value_type={0,};
+    gtk_tree_model_get_value(model, &iter, 1, &value_data);
+    gtk_tree_model_get_value(model, &iter, 2, &value_type);
+    char *image = strdup(g_value_get_string(&value_data));
+    const char *type = g_value_get_string(&value_type);
+
     xsane_convert_text_to_filename(&image);
     snprintf(source_filename, sizeof(source_filename), "%s/%s%s", preferences.multipage_project, image, type);
     free(image);
-    free(type);
-    list = list->next;
+
+    g_value_unset(&value_data);
+    g_value_unset(&value_type);
+    IterValid = gtk_tree_model_iter_next(model, &iter);
+
     pages++;
-    source_size += (long int) xsane_get_filesize(source_filename); // TODO: source_size is not used anywhere
+    source_size += (long int) xsane_get_filesize(source_filename); // TODO: source_size is not used anywhere The complete loop is not doing anything
   }
 
 
@@ -1026,19 +1083,23 @@ static void xsane_multipage_save_file()
    return;
   }
 
-
-  list = (GList *) GTK_LIST(xsane.project_list)->children;
+  IterValid = gtk_tree_model_get_iter_first(model, &iter);
 
   page = 1;
-  while (list)
+  while (IterValid)
   {
-    list_item = G_OBJECT(list->data);
-    image = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_data"));
-    type  = strdup((char *) g_object_get_data(G_OBJECT(list_item), "list_item_type"));
+    GValue value_data={0,};
+    GValue value_type={0,};
+    gtk_tree_model_get_value(model, &iter, 1, &value_data);
+    gtk_tree_model_get_value(model, &iter, 2, &value_type);
+    char *image = strdup(g_value_get_string(&value_data));
+    const char *type = g_value_get_string(&value_type);
+
     xsane_convert_text_to_filename(&image);
     snprintf(source_filename, sizeof(source_filename), "%s/%s%s", preferences.multipage_project, image, type);
     free(image);
-    free(type);
+    g_value_unset(&value_data);
+    g_value_unset(&value_type);
 
     imagefile = fopen(source_filename, "rb"); /* read binary (b for win32) */
     if (!imagefile)
@@ -1150,7 +1211,7 @@ static void xsane_multipage_save_file()
       remove(source_filename); /* remove lineart pbm file  */
     }
 
-    list = list->next;
+    IterValid = gtk_tree_model_iter_next(model, &iter);
 
     page++;
   }
@@ -1216,5 +1277,3 @@ static void xsane_multipage_save_file()
   xsane_multipage_project_set_sensitive(TRUE);
   xsane_set_sensitivity(TRUE); /* allow changing xsane mode */
 }
-
-
