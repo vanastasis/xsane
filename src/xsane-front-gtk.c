@@ -2721,11 +2721,26 @@ void xsane_tree_view_col_renderer(GtkTreeViewColumn* tree_column, GtkCellRendere
   gint column = GPOINTER_TO_INT(data);
   GValue value={0,};
 
-  DBG(DBG_proc3, "xsane_col_renderer\n");
+  DBG(DBG_proc3, "xsane_tree_view_col_renderer\n");
   gtk_tree_model_get_value(tree_model, iter, column, &value);
   g_object_set(cell, "text", g_value_get_string(&value), NULL);
   g_value_unset(&value);
 }
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
+void xsane_tree_view_col_renderer_pixbuf(GtkTreeViewColumn* tree_column, GtkCellRenderer* cell, GtkTreeModel* tree_model,
+                                          GtkTreeIter* iter, gpointer data)
+{
+  gint column = GPOINTER_TO_INT(data);
+  GValue value={0,};
+
+  DBG(DBG_proc3, "xsane_tree_view_col_renderer_pixbuf\n");
+  gtk_tree_model_get_value(tree_model, iter, column, &value);
+  g_object_set(cell, "pixbuf", g_value_get_object(&value), NULL);
+  g_value_unset(&value);
+}
+
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
@@ -2735,7 +2750,7 @@ void xsane_col_renderer_pixbuf(GtkCellLayout* cell_layout, GtkCellRenderer* cell
   gint column = GPOINTER_TO_INT(data);
   GValue value={0,};
 
-  DBG(DBG_proc3, "xsane_col_renderer\n");
+  DBG(DBG_proc3, "xsane_col_renderer_pixbuf\n");
   gtk_tree_model_get_value(tree_model, iter, column, &value);
   g_object_set(cell, "pixbuf", g_value_get_object(&value), NULL);
   g_value_unset(&value);
@@ -2771,7 +2786,6 @@ gboolean xsane_get_previous_iter(GtkTreeModel* model, GtkTreeIter* iter, GtkTree
   if (!iter) {
    return FALSE;
   }
-  gboolean FoundPrevious = FALSE;
   gchar *path = gtk_tree_model_get_string_from_iter(model, iter);
   gboolean StillItems = gtk_tree_model_get_iter_first(model, piter);
   while (StillItems) {
@@ -2794,9 +2808,9 @@ gboolean xsane_get_previous_iter(GtkTreeModel* model, GtkTreeIter* iter, GtkTree
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-GtkTreeView* xsane_get_simple_list_treeview(void)
+GtkWidget* xsane_get_simple_list_treeview(void)
 {
-  GtkTreeView *list = gtk_tree_view_new();
+  GtkWidget *list = gtk_tree_view_new();
   GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
   GtkTreeViewColumn *column = gtk_tree_view_column_new();
   gtk_tree_view_column_pack_start(column, renderer, TRUE);

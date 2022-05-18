@@ -1815,8 +1815,14 @@ static int preview_make_image_path(Preview *p, size_t filename_size, char *filen
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-int preview_create_batch_icon_from_file(const Preview *p, FILE *in, const Batch_Scan_Parameters *parameters,
-                                        int min_quality, int *min_time)
+void batch_icon_destroy(guchar* pixels, gpointer data) {
+  DBG(DBG_proc, "batch_icon_destroy\n");
+  free(pixels);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+static int preview_create_batch_icon_from_file(const Preview *p, FILE *in, const Batch_Scan_Parameters *parameters,
+                                        int min_quality, int *min_time, GdkPixbuf** pixbuf)
 {
  u_int psurface_type, psurface_unit;
  guint image_width, image_height;
@@ -1979,7 +1985,7 @@ int preview_create_batch_icon_from_file(const Preview *p, FILE *in, const Batch_
     { 
       for (x=0; x < width; x++)
       {
-        fseek(in, header + ((xoffset + (int) ((double) x * scale) + (yoffset + (int) ((double) y * scale))) * (int) image_width) * 6, SEEK_SET);
+        fseek(in, header + (xoffset + (int) ((double) x * scale) + (yoffset + (int) ((double) y * scale)) * (gint) image_width) * 6, SEEK_SET);
 
         /* read 16 bit value in machine's byte order */
         if (!fread(&r, 2, 1, in) || !fread(&g, 2, 1, in) || !fread(&b, 2, 1, in))
@@ -2048,12 +2054,6 @@ int preview_create_batch_icon_from_file(const Preview *p, FILE *in, const Batch_
         data[offset + 1] = (guchar) g;
         data[offset + 2] = (guchar) b;
       }
-    }
-
-    for (y = 0; y < parameters->gtk_preview_size; y++)
-    {
-      gtk_preview_draw_row(GTK_PREVIEW(parameters->gtk_preview), data + 3 * parameters->gtk_preview_size * (guint) y,
-                           0, y, (gint) parameters->gtk_preview_size);
     }
   }
   else /* depth = 8 */
@@ -2128,27 +2128,28 @@ int preview_create_batch_icon_from_file(const Preview *p, FILE *in, const Batch_
         data[offset + 2] = (guchar) b;
       }
     }
-
-    for (y = 0; y < parameters->gtk_preview_size; y++)
-    {
-      gtk_preview_draw_row(GTK_PREVIEW(parameters->gtk_preview), data + 3 * (gint) parameters->gtk_preview_size * y,
-                           0, y, (gint) parameters->gtk_preview_size);
-    }
   }
 
-  free(data);
+  if (*pixbuf) {
+    g_object_unref(*pixbuf);
+  }
 
+  *pixbuf = gdk_pixbuf_new_from_data(data, GDK_COLORSPACE_RGB, FALSE, 8, (gint) parameters->gtk_preview_size,
+                                      (gint) parameters->gtk_preview_size, (gint) parameters->gtk_preview_size*3, batch_icon_destroy, NULL);
+  DBG(DBG_info, "Created %u x %u pixbuf\n", parameters->gtk_preview_size, parameters->gtk_preview_size);
  return quality;
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void preview_create_batch_icon(const Preview *p, const Batch_Scan_Parameters *parameters)
+void preview_create_batch_icon(const Preview *p, const Batch_Scan_Parameters *parameters, GdkPixbuf** pixbuf)
 {
  FILE *in = NULL;
  int quality = 0;
  int time = 0;
  int level;
+
+  *pixbuf = NULL;
 
   for(level = 2; level >= 0; level--)
   {
@@ -2157,7 +2158,7 @@ void preview_create_batch_icon(const Preview *p, const Batch_Scan_Parameters *pa
       in = fopen(p->filename[level], "rb"); /* read binary (b for win32) */
       if (in)
       {
-        quality = preview_create_batch_icon_from_file(xsane.preview, in, parameters, quality, &time);
+        quality = preview_create_batch_icon_from_file(xsane.preview, in, parameters, quality, &time, pixbuf);
         fclose(in);
       }
     }
@@ -2167,11 +2168,15 @@ void preview_create_batch_icon(const Preview *p, const Batch_Scan_Parameters *pa
   {
    char filename[PATH_MAX];
 
+    if (*pixbuf) {
+      g_object_unref(*pixbuf);
+    }
+
     xsane_back_gtk_make_path(sizeof(filename), filename, "xsane", 0, "xsane-startimage", 0, ".pnm", XSANE_PATH_SYSTEM);
     in = fopen(filename, "rb"); /* read binary (b for win32) */
     if (in)
     {
-      preview_create_batch_icon_from_file(xsane.preview, in, parameters, -1, &time);
+      preview_create_batch_icon_from_file(xsane.preview, in, parameters, -1, &time, pixbuf);
       fclose(in);
     }
   }

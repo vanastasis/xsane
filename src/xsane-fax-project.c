@@ -1034,7 +1034,7 @@ static void xsane_fax_entry_delete_callback(GtkWidget *widget, gpointer data)
 
   GtkTreeModel *model = gtk_tree_view_get_model(list);
   GtkTreeSelection *selection = gtk_tree_view_get_selection(list);
-  GtkTreeIter iter, piter;
+  GtkTreeIter iter, piter, niter;
   gboolean ThereIsSelection = gtk_tree_selection_get_selected(selection, NULL, &iter);
 
   if (ThereIsSelection)
@@ -1054,10 +1054,17 @@ static void xsane_fax_entry_delete_callback(GtkWidget *widget, gpointer data)
     free(page);
     free(type);
     remove(filename);
-    if (xsane_get_previous_iter(model, &iter, &piter)) {
+
+    piter = iter;
+    gboolean PreviousExists = xsane_get_previous_iter(model, &iter, &piter);
+    niter = iter;
+    gboolean NextExists = gtk_tree_model_iter_next(model, &niter);
+    gtk_list_store_remove(GTK_LIST_STORE(model), &iter);
+    if (NextExists) {
+      gtk_tree_selection_select_iter(selection, &niter);
+    } else if (PreviousExists) {
       gtk_tree_selection_select_iter(selection, &piter);
     }
-    gtk_list_store_remove(GTK_LIST_STORE(model), &iter);
 
     xsane_fax_project_save();
   }

@@ -93,11 +93,13 @@ extern void xsane_col_renderer(GtkCellLayout* cell_layout, GtkCellRenderer* cell
                                GtkTreeIter* iter, gpointer data);
 extern void xsane_tree_view_col_renderer(GtkTreeViewColumn* tree_column, GtkCellRenderer* cell, GtkTreeModel* tree_model,
                                          GtkTreeIter* iter, gpointer data);
+extern void xsane_tree_view_col_renderer_pixbuf(GtkTreeViewColumn* tree_column, GtkCellRenderer* cell, GtkTreeModel* tree_model,
+                                                GtkTreeIter* iter, gpointer data);
 extern void xsane_col_renderer_pixbuf(GtkCellLayout* cell_layout, GtkCellRenderer* cell, GtkTreeModel* tree_model,
                                       GtkTreeIter* iter, gpointer data);
 extern void xsane_combobox_realize_callback(GtkWidget *widget, gpointer data);
 extern gboolean xsane_get_previous_iter(GtkTreeModel* model, GtkTreeIter* iter, GtkTreeIter* piter);
-extern GtkTreeView* xsane_get_simple_list_treeview(void);
+extern GtkWidget* xsane_get_simple_list_treeview(void);
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
