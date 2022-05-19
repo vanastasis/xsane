@@ -1486,7 +1486,7 @@ void xsane_scan_done(SANE_Status status)
       GtkListStore *store = GTK_LIST_STORE(gtk_tree_view_get_model(GTK_TREE_VIEW(xsane.project_list)));
       GtkTreeIter iter;
       gtk_list_store_append(store, &iter);
-      gtk_list_store_set(store, &iter, 0, page, 1, page, 2, type, -1);
+      gtk_list_store_set(store, &iter, 0, page, 1, type, -1);
       GtkTreeSelection *selection = gtk_tree_view_get_selection(GTK_TREE_VIEW(xsane.project_list));
       gtk_tree_selection_select_iter(selection, &iter);
 
@@ -1525,7 +1525,7 @@ void xsane_scan_done(SANE_Status status)
       GtkListStore *store = GTK_LIST_STORE(gtk_tree_view_get_model(GTK_TREE_VIEW(xsane.project_list)));
       GtkTreeIter iter;
       gtk_list_store_append(store, &iter);
-      gtk_list_store_set(store, &iter, 0, page, 1, page, 2, type, -1);
+      gtk_list_store_set(store, &iter, 0, page, 1, type, -1);
       GtkTreeSelection *selection = gtk_tree_view_get_selection(GTK_TREE_VIEW(xsane.project_list));
       gtk_tree_selection_select_iter(selection, &iter);
 
@@ -1565,7 +1565,7 @@ void xsane_scan_done(SANE_Status status)
       GtkListStore *store = GTK_LIST_STORE(gtk_tree_view_get_model(GTK_TREE_VIEW(xsane.project_list)));
       GtkTreeIter iter;
       gtk_list_store_append(store, &iter);
-      gtk_list_store_set(store, &iter, 0, page, 1, page, 2, type, -1);
+      gtk_list_store_set(store, &iter, 0, page, 1, type, -1);
       GtkTreeSelection *selection = gtk_tree_view_get_selection(GTK_TREE_VIEW(xsane.project_list));
       gtk_tree_selection_select_iter(selection, &iter);
 

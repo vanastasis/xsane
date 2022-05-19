@@ -385,7 +385,7 @@ static void xsane_fax_project_load()
           type = "";
         }
         gtk_list_store_append(store, &iter);
-        gtk_list_store_set(store, &iter, 0, page, 1, page, 2, type, -1);
+        gtk_list_store_set(store, &iter, 0, page, 1, type, -1);
         GtkTreeSelection *selection = gtk_tree_view_get_selection(GTK_TREE_VIEW(xsane.project_list));
         if (!LineNo) gtk_tree_selection_select_iter(selection, &iter);
         ++LineNo;
@@ -425,8 +425,8 @@ static void xsane_fax_project_delete()
   while (IterValid)
   {
     GValue value_name={0,}, value_type={0,};
-    gtk_tree_model_get_value(model, &iter, 1, &value_name);
-    gtk_tree_model_get_value(model, &iter, 2, &value_type);
+    gtk_tree_model_get_value(model, &iter, 0, &value_name);
+    gtk_tree_model_get_value(model, &iter, 1, &value_type);
     char *page = strdup(g_value_get_string(&value_name));
     const char *type = g_value_get_string(&value_type);
     xsane_convert_text_to_filename(&page);
@@ -537,8 +537,8 @@ void xsane_fax_project_save()
   {
     GValue value_data={0,};
     GValue value_type={0,};
-    gtk_tree_model_get_value(model, &iter, 1, &value_data);
-    gtk_tree_model_get_value(model, &iter, 2, &value_type);
+    gtk_tree_model_get_value(model, &iter, 0, &value_data);
+    gtk_tree_model_get_value(model, &iter, 1, &value_type);
     const char *page = g_value_get_string(&value_data);
     const char *type = g_value_get_string(&value_type);
     fprintf(projectfile, "%s%s\n", page, type);
@@ -685,31 +685,27 @@ static void xsane_fax_entry_move_up_callback(GtkWidget *widget, gpointer data)
   GtkTreeSelection *selection = gtk_tree_view_get_selection(list);
   GtkTreeIter iter, piter;
   gboolean ThereIsSelection = gtk_tree_selection_get_selected(selection, NULL, &iter);
+  if (!ThereIsSelection) return;
   // gboolean ThereIsPrevious = gtk_tree_model_iter_previous(GTK_TREE_MODEL(model), &piter); // does not exist in gtk2
   gboolean FoundPrevious = xsane_get_previous_iter(model, &iter, &piter);
+  if (!FoundPrevious) return;
+  // gtk_list_store_swap(GTK_LIST_STORE(model), &iter, &piter); // not working
+  GValue  val[2] = {{0,}, {0,}};
+  GValue pval[2] = {{0,}, {0,}};
+  int columns[2] = {0, 1};
 
-  if (ThereIsSelection && FoundPrevious)
-  {
-   // gtk_list_store_swap(GTK_LIST_STORE(model), &iter, &piter); // not working
-    GValue  val[3] = {{0,}, {0,}, {0,}};
-    GValue pval[3] = {{0,}, {0,}, {0,}};
-    int columns[3] = {0,1,2};
+  gtk_tree_model_get_value(model,  &iter, 0, &val[0]);
+  gtk_tree_model_get_value(model,  &iter, 1, &val[1]);
+  gtk_tree_model_get_value(model, &piter, 0, &pval[0]);
+  gtk_tree_model_get_value(model, &piter, 1, &pval[1]);
 
-    gtk_tree_model_get_value(model,  &iter, 0, &val[0]);
-    gtk_tree_model_get_value(model,  &iter, 1, &val[1]);
-    gtk_tree_model_get_value(model,  &iter, 2, &val[2]);
-    gtk_tree_model_get_value(model, &piter, 0, &pval[0]);
-    gtk_tree_model_get_value(model, &piter, 1, &pval[1]);
-    gtk_tree_model_get_value(model, &piter, 2, &pval[2]);
+  gtk_list_store_set_valuesv(GTK_LIST_STORE(model), &iter,   columns, pval, 2);
+  gtk_list_store_set_valuesv(GTK_LIST_STORE(model), &piter,  columns, val,  2);
 
-    gtk_list_store_set_valuesv(GTK_LIST_STORE(model), &iter,   columns, pval, 3);
-    gtk_list_store_set_valuesv(GTK_LIST_STORE(model), &piter,  columns, val,  3);
+  g_value_unset(&val[0]);  g_value_unset(&val[1]);
+  g_value_unset(&pval[0]); g_value_unset(&pval[1]);
 
-    g_value_unset(&val[0]);  g_value_unset(&val[1]);  g_value_unset(&val[2]);
-    g_value_unset(&pval[0]); g_value_unset(&pval[1]); g_value_unset(&pval[2]);
-
-    gtk_tree_selection_select_iter(selection, &piter);
-  }
+  gtk_tree_selection_select_iter(selection, &piter);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -724,31 +720,27 @@ static void xsane_fax_entry_move_down_callback(GtkWidget *widget, gpointer data)
   GtkTreeSelection *selection = gtk_tree_view_get_selection(list);
   GtkTreeIter iter, niter;
   gboolean ThereIsSelection = gtk_tree_selection_get_selected(selection, NULL, &iter);
+  if (!ThereIsSelection) return;
   niter = iter;
   gboolean ThereIsNext = gtk_tree_model_iter_next(model, &niter);
+  if (!ThereIsNext) return;
+  // gtk_list_store_swap(GTK_LIST_STORE(model), &iter, &niter); // not working
+  GValue  val[2] = {{0,}, {0,}};
+  GValue pval[2] = {{0,}, {0,}};
+  int columns[2] = {0, 1};
 
-  if (ThereIsSelection && ThereIsNext)
-  {
-    // gtk_list_store_swap(GTK_LIST_STORE(model), &iter, &niter); // not working
-    GValue  val[3] = {{0,}, {0,}, {0,}};
-    GValue pval[3] = {{0,}, {0,}, {0,}};
-    int columns[3] = {0,1,2};
+  gtk_tree_model_get_value(model,  &iter, 0, &val[0]);
+  gtk_tree_model_get_value(model,  &iter, 1, &val[1]);
+  gtk_tree_model_get_value(model, &niter, 0, &pval[0]);
+  gtk_tree_model_get_value(model, &niter, 1, &pval[1]);
 
-    gtk_tree_model_get_value(model,  &iter, 0, &val[0]);
-    gtk_tree_model_get_value(model,  &iter, 1, &val[1]);
-    gtk_tree_model_get_value(model,  &iter, 2, &val[2]);
-    gtk_tree_model_get_value(model, &niter, 0, &pval[0]);
-    gtk_tree_model_get_value(model, &niter, 1, &pval[1]);
-    gtk_tree_model_get_value(model, &niter, 2, &pval[2]);
+  gtk_list_store_set_valuesv(GTK_LIST_STORE(model), &iter,   columns, pval, 2);
+  gtk_list_store_set_valuesv(GTK_LIST_STORE(model), &niter,  columns, val,  2);
 
-    gtk_list_store_set_valuesv(GTK_LIST_STORE(model), &iter,   columns, pval, 3);
-    gtk_list_store_set_valuesv(GTK_LIST_STORE(model), &niter,  columns, val,  3);
+  g_value_unset(&val[0]);  g_value_unset(&val[1]);
+  g_value_unset(&pval[0]); g_value_unset(&pval[1]);
 
-    g_value_unset(&val[0]);  g_value_unset(&val[1]);  g_value_unset(&val[2]);
-    g_value_unset(&pval[0]); g_value_unset(&pval[1]); g_value_unset(&pval[2]);
-
-    gtk_tree_selection_select_iter(selection, &niter);
-  }
+  gtk_tree_selection_select_iter(selection, &niter);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -789,8 +781,8 @@ static void xsane_fax_entry_rename_callback(GtkWidget *widget, gpointer data)
    char filename[PATH_MAX]; 
 
     GValue  val_data = {0,}, val_type = {0,};
-    gtk_tree_model_get_value(model,  &iter, 1, &val_data);
-    gtk_tree_model_get_value(model,  &iter, 2, &val_type);
+    gtk_tree_model_get_value(model,  &iter, 0, &val_data);
+    gtk_tree_model_get_value(model,  &iter, 1, &val_type);
     oldpage = strdup(g_value_get_string(&val_data));
     type    = strdup(g_value_get_string(&val_type));
     g_value_unset(&val_data);
@@ -974,7 +966,7 @@ static void xsane_fax_entry_insert_callback(GtkWidget *widget, gpointer data)
 			  GtkTreeModel *model = gtk_tree_view_get_model(list);
 			  GtkTreeIter iter;
 			  gtk_list_store_append(GTK_LIST_STORE(model), &iter);
-			  gtk_list_store_set(GTK_LIST_STORE(model), &iter, 0, destfilename, 1, destfilename, 2, destfiletype, -1);
+			  gtk_list_store_set(GTK_LIST_STORE(model), &iter, 0, destfilename, 1, destfiletype, -1);
 			  GtkTreeSelection *selection = gtk_tree_view_get_selection(GTK_TREE_VIEW(list));
 			  gtk_tree_selection_select_iter(selection, &iter);
 			  xsane_update_counter_in_filename(&xsane.fax_filename, TRUE, 1, preferences.filename_counter_len);
@@ -1041,8 +1033,8 @@ static void xsane_fax_entry_delete_callback(GtkWidget *widget, gpointer data)
   {
     GValue  val_data = {0,}, val_type = {0,}; 
 
-    gtk_tree_model_get_value(model,  &iter, 1, &val_data);
-    gtk_tree_model_get_value(model,  &iter, 2, &val_type);
+    gtk_tree_model_get_value(model,  &iter, 0, &val_data);
+    gtk_tree_model_get_value(model,  &iter, 1, &val_type);
 
     page = strdup(g_value_get_string(&val_data));
     type = strdup(g_value_get_string(&val_type));
@@ -1090,8 +1082,8 @@ static void xsane_fax_show_callback(GtkWidget *widget, gpointer data)
   {
     GValue  val_data = {0,}, val_type = {0,}; 
 
-    gtk_tree_model_get_value(model,  &iter, 1, &val_data);
-    gtk_tree_model_get_value(model,  &iter, 2, &val_type);
+    gtk_tree_model_get_value(model,  &iter, 0, &val_data);
+    gtk_tree_model_get_value(model,  &iter, 1, &val_type);
 
     page = strdup(g_value_get_string(&val_data));
     type = strdup(g_value_get_string(&val_type));
@@ -1327,8 +1319,8 @@ static void xsane_fax_send()
     {
       GValue value_data={0,};
       GValue value_type={0,};
-      gtk_tree_model_get_value(model, &iter, 1, &value_data);
-      gtk_tree_model_get_value(model, &iter, 2, &value_type);
+      gtk_tree_model_get_value(model, &iter, 0, &value_data);
+      gtk_tree_model_get_value(model, &iter, 1, &value_type);
       page = strdup(g_value_get_string(&value_data));
       type = strdup(g_value_get_string(&value_type));
       g_value_unset(&value_data);
