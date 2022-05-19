@@ -1032,6 +1032,7 @@ void xsane_combobox_new(GtkWidget *parent, char *str_list[], const char *val, SA
 
   combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
   g_object_unref(store);
+  g_object_ref(G_OBJECT(combobox)); // XXX Is this a gtk bug? Without this line the combobox gets destroyed
 
   if (widget_name)
   {
