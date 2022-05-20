@@ -2666,7 +2666,7 @@ gboolean xsane_keypress_callback(GtkWidget *self, GdkEventKey *event, gpointer u
     for (guint i = 0; i < sizeof(modus_accel)/sizeof(Modus_Accel); ++i) {
 	  if ((gdk_keyval_to_lower(modus_accel[i].accel_key) == event->keyval)
 		  	&& (modus_accel[i].accel_mods
-					== (event->state & (GDK_SHIFT_MASK | GDK_SHIFT_CTRL)))) {
+					== (event->state & (GDK_SHIFT_MASK | GDK_CONTROL_MASK)))) {
         GValue value={0,};
         GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(xsane.xsanemode_widget));
         GtkTreeIter iter;
@@ -2688,7 +2688,8 @@ gboolean xsane_keypress_callback(GtkWidget *self, GdkEventKey *event, gpointer u
   if (xsane.xsane_mode == XSANE_COPY) {
     for (guint i = 0; i < preferences.printerdefinitions; ++i) {
       if (i < 12) {
-        if ((event->keyval == GDK_KEY_F1 + i) && event->state == GDK_SHIFT_MASK) {
+        if ((event->keyval == GDK_KEY_F1 + i) &&
+            ((event->state & (GDK_SHIFT_MASK | GDK_CONTROL_MASK)) == GDK_SHIFT_MASK)) {
           gtk_combo_box_set_active(GTK_COMBO_BOX(xsane.xsaneprinter_widget), (gint) i);
           return TRUE;
         }
