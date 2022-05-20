@@ -5705,7 +5705,7 @@ static void preview_preset_area_callback(GtkWidget *widget, gpointer data)
 
 static void preview_rotation_callback(GtkWidget *widget, gpointer data)
 {
-  GValue value={0,};
+  GValue value=G_VALUE_INIT;
   Preview *p = data;
 
   DBG(DBG_proc, "preview_rotation_callback\n");
@@ -5780,7 +5780,7 @@ static void preview_establish_ratio(Preview *p)
 static void preview_ratio_callback(GtkWidget *widget, gpointer data)
 {
   Preview *p = data;
-  GValue value={0,};
+  GValue value=G_VALUE_INIT;
 
   GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(widget));
   GtkTreeIter iter;

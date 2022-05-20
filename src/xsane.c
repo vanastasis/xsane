@@ -343,7 +343,7 @@ static void xsane_set_modus_defaults(void)
 
 static void xsane_modus_callback(GtkWidget *xsane_parent, gpointer data)
 {
-  GValue value={0,};
+  GValue value=G_VALUE_INIT;
   DBG(DBG_proc, "xsane_modus_callback\n");
 
   GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(xsane_parent));
@@ -595,7 +595,7 @@ static void xsane_show_batch_scan_callback(GtkWidget * widget)
 
 static void xsane_paper_orientation_callback(GtkWidget *widget, gpointer data)
 {
-  GValue value={0,};
+  GValue value=G_VALUE_INIT;
 
   DBG(DBG_proc, "xsane_paper_orientation_callback\n");
 
@@ -616,7 +616,7 @@ static void xsane_paper_orientation_callback(GtkWidget *widget, gpointer data)
 static void xsane_printer_callback(GtkWidget *widget, gpointer data)
 {
   int printer_resolution;
-  GValue value={0,};
+  GValue value=G_VALUE_INIT;
 
   DBG(DBG_proc, "xsane_printer_callback\n");
 
@@ -724,7 +724,7 @@ static void xsane_resolution_list_callback(GtkWidget *widget, gpointer data)
   SANE_Word val;
   const gchar *name = gtk_widget_get_name(widget);
   int printer_resolution;
-  GValue value={0,};
+  GValue value=G_VALUE_INIT;
 
   DBG(DBG_proc, "xsane_resolution_list_callback\n");
   DBG(DBG_info, "widget name: %s\n", name);
@@ -1152,7 +1152,7 @@ static void xsane_scanmode_combobox_callback(GtkWidget *widget, gpointer data)
 {
  int opt_num;
  int printer_resolution;
- GValue value={0,};
+ GValue value=G_VALUE_INIT;
 
   DBG(DBG_proc, "xsane_scanmode_combobox_callback\n");
 
@@ -1206,7 +1206,7 @@ static void xsane_scanmode_combobox_callback(GtkWidget *widget, gpointer data)
 #ifdef HAVE_LIBLCMS
 static void xsane_cms_function_combobox_callback(GtkWidget *widget, gpointer data)
 {
-  GValue value={0,};
+  GValue value=G_VALUE_INIT;
 
   DBG(DBG_proc, "xsane_cms_function_combobox_callback(%d)\n", preferences.cms_function);
 

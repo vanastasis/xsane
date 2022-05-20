@@ -1462,7 +1462,7 @@ static void xsane_viewer_mirror_y_callback(GtkWidget *window, gpointer data)
 
 static void xsane_viewer_zoom_callback(GtkWidget *widget, gpointer data)
 {
-  GValue value={0,};
+  GValue value=G_VALUE_INIT;
   Viewer *v = (Viewer *) data;
 
   DBG(DBG_proc, "xsane_viewer_zoom_callback\n");

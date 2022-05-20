@@ -420,11 +420,11 @@ static void xsane_fax_project_delete()
   GtkTreeModel *model = gtk_tree_view_get_model(list);
   GtkTreeIter iter;
 
-  gboolean IterValid = gtk_tree_model_get_iter_first(model, &iter);
+  gboolean iter_valid = gtk_tree_model_get_iter_first(model, &iter);
 
-  while (IterValid)
+  while (iter_valid)
   {
-    GValue value_name={0,}, value_type={0,};
+    GValue value_name=G_VALUE_INIT, value_type=G_VALUE_INIT;
     gtk_tree_model_get_value(model, &iter, 0, &value_name);
     gtk_tree_model_get_value(model, &iter, 1, &value_type);
     char *page = strdup(g_value_get_string(&value_name));
@@ -435,7 +435,7 @@ static void xsane_fax_project_delete()
     free(page);
     g_value_unset(&value_name);
     g_value_unset(&value_type);
-    IterValid = gtk_tree_model_iter_next(model, &iter);
+    iter_valid = gtk_tree_model_iter_next(model, &iter);
   }
   snprintf(file, sizeof(file), "%s/xsane-fax-list", preferences.fax_project);
   remove(file);
@@ -531,12 +531,12 @@ void xsane_fax_project_save()
 
   GtkTreeModel *model = gtk_tree_view_get_model(list);
   GtkTreeIter iter;
-  gboolean IterValid = gtk_tree_model_get_iter_first(model, &iter);
+  gboolean iter_valid = gtk_tree_model_get_iter_first(model, &iter);
 
-  while (IterValid)
+  while (iter_valid)
   {
-    GValue value_data={0,};
-    GValue value_type={0,};
+    GValue value_data=G_VALUE_INIT;
+    GValue value_type=G_VALUE_INIT;
     gtk_tree_model_get_value(model, &iter, 0, &value_data);
     gtk_tree_model_get_value(model, &iter, 1, &value_type);
     const char *page = g_value_get_string(&value_data);
@@ -544,7 +544,7 @@ void xsane_fax_project_save()
     fprintf(projectfile, "%s%s\n", page, type);
     g_value_unset(&value_data);
     g_value_unset(&value_type);
-    IterValid = gtk_tree_model_iter_next(model, &iter);
+    iter_valid = gtk_tree_model_iter_next(model, &iter);
   }
   fclose(projectfile);
 }
@@ -684,14 +684,14 @@ static void xsane_fax_entry_move_up_callback(GtkWidget *widget, gpointer data)
   GtkTreeModel *model = gtk_tree_view_get_model(list);
   GtkTreeSelection *selection = gtk_tree_view_get_selection(list);
   GtkTreeIter iter, piter;
-  gboolean ThereIsSelection = gtk_tree_selection_get_selected(selection, NULL, &iter);
-  if (!ThereIsSelection) return;
-  // gboolean ThereIsPrevious = gtk_tree_model_iter_previous(GTK_TREE_MODEL(model), &piter); // does not exist in gtk2
-  gboolean FoundPrevious = xsane_get_previous_iter(model, &iter, &piter);
-  if (!FoundPrevious) return;
+  gboolean selection_valid = gtk_tree_selection_get_selected(selection, NULL, &iter);
+  if (!selection_valid) return;
+  // gboolean previous_item = gtk_tree_model_iter_previous(GTK_TREE_MODEL(model), &piter); // does not exist in gtk2
+  gboolean previous_item = xsane_get_previous_iter(model, &iter, &piter);
+  if (!previous_item) return;
   // gtk_list_store_swap(GTK_LIST_STORE(model), &iter, &piter); // not working
-  GValue  val[2] = {{0,}, {0,}};
-  GValue pval[2] = {{0,}, {0,}};
+  GValue  val[2] = {G_VALUE_INIT, G_VALUE_INIT};
+  GValue pval[2] = {G_VALUE_INIT, G_VALUE_INIT};
   int columns[2] = {0, 1};
 
   gtk_tree_model_get_value(model,  &iter, 0, &val[0]);
@@ -719,14 +719,14 @@ static void xsane_fax_entry_move_down_callback(GtkWidget *widget, gpointer data)
   GtkTreeModel *model = gtk_tree_view_get_model(list);
   GtkTreeSelection *selection = gtk_tree_view_get_selection(list);
   GtkTreeIter iter, niter;
-  gboolean ThereIsSelection = gtk_tree_selection_get_selected(selection, NULL, &iter);
-  if (!ThereIsSelection) return;
+  gboolean selection_valid = gtk_tree_selection_get_selected(selection, NULL, &iter);
+  if (!selection_valid) return;
   niter = iter;
-  gboolean ThereIsNext = gtk_tree_model_iter_next(model, &niter);
-  if (!ThereIsNext) return;
+  gboolean next_item = gtk_tree_model_iter_next(model, &niter);
+  if (!next_item) return;
   // gtk_list_store_swap(GTK_LIST_STORE(model), &iter, &niter); // not working
-  GValue  val[2] = {{0,}, {0,}};
-  GValue pval[2] = {{0,}, {0,}};
+  GValue  val[2] = {G_VALUE_INIT, G_VALUE_INIT};
+  GValue pval[2] = {G_VALUE_INIT, G_VALUE_INIT};
   int columns[2] = {0, 1};
 
   gtk_tree_model_get_value(model,  &iter, 0, &val[0]);
@@ -770,9 +770,9 @@ static void xsane_fax_entry_rename_callback(GtkWidget *widget, gpointer data)
   GtkTreeModel *model = gtk_tree_view_get_model(list);
   GtkTreeSelection *selection = gtk_tree_view_get_selection(list);
   GtkTreeIter iter;
-  gboolean ThereIsSelection = gtk_tree_selection_get_selected(selection, NULL, &iter);
+  gboolean selection_valid = gtk_tree_selection_get_selected(selection, NULL, &iter);
 
-  if (ThereIsSelection)
+  if (selection_valid)
   {
    GtkWidget *rename_dialog;
    GtkWidget *text;
@@ -780,7 +780,7 @@ static void xsane_fax_entry_rename_callback(GtkWidget *widget, gpointer data)
    GtkWidget *vbox, *hbox;
    char filename[PATH_MAX]; 
 
-    GValue  val_data = {0,}, val_type = {0,};
+    GValue  val_data = G_VALUE_INIT, val_type = G_VALUE_INIT;
     gtk_tree_model_get_value(model,  &iter, 0, &val_data);
     gtk_tree_model_get_value(model,  &iter, 1, &val_type);
     oldpage = strdup(g_value_get_string(&val_data));
@@ -1027,11 +1027,11 @@ static void xsane_fax_entry_delete_callback(GtkWidget *widget, gpointer data)
   GtkTreeModel *model = gtk_tree_view_get_model(list);
   GtkTreeSelection *selection = gtk_tree_view_get_selection(list);
   GtkTreeIter iter, piter, niter;
-  gboolean ThereIsSelection = gtk_tree_selection_get_selected(selection, NULL, &iter);
+  gboolean selection_valid = gtk_tree_selection_get_selected(selection, NULL, &iter);
 
-  if (ThereIsSelection)
+  if (selection_valid)
   {
-    GValue  val_data = {0,}, val_type = {0,}; 
+    GValue  val_data = G_VALUE_INIT, val_type = G_VALUE_INIT;
 
     gtk_tree_model_get_value(model,  &iter, 0, &val_data);
     gtk_tree_model_get_value(model,  &iter, 1, &val_type);
@@ -1048,13 +1048,13 @@ static void xsane_fax_entry_delete_callback(GtkWidget *widget, gpointer data)
     remove(filename);
 
     piter = iter;
-    gboolean PreviousExists = xsane_get_previous_iter(model, &iter, &piter);
+    gboolean previous = xsane_get_previous_iter(model, &iter, &piter);
     niter = iter;
     gboolean NextExists = gtk_tree_model_iter_next(model, &niter);
     gtk_list_store_remove(GTK_LIST_STORE(model), &iter);
     if (NextExists) {
       gtk_tree_selection_select_iter(selection, &niter);
-    } else if (PreviousExists) {
+    } else if (previous) {
       gtk_tree_selection_select_iter(selection, &piter);
     }
 
@@ -1076,11 +1076,11 @@ static void xsane_fax_show_callback(GtkWidget *widget, gpointer data)
   GtkTreeModel *model = gtk_tree_view_get_model(list);
   GtkTreeSelection *selection = gtk_tree_view_get_selection(list);
   GtkTreeIter iter;
-  gboolean ThereIsSelection = gtk_tree_selection_get_selected(selection, NULL, &iter);
+  gboolean selection_valid = gtk_tree_selection_get_selected(selection, NULL, &iter);
 
-  if (ThereIsSelection)
+  if (selection_valid)
   {
-    GValue  val_data = {0,}, val_type = {0,}; 
+    GValue  val_data = G_VALUE_INIT, val_type = G_VALUE_INIT;
 
     gtk_tree_model_get_value(model,  &iter, 0, &val_data);
     gtk_tree_model_get_value(model,  &iter, 1, &val_type);
@@ -1273,9 +1273,9 @@ static void xsane_fax_send()
   GtkTreeModel *model = gtk_tree_view_get_model(list);
   GtkTreeIter iter;
 
-  gboolean IterValid = gtk_tree_model_get_iter_first(model, &iter);
+  gboolean iter_valid = gtk_tree_model_get_iter_first(model, &iter);
 
-  if (IterValid)
+  if (iter_valid)
   {
     if (!xsane_front_gtk_option_defined(xsane.fax_receiver))
     {
@@ -1315,10 +1315,10 @@ static void xsane_fax_send()
       arg[argnr++] = strdup(preferences.fax_postscript_option);
     }
 
-    while ((IterValid) && (argnr<999))	/* add pages to options */
+    while ((iter_valid) && (argnr<999))	/* add pages to options */
     {
-      GValue value_data={0,};
-      GValue value_type={0,};
+      GValue value_data=G_VALUE_INIT;
+      GValue value_type=G_VALUE_INIT;
       gtk_tree_model_get_value(model, &iter, 0, &value_data);
       gtk_tree_model_get_value(model, &iter, 1, &value_type);
       page = strdup(g_value_get_string(&value_data));
@@ -1358,7 +1358,7 @@ static void xsane_fax_send()
       arg[argnr++] = strdup(fax_filename);
       free(page);
       free(type);
-      IterValid = gtk_tree_model_iter_next(model, &iter);
+      iter_valid = gtk_tree_model_iter_next(model, &iter);
     }
 
     arg[argnr] = 0;
@@ -1435,11 +1435,11 @@ static void xsane_fax_send()
     }
 
     /* delete created fax files */
-    gboolean IterValid = gtk_tree_model_get_iter_first(model, &iter);
+    gboolean iter_valid = gtk_tree_model_get_iter_first(model, &iter);
 
-    while (IterValid)
+    while (iter_valid)
     {
-      GValue value_data={0,};
+      GValue value_data=G_VALUE_INIT;
       gtk_tree_model_get_value(model, &iter, 1, &value_data);
       char *page = strdup(g_value_get_string(&value_data));
       g_value_unset(&value_data);
@@ -1451,7 +1451,7 @@ static void xsane_fax_send()
       DBG(DBG_info, "removing %s\n", fax_filename);
       remove(fax_filename);
 
-      IterValid = gtk_tree_model_iter_next(model, &iter);
+      iter_valid = gtk_tree_model_iter_next(model, &iter);
     }
 
     xsane.fax_status = strdup(TEXT_FAX_STATUS_FAX_QUEUED);

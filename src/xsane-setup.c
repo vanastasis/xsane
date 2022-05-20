@@ -318,7 +318,7 @@ static void xsane_setup_printer_update()
 
 static void xsane_setup_printer_callback(GtkWidget *widget, gpointer data)
 {
-  GValue value={0,};
+  GValue value=G_VALUE_INIT;
 
   GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(widget));
   GtkTreeIter iter;
@@ -471,7 +471,7 @@ static void xsane_setup_printer_delete(GtkWidget *widget, gpointer data)
 
 static void xsane_setup_filename_counter_len_callback(GtkWidget *widget, gpointer data)
 {
-  GValue value={0,};
+  GValue value=G_VALUE_INIT;
 
   DBG(DBG_proc, "xsane_setup_filename_counter_len_callback\n");
 
@@ -490,7 +490,7 @@ static void xsane_setup_filename_counter_len_callback(GtkWidget *widget, gpointe
 #ifdef HAVE_LIBTIFF
 static void xsane_setup_tiff_compression16_callback(GtkWidget *widget, gpointer data)
 {
-  GValue value={0,};
+  GValue value=G_VALUE_INIT;
 
   DBG(DBG_proc, "xsane_setup_tiff_compression16_callback\n");
 
@@ -508,7 +508,7 @@ static void xsane_setup_tiff_compression16_callback(GtkWidget *widget, gpointer 
 
 static void xsane_setup_tiff_compression8_callback(GtkWidget *widget, gpointer data)
 {
-  GValue value={0,};
+  GValue value=G_VALUE_INIT;
 
   DBG(DBG_proc, "xsane_setup_tiff_compression8_callback\n");
 
@@ -526,7 +526,7 @@ static void xsane_setup_tiff_compression8_callback(GtkWidget *widget, gpointer d
 
 static void xsane_setup_tiff_compression1_callback(GtkWidget *widget, gpointer data)
 {
-  GValue value={0,};
+  GValue value=G_VALUE_INIT;
 
   DBG(DBG_proc, "xsane_setup_tiff_compression1_callback\n");
 
@@ -626,7 +626,7 @@ static void xsane_setup_color_management_apply_changes(GtkWidget *widget, gpoint
   DBG(DBG_proc, "xsane_setup_colormagaement_apply_changes\n");
 
   {
-    GValue value={0,};
+    GValue value=G_VALUE_INIT;
 
     GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(xsane_setup.cms_intent_combobox));
     GtkTreeIter iter;
@@ -3162,7 +3162,7 @@ static void xsane_enhance_notebook_sensitivity(int lineart_mode)
 #ifdef XSANE_ACTIVATE_EMAIL
 static void xsane_setup_authentication_type_callback(GtkWidget *widget, gpointer data)
 {
-  GValue value={0,};
+  GValue value=G_VALUE_INIT;
 
   DBG(DBG_proc,"xsane_setup_authentication_type_callback\n");
 
@@ -3183,7 +3183,7 @@ static void xsane_setup_authentication_type_callback(GtkWidget *widget, gpointer
 
 static void xsane_setup_show_range_mode_callback(GtkWidget *widget, gpointer data)
 {
-  GValue value={0,};
+  GValue value=G_VALUE_INIT;
 
   DBG(DBG_proc,"xsane_setup_show_range_mode_callback\n");
 
@@ -3201,7 +3201,7 @@ static void xsane_setup_show_range_mode_callback(GtkWidget *widget, gpointer dat
 
 static void xsane_setup_lineart_mode_callback(GtkWidget *widget, gpointer data)
 {
-  GValue value={0,};
+  GValue value=G_VALUE_INIT;
 
   DBG(DBG_proc, "xsane_setup_lineart_mode_callback\n");
 
@@ -3220,7 +3220,7 @@ static void xsane_setup_lineart_mode_callback(GtkWidget *widget, gpointer data)
 
 static void xsane_setup_grayscale_mode_callback(GtkWidget *widget, gpointer data)
 {
-  GValue value={0,};
+  GValue value=G_VALUE_INIT;
 
   GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(widget));
   GtkTreeIter iter;
@@ -3245,7 +3245,7 @@ static void xsane_setup_grayscale_mode_callback(GtkWidget *widget, gpointer data
 
 static void xsane_setup_preview_pipette_range_callback(GtkWidget *widget, gpointer data)
 {
-  GValue value={0,};
+  GValue value=G_VALUE_INIT;
 
   DBG(DBG_proc, "xsane_setup_preview_pipette_range_callback\n");
 

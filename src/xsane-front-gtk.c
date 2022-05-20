@@ -939,7 +939,7 @@ static guint xsane_combobox_lookup(MenuItem menu_items[], const char *string)
 
 static void xsane_combobox_callback(GtkWidget *widget, gpointer data)
 {
- GValue value={0,};
+ GValue value=G_VALUE_INIT;
  const SANE_Option_Descriptor *opt;
  int opt_num;
  double dval;
@@ -1375,7 +1375,7 @@ void xsane_set_filename(gchar *filename)
 
 static void xsane_filename_counter_step_callback(GtkWidget *widget, gpointer data)
 {
-  GValue value={0,};
+  GValue value=G_VALUE_INIT;
 
   DBG(DBG_proc, "xsane_filename_counter_step_callback\n");
 
@@ -1393,7 +1393,7 @@ static void xsane_filetype_callback(GtkWidget *widget, gpointer data)
 {
   char buffer[PATH_MAX];
   char *filename;
-  GValue value={0,};
+  GValue value=G_VALUE_INIT;
 
   GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(widget));
   GtkTreeIter iter;
@@ -2633,7 +2633,7 @@ gboolean xsane_keypress_callback(GtkWidget *self, GdkEventKey *event, gpointer u
 	  if ((gdk_keyval_to_lower(modus_accel[i].accel_key) == event->keyval)
 		  	&& (modus_accel[i].accel_mods
 					== (event->state & (GDK_SHIFT_MASK | GDK_CONTROL_MASK)))) {
-        GValue value={0,};
+        GValue value=G_VALUE_INIT;
         GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(xsane.xsanemode_widget));
         GtkTreeIter iter;
         gtk_tree_model_get_iter_first(model, &iter);
@@ -2682,7 +2682,7 @@ void xsane_col_renderer(GtkCellLayout* cell_layout, GtkCellRenderer* cell, GtkTr
                         GtkTreeIter* iter, gpointer data)
 {
   gint column = GPOINTER_TO_INT(data);
-  GValue value={0,};
+  GValue value=G_VALUE_INIT;
 
   DBG(DBG_proc3, "xsane_col_renderer\n");
   gtk_tree_model_get_value(tree_model, iter, column, &value);
@@ -2696,7 +2696,7 @@ void xsane_tree_view_col_renderer(GtkTreeViewColumn* tree_column, GtkCellRendere
                                   GtkTreeIter* iter, gpointer data)
 {
   gint column = GPOINTER_TO_INT(data);
-  GValue value={0,};
+  GValue value=G_VALUE_INIT;
 
   DBG(DBG_proc3, "xsane_tree_view_col_renderer\n");
   gtk_tree_model_get_value(tree_model, iter, column, &value);
@@ -2710,7 +2710,7 @@ void xsane_tree_view_col_renderer_pixbuf(GtkTreeViewColumn* tree_column, GtkCell
                                           GtkTreeIter* iter, gpointer data)
 {
   gint column = GPOINTER_TO_INT(data);
-  GValue value={0,};
+  GValue value=G_VALUE_INIT;
 
   DBG(DBG_proc3, "xsane_tree_view_col_renderer_pixbuf\n");
   gtk_tree_model_get_value(tree_model, iter, column, &value);
@@ -2725,7 +2725,7 @@ void xsane_col_renderer_pixbuf(GtkCellLayout* cell_layout, GtkCellRenderer* cell
                                 GtkTreeIter* iter, gpointer data)
 {
   gint column = GPOINTER_TO_INT(data);
-  GValue value={0,};
+  GValue value=G_VALUE_INIT;
 
   DBG(DBG_proc3, "xsane_col_renderer_pixbuf\n");
   gtk_tree_model_get_value(tree_model, iter, column, &value);
@@ -2764,11 +2764,11 @@ gboolean xsane_get_previous_iter(GtkTreeModel* model, GtkTreeIter* iter, GtkTree
    return FALSE;
   }
   gchar *path = gtk_tree_model_get_string_from_iter(model, iter);
-  gboolean StillItems = gtk_tree_model_get_iter_first(model, piter);
-  while (StillItems) {
+  gboolean still_items = gtk_tree_model_get_iter_first(model, piter);
+  while (still_items) {
     GtkTreeIter niter = *piter;
-    gboolean NextIsValid = gtk_tree_model_iter_next(model, &niter);
-    if (NextIsValid) {
+    gboolean next_value = gtk_tree_model_iter_next(model, &niter);
+    if (next_value) {
       gchar *nextpath = gtk_tree_model_get_string_from_iter(model, &niter);
       if (!strcmp(path, nextpath)) {
         g_free(path);
@@ -2777,7 +2777,7 @@ gboolean xsane_get_previous_iter(GtkTreeModel* model, GtkTreeIter* iter, GtkTree
       }
       g_free(nextpath);
     }
-    StillItems = gtk_tree_model_iter_next(model, piter);
+    still_items = gtk_tree_model_iter_next(model, piter);
   }
   g_free(path);
   return FALSE;

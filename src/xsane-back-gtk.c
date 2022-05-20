@@ -1064,7 +1064,7 @@ static void xsane_back_gtk_filetype2_callback(GtkWidget *widget, gpointer data)
   char filename[PATH_MAX];
   const char *basename;
   int pos;
-  GValue value={0,};
+  GValue value=G_VALUE_INIT;
 
   DBG(DBG_proc, "xsane_filetype2_callback\n");
 
@@ -1471,7 +1471,7 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
 #ifdef HAVE_LIBLCMS 
     if ((cms_function) && (show_extra_widgets & XSANE_GET_FILENAME_SHOW_CMS_FUNCTION))
     {
-      GValue value={0,};
+      GValue value=G_VALUE_INIT;
 
       GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(xsane_cms_function_combobox));
       GtkTreeIter iter;
@@ -1529,7 +1529,7 @@ static void xsane_back_gtk_filetype_callback(GtkWidget *widget, gpointer data)
 {
   char *extension, *filename;
   char buffer[PATH_MAX];
-  GValue value={0,};
+  GValue value=G_VALUE_INIT;
 
   DBG(DBG_proc, "xsane_back_gtk_filetype_callback\n");
 
@@ -2198,7 +2198,7 @@ static void xsane_back_gtk_combobox_callback(GtkWidget * widget, gpointer data)
  double dval;
  SANE_Word val;
  void *valp = &val;
- GValue value={0,};
+ GValue value=G_VALUE_INIT;
 
   DBG(DBG_proc, "xsane_back_gtk_combobox_callback\n");
 

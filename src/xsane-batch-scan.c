@@ -198,11 +198,11 @@ static void xsane_batch_scan_list_item_activated_callback(GtkTreeView* self, Gtk
 
   GtkTreeSelection *selection = gtk_tree_view_get_selection(GTK_TREE_VIEW(xsane.batch_scan_list));
   GtkTreeIter iter;
-  gboolean ThereIsSelection = gtk_tree_selection_get_selected(selection, NULL, &iter);
+  gboolean selection_valid = gtk_tree_selection_get_selected(selection, NULL, &iter);
 
-  if (ThereIsSelection)
+  if (selection_valid)
   {
-    GValue val = {0,};
+    GValue val = G_VALUE_INIT;
     GtkTreeModel *model = gtk_tree_view_get_model(GTK_TREE_VIEW(xsane.batch_scan_list));
     gtk_tree_model_get_value(model,  &iter, 2, &val);
 
@@ -225,11 +225,11 @@ static void xsane_batch_scan_empty_list(void)
   GtkTreeModel *model = gtk_tree_view_get_model(GTK_TREE_VIEW(xsane.batch_scan_list));
   GtkTreeIter iter;
 
-  gboolean IterValid = gtk_tree_model_get_iter_first(model, &iter);
+  gboolean iter_valid = gtk_tree_model_get_iter_first(model, &iter);
 
-  while (IterValid)
+  while (iter_valid)
   {
-    GValue value = {0,};
+    GValue value = G_VALUE_INIT;
     gtk_tree_model_get_value(model, &iter, 2, &value);
     Batch_Scan_Parameters *parameters = g_value_get_pointer(&value);
     g_value_unset(&value);
@@ -239,7 +239,7 @@ static void xsane_batch_scan_empty_list(void)
       free(parameters);
     }
 
-    IterValid = gtk_tree_model_iter_next(model, &iter);
+    iter_valid = gtk_tree_model_iter_next(model, &iter);
   }
   gtk_list_store_clear(GTK_LIST_STORE(model));
 }
@@ -420,11 +420,11 @@ static void xsane_batch_scan_save_list(void)
       GtkTreeModel *model = gtk_tree_view_get_model(GTK_TREE_VIEW(xsane.batch_scan_list));
       GtkTreeIter iter;
 
-      gboolean IterValid = gtk_tree_model_get_iter_first(model, &iter);
+      gboolean iter_valid = gtk_tree_model_get_iter_first(model, &iter);
 
-      while (IterValid)
+      while (iter_valid)
       {
-        GValue value = {0,};
+        GValue value = G_VALUE_INIT;
         gtk_tree_model_get_value(model, &iter, 2, &value);
         Batch_Scan_Parameters *parameters = g_value_get_pointer(&value);
         g_value_unset(&value);
@@ -433,7 +433,7 @@ static void xsane_batch_scan_save_list(void)
         {
           xsane_batch_scan_write_parameters(&w, parameters);
         }
-        IterValid = gtk_tree_model_iter_next(model, &iter);
+        iter_valid = gtk_tree_model_iter_next(model, &iter);
       }
 
       xsane_rc_io_w_set_dir(&w, WIRE_DECODE);	/* flush it out */
@@ -473,19 +473,19 @@ static void xsane_batch_scan_scan_list(void)
   GtkTreeModel *model = gtk_tree_view_get_model(GTK_TREE_VIEW(xsane.batch_scan_list));
   GtkTreeIter iter;
 
-  gboolean IterValid = gtk_tree_model_get_iter_first(model, &iter);
+  gboolean iter_valid = gtk_tree_model_get_iter_first(model, &iter);
 
-  while (IterValid)
+  while (iter_valid)
   {
-    GValue value = {0,};
+    GValue value = G_VALUE_INIT;
     gtk_tree_model_get_value(model, &iter, 2, &value);
     Batch_Scan_Parameters *parameters = g_value_get_pointer(&value);
     g_value_unset(&value);
 
     GtkTreeIter niter = iter;
-    gboolean ThereIsNextItem = gtk_tree_model_iter_next(model, &niter);
+    gboolean next_item = gtk_tree_model_iter_next(model, &niter);
 
-    if (!ThereIsNextItem) /* last scan */
+    if (!next_item) /* last scan */
     {
       val_loop = BATCH_MODE_LAST_SCAN;
       val_end  = SANE_TRUE;
@@ -544,7 +544,7 @@ static void xsane_batch_scan_scan_list(void)
     {
       break; /* cancel or error occured */
     }
-    IterValid = gtk_tree_model_iter_next(model, &iter);
+    iter_valid = gtk_tree_model_iter_next(model, &iter);
   }
 
   val_start = SANE_FALSE;
@@ -575,11 +575,11 @@ static void xsane_batch_scan_scan_selected(void)
   GtkTreeModel *model = gtk_tree_view_get_model(GTK_TREE_VIEW(xsane.batch_scan_list));
   GtkTreeSelection *selection = gtk_tree_view_get_selection(GTK_TREE_VIEW(xsane.batch_scan_list));
   GtkTreeIter iter;
-  gboolean ThereIsSelection = gtk_tree_selection_get_selected(selection, NULL, &iter);
+  gboolean selection_valid = gtk_tree_selection_get_selected(selection, NULL, &iter);
 
-  if (ThereIsSelection)
+  if (selection_valid)
   {
-    GValue value = {0,};
+    GValue value = G_VALUE_INIT;
     gtk_tree_model_get_value(model, &iter, 2, &value);
     Batch_Scan_Parameters *parameters = g_value_get_pointer(&value);
     g_value_unset(&value);
@@ -606,11 +606,11 @@ static void xsane_batch_scan_delete(void)
   GtkTreeModel *model = gtk_tree_view_get_model(GTK_TREE_VIEW(xsane.batch_scan_list));
   GtkTreeSelection *selection = gtk_tree_view_get_selection(GTK_TREE_VIEW(xsane.batch_scan_list));
   GtkTreeIter iter, piter, niter;
-  gboolean ThereIsSelection = gtk_tree_selection_get_selected(selection, NULL, &iter);
+  gboolean selection_valid = gtk_tree_selection_get_selected(selection, NULL, &iter);
 
-  if (ThereIsSelection)
+  if (selection_valid)
   {
-    GValue value = {0,};
+    GValue value = G_VALUE_INIT;
     gtk_tree_model_get_value(model, &iter, 2, &value);
     Batch_Scan_Parameters *parameters = g_value_get_pointer(&value);
     g_value_unset(&value);
@@ -621,13 +621,13 @@ static void xsane_batch_scan_delete(void)
     }
 
     piter = iter;
-    gboolean PreviousExists = xsane_get_previous_iter(model, &iter, &piter);
+    gboolean previous = xsane_get_previous_iter(model, &iter, &piter);
     niter = iter;
     gboolean NextExists = gtk_tree_model_iter_next(model, &niter);
     gtk_list_store_remove(GTK_LIST_STORE(model), &iter);
     if (NextExists) {
       gtk_tree_selection_select_iter(selection, &niter);
-    } else if (PreviousExists) {
+    } else if (previous) {
       gtk_tree_selection_select_iter(selection, &piter);
     }
   }
@@ -635,7 +635,7 @@ static void xsane_batch_scan_delete(void)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void xsane_batch_scan_update_label(Batch_Scan_Parameters *parameters, char *buf)
+static void xsane_batch_scan_update_label(Batch_Scan_Parameters *parameters, char *buf, size_t bufsize)
 {
   const char *unit_str;
   double tl_x = parameters->tl_x;
@@ -695,12 +695,12 @@ static void xsane_batch_scan_update_label(Batch_Scan_Parameters *parameters, cha
     snprintf(bit_depth_str, sizeof(bit_depth_str), "%s %s", TEXT_BATCH_LIST_BIT_DEPTH, TEXT_BATCH_LIST_BY_GUI);
   }
 
-  snprintf(buf, TEXTBUFSIZE*6, "%s\n" /* name */
-                               "%s\n" /* scanmode */
-                               "%s\n" /* geometry_tl */
-                               "%s\n" /* geometry_size */
-                               "%s\n" /* resolution */
-                               "%s",  /* bit_depth */
+  snprintf(buf, bufsize, "%s\n" /* name */
+                         "%s\n" /* scanmode */
+                         "%s\n" /* geometry_tl */
+                         "%s\n" /* geometry_size */
+                         "%s\n" /* resolution */
+                         "%s",  /* bit_depth */
        areaname_str,
        scanmode_str,
        geometry_tl_str,
@@ -723,7 +723,7 @@ static void xsane_batch_scan_create_list_entry(Batch_Scan_Parameters *parameters
 
   preview_create_batch_icon(xsane.preview, parameters, &pixbuf);
 
-  xsane_batch_scan_update_label(parameters, buf);
+  xsane_batch_scan_update_label(parameters, buf, sizeof(buf));
   GtkTreeIter iter;
   gtk_list_store_append(store, &iter);
   gtk_list_store_set(store, &iter, 0, pixbuf, 1, buf, 2, parameters, -1);
@@ -770,11 +770,11 @@ void xsane_batch_scan_update_label_list(void)
   GtkTreeModel *model = gtk_tree_view_get_model(GTK_TREE_VIEW(xsane.batch_scan_list));
   GtkTreeIter iter;
 
-  gboolean IterValid = gtk_tree_model_get_iter_first(model, &iter);
+  gboolean iter_valid = gtk_tree_model_get_iter_first(model, &iter);
 
-  while (IterValid)
+  while (iter_valid)
   {
-    GValue value = {0,};
+    GValue value = G_VALUE_INIT;
     gtk_tree_model_get_value(model, &iter, 2, &value);
     Batch_Scan_Parameters *parameters = g_value_get_pointer(&value);
     g_value_unset(&value);
@@ -782,11 +782,11 @@ void xsane_batch_scan_update_label_list(void)
     if (parameters)
     {
       char buf[TEXTBUFSIZE*6];
-      xsane_batch_scan_update_label(parameters, buf);
+      xsane_batch_scan_update_label(parameters, buf, sizeof(buf));
       gtk_list_store_set(GTK_LIST_STORE(model), &iter, 1, buf, -1);
     }
 
-    IterValid = gtk_tree_model_iter_next(model, &iter);
+    iter_valid = gtk_tree_model_iter_next(model, &iter);
   }
 
   gtk_widget_queue_draw(xsane.batch_scan_list); /* update gtk_pixmap widgets */
@@ -799,11 +799,11 @@ void xsane_batch_scan_update_icon_list(void)
   GtkTreeModel *model = gtk_tree_view_get_model(GTK_TREE_VIEW(xsane.batch_scan_list));
   GtkTreeIter iter;
 
-  gboolean IterValid = gtk_tree_model_get_iter_first(model, &iter);
+  gboolean iter_valid = gtk_tree_model_get_iter_first(model, &iter);
 
-  while (IterValid)
+  while (iter_valid)
   {
-    GValue value = {0,};
+    GValue value = G_VALUE_INIT;
     gtk_tree_model_get_value(model, &iter, 2, &value);
     Batch_Scan_Parameters *parameters = g_value_get_pointer(&value);
     g_value_unset(&value);
@@ -815,7 +815,7 @@ void xsane_batch_scan_update_icon_list(void)
       gtk_list_store_set(GTK_LIST_STORE(model), &iter, 0, pixbuf, -1);
       g_object_unref(pixbuf);
     }
-    IterValid = gtk_tree_model_iter_next(model, &iter);
+    iter_valid = gtk_tree_model_iter_next(model, &iter);
   }
 
   gtk_widget_queue_draw(xsane.batch_scan_list); /* update gtk_pixmap widgets */ // XXX needed with tree view?
@@ -832,11 +832,11 @@ static void xsane_batch_scan_rotate_mirror(GtkWidget *widget, gpointer data)
 
   GtkTreeSelection *selection = gtk_tree_view_get_selection(GTK_TREE_VIEW(xsane.batch_scan_list));
   GtkTreeIter iter;
-  gboolean ThereIsSelection = gtk_tree_selection_get_selected(selection, NULL, &iter);
+  gboolean selection_valid = gtk_tree_selection_get_selected(selection, NULL, &iter);
 
-  if (ThereIsSelection)
+  if (selection_valid)
   {
-    GValue value = {0,};
+    GValue value = G_VALUE_INIT;
     GtkTreeModel *model = gtk_tree_view_get_model(GTK_TREE_VIEW(xsane.batch_scan_list));
     gtk_tree_model_get_value(model, &iter, 2, &value);
     Batch_Scan_Parameters *parameters = g_value_get_pointer(&value);
@@ -884,11 +884,11 @@ static void xsane_batch_scan_rename_callback(GtkWidget *widget, gpointer data)
 
   GtkTreeSelection *selection = gtk_tree_view_get_selection(GTK_TREE_VIEW(xsane.batch_scan_list));
   GtkTreeIter iter;
-  gboolean ThereIsSelection = gtk_tree_selection_get_selected(selection, NULL, &iter);
+  gboolean selection_valid = gtk_tree_selection_get_selected(selection, NULL, &iter);
 
-  if (ThereIsSelection)
+  if (selection_valid)
   {
-    GValue value = {0,};
+    GValue value = G_VALUE_INIT;
     GtkTreeModel *model = gtk_tree_view_get_model(GTK_TREE_VIEW(xsane.batch_scan_list));
     gtk_tree_model_get_value(model, &iter, 2, &value);
     Batch_Scan_Parameters *parameters = g_value_get_pointer(&value);
@@ -967,7 +967,7 @@ static void xsane_batch_scan_rename_callback(GtkWidget *widget, gpointer data)
         parameters->name = strdup(gtk_entry_get_text(GTK_ENTRY(text)));
         char buf[TEXTBUFSIZE*6];
 
-        xsane_batch_scan_update_label(parameters, buf);
+        xsane_batch_scan_update_label(parameters, buf, sizeof(buf));
         gtk_list_store_set(GTK_LIST_STORE(model), &iter, 1, buf, -1);
       }
       gtk_widget_destroy(rename_dialog);
