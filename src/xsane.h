@@ -639,6 +639,7 @@ typedef struct Xsane
     GtkWidget *standard_hbox;
     GtkWidget *advanced_hbox;
     GtkWidget *xsanemode_widget;
+    GtkWidget *xsaneprinter_widget;
 
     GtkAccelGroup *accelerator_group;
     GtkTooltips *tooltips;
@@ -747,10 +748,10 @@ typedef struct Xsane
 
     /* for standalone mode: */
     GtkWidget *filename_entry;
-    GtkWidget *filetype_option_menu;
+    GtkWidget *filetype_combobox;
 
     /* for all modes */
-    GtkWidget *cms_function_option_menu;
+    GtkWidget *cms_function_combobox;
 
     /* saving and transformation values: */
     FILE *out;
@@ -1071,7 +1072,7 @@ typedef struct XsaneSetup
   GtkWidget *ocr_gui_outfd_option_entry;
   GtkWidget *ocr_progress_keyword_entry;
 
-  GtkWidget *cms_intent_option_menu;
+  GtkWidget *cms_intent_combobox;
   GtkWidget *cms_bpc_button;
   GtkWidget *embed_scanner_icm_profile_for_gimp_button;
   GtkWidget *scanner_default_color_icm_profile_entry;
@@ -1102,6 +1103,16 @@ typedef struct XsaneSetup
 } XsaneSetup;
 
 extern struct XsaneSetup xsane_setup;
+
+/* -------------------------------------------------- */
+
+typedef struct {
+  guint           modus;
+  guint           accel_key;
+  GdkModifierType accel_mods;
+} Modus_Accel;
+
+extern const Modus_Accel modus_accel[6];
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 

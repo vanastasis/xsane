@@ -58,7 +58,7 @@ static guint xsane_email_send_timer = 0;
 /* forward declarations: */
 
 static gint xsane_email_dialog_delete();
-static void xsane_email_filetype_callback(GtkWidget *filetype_option_menu, char *filetype);
+static void xsane_email_filetype_callback(GtkWidget *filetype_combobox, gpointer data);
 static void xsane_email_receiver_changed_callback(GtkWidget *widget, gpointer data);
 static void xsane_email_subject_changed_callback(GtkWidget *widget, gpointer data);
 static void xsane_email_project_browse_filename_callback(GtkWidget *widget, gpointer data);
@@ -90,8 +90,16 @@ static gint xsane_email_dialog_delete()
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void xsane_email_filetype_callback(GtkWidget *filetype_option_menu, char *filetype)
+static void xsane_email_filetype_callback(GtkWidget *filetype_combobox, gpointer data)
 {
+  GValue value={0,};
+
+  GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(filetype_combobox));
+  GtkTreeIter iter;
+  gtk_combo_box_get_active_iter(GTK_COMBO_BOX(filetype_combobox), &iter);
+  gtk_tree_model_get_value(model, &iter, 1, &value);
+  const char *filetype = g_value_get_string(&value);
+
   DBG(DBG_proc, "xsane_email_filetype_callback(%s)\n", filetype);
 
   if (preferences.email_filetype)
@@ -99,6 +107,8 @@ static void xsane_email_filetype_callback(GtkWidget *filetype_option_menu, char 
     free(preferences.email_filetype);
   }
   preferences.email_filetype = strdup(filetype);
+
+  g_value_unset(&value);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -112,8 +122,7 @@ void xsane_email_dialog()
  GtkWidget *pixmapwidget, *text;
  GtkWidget *attachment_frame, *text_frame;
  GtkWidget *label;
- GtkWidget *filetype_menu, *filetype_item;
- GtkWidget *filetype_option_menu;
+ GtkWidget *filetype_combobox;
  GdkPixmap *pixmap;
  GdkBitmap *mask;
  char buf[64];
@@ -134,7 +143,7 @@ void xsane_email_dialog()
   gtk_window_set_title(GTK_WINDOW(email_dialog), buf);
   g_signal_connect(G_OBJECT(email_dialog), "delete_event", G_CALLBACK(xsane_email_dialog_delete), NULL);
   xsane_set_window_icon(email_dialog, 0);
-  gtk_window_add_accel_group(GTK_WINDOW(email_dialog), xsane.accelerator_group); 
+  xsane_add_main_accel(email_dialog);
 
   /* set the main vbox */
   email_scan_vbox = gtk_vbox_new(FALSE, 0);
@@ -290,16 +299,15 @@ void xsane_email_dialog()
   gtk_box_pack_start(GTK_BOX(email_project_vbox), hbox, FALSE, FALSE, 1);
   gtk_widget_show(hbox);
 
-  filetype_menu = gtk_menu_new();
+  GtkListStore *store = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_STRING);
+  GtkTreeIter iter;
 
   filetype_nr = -1;
   select_item = 0;
 
 #ifdef HAVE_LIBJPEG
-  filetype_item = gtk_menu_item_new_with_label(MENU_ITEM_FILETYPE_JPEG);
-  gtk_container_add(GTK_CONTAINER(filetype_menu), filetype_item);
-  g_signal_connect(G_OBJECT(filetype_item), "activate", G_CALLBACK(xsane_email_filetype_callback), (void *) XSANE_FILETYPE_JPEG);
-  gtk_widget_show(filetype_item);
+  gtk_list_store_append(store, &iter);
+  gtk_list_store_set(store, &iter, 0, MENU_ITEM_FILETYPE_JPEG, 1, XSANE_FILETYPE_JPEG, -1);
   filetype_nr++;
   if ( (preferences.email_filetype) && (!strcasecmp(preferences.email_filetype, XSANE_FILETYPE_JPEG)) )
   {
@@ -307,24 +315,18 @@ void xsane_email_dialog()
   }
 #endif
 
-
-  filetype_item = gtk_menu_item_new_with_label(MENU_ITEM_FILETYPE_PDF);
-  gtk_container_add(GTK_CONTAINER(filetype_menu), filetype_item);
-  g_signal_connect(G_OBJECT(filetype_item), "activate", G_CALLBACK(xsane_email_filetype_callback), (void *) XSANE_FILETYPE_PDF);
-  gtk_widget_show(filetype_item);
+  gtk_list_store_append(store, &iter);
+  gtk_list_store_set(store, &iter, 0, MENU_ITEM_FILETYPE_PDF, 1, XSANE_FILETYPE_PDF, -1);
   filetype_nr++;
   if ( (preferences.email_filetype) && (!strcasecmp(preferences.email_filetype, XSANE_FILETYPE_PDF)) )
   {
     select_item = filetype_nr;
   }
 
-
 #ifdef HAVE_LIBPNG
 #ifdef HAVE_LIBZ
-  filetype_item = gtk_menu_item_new_with_label(MENU_ITEM_FILETYPE_PNG);
-  gtk_container_add(GTK_CONTAINER(filetype_menu), filetype_item);
-  g_signal_connect(G_OBJECT(filetype_item), "activate", G_CALLBACK(xsane_email_filetype_callback), (void *) XSANE_FILETYPE_PNG);
-  gtk_widget_show(filetype_item);
+  gtk_list_store_append(store, &iter);
+  gtk_list_store_set(store, &iter, 0, MENU_ITEM_FILETYPE_PNG, 1, XSANE_FILETYPE_PNG, -1);
   filetype_nr++;
   if ( (preferences.email_filetype) && (!strcasecmp(preferences.email_filetype, XSANE_FILETYPE_PNG)) )
   {
@@ -333,22 +335,17 @@ void xsane_email_dialog()
 #endif
 #endif
 
-  filetype_item = gtk_menu_item_new_with_label(MENU_ITEM_FILETYPE_PS);
-  gtk_container_add(GTK_CONTAINER(filetype_menu), filetype_item);
-  g_signal_connect(G_OBJECT(filetype_item), "activate", G_CALLBACK(xsane_email_filetype_callback), (void *) XSANE_FILETYPE_PS);
-  gtk_widget_show(filetype_item);
+  gtk_list_store_append(store, &iter);
+  gtk_list_store_set(store, &iter, 0, MENU_ITEM_FILETYPE_PS, 1, XSANE_FILETYPE_PS, -1);
   filetype_nr++;
   if ( (preferences.email_filetype) && (!strcasecmp(preferences.email_filetype, XSANE_FILETYPE_PS)) )
   {
     select_item = filetype_nr;
   }
 
-
 #ifdef HAVE_LIBTIFF
-  filetype_item = gtk_menu_item_new_with_label(MENU_ITEM_FILETYPE_TIFF);
-  gtk_container_add(GTK_CONTAINER(filetype_menu), filetype_item);
-  g_signal_connect(G_OBJECT(filetype_item), "activate", G_CALLBACK(xsane_email_filetype_callback), (void *) XSANE_FILETYPE_TIFF);
-  gtk_widget_show(filetype_item);
+  gtk_list_store_append(store, &iter);
+  gtk_list_store_set(store, &iter, 0, MENU_ITEM_FILETYPE_TIFF, 1, XSANE_FILETYPE_TIFF, -1);
   filetype_nr++;
   if ( (preferences.email_filetype) && (!strcasecmp(preferences.email_filetype, XSANE_FILETYPE_TIFF)) )
   {
@@ -360,16 +357,24 @@ void xsane_email_dialog()
   gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 2);
   gtk_widget_show(label);
 
-  filetype_option_menu = gtk_option_menu_new();
-  xsane_back_gtk_set_tooltip(xsane.tooltips, filetype_option_menu, DESC_EMAIL_FILETYPE);
-  gtk_option_menu_set_menu(GTK_OPTION_MENU(filetype_option_menu), filetype_menu);
+  filetype_combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
+  g_object_unref(store);
+
+  xsane_back_gtk_set_tooltip(xsane.tooltips, filetype_combobox, DESC_EMAIL_FILETYPE);
+
+  {
+    GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
+    gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(filetype_combobox), renderer, TRUE);
+    gtk_cell_layout_set_cell_data_func(GTK_CELL_LAYOUT(filetype_combobox), renderer, xsane_col_renderer, GINT_TO_POINTER(0), NULL);
+  }
+
   if (select_item >= 0)
   {
-    gtk_option_menu_set_history(GTK_OPTION_MENU(filetype_option_menu), (guint) select_item);
+    gtk_combo_box_set_active(GTK_COMBO_BOX(filetype_combobox), select_item);
   }
-  gtk_box_pack_end(GTK_BOX(hbox), filetype_option_menu, FALSE, FALSE, 2);
-  gtk_widget_show(filetype_menu);
-  gtk_widget_show(filetype_option_menu);
+  gtk_box_pack_end(GTK_BOX(hbox), filetype_combobox, FALSE, FALSE, 2);
+  g_signal_connect(G_OBJECT(filetype_combobox), "changed", G_CALLBACK(xsane_email_filetype_callback), NULL);
+  gtk_widget_show(filetype_combobox);
 
 
   /* attachment frame */

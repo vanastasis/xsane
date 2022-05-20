@@ -53,7 +53,7 @@
 void xsane_multipage_dialog(void);
 void xsane_multipage_project_save(void);
 static gint xsane_multipage_dialog_delete();
-static void xsane_multipage_filetype_callback(GtkWidget *filetype_option_menu, char *filetype);
+static void xsane_multipage_filetype_callback(GtkWidget *filetype_combobox, gpointer data);
 static void xsane_multipage_project_browse_filename_callback(GtkWidget *widget, gpointer data);
 static void xsane_multipage_project_changed_callback(GtkWidget *widget, gpointer data);
 static void xsane_multipage_project_load(void);
@@ -75,8 +75,16 @@ static gint xsane_multipage_dialog_delete()
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void xsane_multipage_filetype_callback(GtkWidget *filetype_option_menu, char *filetype)
+static void xsane_multipage_filetype_callback(GtkWidget *filetype_combobox, gpointer data)
 {
+  GValue value={0,};
+
+  GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(filetype_combobox));
+  GtkTreeIter iter;
+  gtk_combo_box_get_active_iter(GTK_COMBO_BOX(filetype_combobox), &iter);
+  gtk_tree_model_get_value(model, &iter, 1, &value);
+  const char *filetype = g_value_get_string(&value);
+
   DBG(DBG_proc, "xsane_multipage_filetype_callback(%s)\n", filetype);
 
   if (preferences.multipage_filetype)
@@ -84,6 +92,8 @@ static void xsane_multipage_filetype_callback(GtkWidget *filetype_option_menu, c
     free(preferences.multipage_filetype);
   }
   preferences.multipage_filetype = strdup(filetype);
+
+  g_value_unset(&value);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -97,8 +107,7 @@ void xsane_multipage_dialog()
  GtkWidget *text;
  GtkWidget *pages_frame;
  GtkWidget *label;
- GtkWidget *filetype_menu, *filetype_item;
- GtkWidget *filetype_option_menu;
+ GtkWidget *filetype_combobox;
  char buf[64];
  int filetype_nr;
  int select_item;
@@ -117,7 +126,7 @@ void xsane_multipage_dialog()
   gtk_window_set_title(GTK_WINDOW(multipage_dialog), buf);
   g_signal_connect(G_OBJECT(multipage_dialog), "delete_event", G_CALLBACK(xsane_multipage_dialog_delete), NULL);
   xsane_set_window_icon(multipage_dialog, 0);
-  gtk_window_add_accel_group(GTK_WINDOW(multipage_dialog), xsane.accelerator_group); 
+  xsane_add_main_accel(multipage_dialog);
 
   /* set the main vbox */
   multipage_scan_vbox = gtk_vbox_new(FALSE, 0);
@@ -159,27 +168,22 @@ void xsane_multipage_dialog()
   gtk_box_pack_start(GTK_BOX(multipage_project_vbox), hbox, FALSE, FALSE, 1);
   gtk_widget_show(hbox);
 
-  filetype_menu = gtk_menu_new();
+  GtkListStore *store = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_STRING);
+  GtkTreeIter iter;
 
   filetype_nr = -1;
   select_item = 0;
 
-
-  filetype_item = gtk_menu_item_new_with_label(MENU_ITEM_FILETYPE_PDF);
-  gtk_container_add(GTK_CONTAINER(filetype_menu), filetype_item);
-  g_signal_connect(G_OBJECT(filetype_item), "activate", G_CALLBACK(xsane_multipage_filetype_callback), (void *) XSANE_FILETYPE_PDF);
-  gtk_widget_show(filetype_item);
+  gtk_list_store_append(store, &iter);
+  gtk_list_store_set(store, &iter, 0, MENU_ITEM_FILETYPE_PDF, 1, XSANE_FILETYPE_PDF, -1);
   filetype_nr++;
   if ( (preferences.multipage_filetype) && (!strcasecmp(preferences.multipage_filetype, XSANE_FILETYPE_PDF)) )
   {
     select_item = filetype_nr;
   }
 
-
-  filetype_item = gtk_menu_item_new_with_label(MENU_ITEM_FILETYPE_PS);
-  gtk_container_add(GTK_CONTAINER(filetype_menu), filetype_item);
-  g_signal_connect(G_OBJECT(filetype_item), "activate", G_CALLBACK(xsane_multipage_filetype_callback), (void *) XSANE_FILETYPE_PS);
-  gtk_widget_show(filetype_item);
+  gtk_list_store_append(store, &iter);
+  gtk_list_store_set(store, &iter, 0, MENU_ITEM_FILETYPE_PS, 1, XSANE_FILETYPE_PS, -1);
   filetype_nr++;
   if ( (preferences.multipage_filetype) && (!strcasecmp(preferences.multipage_filetype, XSANE_FILETYPE_PS)) )
   {
@@ -188,10 +192,8 @@ void xsane_multipage_dialog()
 
 
 #ifdef HAVE_LIBTIFF
-  filetype_item = gtk_menu_item_new_with_label(MENU_ITEM_FILETYPE_TIFF);
-  gtk_container_add(GTK_CONTAINER(filetype_menu), filetype_item);
-  g_signal_connect(G_OBJECT(filetype_item), "activate", G_CALLBACK(xsane_multipage_filetype_callback), (void *) XSANE_FILETYPE_TIFF);
-  gtk_widget_show(filetype_item);
+  gtk_list_store_append(store, &iter);
+  gtk_list_store_set(store, &iter, 0, MENU_ITEM_FILETYPE_TIFF, 1, XSANE_FILETYPE_TIFF, -1);
   filetype_nr++;
   if ( (preferences.multipage_filetype) && (!strcasecmp(preferences.multipage_filetype, XSANE_FILETYPE_TIFF)) )
   {
@@ -203,17 +205,24 @@ void xsane_multipage_dialog()
   gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 2);
   gtk_widget_show(label);
 
-  filetype_option_menu = gtk_option_menu_new();
-  xsane_back_gtk_set_tooltip(xsane.tooltips, filetype_option_menu, DESC_MULTIPAGE_FILETYPE);
-  gtk_option_menu_set_menu(GTK_OPTION_MENU(filetype_option_menu), filetype_menu);
+  filetype_combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
+  g_object_unref(store);
+
+  xsane_back_gtk_set_tooltip(xsane.tooltips, filetype_combobox, DESC_MULTIPAGE_FILETYPE);
+
+  {
+    GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
+    gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(filetype_combobox), renderer, TRUE);
+    gtk_cell_layout_set_cell_data_func(GTK_CELL_LAYOUT(filetype_combobox), renderer, xsane_col_renderer, GINT_TO_POINTER(0), NULL);
+  }
+
   if (select_item >= 0)
   {
-    gtk_option_menu_set_history(GTK_OPTION_MENU(filetype_option_menu), (guint) select_item);
+    gtk_combo_box_set_active(GTK_COMBO_BOX(filetype_combobox), select_item);
   }
-  gtk_box_pack_end(GTK_BOX(hbox), filetype_option_menu, FALSE, FALSE, 2);
-  gtk_widget_show(filetype_menu);
-  gtk_widget_show(filetype_option_menu);
-
+  gtk_box_pack_end(GTK_BOX(hbox), filetype_combobox, FALSE, FALSE, 2);
+  g_signal_connect(G_OBJECT(filetype_combobox), "changed", G_CALLBACK(xsane_multipage_filetype_callback), NULL);
+  gtk_widget_show(filetype_combobox);
 
   /* pages frame */
   pages_frame = gtk_frame_new(TEXT_PAGES);

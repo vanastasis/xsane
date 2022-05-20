@@ -216,8 +216,8 @@ typedef struct
   GtkWidget *autoraise;		/* autoraise scan area */
   GtkWidget *autoselect;	/* autoselect scan area */
   GtkWidget *preset_area_option_menu;	/* menu for selection of preview area */
-  GtkWidget *rotation_option_menu;	/* menu for selection of rotation */
-  GtkWidget *ratio_option_menu;	/* menu for selection of ratio */
+  GtkWidget *rotation_combobox;	/* combobox for selection of rotation */
+  GtkWidget *ratio_combobox;	/* combobox for selection of ratio */
   GtkWidget *scanning_pixmap;	/* pixmap that shows preview is in scanning progress */
   GtkWidget *valid_pixmap;	/* pixmap that shows preview is valid */
   GtkWidget *invalid_pixmap;	/* pixmap that shows preview is invalid */

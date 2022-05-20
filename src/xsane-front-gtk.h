@@ -55,12 +55,12 @@ extern GtkWidget *xsane_toggle_button_new_with_pixmap(GdkWindow *window, GtkWidg
 extern GtkWidget *xsane_button_new_with_pixmap(GdkWindow *window, GtkWidget *parent, const char *xpm_d[], const char *desc, 
                                                void *xsane_button_callback, gpointer data);
 extern void xsane_pixmap_new(GtkWidget *parent, char *title, int width, int height, XsanePixmap *hist);
-extern void xsane_option_menu_new(GtkWidget *parent, char *str_list[], const char *val, SANE_Constraint_Type constraint_type, int option_number, const char *desc,
-                                  void *option_menu_callback, SANE_Int settable, const gchar *widget_name);
-extern void xsane_option_menu_new_with_pixmap(GdkWindow *window, GtkBox *parent, const char *xpm_d[], const char *desc,
+extern void xsane_combobox_new(GtkWidget *parent, char *str_list[], const char *val, SANE_Constraint_Type constraint_type, int option_number, const char *desc,
+                                  void *combobox_callback, SANE_Int settable, const gchar *widget_name);
+extern void xsane_combobox_new_with_pixmap(GdkWindow *window, GtkBox *parent, const char *xpm_d[], const char *desc,
                                               char *str_list[], const char *val, SANE_Constraint_Type constraint_type,
                                               GtkWidget **data, int option,
-                                              void *option_menu_callback, SANE_Int settable, const gchar *widget_name);
+                                              void *combobox_callback, SANE_Int settable, const gchar *widget_name);
 extern void xsane_range_new(GtkBox *parent, const char *labeltext, const char *desc,
                             double min, double max, double quant, double page_step,
                             int digits, double *val, GtkWidget **data, void *xsane_range_callback, SANE_Int settable);
@@ -88,7 +88,12 @@ extern void xsane_front_gtk_add_process_to_list(pid_t pid);
 extern int xsane_front_gtk_option_defined(const char *string);
 extern void xsane_front_gtk_email_project_update_lockfile_status(void);
 extern void xsane_project_dialog_close(void);
-
+extern void xsane_add_main_accel(GtkWidget *widget);
+extern void xsane_col_renderer(GtkCellLayout* cell_layout, GtkCellRenderer* cell, GtkTreeModel* tree_model,
+                               GtkTreeIter* iter, gpointer data);
+extern void xsane_col_renderer_pixbuf(GtkCellLayout* cell_layout, GtkCellRenderer* cell, GtkTreeModel* tree_model,
+                                      GtkTreeIter* iter, gpointer data);
+extern void xsane_combobox_realize_callback(GtkWidget *widget, gpointer data);
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
