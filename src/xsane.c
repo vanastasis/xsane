@@ -341,6 +341,25 @@ static void xsane_set_modus_defaults(void)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
+gboolean xsane_modus_rebuild_func(gpointer user_data) {
+
+  DBG(DBG_proc, "modus_rebuild_func\n");
+
+  xsane_project_dialog_close(); /* close project dialog when one is open */
+  xsane_set_modus_defaults(); /* set defaults and maximum output size */
+  xsane_refresh_dialog();
+
+  /* make sure dialogs are rebuild, otherwise we can get in trouble */ // do we still need this?
+  while (gtk_events_pending())
+  {
+    gtk_main_iteration();
+  }
+
+ return FALSE; // remove as event
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
 static void xsane_modus_callback(GtkWidget *xsane_parent, gpointer data)
 {
   GValue value=G_VALUE_INIT;
@@ -372,15 +391,7 @@ static void xsane_modus_callback(GtkWidget *xsane_parent, gpointer data)
   }
 #endif
 
-  xsane_project_dialog_close(); /* close project dialog when one is open */
-  xsane_set_modus_defaults(); /* set defaults and maximum output size */
-  xsane_refresh_dialog();
-
-  /* make sure dialogs are rebuild, otherwise we can get in trouble */
-  while (gtk_events_pending())
-  {
-    gtk_main_iteration();
-  }
+  g_idle_add(xsane_modus_rebuild_func, NULL);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -613,6 +624,19 @@ static void xsane_paper_orientation_callback(GtkWidget *widget, gpointer data)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
+gboolean xsane_printer_rebuild_func(gpointer user_data) {
+
+  DBG(DBG_proc, "xsane_printer_rebuild_func\n");
+
+  xsane_set_all_resolutions();
+  xsane_define_maximum_output_size();
+  xsane_back_gtk_refresh_dialog();
+
+  return FALSE; // remove as event
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
 static void xsane_printer_callback(GtkWidget *widget, gpointer data)
 {
   int printer_resolution;
@@ -653,9 +677,7 @@ static void xsane_printer_callback(GtkWidget *widget, gpointer data)
   xsane.resolution_x = xsane.zoom * printer_resolution;
   xsane.resolution_y = xsane.zoom * printer_resolution;
 
-  xsane_set_all_resolutions();
-  xsane_define_maximum_output_size();
-  xsane_back_gtk_refresh_dialog();
+  g_idle_add(xsane_printer_rebuild_func, NULL);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -1316,7 +1338,6 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
 #endif
 
     GtkWidget *xsane_modus_combo_box = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
-    g_object_ref(xsane_modus_combo_box); // XXX Is this a gtk bug? without this line the combo box gets destroyed?!
     g_object_unref(store);
 
     {
@@ -1486,7 +1507,6 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
     }
 
     xsane_printer_combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
-    g_object_ref(xsane_printer_combobox); // XXX Is this a gtk bug? without this line the combobox gets destroyed?!
     g_object_unref(store);
 
     xsane_back_gtk_set_tooltip(xsane.tooltips, xsane_printer_combobox, DESC_PRINTER_SELECT);

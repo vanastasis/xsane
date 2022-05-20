@@ -2191,23 +2191,15 @@ static guint xsane_back_gtk_combobox_lookup(MenuItem menu_items[], const char *s
 
 /* ----------------------------------------------------------------------------------------------------------------- */
 
-static void xsane_back_gtk_combobox_callback(GtkWidget * widget, gpointer data)
-{
+gboolean xsane_back_gtk_combobox_rebuild_fun(gpointer user_data) {
  const SANE_Option_Descriptor *opt;
  int opt_num;
  double dval;
  SANE_Word val;
  void *valp = &val;
- GValue value=G_VALUE_INIT;
+ MenuItem *menu_item = (MenuItem *) user_data;
 
-  DBG(DBG_proc, "xsane_back_gtk_combobox_callback\n");
-
-  GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(widget));
-  GtkTreeIter iter;
-  gtk_combo_box_get_active_iter(GTK_COMBO_BOX(widget), &iter);
-  gtk_tree_model_get_value(model, &iter, 1, &value);
-  MenuItem *menu_item = g_value_get_pointer(&value);
-  g_value_unset(&value);
+  DBG(DBG_proc, "xsane_back_gtk_combobox_rebuild_fun\n");
 
   DialogElement *elem = menu_item->elem;
 
@@ -2233,6 +2225,27 @@ static void xsane_back_gtk_combobox_callback(GtkWidget * widget, gpointer data)
      break;
   }
   xsane_back_gtk_set_option(opt_num, valp, SANE_ACTION_SET_VALUE);
+
+ return FALSE; // remove as event
+}
+
+/* ----------------------------------------------------------------------------------------------------------------- */
+
+static void xsane_back_gtk_combobox_callback(GtkWidget * widget, gpointer data)
+{
+ GValue value=G_VALUE_INIT;
+
+  DBG(DBG_proc, "xsane_back_gtk_combobox_callback\n");
+
+  GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(widget));
+  GtkTreeIter iter;
+  gtk_combo_box_get_active_iter(GTK_COMBO_BOX(widget), &iter);
+  gtk_tree_model_get_value(model, &iter, 1, &value);
+  MenuItem *menu_item = g_value_get_pointer(&value);
+  g_value_unset(&value);
+
+  g_idle_add(xsane_back_gtk_combobox_rebuild_fun, menu_item);
+
 }
 
 /* ----------------------------------------------------------------------------------------------------------------- */
@@ -2289,7 +2302,6 @@ void xsane_back_gtk_combobox_new(GtkWidget *parent, const char *name, char *str_
 
   combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
   g_object_unref(store);
-  g_object_ref(combobox); // XXX Is this a gtk bug? Without this line the combobox gets destroyed?!
 
   xsane_back_gtk_set_tooltip(tooltips, combobox, desc);
 
