@@ -2664,7 +2664,9 @@ gboolean xsane_keypress_callback(GtkWidget *self, GdkEventKey *event, gpointer u
   if ( (xsane.mode == XSANE_STANDALONE) && (xsane.mode_selection) ) /* display xsane mode selection menu */
   {
     for (guint i = 0; i < sizeof(modus_accel)/sizeof(Modus_Accel); ++i) {
-      if (gdk_keyval_to_lower(modus_accel[i].accel_key) == event->keyval && modus_accel[i].accel_mods == event->state) {
+	  if ((gdk_keyval_to_lower(modus_accel[i].accel_key) == event->keyval)
+		  	&& (modus_accel[i].accel_mods
+					== (event->state & (GDK_SHIFT_MASK | GDK_SHIFT_CTRL)))) {
         GValue value={0,};
         GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(xsane.xsanemode_widget));
         GtkTreeIter iter;
