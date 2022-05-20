@@ -6135,14 +6135,14 @@ void preview_calculate_raw_histogram(const Preview *p, SANE_Int *count_raw, SANE
 
   if ((p->image_data_raw) && (p->params.depth > 1) && (preview_gamma_data_red))
   {
-    for (y = image_rectangle[1]; y <= image_rectangle[3]; y++)
+    for (y = image_rectangle[1]; y < image_rectangle[3]; y++)
     {
       offset = 3 * (y * p->image_width + image_rectangle[0]);
       image_data_rawp = p->image_data_raw + offset;
 
       if (!histogram_medium_gamma_data_red) /* no medium gamma table for histogran */
       {
-        for (x = image_rectangle[0]; x <= image_rectangle[2]; x++)
+        for (x = image_rectangle[0]; x < image_rectangle[2]; x++)
         {
           red_raw   = (*image_data_rawp++) >> 8; /* reduce from 16 to 8 bits */
           green_raw = (*image_data_rawp++) >> 8;
@@ -6158,7 +6158,7 @@ void preview_calculate_raw_histogram(const Preview *p, SANE_Int *count_raw, SANE
       {
        guint rotate = 16 - preview_gamma_input_bits;
 
-        for (x = image_rectangle[0]; x <= image_rectangle[2]; x++)
+        for (x = image_rectangle[0]; x < image_rectangle[2]; x++)
         {
           red_raw   = histogram_medium_gamma_data_red  [(*image_data_rawp++) >> rotate];
           green_raw = histogram_medium_gamma_data_green[(*image_data_rawp++) >> rotate];
@@ -6229,12 +6229,12 @@ void preview_calculate_enh_histogram(const Preview *p, SANE_Int *count, SANE_Int
    
   if ((p->image_data_raw) && (p->params.depth > 1) && (preview_gamma_data_red))
   {
-    for (y = image_rectangle[1]; y <= image_rectangle[3]; y++)
+    for (y = image_rectangle[1]; y < image_rectangle[3]; y++)
     {
       offset = 3 * (y * p->image_width + image_rectangle[0]);
       image_data_rawp = p->image_data_raw + offset;
 
-      for (x = image_rectangle[0]; x <= image_rectangle[2]; x++)
+      for (x = image_rectangle[0]; x < image_rectangle[2]; x++)
       {
         red   = histogram_gamma_data_red  [(*image_data_rawp++) >> rotate];
         green = histogram_gamma_data_green[(*image_data_rawp++) >> rotate];
