@@ -8233,7 +8233,7 @@ int pop3_login(int fd_socket, const char *user, const char *passwd)
   DBG(DBG_info2, "< %s\n", buf);
 
   snprintf(buf, sizeof(buf), "USER %s\r\n", user);
-  DBG(DBG_info2, "> USER xxx\n");
+  DBG(DBG_info2, "> USER XXX\n");
   if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
   {
     return -1;
@@ -8250,7 +8250,7 @@ int pop3_login(int fd_socket, const char *user, const char *passwd)
   }
 
   snprintf(buf, sizeof(buf), "PASS %s\r\n", passwd);
-  DBG(DBG_info2, "> PASS xxx\n");
+  DBG(DBG_info2, "> PASS XXX\n");
   if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
   {
     return -1;
@@ -8268,7 +8268,7 @@ int pop3_login(int fd_socket, const char *user, const char *passwd)
 
   snprintf(buf, sizeof(buf), "QUIT\r\n");
   DBG(DBG_info2, "> QUIT\n");
-  if (write(fd_socket, buf, strlen(buf)))
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
   {
     return -1;
   }

@@ -1961,7 +1961,7 @@ static void xsane_email_send_process()
 
   for (i=0; i<strlen(password); i++)
   {
-    password[i] ^= 0x53;
+    password[i] ^= 0xa3;
   } 
 
   /* pop3 authentication */
