@@ -104,7 +104,7 @@ void xsane_fax_dialog()
   gtk_window_set_title(GTK_WINDOW(fax_dialog), buf);
   g_signal_connect(G_OBJECT(fax_dialog), "delete_event", G_CALLBACK(xsane_fax_dialog_delete), NULL);
   xsane_set_window_icon(fax_dialog, 0);
-  gtk_window_add_accel_group(GTK_WINDOW(fax_dialog), xsane.accelerator_group); 
+  xsane_add_main_accel(fax_dialog);
 
   /* set the main vbox */
   fax_scan_vbox = gtk_vbox_new(FALSE, 0);

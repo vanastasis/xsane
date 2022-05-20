@@ -863,7 +863,7 @@ void xsane_back_gtk_info(const gchar *info, int wait)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void xsane_back_gtk_filetype_menu_set_history(GtkWidget *xsane_filetype_option_menu, const char *filetype)
+void xsane_back_gtk_filetype_combobox_set_active(GtkWidget *xsane_filetype_combobox, const char *filetype)
 {
  guint filetype_nr;
  guint select_item;
@@ -929,33 +929,29 @@ void xsane_back_gtk_filetype_menu_set_history(GtkWidget *xsane_filetype_option_m
     select_item = filetype_nr;
   }
 #endif
-  gtk_option_menu_set_history(GTK_OPTION_MENU(xsane_filetype_option_menu), select_item);
+  gtk_combo_box_set_active(GTK_COMBO_BOX(xsane_filetype_combobox), (gint) select_item);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-GtkWidget *xsane_back_gtk_filetype_menu_new(const char *filetype, GCallback filetype_callback)
+GtkWidget *xsane_back_gtk_filetype_combobox_new(const char *filetype, GCallback filetype_callback)
 {
- GtkWidget *xsane_filetype_menu, *xsane_filetype_item;
- GtkWidget *xsane_filetype_option_menu;
- guint filetype_nr;
- guint select_item;
+  GtkWidget *xsane_filetype_combobox;
+  guint filetype_nr;
+  guint select_item;
 
-  xsane_filetype_menu = gtk_menu_new();
+  GtkListStore *store = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_STRING);
+  GtkTreeIter iter;
 
-  xsane_filetype_item = gtk_menu_item_new_with_label(MENU_ITEM_FILETYPE_BY_EXT);
-  gtk_container_add(GTK_CONTAINER(xsane_filetype_menu), xsane_filetype_item);
-  g_signal_connect(G_OBJECT(xsane_filetype_item), "activate", G_CALLBACK(filetype_callback), (void *) XSANE_FILETYPE_BY_EXT);
-  gtk_widget_show(xsane_filetype_item);
+  gtk_list_store_append(store, &iter);
+  gtk_list_store_set(store, &iter, 0, MENU_ITEM_FILETYPE_BY_EXT, 1, XSANE_FILETYPE_BY_EXT, -1);
 
   filetype_nr = 0;
   select_item = 0;
 
 #ifdef HAVE_LIBJPEG
-  xsane_filetype_item = gtk_menu_item_new_with_label(MENU_ITEM_FILETYPE_JPEG);
-  gtk_container_add(GTK_CONTAINER(xsane_filetype_menu), xsane_filetype_item);
-  g_signal_connect(G_OBJECT(xsane_filetype_item), "activate", G_CALLBACK(filetype_callback), (void *) XSANE_FILETYPE_JPEG);
-  gtk_widget_show(xsane_filetype_item);
+  gtk_list_store_append(store, &iter);
+  gtk_list_store_set(store, &iter, 0, MENU_ITEM_FILETYPE_JPEG, 1, XSANE_FILETYPE_JPEG, -1);
   filetype_nr++;
   if ( (filetype) && (!strcasecmp(filetype, XSANE_FILETYPE_JPEG)) )
   {
@@ -963,10 +959,8 @@ GtkWidget *xsane_back_gtk_filetype_menu_new(const char *filetype, GCallback file
   }
 #endif
 
-  xsane_filetype_item = gtk_menu_item_new_with_label(MENU_ITEM_FILETYPE_PDF);
-  gtk_container_add(GTK_CONTAINER(xsane_filetype_menu), xsane_filetype_item);
-  g_signal_connect(G_OBJECT(xsane_filetype_item), "activate", G_CALLBACK(filetype_callback), (void *) XSANE_FILETYPE_PDF);
-  gtk_widget_show(xsane_filetype_item);
+  gtk_list_store_append(store, &iter);
+  gtk_list_store_set(store, &iter, 0, MENU_ITEM_FILETYPE_PDF, 1, XSANE_FILETYPE_PDF, -1);
   filetype_nr++;
   if ( (filetype) && (!strcasecmp(filetype, XSANE_FILETYPE_PDF)) )
   {
@@ -975,10 +969,8 @@ GtkWidget *xsane_back_gtk_filetype_menu_new(const char *filetype, GCallback file
 
 #ifdef HAVE_LIBPNG
 #ifdef HAVE_LIBZ
-  xsane_filetype_item = gtk_menu_item_new_with_label(MENU_ITEM_FILETYPE_PNG);
-  gtk_container_add(GTK_CONTAINER(xsane_filetype_menu), xsane_filetype_item);
-  g_signal_connect(G_OBJECT(xsane_filetype_item), "activate", G_CALLBACK(filetype_callback), (void *) XSANE_FILETYPE_PNG);
-  gtk_widget_show(xsane_filetype_item);
+  gtk_list_store_append(store, &iter);
+  gtk_list_store_set(store, &iter, 0, MENU_ITEM_FILETYPE_PNG, 1, XSANE_FILETYPE_PNG, -1);
   filetype_nr++;
   if ( (filetype) && (!strcasecmp(filetype, XSANE_FILETYPE_PNG)) )
   {
@@ -987,20 +979,16 @@ GtkWidget *xsane_back_gtk_filetype_menu_new(const char *filetype, GCallback file
 #endif
 #endif
 
-  xsane_filetype_item = gtk_menu_item_new_with_label(MENU_ITEM_FILETYPE_PNM);
-  gtk_container_add(GTK_CONTAINER(xsane_filetype_menu), xsane_filetype_item);
-  g_signal_connect(G_OBJECT(xsane_filetype_item), "activate", G_CALLBACK(filetype_callback), (void *) XSANE_FILETYPE_PNM);
-  gtk_widget_show(xsane_filetype_item);
+  gtk_list_store_append(store, &iter);
+  gtk_list_store_set(store, &iter, 0, MENU_ITEM_FILETYPE_PNM, 1, XSANE_FILETYPE_PNM, -1);
   filetype_nr++;
   if ( (filetype) && (!strcasecmp(filetype, XSANE_FILETYPE_PNM)) )
   {
     select_item = filetype_nr;
   }
 
-  xsane_filetype_item = gtk_menu_item_new_with_label(MENU_ITEM_FILETYPE_PS);
-  gtk_container_add(GTK_CONTAINER(xsane_filetype_menu), xsane_filetype_item);
-  g_signal_connect(G_OBJECT(xsane_filetype_item), "activate", G_CALLBACK(filetype_callback), (void *) XSANE_FILETYPE_PS);
-  gtk_widget_show(xsane_filetype_item);
+  gtk_list_store_append(store, &iter);
+  gtk_list_store_set(store, &iter, 0, MENU_ITEM_FILETYPE_PS, 1, XSANE_FILETYPE_PS, -1);
   filetype_nr++;
   if ( (filetype) && (!strcasecmp(filetype, XSANE_FILETYPE_PS)) )
   {
@@ -1008,10 +996,8 @@ GtkWidget *xsane_back_gtk_filetype_menu_new(const char *filetype, GCallback file
   }
 
 #ifdef SUPPORT_RGBA
-  xsane_filetype_item = gtk_menu_item_new_with_label(MENU_ITEM_FILETYPE_RGBA);
-  gtk_container_add(GTK_CONTAINER(xsane_filetype_menu), xsane_filetype_item);
-  g_signal_connect(G_OBJECT(xsane_filetype_item), "activate", G_CALLBACK(filetype_callback), (void *) XSANE_FILETYPE_RGBA);
-  gtk_widget_show(xsane_filetype_item);
+  gtk_list_store_append(store, &iter);
+  gtk_list_store_set(store, &iter, 0, MENU_ITEM_FILETYPE_RGBA, 1, XSANE_FILETYPE_RGBA, -1);
   filetype_nr++;
   if ( (filetype) && (!strcasecmp(filetype, XSANE_FILETYPE_RGBA)) )
   {
@@ -1019,10 +1005,8 @@ GtkWidget *xsane_back_gtk_filetype_menu_new(const char *filetype, GCallback file
   }
 #endif
 
-  xsane_filetype_item = gtk_menu_item_new_with_label(MENU_ITEM_FILETYPE_TEXT);
-  gtk_container_add(GTK_CONTAINER(xsane_filetype_menu), xsane_filetype_item);
-  g_signal_connect(G_OBJECT(xsane_filetype_item), "activate", G_CALLBACK(filetype_callback), (void *) XSANE_FILETYPE_TEXT);
-  gtk_widget_show(xsane_filetype_item);
+  gtk_list_store_append(store, &iter);
+  gtk_list_store_set(store, &iter, 0, MENU_ITEM_FILETYPE_TEXT, 1, XSANE_FILETYPE_TEXT, -1);
   filetype_nr++;
   if ( (filetype) && (!strcasecmp(filetype, XSANE_FILETYPE_TEXT)) )
   {
@@ -1030,10 +1014,8 @@ GtkWidget *xsane_back_gtk_filetype_menu_new(const char *filetype, GCallback file
   }
 
 #ifdef HAVE_LIBTIFF
-  xsane_filetype_item = gtk_menu_item_new_with_label(MENU_ITEM_FILETYPE_TIFF);
-  gtk_container_add(GTK_CONTAINER(xsane_filetype_menu), xsane_filetype_item);
-  g_signal_connect(G_OBJECT(xsane_filetype_item), "activate", G_CALLBACK(filetype_callback), (void *) XSANE_FILETYPE_TIFF);
-  gtk_widget_show(xsane_filetype_item);
+  gtk_list_store_append(store, &iter);
+  gtk_list_store_set(store, &iter, 0, MENU_ITEM_FILETYPE_TIFF, 1, XSANE_FILETYPE_TIFF, -1);
   filetype_nr++;
   if ( (filetype) && (!strcasecmp(filetype, XSANE_FILETYPE_TIFF)) )
   {
@@ -1041,53 +1023,58 @@ GtkWidget *xsane_back_gtk_filetype_menu_new(const char *filetype, GCallback file
   }
 #endif
 
-  xsane_filetype_option_menu = gtk_option_menu_new();
-  xsane_back_gtk_set_tooltip(xsane.tooltips, xsane_filetype_option_menu, DESC_FILETYPE);
-  gtk_option_menu_set_menu(GTK_OPTION_MENU(xsane_filetype_option_menu), xsane_filetype_menu);
-  gtk_option_menu_set_history(GTK_OPTION_MENU(xsane_filetype_option_menu), select_item);
+  xsane_filetype_combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
+  g_object_unref(store);
 
- return (xsane_filetype_option_menu);
+  xsane_back_gtk_set_tooltip(xsane.tooltips, xsane_filetype_combobox, DESC_FILETYPE);
+
+  {
+    GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
+    gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(xsane_filetype_combobox), renderer, TRUE);
+    gtk_cell_layout_set_cell_data_func(GTK_CELL_LAYOUT(xsane_filetype_combobox), renderer, xsane_col_renderer, GINT_TO_POINTER(0), NULL);
+  }
+
+  gtk_combo_box_set_active(GTK_COMBO_BOX(xsane_filetype_combobox), (gint) select_item);
+  g_signal_connect(G_OBJECT(xsane_filetype_combobox), "changed", G_CALLBACK(filetype_callback), NULL);
+
+ return (xsane_filetype_combobox);
 }
 
 /* ----------------------------------------------------------------------------------------------------------------- */
 
-GtkWidget *xsane_back_gtk_cms_function_menu_new(guint select_cms_function, GCallback cms_function_menu_callback)
+GtkWidget *xsane_back_gtk_cms_function_combobox_new(guint select_cms_function, GCallback cms_function_combobox_callback)
 {
- GtkWidget *xsane_cms_function_menu, *xsane_cms_function_item;
- GtkWidget *xsane_cms_function_option_menu;
+ GtkWidget *xsane_cms_function_combobox;
 
-  xsane_cms_function_menu = gtk_menu_new();
+  GtkListStore *store = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_UINT);
+  GtkTreeIter iter;
 
-  xsane_cms_function_item = gtk_menu_item_new_with_label(MENU_ITEM_CMS_FUNCTION_EMBED_SCANNER_ICM_PROFILE);
-  if (cms_function_menu_callback)
+  gtk_list_store_append(store, &iter);
+  gtk_list_store_set(store, &iter, 0, MENU_ITEM_CMS_FUNCTION_EMBED_SCANNER_ICM_PROFILE, 1, XSANE_CMS_FUNCTION_EMBED_SCANNER_ICM_PROFILE, -1);
+
+  gtk_list_store_append(store, &iter);
+  gtk_list_store_set(store, &iter, 0, MENU_ITEM_CMS_FUNCTION_CONVERT_TO_SRGB, 1, XSANE_CMS_FUNCTION_CONVERT_TO_SRGB, -1);
+
+  gtk_list_store_append(store, &iter);
+  gtk_list_store_set(store, &iter, 0, MENU_ITEM_FUNCTION_CONVERT_TO_WORKING_CS, 1, XSANE_CMS_FUNCTION_CONVERT_TO_WORKING_CS, -1);
+
+  xsane_cms_function_combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
+  g_object_unref(store);
+
+  xsane_back_gtk_set_tooltip(xsane.tooltips, xsane_cms_function_combobox, DESC_CMS_FUNCTION);
+
   {
-    g_signal_connect(G_OBJECT(xsane_cms_function_item), "activate", G_CALLBACK(cms_function_menu_callback), (void *) XSANE_CMS_FUNCTION_EMBED_SCANNER_ICM_PROFILE);
+    GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
+    gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(xsane_cms_function_combobox), renderer, TRUE);
+    gtk_cell_layout_set_cell_data_func(GTK_CELL_LAYOUT(xsane_cms_function_combobox), renderer, xsane_col_renderer, GINT_TO_POINTER(0), NULL);
   }
-  gtk_container_add(GTK_CONTAINER(xsane_cms_function_menu), xsane_cms_function_item);
-  gtk_widget_show(xsane_cms_function_item);
 
-  xsane_cms_function_item = gtk_menu_item_new_with_label(MENU_ITEM_CMS_FUNCTION_CONVERT_TO_SRGB);
-  if (cms_function_menu_callback)
-  {
-    g_signal_connect(G_OBJECT(xsane_cms_function_item), "activate", G_CALLBACK(cms_function_menu_callback), (void *) XSANE_CMS_FUNCTION_CONVERT_TO_SRGB);
+  gtk_combo_box_set_active(GTK_COMBO_BOX(xsane_cms_function_combobox), (gint) select_cms_function);
+  if (cms_function_combobox_callback) {
+    g_signal_connect(G_OBJECT(xsane_cms_function_combobox), "changed", G_CALLBACK(cms_function_combobox_callback), NULL);
   }
-  gtk_container_add(GTK_CONTAINER(xsane_cms_function_menu), xsane_cms_function_item);
-  gtk_widget_show(xsane_cms_function_item);
 
-  xsane_cms_function_item = gtk_menu_item_new_with_label(MENU_ITEM_FUNCTION_CONVERT_TO_WORKING_CS);
-  if (cms_function_menu_callback)
-  {
-    g_signal_connect(G_OBJECT(xsane_cms_function_item), "activate", G_CALLBACK(cms_function_menu_callback), (void *) XSANE_CMS_FUNCTION_CONVERT_TO_WORKING_CS);
-  }
-  gtk_container_add(GTK_CONTAINER(xsane_cms_function_menu), xsane_cms_function_item);
-  gtk_widget_show(xsane_cms_function_item);
-
-  xsane_cms_function_option_menu = gtk_option_menu_new();
-  xsane_back_gtk_set_tooltip(xsane.tooltips, xsane_cms_function_option_menu, DESC_CMS_FUNCTION);
-  gtk_option_menu_set_menu(GTK_OPTION_MENU(xsane_cms_function_option_menu), xsane_cms_function_menu);
-  gtk_option_menu_set_history(GTK_OPTION_MENU(xsane_cms_function_option_menu), select_cms_function);
-
- return (xsane_cms_function_option_menu);
+ return (xsane_cms_function_combobox);
 }
 
 /* ----------------------------------------------------------------------------------------------------------------- */
@@ -1099,13 +1086,19 @@ char *filechooser_filetype = NULL;
 
 static void xsane_back_gtk_filetype2_callback(GtkWidget *widget, gpointer data)
 {
- char *extension, *chooser_filename;
- char filename[PATH_MAX];
- const char *basename;
- const char *new_filetype = (const char *) data;
- int pos;
+  char *extension, *chooser_filename;
+  char filename[PATH_MAX];
+  const char *basename;
+  int pos;
+  GValue value={0,};
 
   DBG(DBG_proc, "xsane_filetype2_callback\n");
+
+  GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(widget));
+  GtkTreeIter iter;
+  gtk_combo_box_get_active_iter(GTK_COMBO_BOX(widget), &iter);
+  gtk_tree_model_get_value(model, &iter, 1, &value);
+  const char *new_filetype = g_value_get_string(&value);
 
   chooser_filename = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(filechooser));
 
@@ -1165,6 +1158,7 @@ static void xsane_back_gtk_filetype2_callback(GtkWidget *widget, gpointer data)
   gtk_file_chooser_set_current_name(GTK_FILE_CHOOSER(filechooser), basename);
 
   g_free(chooser_filename);
+  g_value_unset(&value);
 }
 
 /* ----------------------------------------------------------------------------------------------------------------- */
@@ -1175,8 +1169,8 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
                                 int enable_filters, int activate_filter)
 {
  int ok = 0;
- GtkWidget *xsane_filetype_option_menu;
- GtkWidget *xsane_cms_function_option_menu = NULL;
+ GtkWidget *xsane_filetype_combobox;
+ GtkWidget *xsane_cms_function_combobox = NULL;
  gint result;
  const gchar *accept_text = NULL;
  const gchar *reject_text = NULL;
@@ -1450,9 +1444,9 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
       gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 0);
       gtk_widget_show(label);
   
-      xsane_filetype_option_menu = xsane_back_gtk_filetype_menu_new(filechooser_filetype, G_CALLBACK(xsane_back_gtk_filetype2_callback));
-      gtk_box_pack_start(GTK_BOX(hbox), xsane_filetype_option_menu, TRUE, TRUE, 2);
-      gtk_widget_show(xsane_filetype_option_menu);
+      xsane_filetype_combobox = xsane_back_gtk_filetype_combobox_new(filechooser_filetype, G_CALLBACK(xsane_back_gtk_filetype2_callback));
+      gtk_box_pack_start(GTK_BOX(hbox), xsane_filetype_combobox, TRUE, TRUE, 2);
+      gtk_widget_show(xsane_filetype_combobox);
     }
 
 #ifdef HAVE_LIBLCMS 
@@ -1466,9 +1460,9 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
       gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 0);
       gtk_widget_show(label);
   
-      xsane_cms_function_option_menu = xsane_back_gtk_cms_function_menu_new(*cms_function, NULL);
-      gtk_box_pack_start(GTK_BOX(hbox), xsane_cms_function_option_menu, TRUE, TRUE, 2);
-      gtk_widget_show(xsane_cms_function_option_menu);
+      xsane_cms_function_combobox = xsane_back_gtk_cms_function_combobox_new(*cms_function, NULL);
+      gtk_box_pack_start(GTK_BOX(hbox), xsane_cms_function_combobox, TRUE, TRUE, 2);
+      gtk_widget_show(xsane_cms_function_combobox);
     }
 #endif
 
@@ -1503,7 +1497,14 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
 #ifdef HAVE_LIBLCMS 
     if ((cms_function) && (show_extra_widgets & XSANE_GET_FILENAME_SHOW_CMS_FUNCTION))
     {
-      *cms_function = (guint) gtk_option_menu_get_history(GTK_OPTION_MENU(xsane_cms_function_option_menu));
+      GValue value={0,};
+
+      GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(xsane_cms_function_combobox));
+      GtkTreeIter iter;
+      gtk_combo_box_get_active_iter(GTK_COMBO_BOX(xsane_cms_function_combobox), &iter);
+      gtk_tree_model_get_value(model, &iter, 1, &value);
+      *cms_function = g_value_get_uint(&value);
+      g_value_unset(&value);
 
       DBG(DBG_info, "selected cms_function = %d\n", *cms_function);
     }
@@ -1552,11 +1553,17 @@ static void xsane_back_gtk_get_filename_button_clicked(GtkWidget *w, gpointer da
 
 static void xsane_back_gtk_filetype_callback(GtkWidget *widget, gpointer data)
 {
- char *extension, *filename;
- char buffer[PATH_MAX];
- char *new_filetype = (char *) data;
+  char *extension, *filename;
+  char buffer[PATH_MAX];
+  GValue value={0,};
 
-  DBG(DBG_proc, "xsane_filetype_callback\n");
+  DBG(DBG_proc, "xsane_back_gtk_filetype_callback\n");
+
+  GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(filetype_combobox));
+  GtkTreeIter iter;
+  gtk_combo_box_get_active_iter(GTK_COMBO_BOX(filetype_combobox), &iter);
+  gtk_tree_model_get_value(model, &iter, 1, &value);
+  const char *new_filetype = g_value_get_string(&value);
 
   filename = strdup(gtk_file_selection_get_filename(GTK_FILE_SELECTION(fileselection)));
 
@@ -1596,6 +1603,8 @@ static void xsane_back_gtk_filetype_callback(GtkWidget *widget, gpointer data)
   gtk_file_selection_set_filename(GTK_FILE_SELECTION(fileselection), filename);
 
   free(filename);
+
+  g_value_unset(&value);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -1606,7 +1615,7 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
 {
  int cancel = 0, ok = 0, destroy = 0;
  GtkAccelGroup *accelerator_group;
- GtkWidget *xsane_filetype_option_menu;
+ GtkWidget *xsane_filetype_combobox;
  int show_fileopts = 0;
  int select_directory = 0;
 
@@ -1709,9 +1718,9 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
     gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 0);
     gtk_widget_show(label);
 
-    xsane_filetype_option_menu = xsane_back_gtk_filetype_menu_new(fileselection_filetype, G_CALLBACK(xsane_back_gtk_filetype_callback));
-    gtk_box_pack_start(GTK_BOX(hbox), xsane_filetype_option_menu, TRUE, TRUE, 2);
-    gtk_widget_show(xsane_filetype_option_menu);
+    xsane_filetype_combobox = xsane_back_gtk_filetype_combobox_new(fileselection_filetype, G_CALLBACK(xsane_back_gtk_filetype_callback));
+    gtk_box_pack_start(GTK_BOX(hbox), xsane_filetype_combobox, TRUE, TRUE, 2);
+    gtk_widget_show(xsane_filetype_combobox);
   }
 
   gtk_widget_show(fileselection);
@@ -2195,11 +2204,11 @@ void xsane_back_gtk_push_button_callback(GtkWidget * widget, gpointer data)
 
 /* ----------------------------------------------------------------------------------------------------------------- */
 
-static guint xsane_back_gtk_option_menu_lookup(MenuItem menu_items[], const char *string)
+static guint xsane_back_gtk_combobox_lookup(MenuItem menu_items[], const char *string)
 {
  guint i;
 
-  DBG(DBG_proc, "xsane_back_gtk_option_menu_lookup\n");
+  DBG(DBG_proc, "xsane_back_gtk_combobox_lookup\n");
 
   for (i = 0; (menu_items[i].label) && strcmp(menu_items[i].label, string) != 0; ++i);
 
@@ -2208,17 +2217,25 @@ static guint xsane_back_gtk_option_menu_lookup(MenuItem menu_items[], const char
 
 /* ----------------------------------------------------------------------------------------------------------------- */
 
-static void xsane_back_gtk_option_menu_callback(GtkWidget * widget, gpointer data)
+static void xsane_back_gtk_combobox_callback(GtkWidget * widget, gpointer data)
 {
- MenuItem *menu_item = data;
- DialogElement *elem = menu_item->elem;
  const SANE_Option_Descriptor *opt;
  int opt_num;
  double dval;
  SANE_Word val;
  void *valp = &val;
+ GValue value={0,};
 
-  DBG(DBG_proc, "xsane_back_gtk_option_menu_callback\n");
+  DBG(DBG_proc, "xsane_back_gtk_combobox_callback\n");
+
+  GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(widget));
+  GtkTreeIter iter;
+  gtk_combo_box_get_active_iter(GTK_COMBO_BOX(widget), &iter);
+  gtk_tree_model_get_value(model, &iter, 1, &value);
+  MenuItem *menu_item = g_value_get_pointer(&value);
+  g_value_unset(&value);
+
+  DialogElement *elem = menu_item->elem;
 
   opt_num = (SANE_Int) (elem - xsane.element);
   opt = xsane_get_option_descriptor(xsane.dev, opt_num);
@@ -2238,7 +2255,7 @@ static void xsane_back_gtk_option_menu_callback(GtkWidget * widget, gpointer dat
      break;
 
     default:
-      DBG(DBG_error, "xsane_back_gtk_option_menu_callback: %s %d\n", ERR_UNKNOWN_TYPE, opt->type);
+      DBG(DBG_error, "xsane_back_gtk_combobox_callback: %s %d\n", ERR_UNKNOWN_TYPE, opt->type);
      break;
   }
   xsane_back_gtk_set_option(opt_num, valp, SANE_ACTION_SET_VALUE);
@@ -2246,17 +2263,17 @@ static void xsane_back_gtk_option_menu_callback(GtkWidget * widget, gpointer dat
 
 /* ----------------------------------------------------------------------------------------------------------------- */
 
-void xsane_back_gtk_option_menu_new(GtkWidget *parent, const char *name, char *str_list[],
+void xsane_back_gtk_combobox_new(GtkWidget *parent, const char *name, char *str_list[],
                                     const char *val, SANE_Constraint_Type constraint_type, DialogElement *elem,
                                     GtkTooltips *tooltips, const char *desc, SANE_Int settable)
 {
- GtkWidget *hbox, *label, *option_menu, *menu, *item;
+ GtkWidget *hbox, *label, *combobox;
  MenuItem *menu_items;
  int dup_string;
  char *strval;
  guint i, num_items;
 
-  DBG(DBG_proc, "xsane_back_gtk_option_menu_new(%s)\n", name);
+  DBG(DBG_proc, "xsane_back_gtk_combobox_new(%s)\n", name);
 
   hbox = gtk_hbox_new(FALSE, 2);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 0);
@@ -2273,7 +2290,9 @@ void xsane_back_gtk_option_menu_new(GtkWidget *parent, const char *name, char *s
 
   dup_string = (constraint_type == SANE_CONSTRAINT_STRING_LIST);
 
-  menu = gtk_menu_new();
+  GtkListStore *store = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_POINTER);
+  GtkTreeIter iter;
+
   for (i = 0; i < num_items; ++i)
   {
     if (dup_string)
@@ -2281,11 +2300,8 @@ void xsane_back_gtk_option_menu_new(GtkWidget *parent, const char *name, char *s
     else
       strval = str_list[i];
 
-    item = gtk_menu_item_new_with_label(_BGT(strval));
-    gtk_container_add(GTK_CONTAINER(menu), item);
-    g_signal_connect(G_OBJECT(item), "activate", G_CALLBACK(xsane_back_gtk_option_menu_callback), menu_items + i);
-
-    gtk_widget_show(item);
+    gtk_list_store_append(store, &iter);
+    gtk_list_store_set(store, &iter, 0, _BGT(strval), 1, menu_items + i, -1);
 
     menu_items[i].label = strval;
     menu_items[i].elem = elem;
@@ -2297,19 +2313,29 @@ void xsane_back_gtk_option_menu_new(GtkWidget *parent, const char *name, char *s
   menu_items[i].elem = NULL;
   menu_items[i].index = 0;
 
-  option_menu = gtk_option_menu_new();
-  gtk_box_pack_end(GTK_BOX(hbox), option_menu, FALSE, FALSE, 2);
-  gtk_option_menu_set_menu(GTK_OPTION_MENU(option_menu), menu);
-  gtk_option_menu_set_history(GTK_OPTION_MENU(option_menu), xsane_back_gtk_option_menu_lookup(menu_items, val));
-  xsane_back_gtk_set_tooltip(tooltips, option_menu, desc);
+  combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
+  g_object_unref(store);
+
+  xsane_back_gtk_set_tooltip(tooltips, combobox, desc);
+
+  {
+    GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
+    gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(combobox), renderer, TRUE);
+    gtk_cell_layout_set_cell_data_func(GTK_CELL_LAYOUT(combobox), renderer, xsane_col_renderer, GINT_TO_POINTER(0), NULL);
+  }
+
+  gtk_box_pack_end(GTK_BOX(hbox), combobox, FALSE, FALSE, 2);
+
+  gtk_combo_box_set_active(GTK_COMBO_BOX(combobox), (gint) xsane_back_gtk_combobox_lookup(menu_items, val));
+  g_signal_connect(G_OBJECT(combobox), "changed", G_CALLBACK(xsane_back_gtk_combobox_callback), NULL);
 
   gtk_widget_show(label);
-  gtk_widget_show(option_menu);
+  gtk_widget_show(combobox);
   gtk_widget_show(hbox);
 
-  gtk_widget_set_sensitive(option_menu, settable);
+  gtk_widget_set_sensitive(combobox, settable);
 
-  elem->widget  = option_menu;
+  elem->widget  = combobox;
   elem->menu_size = num_items;
   elem->menu = menu_items;
 }
@@ -2543,7 +2569,8 @@ void xsane_back_gtk_update_scan_window(void)
 	    sprintf(str, "%g", SANE_UNFIX(word));
           }
 	  /* XXX maybe we should call this only when the value changes... */
-	  gtk_option_menu_set_history(GTK_OPTION_MENU(elem->widget), xsane_back_gtk_option_menu_lookup(elem->menu, str));
+          gtk_combo_box_set_active(GTK_COMBO_BOX(elem->widget), (gint) xsane_back_gtk_combobox_lookup(elem->menu, str));
+
 	 break;
 
 	default:

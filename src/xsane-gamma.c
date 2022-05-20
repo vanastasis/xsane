@@ -2295,7 +2295,7 @@ void xsane_create_histogram_dialog(const char *devicetext)
   sprintf(windowname, "%s %s", WINDOW_HISTOGRAM, devicetext);
   gtk_window_set_title(GTK_WINDOW(xsane.histogram_dialog), windowname);
   xsane_set_window_icon(xsane.histogram_dialog, 0);
-  gtk_window_add_accel_group(GTK_WINDOW(xsane.histogram_dialog), xsane.accelerator_group);
+  xsane_add_main_accel(xsane.histogram_dialog);
 
   xsane_histogram_vbox = gtk_vbox_new(FALSE, 0);
   gtk_container_set_border_width(GTK_CONTAINER(xsane_histogram_vbox), 5);
@@ -2644,7 +2644,7 @@ void xsane_create_gamma_dialog(const char *devicetext)
   sprintf(windowname, "%s %s", WINDOW_GAMMA, devicetext);
   gtk_window_set_title(GTK_WINDOW(xsane.gamma_dialog), windowname);
   xsane_set_window_icon(xsane.gamma_dialog, 0);
-  gtk_window_add_accel_group(GTK_WINDOW(xsane.gamma_dialog), xsane.accelerator_group);
+  xsane_add_main_accel(xsane.gamma_dialog);
 
   xsane_vbox_gamma = gtk_vbox_new(TRUE, 5);
   gtk_container_set_border_width(GTK_CONTAINER(xsane_vbox_gamma), 5);
