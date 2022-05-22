@@ -2527,6 +2527,13 @@ static int preview_get_pixel_color(const Preview *p, int x, int y, int *raw_red,
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
+void zoom_pixbuf_data_destroy(guchar* pixels, gpointer data) {
+  DBG(DBG_proc, "zoom_pixbuf_data_destroy\n");
+  free(pixels);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
 static void preview_display_zoom(const Preview *p, int x, int y)
 {
   DBG(DBG_proc, "preview_display_zoom\n");
@@ -2537,12 +2544,7 @@ static void preview_display_zoom(const Preview *p, int x, int y)
     return;
   }
 
-  u_char *row = calloc(XSANE_ZOOM_SIZE, 3);
-  if (!p->image_data_raw)
-  {
-    DBG(DBG_error, "preview_display_zoom: no memory\n");
-    return;
-  }
+  guchar *buf = malloc(XSANE_ZOOM_SIZE * XSANE_ZOOM_SIZE * 3);
 
   /* Calculate the basis for moving around in the image. */
   int img_x_axis[2], img_y_axis[2];
@@ -2581,7 +2583,7 @@ static void preview_display_zoom(const Preview *p, int x, int y)
   const u_char default_color[3] = { 0x80, 0x80, 0x80 };
 
   /* Draw it. */
-  const u_char* current_pixel;
+  const u_char* current_pixel = NULL;
   for(y=0; y<XSANE_ZOOM_SIZE; y++)
   {
     int row_offset = 0;
@@ -2606,17 +2608,18 @@ static void preview_display_zoom(const Preview *p, int x, int y)
         }
       }
 
-      row[row_offset++] = current_pixel[0];
-      row[row_offset++] = current_pixel[1];
-      row[row_offset++] = current_pixel[2];
+      buf[y * XSANE_ZOOM_SIZE * 3 + row_offset++] = current_pixel[0];
+      buf[y * XSANE_ZOOM_SIZE * 3 + row_offset++] = current_pixel[1];
+      buf[y * XSANE_ZOOM_SIZE * 3 + row_offset++] = current_pixel[2];
     }
-
-    gtk_preview_draw_row(GTK_PREVIEW(p->zoom), row, 0, y, XSANE_ZOOM_SIZE);
   }
 
-  gtk_widget_queue_draw(p->zoom);
+  GdkPixbuf* pixbuf = gdk_pixbuf_new_from_data(buf, GDK_COLORSPACE_RGB, FALSE, 8, XSANE_ZOOM_SIZE,
+                                               XSANE_ZOOM_SIZE, XSANE_ZOOM_SIZE * 3, zoom_pixbuf_data_destroy, NULL);
+  gtk_image_set_from_pixbuf(GTK_IMAGE(p->zoom), pixbuf);
+  g_object_unref(pixbuf);
 
-  free(row);
+  gtk_widget_queue_draw(p->zoom);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -4102,8 +4105,8 @@ Preview *preview_new(void)
   gtk_box_pack_start(GTK_BOX(outer_hbox), frame, FALSE, FALSE, 3);
   gtk_container_set_border_width(GTK_CONTAINER(frame), 0);
   gtk_widget_show(frame);
-  p->zoom = gtk_preview_new(GTK_PREVIEW_COLOR);
-  gtk_preview_size(GTK_PREVIEW(p->zoom), XSANE_ZOOM_SIZE, XSANE_ZOOM_SIZE);
+  p->zoom = gtk_image_new();
+  gtk_widget_set_size_request(p->zoom, XSANE_ZOOM_SIZE, XSANE_ZOOM_SIZE);
   gtk_container_add(GTK_CONTAINER(frame), p->zoom);
   gtk_widget_show(p->zoom);
 
