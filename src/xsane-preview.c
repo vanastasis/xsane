@@ -3949,20 +3949,12 @@ Preview *preview_new(void)
 
   /* Connect the motion-notify events of the preview area with the rulers.  Nifty stuff!  */
 
-#ifdef HAVE_GTK2
   class = (GtkWidgetClass *) GTK_HSCROLLBAR_GET_CLASS(p->hruler);
-#else
-  class = GTK_WIDGET_CLASS(GTK_OBJECT(p->hruler)->klass);
-#endif
 
   signal_func = G_CALLBACK(class->motion_notify_event);
   g_signal_connect_swapped(G_OBJECT(p->window), "motion_notify_event", G_CALLBACK(signal_func), G_OBJECT(p->hruler));
 
-#ifdef HAVE_GTK2
   class = (GtkWidgetClass *) GTK_VSCROLLBAR_GET_CLASS(p->vruler);
-#else
-  class = GTK_WIDGET_CLASS(GTK_OBJECT(p->vruler)->klass);
-#endif
 
   signal_func = G_CALLBACK(class->motion_notify_event);
   g_signal_connect_swapped(G_OBJECT(p->window), "motion_notify_event", G_CALLBACK(signal_func), G_OBJECT(p->vruler));

@@ -3530,11 +3530,7 @@ static void xsane_info_dialog(GtkWidget *widget, gpointer data)
 
 /*  gtk_label_set_text((GtkLabel *)label, "HALLO"); */
 
-#ifdef HAVE_GTK2
   button = gtk_button_new_from_stock(GTK_STOCK_CLOSE);
-#else
-  button = gtk_button_new_with_label(BUTTON_CLOSE);
-#endif
   gtk_widget_add_accelerator(button, "clicked", accelerator_group, GDK_KEY_Escape, 0, DEF_GTK_ACCEL_LOCKED);  
   gtk_widget_set_can_default(button, TRUE);
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_close_info_callback), info_dialog);
@@ -3631,11 +3627,7 @@ static void xsane_about_dialog(GtkWidget *widget, gpointer data)
   gtk_widget_show(label);
 
 
-#ifdef HAVE_GTK2
   button = gtk_button_new_from_stock(GTK_STOCK_CLOSE);
-#else
-  button = gtk_button_new_with_label(BUTTON_CLOSE);
-#endif
   gtk_widget_add_accelerator(button, "clicked", accelerator_group, GDK_KEY_Escape, 0, DEF_GTK_ACCEL_LOCKED);  
   gtk_widget_set_can_default(button, TRUE);
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_close_about_dialog_callback), NULL);
@@ -3724,11 +3716,7 @@ static void xsane_about_translation_dialog(GtkWidget *widget, gpointer data)
   gtk_widget_show(label);
 
 
-#ifdef HAVE_GTK2
   button = gtk_button_new_from_stock(GTK_STOCK_CLOSE);
-#else
-  button = gtk_button_new_with_label(BUTTON_CLOSE);
-#endif
   gtk_widget_add_accelerator(button, "clicked", accelerator_group, GDK_KEY_Escape, 0, DEF_GTK_ACCEL_LOCKED);  
   gtk_widget_set_can_default(button, TRUE);
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_close_about_translation_dialog_callback), NULL);
@@ -5063,9 +5051,7 @@ static void xsane_device_dialog(void)
 
     xsane.backend_translation = xsane.backend;
     bindtextdomain(xsane.backend_translation, STRINGIFY(SANELOCALEDIR)); /* set path for backend translation texts */
-#ifdef HAVE_GTK2
     bind_textdomain_codeset(xsane.backend_translation, "UTF-8");
-#endif
 
     if (!strlen(dgettext(xsane.backend_translation, ""))) /* translation not valid, use general translation table */
     {
@@ -5087,9 +5073,7 @@ static void xsane_device_dialog(void)
   }
 
   bindtextdomain("sane-backends", STRINGIFY(SANELOCALEDIR)); /* set path for backend translation texts */
-#ifdef HAVE_GTK2
   bind_textdomain_codeset(xsane.backend_translation, "UTF-8");
-#endif
 
 
   /* create device-text for window titles */
@@ -5408,11 +5392,7 @@ static void xsane_device_dialog(void)
 
 
   /* The Cancel button */
-#ifdef HAVE_GTK2
   button = gtk_button_new_from_stock(GTK_STOCK_CANCEL);
-#else
-  button = gtk_button_new_with_label(BUTTON_CANCEL);
-#endif
   xsane_back_gtk_set_tooltip(xsane.tooltips, button, DESC_SCAN_CANCEL);
   gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_KEY_Escape, 0, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
   gtk_widget_show(button);
@@ -5693,22 +5673,14 @@ static void xsane_choose_device(void)
   gtk_widget_show(button_box);
 
   /* The Cancel button */
-#ifdef HAVE_GTK2
   button = gtk_button_new_from_stock(GTK_STOCK_CANCEL);
-#else
-  button = gtk_button_new_with_label(BUTTON_CANCEL);
-#endif
   gtk_widget_add_accelerator(button, "clicked", device_selection_accelerator_group, GDK_KEY_Escape, 0, DEF_GTK_ACCEL_LOCKED);
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_exit), NULL);
   gtk_box_pack_start(GTK_BOX(button_box), button, TRUE, TRUE, 6);
   gtk_widget_show(button);
 
   /* The OK button */
-#ifdef HAVE_GTK2
   button = gtk_button_new_from_stock(GTK_STOCK_OK);
-#else
-  button = gtk_button_new_with_label(BUTTON_OK);
-#endif
   gtk_widget_set_can_default(button, TRUE);
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_choose_dialog_ok_callback), NULL);
   gtk_box_pack_start(GTK_BOX(button_box), button, TRUE, TRUE, 0);
@@ -6278,16 +6250,12 @@ int main(int argc, char **argv)
 #if 0
   bindtextdomain(PACKAGE, STRINGIFY(LOCALEDIR));
   textdomain(PACKAGE);         
-#ifdef HAVE_GTK2
   bind_textdomain_codeset(PACKAGE, "UTF-8");
-#endif
 #else
   DBG(DBG_info, "Setting xsane translation table with localedir: %s\n", STRINGIFY(LOCALEDIR));
   bindtextdomain(xsane.prog_name, STRINGIFY(LOCALEDIR));
   textdomain(xsane.prog_name);
-#ifdef HAVE_GTK2
   bind_textdomain_codeset(xsane.prog_name, "UTF-8");
-#endif
 #endif
 
 #ifdef HAVE_ANY_GIMP
@@ -6306,13 +6274,6 @@ int main(int argc, char **argv)
 #ifdef _WIN32 
     /* don`t know why, but win32 does need this */
     set_gimp_PLUG_IN_INFO_PTR(&PLUG_IN_INFO);
-#endif
-
-#ifdef HAVE_OS2_H
-# ifndef HAVE_GTK2
-    /* don`t know why, but os2 does need this one, a bit different to WIN32 */
-    set_gimp_PLUG_IN_INFO(&PLUG_IN_INFO);
-# endif
 #endif
 
     /* gimp_main() returns 1 if xsane wasn't invoked by GIMP */

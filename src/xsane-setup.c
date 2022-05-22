@@ -1553,11 +1553,7 @@ static void xsane_printer_notebook(GtkWidget *notebook)
   gtk_box_pack_start(GTK_BOX(button_box), button, TRUE, TRUE, 8);
   gtk_widget_show(button);
 
-#ifdef HAVE_GTK2
   button = gtk_button_new_from_stock(GTK_STOCK_APPLY);
-#else
-  button = gtk_button_new_with_label(BUTTON_APPLY);
-#endif
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_printer_apply_changes), printer_combobox);
   gtk_box_pack_start(GTK_BOX(button_box), button, TRUE, TRUE, 0);
   gtk_widget_show(button);
@@ -1830,11 +1826,7 @@ static void xsane_saving_notebook(GtkWidget *notebook)
   hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
   gtk_box_pack_end(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
-#ifdef HAVE_GTK2
   button = gtk_button_new_from_stock(GTK_STOCK_APPLY);
-#else
-  button = gtk_button_new_with_label(BUTTON_APPLY);
-#endif
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_saving_apply_changes), NULL);
   gtk_box_pack_end(GTK_BOX(hbox), button, FALSE, FALSE, 0);
   gtk_widget_show(button);
@@ -2134,11 +2126,7 @@ static void xsane_filetype_notebook(GtkWidget *notebook)
   hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
   gtk_box_pack_end(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
-#ifdef HAVE_GTK2
   button = gtk_button_new_from_stock(GTK_STOCK_APPLY);
-#else
-  button = gtk_button_new_with_label(BUTTON_APPLY);
-#endif
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_image_apply_changes), NULL);
   gtk_box_pack_end(GTK_BOX(hbox), button, FALSE, FALSE, 0);
   gtk_widget_show(button);
@@ -2433,11 +2421,7 @@ static void xsane_fax_notebook(GtkWidget *notebook)
   hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
   gtk_box_pack_end(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
-#ifdef HAVE_GTK2
   button = gtk_button_new_from_stock(GTK_STOCK_APPLY);
-#else
-  button = gtk_button_new_with_label(BUTTON_APPLY);
-#endif
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_fax_apply_changes), NULL);
   gtk_box_pack_end(GTK_BOX(hbox), button, FALSE, FALSE, 0);
   gtk_widget_show(button);
@@ -2706,11 +2690,7 @@ static void xsane_email_notebook(GtkWidget *notebook)
   hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
   gtk_box_pack_end(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
-#ifdef HAVE_GTK2
   button = gtk_button_new_from_stock(GTK_STOCK_APPLY);
-#else
-  button = gtk_button_new_with_label(BUTTON_APPLY);
-#endif
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_email_apply_changes), NULL);
   gtk_box_pack_end(GTK_BOX(hbox), button, FALSE, FALSE, 0);
   gtk_widget_show(button);
@@ -2849,11 +2829,7 @@ static void xsane_ocr_notebook(GtkWidget *notebook)
   hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
   gtk_box_pack_end(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
-#ifdef HAVE_GTK2
   button = gtk_button_new_from_stock(GTK_STOCK_APPLY);
-#else
-  button = gtk_button_new_with_label(BUTTON_APPLY);
-#endif
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_ocr_apply_changes), NULL);
   gtk_box_pack_end(GTK_BOX(hbox), button, FALSE, FALSE, 0);
   gtk_widget_show(button);
@@ -3116,11 +3092,7 @@ static void xsane_display_notebook(GtkWidget *notebook)
   hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
   gtk_box_pack_end(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
-#ifdef HAVE_GTK2
   button = gtk_button_new_from_stock(GTK_STOCK_APPLY);
-#else
-  button = gtk_button_new_with_label(BUTTON_APPLY);
-#endif
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_display_apply_changes), NULL);
   gtk_box_pack_end(GTK_BOX(hbox), button, FALSE, FALSE, 0);
   gtk_widget_show(button);
@@ -3595,11 +3567,7 @@ static void xsane_enhance_notebook(GtkWidget *notebook)
   hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
   gtk_box_pack_end(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
-#ifdef HAVE_GTK2
   button = gtk_button_new_from_stock(GTK_STOCK_APPLY);
-#else
-  button = gtk_button_new_with_label(BUTTON_APPLY);
-#endif
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_enhance_apply_changes), NULL);
   gtk_box_pack_end(GTK_BOX(hbox), button, FALSE, FALSE, 0);
   gtk_widget_show(button);
@@ -3933,11 +3901,7 @@ static void xsane_color_management_notebook(GtkWidget *notebook)
   hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
   gtk_box_pack_end(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
-#ifdef HAVE_GTK2
   button = gtk_button_new_from_stock(GTK_STOCK_APPLY);
-#else
-  button = gtk_button_new_with_label(BUTTON_APPLY);
-#endif
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_color_management_apply_changes), NULL);
   gtk_box_pack_end(GTK_BOX(hbox), button, FALSE, FALSE, 0);
   gtk_widget_show(button);
@@ -4005,20 +3969,12 @@ void xsane_setup_dialog(GtkWidget *widget, gpointer data)
   gtk_container_set_border_width(GTK_CONTAINER(button_box), 0);
   gtk_widget_show(button_box);   
 
-#ifdef HAVE_GTK2
   button = gtk_button_new_from_stock(GTK_STOCK_CANCEL);
-#else
-  button = gtk_button_new_with_label(BUTTON_CANCEL);
-#endif
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_close_setup_dialog_callback), setup_dialog);
   gtk_box_pack_start(GTK_BOX(button_box), button, TRUE, TRUE, 8);
   gtk_widget_show(button);
 
-#ifdef HAVE_GTK2
   button = gtk_button_new_from_stock(GTK_STOCK_OK);
-#else
-  button = gtk_button_new_with_label(BUTTON_OK);
-#endif
   gtk_widget_set_can_default(button, TRUE);
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_options_ok_callback), setup_dialog);
   gtk_box_pack_start(GTK_BOX(button_box), button, TRUE, TRUE, 0);

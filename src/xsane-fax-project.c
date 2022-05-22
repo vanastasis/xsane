@@ -821,21 +821,13 @@ static void xsane_fax_entry_rename_callback(GtkWidget *widget, gpointer data)
     gtk_widget_show(text);
 
 
-#ifdef HAVE_GTK2
-  button = gtk_button_new_from_stock(GTK_STOCK_CANCEL);
-#else
-  button = gtk_button_new_with_label(BUTTON_CANCEL);
-#endif
+    button = gtk_button_new_from_stock(GTK_STOCK_CANCEL);
     g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_fax_entry_rename_button_callback), GINT_TO_POINTER(-1));
     gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
     gtk_widget_show(button);
 
 
-#ifdef HAVE_GTK2
     button = gtk_button_new_from_stock(GTK_STOCK_OK);
-#else
-    button = gtk_button_new_with_label(BUTTON_OK);
-#endif
     g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_fax_entry_rename_button_callback), GINT_TO_POINTER(1));
     gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
     gtk_widget_show(button);

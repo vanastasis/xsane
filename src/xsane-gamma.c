@@ -226,25 +226,12 @@ static void xsane_draw_histogram_with_points(XsaneHistogram *hist,
 
   cairo_destroy(cr);
 
-#ifdef HAVE_GTK2
   gtk_widget_queue_draw(hist->widget);
 
   if (gtk_widget_get_window(hist->widget))
   {
     gdk_window_process_updates(gtk_widget_get_window(hist->widget), FALSE);
   }
-#else
-  {
-   GdkRectangle rect;
-
-    rect.x=0;
-    rect.y=0;
-    rect.width  = HIST_WIDTH;
-    rect.height = HIST_HEIGHT;
-
-    gtk_widget_draw(hist->pixmapwid, &rect);
-  }
-#endif
 }
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
@@ -328,25 +315,12 @@ static void xsane_draw_histogram_with_lines(XsaneHistogram *hist,
 
   cairo_destroy(cr);
 
-#ifdef HAVE_GTK2
   gtk_widget_queue_draw(hist->widget);
 
   if (gtk_widget_get_window(hist->widget))
   {
     gdk_window_process_updates(gtk_widget_get_window(hist->widget), FALSE);
   }
-#else
-  {
-   GdkRectangle rect;
-
-    rect.x=0;
-    rect.y=0;
-    rect.width  = HIST_WIDTH;
-    rect.height = HIST_HEIGHT;
-
-    gtk_widget_draw(hist->pixmapwid, &rect);
-  }
-#endif
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -463,25 +437,12 @@ void xsane_establish_slider(XsaneSlider *slider)
   gtk_image_set_from_pixbuf(GTK_IMAGE(slider->widget), pixbuf);
   g_object_unref(pixbuf);
 
-#ifdef HAVE_GTK2
   gtk_widget_queue_draw(slider->widget);
 
   if (gtk_widget_get_window(slider->widget))
   {
     gdk_window_process_updates(gtk_widget_get_window(slider->widget), FALSE);
   }
-#else
-  {
-   GdkRectangle rect;
-
-    rect.x=0;
-    rect.y=0;
-    rect.width  = HIST_WIDTH;
-    rect.height = HIST_HEIGHT;
-
-    gtk_widget_draw(slider->widget, &rect);
-  }
-#endif
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -522,25 +483,12 @@ void xsane_draw_slider_level(XsaneSlider *slider)
   gtk_image_set_from_pixbuf(GTK_IMAGE(slider->widget), pixbuf);
   g_object_unref(pixbuf);
 
-#ifdef HAVE_GTK2
   gtk_widget_queue_draw(slider->widget);
 
   if (gtk_widget_get_window(slider->widget))
   {
     gdk_window_process_updates(gtk_widget_get_window(slider->widget), FALSE);
   }
-#else
-  {
-   GdkRectangle rect;
-
-    rect.x=0;
-    rect.y=0;
-    rect.width  = HIST_WIDTH;
-    rect.height = HIST_HEIGHT;
-
-    gtk_widget_draw(slider->preview, &rect);
-  }
-#endif
 }
 /* ---------------------------------------------------------------------------------------------------------------------- */
 

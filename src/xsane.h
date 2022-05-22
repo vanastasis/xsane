@@ -277,17 +277,9 @@ typedef unsigned int cmsUInt32Number;
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 #if GTK_MAJOR_VERSION >= 2
-# define HAVE_GTK2
 # ifndef _WIN32
 #  define USE_GTK2_WINDOW_GET_POSITION
 # endif
-#endif
-
-#ifdef HAVE_GTK2
-# define HAVE_GTK_TEXT_VIEW_H
-# define DEF_GTK_MENU_ACCEL_VISIBLE GTK_ACCEL_VISIBLE
-#else /* we don't have gtk+-2.0 */
-# include "xsane-gtk-1_x-compat.h"
 #endif
 
 /* ---------------------------------------------------------------------------------------------------------------------- */

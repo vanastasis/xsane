@@ -2658,13 +2658,11 @@ static int xsane_viewer_read_image(Viewer *v)
     height = gdk_screen_height()-1;
   }
 
-#ifdef HAVE_GTK2
   if (gtk_widget_get_realized(v->top))
   {
     gtk_window_resize(GTK_WINDOW(v->top), width, height);
   }
   else
-#endif
   {
     gtk_window_set_default_size(GTK_WINDOW(v->top), width, height);
   }
@@ -2885,13 +2883,11 @@ static int xsane_viewer_read_image(Viewer *v)
     height = gdk_screen_height()-1;
   }
 
-#ifdef HAVE_GTK2
   if (GTK_WIDGET_REALIZED(v->top))
   {
     gtk_window_resize(GTK_WINDOW(v->top), width, height);
   }
   else
-#endif
   {
     gtk_window_set_default_size(GTK_WINDOW(v->top), width, height);
   }
