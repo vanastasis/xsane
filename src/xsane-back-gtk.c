@@ -1015,7 +1015,7 @@ GtkWidget *xsane_back_gtk_filetype_combobox_new(const char *filetype, GCallback 
 }
 
 /* ----------------------------------------------------------------------------------------------------------------- */
-
+#ifdef HAVE_LIBLCMS
 GtkWidget *xsane_back_gtk_cms_function_combobox_new(guint select_cms_function, GCallback cms_function_combobox_callback)
 {
  GtkWidget *xsane_cms_function_combobox;
@@ -1050,6 +1050,7 @@ GtkWidget *xsane_back_gtk_cms_function_combobox_new(guint select_cms_function, G
 
  return (xsane_cms_function_combobox);
 }
+#endif
 
 /* ----------------------------------------------------------------------------------------------------------------- */
 
@@ -1144,7 +1145,6 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
 {
  int ok = 0;
  GtkWidget *xsane_filetype_combobox;
- GtkWidget *xsane_cms_function_combobox = NULL;
  gint result;
  const gchar *accept_text = NULL;
  const gchar *reject_text = NULL;
@@ -1426,6 +1426,8 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
 #ifdef HAVE_LIBLCMS 
     if ((cms_function) && (show_extra_widgets & XSANE_GET_FILENAME_SHOW_CMS_FUNCTION))
     {
+      GtkWidget *xsane_cms_function_combobox = NULL;
+
       hbox = gtk_hbox_new(FALSE, 2);
       gtk_widget_show(hbox);
       gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 0);
@@ -1472,6 +1474,7 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
     if ((cms_function) && (show_extra_widgets & XSANE_GET_FILENAME_SHOW_CMS_FUNCTION))
     {
       GValue value=G_VALUE_INIT;
+      GtkWidget *xsane_cms_function_combobox = NULL;
 
       GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(xsane_cms_function_combobox));
       GtkTreeIter iter;
