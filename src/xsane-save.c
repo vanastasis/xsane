@@ -3920,7 +3920,7 @@ int xsane_save_ps(FILE *outfile, FILE *imagefile, const Image_info *image_info, 
                   int paper_left_margin, int paper_bottom_margin, int paper_width, int paper_height,
                   int paper_orientation, int flatedecode,
 		  cmsHTRANSFORM hTransform, int apply_ICM_profile, int embed_CSA, const char *CSA_profile,
-                  int embed_CRD, const char *CRD_profile, int cms_bpc, guint intent,
+                  int embed_CRD, const char *CRD_profile, int cms_bpc, cmsUInt32Number intent,
                   GtkProgressBar *progress_bar, int *cancel_save)
 {
   DBG(DBG_proc, "xsane_save_ps\n");
