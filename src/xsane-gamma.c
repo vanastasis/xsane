@@ -41,11 +41,11 @@
 
 /* forward declarations: */
 
-void xsane_clear_histogram(XsanePixmap *hist);
-static void xsane_draw_histogram_with_points(XsanePixmap *hist,
+void xsane_clear_histogram(XsaneHistogram *hist);
+static void xsane_draw_histogram_with_points(XsaneHistogram *hist,
                                              SANE_Int *count, SANE_Int *count_red, SANE_Int *count_green, SANE_Int *count_blue,
                                              int show_red, int show_green, int show_blue, int show_inten, double scale);
-static void xsane_draw_histogram_with_lines(XsanePixmap *hist, 
+static void xsane_draw_histogram_with_lines(XsaneHistogram *hist,
                                             SANE_Int *count, SANE_Int *count_red, SANE_Int *count_green, SANE_Int *count_blue,
                                             int show_red, int show_green, int show_blue, int show_inten, double scale);
 void xsane_draw_slider_level(XsaneSlider *slider);
@@ -54,7 +54,7 @@ void xsane_update_slider(XsaneSlider *slider);
 void xsane_update_sliders(void);
 static gint xsane_slider_callback(GtkWidget *widget, GdkEvent *event, XsaneSlider *slider);
 void xsane_create_slider(XsaneSlider *slider);
-void xsane_create_histogram(GtkWidget *parent, const char *title, int width, int height, XsanePixmap *hist);
+void xsane_create_histogram(GtkWidget *parent, const char *title, int width, int height, XsaneHistogram *hist);
 /* void xsane_get_free_gamma_curve(gdouble *free_color_gamma_data, SANE_Int *gammadata, */
 void xsane_get_free_gamma_curve(gdouble *free_color_gamma_data, u_char *gammadata,
                                 int negative, double gamma, double brightness, double contrast,
@@ -95,20 +95,27 @@ void xsane_set_auto_enhancement(void);
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void xsane_clear_histogram(XsanePixmap *hist)
+void xsane_clear_histogram(XsaneHistogram *hist)
 {
   DBG(DBG_proc, "xsane_clear_histogram\n");
+  cairo_t *cr;
 
-  if(hist->pixmap)
-  {
-    gdk_draw_rectangle(hist->pixmap, xsane.gc_backg, TRUE, 0, 0, HIST_WIDTH, HIST_HEIGHT);
-    gtk_widget_queue_draw(hist->pixmapwid);
-  }
+  if (!hist->surface) return;
+
+  cr = cairo_create(hist->surface);
+
+  cairo_set_operator(cr, CAIRO_OPERATOR_SOURCE);
+  cairo_set_source_rgb(cr, xsane.gc_backg[0], xsane.gc_backg[1], xsane.gc_backg[2]);
+  cairo_paint(cr);
+
+  cairo_destroy(cr);
+
+  gtk_widget_queue_draw(hist->widget); // do we need this?
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void xsane_draw_histogram_with_points(XsanePixmap *hist,
+static void xsane_draw_histogram_with_points(XsaneHistogram *hist,
                                              SANE_Int *count, SANE_Int *count_red, SANE_Int *count_green, SANE_Int *count_blue,
                                              int show_red, int show_green, int show_blue, int show_inten, double scale)
 {
@@ -121,280 +128,225 @@ static void xsane_draw_histogram_with_points(XsanePixmap *hist,
 #define XD 1
 #define YD 2
 
-  if(hist->pixmap)
+  if(!hist->surface) return;
+
+  cairo_t *cr;
+
+  cr = cairo_create(hist->surface);
+
+  cairo_set_operator(cr, CAIRO_OPERATOR_SOURCE);
+  cairo_set_source_rgb(cr, xsane.gc_backg[0], xsane.gc_backg[1], xsane.gc_backg[2]);
+  cairo_paint(cr);
+
+  cairo_set_line_cap (cr,CAIRO_LINE_CAP_ROUND);
+
+  red   = 0;
+  green = 0;
+  blue  = 0;
+
+  red1   = 0;
+  green1 = 0;
+  blue1  = 0;
+
+  // the last line cannot go beyond right border, hence the -1
+  for (i=0; i < (HIST_WIDTH - 1); i++)
   {
-    gdk_draw_rectangle(hist->pixmap, xsane.gc_backg, TRUE, 0, 0, HIST_WIDTH, HIST_HEIGHT);
+    // inten is the height of ith column and inten1 is the haight of the
+    // column right next to it
+    inten  = (int) (show_inten * count[i]     * scale);
+    inten1 = (int) (show_inten * count[i + 1] * scale);
 
-    red   = 0;
-    green = 0;
-    blue  = 0;
-
-    red1   = 0;
-    green1 = 0;
-    blue1  = 0;
-
-    // the last line cannot go beyond right border, hence the -1
-    for (i=0; i < (HIST_WIDTH - 1); i++)
+    if (xsane.xsane_channels > 1)
     {
-      // inten is the height of ith column and inten1 is the haight of the
-      // column right next to it
-      inten  = (int) (show_inten * count[i]     * scale);
-      inten1 = (int) (show_inten * count[i + 1] * scale);
+      red   = (int) (show_red   * count_red[i]   * scale);
+      green = (int) (show_green * count_green[i] * scale);
+      blue  = (int) (show_blue  * count_blue[i]  * scale);
 
-      if (xsane.xsane_channels > 1)
-      {
-        red   = (int) (show_red   * count_red[i]   * scale);
-        green = (int) (show_green * count_green[i] * scale);
-        blue  = (int) (show_blue  * count_blue[i]  * scale);
+      red1   = (int) (show_red   * count_red[i + 1]   * scale);
+      green1 = (int) (show_green * count_green[i + 1] * scale);
+      blue1  = (int) (show_blue  * count_blue[i + 1]  * scale);
+    }
 
-        red1   = (int) (show_red   * count_red[i + 1]   * scale);
-        green1 = (int) (show_green * count_green[i + 1] * scale);
-        blue1  = (int) (show_blue  * count_blue[i + 1]  * scale);
-      }
-
-      if (inten > HIST_HEIGHT)
+    if (inten > HIST_HEIGHT)
       inten = HIST_HEIGHT;
 
-      if (red > HIST_HEIGHT)
+    if (red > HIST_HEIGHT)
       red = HIST_HEIGHT;
 
-      if (green > HIST_HEIGHT)
+    if (green > HIST_HEIGHT)
       green = HIST_HEIGHT;
 
-      if (blue > HIST_HEIGHT)
+    if (blue > HIST_HEIGHT)
       blue = HIST_HEIGHT;
 
-      if (inten1 > HIST_HEIGHT)
+    if (inten1 > HIST_HEIGHT)
       inten1 = HIST_HEIGHT;
 
-      if (red1 > HIST_HEIGHT)
+    if (red1 > HIST_HEIGHT)
       red1 = HIST_HEIGHT;
 
-      if (green1 > HIST_HEIGHT)
+    if (green1 > HIST_HEIGHT)
       green1 = HIST_HEIGHT;
 
-      if (blue1 > HIST_HEIGHT)
+    if (blue1 > HIST_HEIGHT)
       blue1 = HIST_HEIGHT;
 
-      // draw the line from current column to the column just next to
-      // current on the right
-      gdk_draw_line(hist->pixmap, xsane.gc_red,
-	  	    i,     HIST_HEIGHT - red,
-		    i + 1, HIST_HEIGHT - red1);
+    cairo_set_source_rgb(cr, xsane.gc_red[0], xsane.gc_red[1], xsane.gc_red[2]);
+    cairo_move_to(cr, i,   HIST_HEIGHT - red);
+    cairo_close_path (cr);
+    cairo_stroke(cr);
+    cairo_move_to(cr, i+1, HIST_HEIGHT - red1);
+    cairo_close_path (cr);
+    cairo_stroke(cr);
+    cairo_stroke(cr);
 
-      gdk_draw_line(hist->pixmap, xsane.gc_green,
-	  	    i,     HIST_HEIGHT - green,
-		    i + 1, HIST_HEIGHT - green1);
+    cairo_set_source_rgb(cr, xsane.gc_green[0], xsane.gc_green[1], xsane.gc_green[2]);
+    cairo_move_to(cr, i,   HIST_HEIGHT - green);
+    cairo_close_path (cr);
+    cairo_stroke(cr);
+    cairo_move_to(cr, i+1, HIST_HEIGHT - green1);
+    cairo_close_path (cr);
+    cairo_stroke(cr);
 
-      gdk_draw_line(hist->pixmap, xsane.gc_blue,
-	  	    i,     HIST_HEIGHT - blue,
-		    i + 1, HIST_HEIGHT - blue1);
+    cairo_set_source_rgb(cr, xsane.gc_blue[0], xsane.gc_blue[1], xsane.gc_blue[2]);
+    cairo_move_to(cr, i,   HIST_HEIGHT - blue);
+    cairo_close_path (cr);
+    cairo_stroke(cr);
+    cairo_move_to(cr, i+1, HIST_HEIGHT - blue1);
+    cairo_stroke(cr);
 
-      gdk_draw_line(hist->pixmap, xsane.gc_black,
-	  	    i,     HIST_HEIGHT - inten,
-		    i + 1, HIST_HEIGHT - inten1);
-    }
+    cairo_set_source_rgb(cr, xsane.gc_black[0], xsane.gc_black[1], xsane.gc_black[2]);
+    cairo_move_to(cr, i, HIST_HEIGHT - inten);
+    cairo_close_path (cr);
+    cairo_stroke(cr);
+    cairo_move_to(cr, i+1, HIST_HEIGHT - inten1);
+    cairo_close_path (cr);
+    cairo_stroke(cr);
+  }
+
+  cairo_destroy(cr);
 
 #ifdef HAVE_GTK2
-    gtk_widget_queue_draw(hist->pixmapwid);
+  gtk_widget_queue_draw(hist->widget);
 
-    if (gtk_widget_get_window(hist->pixmapwid))
-    {
-      gdk_window_process_updates(gtk_widget_get_window(hist->pixmapwid), FALSE);
-    }
-#else
-    {
-     GdkRectangle rect;
-
-      rect.x=0;
-      rect.y=0;
-      rect.width  = HIST_WIDTH;
-      rect.height = HIST_HEIGHT;
-
-      gtk_widget_draw(hist->pixmapwid, &rect);
-    }
-#endif
+  if (gtk_widget_get_window(hist->widget))
+  {
+    gdk_window_process_updates(gtk_widget_get_window(hist->widget), FALSE);
   }
+#else
+  {
+   GdkRectangle rect;
+
+    rect.x=0;
+    rect.y=0;
+    rect.width  = HIST_WIDTH;
+    rect.height = HIST_HEIGHT;
+
+    gtk_widget_draw(hist->pixmapwid, &rect);
+  }
+#endif
 }
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void xsane_draw_histogram_with_lines(XsanePixmap *hist,
+static void xsane_draw_histogram_with_lines(XsaneHistogram *hist,
                                             SANE_Int *count, SANE_Int *count_red, SANE_Int *count_green, SANE_Int *count_blue,
                                             int show_red, int show_green, int show_blue, int show_inten, double scale)
 {
-  int i;
-  int inten, red, green, blue;
 
   DBG(DBG_proc, "xsane_draw_histogram_with_lines\n");
 
-  if (hist->pixmap)
+  if (!hist->surface) return;
+//    gdk_draw_rectangle(hist->pixmap, xsane.gc_backg, TRUE, 0, 0, HIST_WIDTH, HIST_HEIGHT); // XXX
+
+  cairo_t *cr;
+
+  cr = cairo_create(hist->surface);
+
+  cairo_set_operator(cr,CAIRO_OPERATOR_SOURCE);
+  cairo_set_source_rgb(cr, xsane.gc_backg[0], xsane.gc_backg[1], xsane.gc_backg[2]);
+  cairo_paint(cr);
+
+//  cairo_set_line_width(cr, 1.0);
+
+  int pos[4];
+  memset(pos, 0, sizeof(pos));
+
+  for (int i=0; i < HIST_WIDTH; ++i)
   {
-    gdk_draw_rectangle(hist->pixmap, xsane.gc_backg, TRUE, 0, 0, HIST_WIDTH, HIST_HEIGHT);
+    pos[3] = (int) (show_inten * count[i] * scale);
 
-    red   = 0;
-    green = 0;
-    blue  = 0;
-
-    for (i=0; i < HIST_WIDTH; i++)
+    if (xsane.xsane_channels > 1)
     {
-      inten = (int) (show_inten * count[i] * scale);
-
-      if (xsane.xsane_channels > 1)
-      {
-        red   = (int) (show_red   * count_red[i]   * scale);
-        green = (int) (show_green * count_green[i] * scale);
-        blue  = (int) (show_blue  * count_blue[i]  * scale);
-      }
-
-      if (inten > HIST_HEIGHT)
-      {
-        inten = HIST_HEIGHT;
-      }
-
-      if (red > HIST_HEIGHT)
-      {
-        red = HIST_HEIGHT;
-      }
-
-      if (green > HIST_HEIGHT)
-      {
-        green = HIST_HEIGHT;
-      }
-
-      if (blue > HIST_HEIGHT)
-      {
-        blue = HIST_HEIGHT;
-      }
-
-      // Go through all permutations of R, G and B and draw histogram 
-      // using complementary colors if they are not zero
-      if (green <= red &&
-          green >= blue)
-      {
-	// if there is line to draw, draw the line.
-	if (red > 0)
-          gdk_draw_line(hist->pixmap, xsane.gc_red,
-	  	        i, HIST_HEIGHT - red + 1,
-		        i, HIST_HEIGHT);
-	if (green > 0)
-          gdk_draw_line(hist->pixmap, xsane.gc_yellow,
-		        i, HIST_HEIGHT - green + 1,
-		        i, HIST_HEIGHT);
-	if (blue > 0)
-          gdk_draw_line(hist->pixmap, xsane.gc_white,
-		        i, HIST_HEIGHT - blue + 1,
-		        i, HIST_HEIGHT);
-      }
-      else if (blue <= red &&
-	       blue >= green)
-      {
-	if (red > 0)
-          gdk_draw_line(hist->pixmap, xsane.gc_red,
-		        i, HIST_HEIGHT - red + 1,
-		        i, HIST_HEIGHT);
-	if (blue > 0)
-          gdk_draw_line(hist->pixmap, xsane.gc_magenta,
-		        i, HIST_HEIGHT - blue + 1,
-		        i, HIST_HEIGHT);
-	if (green > 0)
-          gdk_draw_line(hist->pixmap, xsane.gc_white,
-		        i, HIST_HEIGHT - green + 1,
-		        i, HIST_HEIGHT);
-	
-      }
-      else if (red <= green &&
-	       red >= blue)
-      {
-	if (green > 0)
-          gdk_draw_line(hist->pixmap, xsane.gc_green,
-		        i, HIST_HEIGHT - green + 1,
-		        i, HIST_HEIGHT);
-	if (red > 0)
-          gdk_draw_line(hist->pixmap, xsane.gc_yellow,
-		        i, HIST_HEIGHT - red + 1,
-		        i, HIST_HEIGHT);
-	if (blue > 0)
-          gdk_draw_line(hist->pixmap, xsane.gc_white,
-		        i, HIST_HEIGHT - blue + 1,
-		        i, HIST_HEIGHT);
-      }
-      else if (blue <= green &&
-	       blue >= red)
-      {
-	if (green > 0)
-          gdk_draw_line(hist->pixmap, xsane.gc_green,
-		        i, HIST_HEIGHT - green + 1,
-		        i, HIST_HEIGHT);
-	if (blue > 0)
-          gdk_draw_line(hist->pixmap, xsane.gc_cyan,
-		        i, HIST_HEIGHT - blue + 1,
-		        i, HIST_HEIGHT);
-	if (red > 0)
-          gdk_draw_line(hist->pixmap, xsane.gc_white,
-		        i, HIST_HEIGHT - red + 1,
-		        i, HIST_HEIGHT);
-	
-      }
-      else if (red <= blue &&
-	       red >= green)
-      {
-	if (blue > 0)
-          gdk_draw_line(hist->pixmap, xsane.gc_blue,
-		        i, HIST_HEIGHT - blue + 1,
-		        i, HIST_HEIGHT);
-	if (red > 0)
-          gdk_draw_line(hist->pixmap, xsane.gc_magenta,
-		        i, HIST_HEIGHT - red + 1,
-		        i, HIST_HEIGHT);
-	if (green > 0)
-          gdk_draw_line(hist->pixmap, xsane.gc_white,
-		        i, HIST_HEIGHT - green + 1,
-		        i, HIST_HEIGHT);
-	
-      }
-      else if (green <= blue &&
-	       green >= red)
-      {
-	if (blue > 0)
-          gdk_draw_line(hist->pixmap, xsane.gc_blue,
-		        i, HIST_HEIGHT - blue + 1,
-		        i, HIST_HEIGHT);
-	if (green > 0)
-          gdk_draw_line(hist->pixmap, xsane.gc_cyan,
-		        i, HIST_HEIGHT - green + 1,
-		        i, HIST_HEIGHT);
-	if (red > 0)
-          gdk_draw_line(hist->pixmap, xsane.gc_white,
-		        i, HIST_HEIGHT - red + 1,
-		        i, HIST_HEIGHT);
-	
-      }
-
-      gdk_draw_line(hist->pixmap, xsane.gc_black,
-		    i, HIST_HEIGHT - inten + 1,
-		    i, HIST_HEIGHT);
+      pos[0] = (int) (show_red   * count_red[i]   * scale);
+      pos[1] = (int) (show_green * count_green[i] * scale);
+      pos[2] = (int) (show_blue  * count_blue[i]  * scale);
     }
+
+    for (int j = 0; j < 4; ++j) {
+     if (pos[j] > HIST_HEIGHT) {
+       pos[j] = HIST_HEIGHT;
+     }
+    }
+
+    int num[4];
+    for (int j = 0; j < 4; ++j) {
+      num[j] = 0;
+      for (int k = 0 ; k < 4; ++k) {
+        if (pos[k] < pos[j]) {
+         ++num[k];
+        }
+      }
+    }
+
+    for (int j = 0; j < 4; ++j) {
+      if (num[0] == j) {
+        cairo_set_source_rgb(cr, xsane.gc_red[0], xsane.gc_red[1], xsane.gc_red[2]);
+        cairo_move_to(cr, i, HIST_HEIGHT - pos[0] + 1);
+        cairo_line_to(cr, i, HIST_HEIGHT);
+        cairo_stroke(cr);
+      }
+      if (num[1] == j) {
+        cairo_set_source_rgb(cr, xsane.gc_green[0], xsane.gc_green[1], xsane.gc_green[2]);
+        cairo_move_to(cr, i, HIST_HEIGHT - pos[1] + 1);
+        cairo_line_to(cr, i, HIST_HEIGHT);
+        cairo_stroke(cr);
+      }
+      if (num[2] == j) {
+        cairo_set_source_rgb(cr, xsane.gc_blue[0], xsane.gc_blue[1], xsane.gc_blue[2]);
+        cairo_move_to(cr, i, HIST_HEIGHT - pos[2] + 1);
+        cairo_line_to(cr, i, HIST_HEIGHT);
+        cairo_stroke(cr);
+      }
+      if (num[3] == j) {
+        cairo_set_source_rgb(cr, xsane.gc_black[0], xsane.gc_black[1], xsane.gc_black[2]);
+        cairo_move_to(cr, i, HIST_HEIGHT - pos[3] + 1);
+        cairo_line_to(cr, i, HIST_HEIGHT);
+        cairo_stroke(cr);
+      }
+    }
+  }
+
+  cairo_destroy(cr);
 
 #ifdef HAVE_GTK2
-    gtk_widget_queue_draw(hist->pixmapwid);
+  gtk_widget_queue_draw(hist->widget);
 
-    if (gtk_widget_get_window(hist->pixmapwid))
-    {
-      gdk_window_process_updates(gtk_widget_get_window(hist->pixmapwid), FALSE);
-    }
-#else
-    {
-     GdkRectangle rect;
-
-      rect.x=0;
-      rect.y=0;
-      rect.width  = HIST_WIDTH;
-      rect.height = HIST_HEIGHT;
-
-      gtk_widget_draw(hist->pixmapwid, &rect);
-    }
-#endif
+  if (gtk_widget_get_window(hist->widget))
+  {
+    gdk_window_process_updates(gtk_widget_get_window(hist->widget), FALSE);
   }
+#else
+  {
+   GdkRectangle rect;
+
+    rect.x=0;
+    rect.y=0;
+    rect.width  = HIST_WIDTH;
+    rect.height = HIST_HEIGHT;
+
+    gtk_widget_draw(hist->pixmapwid, &rect);
+  }
+#endif
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -803,21 +755,74 @@ void xsane_create_slider(XsaneSlider *slider)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void xsane_create_histogram(GtkWidget *parent, const char *title, int width, int height, XsanePixmap *hist)
+static gboolean xsane_hist_configure_event_cb(GtkWidget *widget, GdkEventConfigure *event, gpointer data)
 {
-  GdkBitmap *mask=NULL;
+ XsaneHistogram *hist = (XsaneHistogram*) data;
 
+  DBG(DBG_proc, "xsane_hist_configure_event_cb\n");
+  if (hist->surface)
+    cairo_surface_destroy(hist->surface);
+
+  GtkRequisition wanted_size;
+  gtk_widget_size_request(widget, &wanted_size);
+
+  hist->surface = gdk_window_create_similar_surface(gtk_widget_get_window(widget),
+                                                     CAIRO_CONTENT_COLOR,
+                                                     wanted_size.width  /* gtk_widget_get_allocated_width(widget)  */,
+                                                     wanted_size.height /* gtk_widget_get_allocated_height(widget) */);
+
+  /* Initialize the surface to white */
+  xsane_clear_histogram(hist);
+
+  /* We've handled the configure event, no need for further processing. */
+  return TRUE;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
+// static gboolean xsane_hist_draw_cb(GtkWidget *widget, cairo_t *cr, gpointer data) // gtk3
+gboolean xsane_hist_draw_cb(GtkWidget *widget, GdkEventExpose *event, gpointer data)
+{
+ XsaneHistogram *hist = (XsaneHistogram*) data;
+
+  DBG(DBG_proc, "xsane_hist_draw_cb\n");
+
+  if (!hist->surface) return FALSE;
+
+  cairo_t *cr;
+
+//  cr = cairo_create(hist->surface);
+  cr = gdk_cairo_create(gtk_widget_get_window(widget));
+
+  cairo_set_operator(cr, CAIRO_OPERATOR_SOURCE);
+  cairo_set_source_surface(cr, hist->surface, 0, 0);
+  cairo_paint(cr);
+
+  cairo_destroy(cr);
+
+  return FALSE;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
+void xsane_create_histogram(GtkWidget *parent, const char *title, int width, int height, XsaneHistogram *hist)
+{
   DBG(DBG_proc, "xsane_create_histogram\n");
 
-   hist->frame     = gtk_frame_new(title);
-   hist->pixmap    = gdk_pixmap_new(gtk_widget_get_window(xsane.histogram_dialog), width, height, -1);
-   hist->pixmapwid = gtk_image_new_from_pixmap(hist->pixmap, mask);
-   gtk_container_add(GTK_CONTAINER(hist->frame), hist->pixmapwid);
-   gdk_draw_rectangle(hist->pixmap, xsane.gc_backg, TRUE, 0, 0, width, height);
+  hist->frame     = gtk_frame_new(title);
+  gtk_frame_set_shadow_type(GTK_FRAME(hist->frame), GTK_SHADOW_NONE);
 
-   gtk_box_pack_start(GTK_BOX(parent), hist->frame, FALSE, FALSE, 2);
-   gtk_widget_show(hist->pixmapwid);
-   gtk_widget_show(hist->frame);
+  hist->widget = gtk_drawing_area_new();
+  gtk_widget_set_size_request(hist->widget, width, height);
+  gtk_container_add(GTK_CONTAINER(hist->frame), hist->widget);
+  hist->surface = NULL;
+  // g_signal_connect(hist->drawing_area, "draw",            G_CALLBACK(xsane_hist_draw_cb), hist); // gtk3!
+  g_signal_connect(hist->widget, "expose_event",    G_CALLBACK(xsane_hist_draw_cb), hist);
+  g_signal_connect(hist->widget, "configure-event", G_CALLBACK(xsane_hist_configure_event_cb), hist);
+
+  gtk_box_pack_start(GTK_BOX(parent), hist->frame, FALSE, FALSE, 2);
+  gtk_widget_show(hist->widget);
+  gtk_widget_show(hist->frame);
  }                           
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -2274,17 +2279,6 @@ void xsane_create_histogram_dialog(const char *devicetext)
  GtkWidget *xsane_color_hbox;
  GtkWidget *xsane_histogram_vbox;  
  GtkWidget *button;  
- GdkColor color_black;
- GdkColor color_red;
- GdkColor color_green;
- GdkColor color_blue;
- GdkColor color_white;
- GdkColor color_cyan;
- GdkColor color_magenta;
- GdkColor color_yellow;
- GdkColor color_backg;
- GdkColormap *colormap;
- GtkStyle *style;
 
   DBG(DBG_proc, "xsane_create_histogram_dialog\n");
 
@@ -2306,80 +2300,41 @@ void xsane_create_histogram_dialog(const char *devicetext)
   /* set gc for histogram drawing */
   gtk_widget_realize(xsane.histogram_dialog); /* realize dialog to get colors and style */
 
-  style = gtk_widget_get_style(xsane.histogram_dialog);
+
 /*
+  style = gtk_widget_get_style(xsane.histogram_dialog);
   style = gtk_rc_get_style(xsane.histogram_dialog);
   style = gtk_widget_get_default_style();
 */
 
-  xsane.gc_trans = style->bg_gc[GTK_STATE_NORMAL];
-  xsane.bg_trans = &style->bg[GTK_STATE_NORMAL];   
+  xsane.gc_black[0]   = 0.0;
+  xsane.gc_black[1]   = 0.0;
+  xsane.gc_black[2]   = 0.0;
 
-  colormap = gdk_drawable_get_colormap(gtk_widget_get_window(xsane.histogram_dialog));
+  xsane.gc_red[0]     = 40000.0/65535.0;
+  xsane.gc_red[1]     = 10000.0/65535.0;
+  xsane.gc_red[2]     = 10000.0/65535.0;
 
-  xsane.gc_black  = gdk_gc_new(gtk_widget_get_window(xsane.histogram_dialog));
-  color_black.red   = 0;
-  color_black.green = 0;
-  color_black.blue  = 0;
-  gdk_color_alloc(colormap, &color_black);
-  gdk_gc_set_foreground(xsane.gc_black, &color_black);
+  xsane.gc_green[0]   = 10000.0/65535.0;
+  xsane.gc_green[1]   = 40000.0/65535.0;
+  xsane.gc_green[2]   = 10000.0/65535.0;
 
-  xsane.gc_red   = gdk_gc_new(gtk_widget_get_window(xsane.histogram_dialog));
-  color_red.red   = 40000;
-  color_red.green = 10000;
-  color_red.blue  = 10000;
-  gdk_color_alloc(colormap, &color_red);
-  gdk_gc_set_foreground(xsane.gc_red, &color_red);
+  xsane.gc_blue[0]    = 10000.0/65535.0;
+  xsane.gc_blue[1]    = 10000.0/65535.0;
+  xsane.gc_blue[2]    = 40000.0/65535.0;
 
-  xsane.gc_green = gdk_gc_new(gtk_widget_get_window(xsane.histogram_dialog));
-  color_green.red   = 10000;
-  color_green.green = 40000;
-  color_green.blue  = 10000;
-  gdk_color_alloc(colormap, &color_green);
-  gdk_gc_set_foreground(xsane.gc_green, &color_green);
+#if 0 // gtk3?
+  GtkStyleContext *scontext = gtk_widget_get_style_context(xsane.histogram_dialog);
+  GdkRGBA *bg_col;
+  gtk_style_context_get_background_color(scontext, GTK_STATE_FLAG_NORMAL, &bg_col);
+  xsane.gc_backg[0] = bg_col.red;
+  xsane.gc_backg[1] = bg_col.green;
+  xsane.gc_backg[2] = bg_col.blue;
+#endif
 
-  xsane.gc_blue  = gdk_gc_new(gtk_widget_get_window(xsane.histogram_dialog));
-  color_blue.red   = 10000;
-  color_blue.green = 10000;
-  color_blue.blue  = 40000;
-  gdk_color_alloc(colormap, &color_blue);
-  gdk_gc_set_foreground(xsane.gc_blue, &color_blue);
-
-  xsane.gc_white  = gdk_gc_new(gtk_widget_get_window(xsane.histogram_dialog));
-  color_white.red   = 60000;
-  color_white.green = 60000;
-  color_white.blue  = 60000;
-  gdk_color_alloc(colormap, &color_white);
-  gdk_gc_set_foreground(xsane.gc_white, &color_white);
-
-  xsane.gc_cyan   = gdk_gc_new(gtk_widget_get_window(xsane.histogram_dialog));
-  color_cyan.red   = 20000;
-  color_cyan.green = 50000;
-  color_cyan.blue  = 50000;
-  gdk_color_alloc(colormap, &color_cyan);
-  gdk_gc_set_foreground(xsane.gc_cyan, &color_cyan);
-
-  xsane.gc_magenta = gdk_gc_new(gtk_widget_get_window(xsane.histogram_dialog));
-  color_magenta.red   = 50000;
-  color_magenta.green = 20000;
-  color_magenta.blue  = 50000;
-  gdk_color_alloc(colormap, &color_magenta);
-  gdk_gc_set_foreground(xsane.gc_magenta, &color_magenta);
-
-  xsane.gc_yellow  = gdk_gc_new(gtk_widget_get_window(xsane.histogram_dialog));
-  color_yellow.red   = 50000;
-  color_yellow.green = 50000;
-  color_yellow.blue  = 20000;
-  gdk_color_alloc(colormap, &color_yellow);
-  gdk_gc_set_foreground(xsane.gc_yellow, &color_yellow);
-
-  xsane.gc_backg  = gdk_gc_new(gtk_widget_get_window(xsane.histogram_dialog));
-  color_backg.red   = 50000;
-  color_backg.green = 50000;
-  color_backg.blue  = 50000;
-  gdk_color_alloc(colormap, &color_backg);
-  gdk_gc_set_foreground(xsane.gc_backg, &color_backg);                              
-
+  xsane.gc_backg[0]   = 50000.0/65535.0;
+  xsane.gc_backg[1]   = 50000.0/65535.0;
+  xsane.gc_backg[2]   = 50000.0/65535.0;
 
   /* add histogram images and sliders */
 

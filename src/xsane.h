@@ -591,12 +591,13 @@ enum
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-typedef struct XsanePixmap
+typedef struct XsaneHistogram
 {
   GtkWidget *frame;
-  GdkPixmap *pixmap;
-  GtkWidget *pixmapwid;
-} XsanePixmap;
+  cairo_surface_t *surface;
+  GdkPixbuf *pixbuf;
+  GtkWidget *widget;
+} XsaneHistogram;
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
@@ -762,8 +763,8 @@ typedef struct Xsane
     int reduce_16bit_to_8bit;
 
     /* histogram window */
-    struct XsanePixmap histogram_raw;
-    struct XsanePixmap histogram_enh;
+    struct XsaneHistogram histogram_raw;
+    struct XsaneHistogram histogram_enh;
 
     struct XsaneSlider slider_gray;
     struct XsaneSlider slider_red;
@@ -802,17 +803,11 @@ typedef struct Xsane
     int contrast_max;
 
     /* colors */
-    GdkGC *gc_red;
-    GdkGC *gc_green;
-    GdkGC *gc_blue;
-    GdkGC *gc_black;
-    GdkGC *gc_cyan;
-    GdkGC *gc_magenta;
-    GdkGC *gc_yellow;
-    GdkGC *gc_white;
-    GdkGC *gc_trans;
-    GdkGC *gc_backg;
-    GdkColor *bg_trans;
+    double gc_black[3];
+    double gc_red[3];
+    double gc_green[3];
+    double gc_blue[3];
+    double gc_backg[3];
 
     int copy_number;
     double zoom;
