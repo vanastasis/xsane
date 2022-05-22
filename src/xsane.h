@@ -79,6 +79,7 @@ typedef DWORD cmsUInt32Number;
 # endif
 #else
 # define cmsHTRANSFORM void *
+typedef unsigned int cmsUInt32Number;
 #endif
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
