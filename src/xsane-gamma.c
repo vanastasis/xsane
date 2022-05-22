@@ -351,35 +351,45 @@ static void xsane_draw_histogram_with_lines(XsaneHistogram *hist,
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
+void slider_pixbuf_data_destroy(guchar* pixels, gpointer data) {
+  DBG(DBG_proc, "slider_pixbuf_data_destroy\n");
+  free(pixels);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
 void xsane_establish_slider(XsaneSlider *slider)
 {
- int x, y, pos, len;
- guchar buf[XSANE_SLIDER_WIDTH*3];
-
   DBG(DBG_proc, "xsane_establish_slider\n");
 
-  buf[0] = buf[1] = buf[2] = 0;
-  buf[3+0] = buf[3+1] = buf[3+2]= 0;
+  guchar *buf = malloc(XSANE_SLIDER_WIDTH * XSANE_SLIDER_HEIGHT * 3);
 
-  for (x = 0; x < 256; x++)
+  for (int y = 0; y < XSANE_SLIDER_HEIGHT; y++)
   {
-    buf[3*x+0+6] = (guchar) (x * slider->r);
-    buf[3*x+1+6] = (guchar) (x * slider->g);
-    buf[3*x+2+6] = (guchar) (x * slider->b);
-  }
+    buf[y * XSANE_SLIDER_WIDTH * 3 + 0    ] =
+    buf[y * XSANE_SLIDER_WIDTH * 3 + 1    ] =
+    buf[y * XSANE_SLIDER_WIDTH * 3 + 2    ] =
+    buf[y * XSANE_SLIDER_WIDTH * 3 + 3 + 0] =
+    buf[y * XSANE_SLIDER_WIDTH * 3 + 3 + 1] =
+    buf[y * XSANE_SLIDER_WIDTH * 3 + 3 + 2]= 0;
 
-  buf[258*3+0] = (guchar) (255 * slider->r);
-  buf[258*3+1] = (guchar) (255 * slider->g);
-  buf[258*3+2] = (guchar) (255 * slider->b);
+    for (int x = 0; x < 256; x++)
+    {
+      buf[y * XSANE_SLIDER_WIDTH * 3 + 3 *x + 0 +6] = (guchar) (x * slider->r);
+      buf[y * XSANE_SLIDER_WIDTH * 3 + 3 *x + 1 +6] = (guchar) (x * slider->g);
+      buf[y * XSANE_SLIDER_WIDTH * 3 + 3 *x + 2 +6] = (guchar) (x * slider->b);
+    }
 
-  buf[259*3+0] = (guchar) (255 * slider->r);
-  buf[259*3+1] = (guchar) (255 * slider->g);
-  buf[259*3+2] = (guchar) (255 * slider->b);
+    buf[y * XSANE_SLIDER_WIDTH * 3 + 258 * 3 + 0] = (guchar) (255 * slider->r);
+    buf[y * XSANE_SLIDER_WIDTH * 3 + 258 * 3 + 1] = (guchar) (255 * slider->g);
+    buf[y * XSANE_SLIDER_WIDTH * 3 + 258 * 3 + 2] = (guchar) (255 * slider->b);
 
-  for (y = 0; y < XSANE_SLIDER_HEIGHT; y++)
-  {
-    pos = slider->position[0]-y/2;
-    len = y;
+    buf[y * XSANE_SLIDER_WIDTH * 3 + 259 * 3 + 0] = (guchar) (255 * slider->r);
+    buf[y * XSANE_SLIDER_WIDTH * 3 + 259 * 3 + 1] = (guchar) (255 * slider->g);
+    buf[y * XSANE_SLIDER_WIDTH * 3 + 259 * 3 + 2] = (guchar) (255 * slider->b);
+
+    int pos = slider->position[0]-y/2;
+    int len = y;
     if (pos<-2)
     {
       len = len + pos + 2;
@@ -387,43 +397,41 @@ void xsane_establish_slider(XsaneSlider *slider)
     }
     pos = pos * 3 + 6;
 
-    for (x = 0; x <= len; x++)
+    for (int x = 0; x <= len; x++)
     {
       if ((x == 0) || (x == len) || (y == XSANE_SLIDER_HEIGHT-1))
       {
-        buf[pos++] = 255;
-        buf[pos++] = 255;
-        buf[pos++] = 255;
+        buf[y * XSANE_SLIDER_WIDTH * 3 + pos++] = 255;
+        buf[y * XSANE_SLIDER_WIDTH * 3 + pos++] = 255;
+        buf[y * XSANE_SLIDER_WIDTH * 3 + pos++] = 255;
       }
       else
       {
-        buf[pos++] = 0;
-        buf[pos++] = 0;
-        buf[pos++] = 0;
+        buf[y * XSANE_SLIDER_WIDTH * 3 + pos++] = 0;
+        buf[y * XSANE_SLIDER_WIDTH * 3 + pos++] = 0;
+        buf[y * XSANE_SLIDER_WIDTH * 3 + pos++] = 0;
       }
     }
-
 
     pos = slider->position[1]-y/2;
     len = y;
     pos = pos * 3 + 6;
 
-    for (x = 0; x <= len; x++)
+    for (int x = 0; x <= len; x++)
     {
       if ((x == 0) || (x == len) || (y == XSANE_SLIDER_HEIGHT-1))
       {
-        buf[pos++] = 255;
-        buf[pos++] = 255;
-        buf[pos++] = 255;
+        buf[y * XSANE_SLIDER_WIDTH * 3 + pos++] = 255;
+        buf[y * XSANE_SLIDER_WIDTH * 3 + pos++] = 255;
+        buf[y * XSANE_SLIDER_WIDTH * 3 + pos++] = 255;
       }
       else
       {
-        buf[pos++] = 128;
-        buf[pos++] = 128;
-        buf[pos++] = 128;
+        buf[y * XSANE_SLIDER_WIDTH * 3 + pos++] = 128;
+        buf[y * XSANE_SLIDER_WIDTH * 3 + pos++] = 128;
+        buf[y * XSANE_SLIDER_WIDTH * 3 + pos++] = 128;
       }
     }
-
 
     pos = slider->position[2]-y/2;
     len = y;
@@ -433,43 +441,46 @@ void xsane_establish_slider(XsaneSlider *slider)
     }
     pos = pos * 3 + 6;
 
-    for (x=0; x<=len; x++)
+    for (int x=0; x<=len; x++)
     {
       if ((x == 0) || (x == len) || (y == XSANE_SLIDER_HEIGHT-1))
       {
-        buf[pos++] = 0;
-        buf[pos++] = 0;
-        buf[pos++] = 0;
+        buf[y * XSANE_SLIDER_WIDTH * 3 + pos++] = 0;
+        buf[y * XSANE_SLIDER_WIDTH * 3 + pos++] = 0;
+        buf[y * XSANE_SLIDER_WIDTH * 3 + pos++] = 0;
       }
       else
       {
-        buf[pos++] = 255;
-        buf[pos++] = 255;
-        buf[pos++] = 255;
+        buf[y * XSANE_SLIDER_WIDTH * 3 + pos++] = 255;
+        buf[y * XSANE_SLIDER_WIDTH * 3 + pos++] = 255;
+        buf[y * XSANE_SLIDER_WIDTH * 3 + pos++] = 255;
       }
     }
-
-    gtk_preview_draw_row(GTK_PREVIEW(slider->preview),buf, 0, y, XSANE_SLIDER_WIDTH);
   }
 
+  GdkPixbuf* pixbuf = gdk_pixbuf_new_from_data(buf, GDK_COLORSPACE_RGB, FALSE, 8, XSANE_SLIDER_WIDTH,
+                                               XSANE_SLIDER_HEIGHT, XSANE_SLIDER_WIDTH * 3, slider_pixbuf_data_destroy, NULL);
+  gtk_image_set_from_pixbuf(GTK_IMAGE(slider->widget), pixbuf);
+  g_object_unref(pixbuf);
+
 #ifdef HAVE_GTK2
-    gtk_widget_queue_draw(slider->preview);
+  gtk_widget_queue_draw(slider->widget);
 
-    if (gtk_widget_get_window(slider->preview))
-    {
-      gdk_window_process_updates(gtk_widget_get_window(slider->preview), FALSE);
-    }
+  if (gtk_widget_get_window(slider->widget))
+  {
+    gdk_window_process_updates(gtk_widget_get_window(slider->widget), FALSE);
+  }
 #else
-    {
-     GdkRectangle rect;
+  {
+   GdkRectangle rect;
 
-      rect.x=0;
-      rect.y=0;
-      rect.width  = HIST_WIDTH;
-      rect.height = HIST_HEIGHT;
+    rect.x=0;
+    rect.y=0;
+    rect.width  = HIST_WIDTH;
+    rect.height = HIST_HEIGHT;
 
-      gtk_widget_draw(slider->preview, &rect);
-    }
+    gtk_widget_draw(slider->widget, &rect);
+  }
 #endif
 }
 
@@ -477,52 +488,58 @@ void xsane_establish_slider(XsaneSlider *slider)
 
 void xsane_draw_slider_level(XsaneSlider *slider)
 {
- int i;
- guchar buf[XSANE_SLIDER_WIDTH*3];
-
   DBG(DBG_proc, "xsane_draw_slider_level\n");
 
-  buf[0] = buf[1] = buf[2] = 0;
-  buf[3+0] = buf[3+1] = buf[3+2]= 0;
+  guchar *buf = malloc(XSANE_SLIDER_WIDTH * XSANE_SLIDER_HEIGHT * 3);
 
-  for (i=0; i<256; i++)
+  for (int y = 0; y < XSANE_SLIDER_HEIGHT; y++)
   {
-    buf[3*i+0+6] = (guchar) (i * slider->r);
-    buf[3*i+1+6] = (guchar) (i * slider->g);
-    buf[3*i+2+6] = (guchar) (i * slider->b);
+    buf[y * XSANE_SLIDER_WIDTH * 3 + 0    ] =
+    buf[y * XSANE_SLIDER_WIDTH * 3 + 1    ] =
+    buf[y * XSANE_SLIDER_WIDTH * 3 + 2    ] =
+    buf[y * XSANE_SLIDER_WIDTH * 3 + 3 + 0] =
+    buf[y * XSANE_SLIDER_WIDTH * 3 + 3 + 1] =
+    buf[y * XSANE_SLIDER_WIDTH * 3 + 3 + 2]= 0;
+
+    for (int x = 0; x < 256; x++)
+    {
+      buf[y * XSANE_SLIDER_WIDTH * 3 + 3 *x + 0 +6] = (guchar) (x * slider->r);
+      buf[y * XSANE_SLIDER_WIDTH * 3 + 3 *x + 1 +6] = (guchar) (x * slider->g);
+      buf[y * XSANE_SLIDER_WIDTH * 3 + 3 *x + 2 +6] = (guchar) (x * slider->b);
+    }
+
+    buf[y * XSANE_SLIDER_WIDTH * 3 + 258 * 3 + 0] = (guchar) (255 * slider->r);
+    buf[y * XSANE_SLIDER_WIDTH * 3 + 258 * 3 + 1] = (guchar) (255 * slider->g);
+    buf[y * XSANE_SLIDER_WIDTH * 3 + 258 * 3 + 2] = (guchar) (255 * slider->b);
+
+    buf[y * XSANE_SLIDER_WIDTH * 3 + 259 * 3 + 0] = (guchar) (255 * slider->r);
+    buf[y * XSANE_SLIDER_WIDTH * 3 + 259 * 3 + 1] = (guchar) (255 * slider->g);
+    buf[y * XSANE_SLIDER_WIDTH * 3 + 259 * 3 + 2] = (guchar) (255 * slider->b);
   }
 
-  buf[258*3+0] = (guchar) (255 * slider->r);
-  buf[258*3+1] = (guchar) (255 * slider->g);
-  buf[258*3+2] = (guchar) (255 * slider->b);
-
-  buf[259*3+0] = (guchar) (255 * slider->r);
-  buf[259*3+1] = (guchar) (255 * slider->g);
-  buf[259*3+2] = (guchar) (255 * slider->b);
-
-  for (i=0; i<XSANE_SLIDER_HEIGHT; i++)
-  {
-    gtk_preview_draw_row(GTK_PREVIEW(slider->preview),buf, 0, i, XSANE_SLIDER_WIDTH);
-  }
+  GdkPixbuf* pixbuf = gdk_pixbuf_new_from_data(buf, GDK_COLORSPACE_RGB, FALSE, 8, XSANE_SLIDER_WIDTH,
+                                               XSANE_SLIDER_HEIGHT, XSANE_SLIDER_WIDTH * 3, slider_pixbuf_data_destroy, NULL);
+  gtk_image_set_from_pixbuf(GTK_IMAGE(slider->widget), pixbuf);
+  g_object_unref(pixbuf);
 
 #ifdef HAVE_GTK2
-    gtk_widget_queue_draw(slider->preview);
+  gtk_widget_queue_draw(slider->widget);
 
-    if (gtk_widget_get_window(slider->preview))
-    {
-      gdk_window_process_updates(gtk_widget_get_window(slider->preview), FALSE);
-    }
+  if (gtk_widget_get_window(slider->widget))
+  {
+    gdk_window_process_updates(gtk_widget_get_window(slider->widget), FALSE);
+  }
 #else
-    {
-     GdkRectangle rect;
+  {
+   GdkRectangle rect;
 
-      rect.x=0;
-      rect.y=0;
-      rect.width  = HIST_WIDTH;
-      rect.height = HIST_HEIGHT;
+    rect.x=0;
+    rect.y=0;
+    rect.width  = HIST_WIDTH;
+    rect.height = HIST_HEIGHT;
 
-      gtk_widget_draw(slider->preview, &rect);
-    }
+    gtk_widget_draw(slider->preview, &rect);
+  }
 #endif
 }
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -747,10 +764,12 @@ void xsane_create_slider(XsaneSlider *slider)
 {
   DBG(DBG_proc, "xsane_create_slider\n");
 
-  slider->preview = gtk_preview_new(GTK_PREVIEW_COLOR);
-  gtk_preview_size(GTK_PREVIEW(slider->preview), XSANE_SLIDER_WIDTH, XSANE_SLIDER_HEIGHT);
-  gtk_widget_set_events(slider->preview, XSANE_SLIDER_EVENTS);
-  g_signal_connect(G_OBJECT(slider->preview), "event", G_CALLBACK(xsane_slider_callback), slider);
+  slider->widget = gtk_image_new();
+  slider->event_box = gtk_event_box_new();
+  gtk_container_add(GTK_CONTAINER(slider->event_box), slider->widget);
+  gtk_widget_set_size_request(slider->widget, XSANE_SLIDER_WIDTH, XSANE_SLIDER_HEIGHT);
+  gtk_widget_set_events(slider->event_box, XSANE_SLIDER_EVENTS);
+  g_signal_connect(G_OBJECT(slider->event_box), "event", G_CALLBACK(xsane_slider_callback), slider);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -2347,9 +2366,10 @@ void xsane_create_histogram_dialog(const char *devicetext)
   xsane.slider_gray.b = 1;
   xsane.slider_gray.active = XSANE_SLIDER_ACTIVE;
   xsane_create_slider(&xsane.slider_gray);
-  gtk_box_pack_start(GTK_BOX(xsane_histogram_vbox), xsane.slider_gray.preview, FALSE, FALSE, 0);
-  gtk_widget_show(xsane.slider_gray.preview);
-  gtk_widget_realize(xsane.slider_gray.preview);
+  gtk_box_pack_start(GTK_BOX(xsane_histogram_vbox), xsane.slider_gray.event_box, FALSE, FALSE, 0);
+  gtk_widget_show(xsane.slider_gray.event_box);
+  gtk_widget_show(xsane.slider_gray.widget);
+  gtk_widget_realize(xsane.slider_gray.widget);
 
   xsane_separator_new(xsane_histogram_vbox, 0);
 
@@ -2358,9 +2378,10 @@ void xsane_create_histogram_dialog(const char *devicetext)
   xsane.slider_red.b = 0;
   xsane.slider_red.active = XSANE_SLIDER_ACTIVE;
   xsane_create_slider(&xsane.slider_red);
-  gtk_box_pack_start(GTK_BOX(xsane_histogram_vbox), xsane.slider_red.preview, FALSE, FALSE, 0);
-  gtk_widget_show(xsane.slider_red.preview);
-  gtk_widget_realize(xsane.slider_red.preview);
+  gtk_box_pack_start(GTK_BOX(xsane_histogram_vbox), xsane.slider_red.event_box, FALSE, FALSE, 0);
+  gtk_widget_show(xsane.slider_red.event_box);
+  gtk_widget_show(xsane.slider_red.widget);
+  gtk_widget_realize(xsane.slider_red.widget);
 
   xsane_separator_new(xsane_histogram_vbox, 0);
 
@@ -2369,9 +2390,10 @@ void xsane_create_histogram_dialog(const char *devicetext)
   xsane.slider_green.b = 0;
   xsane.slider_green.active = XSANE_SLIDER_ACTIVE;
   xsane_create_slider(&xsane.slider_green);
-  gtk_box_pack_start(GTK_BOX(xsane_histogram_vbox), xsane.slider_green.preview, FALSE, FALSE, 0);
-  gtk_widget_show(xsane.slider_green.preview);
-  gtk_widget_realize(xsane.slider_green.preview);
+  gtk_box_pack_start(GTK_BOX(xsane_histogram_vbox), xsane.slider_green.event_box, FALSE, FALSE, 0);
+  gtk_widget_show(xsane.slider_green.event_box);
+  gtk_widget_show(xsane.slider_green.widget);
+  gtk_widget_realize(xsane.slider_green.widget);
 
   xsane_separator_new(xsane_histogram_vbox, 0);
 
@@ -2380,9 +2402,10 @@ void xsane_create_histogram_dialog(const char *devicetext)
   xsane.slider_blue.b = 1;
   xsane.slider_blue.active = XSANE_SLIDER_ACTIVE;
   xsane_create_slider(&xsane.slider_blue);
-  gtk_box_pack_start(GTK_BOX(xsane_histogram_vbox), xsane.slider_blue.preview, FALSE, FALSE, 0);
-  gtk_widget_show(xsane.slider_blue.preview);
-  gtk_widget_realize(xsane.slider_blue.preview);
+  gtk_box_pack_start(GTK_BOX(xsane_histogram_vbox), xsane.slider_blue.event_box, FALSE, FALSE, 0);
+  gtk_widget_show(xsane.slider_blue.event_box);
+  gtk_widget_show(xsane.slider_blue.widget);
+  gtk_widget_realize(xsane.slider_blue.widget);
 
   xsane_draw_slider_level(&xsane.slider_gray);
   xsane_draw_slider_level(&xsane.slider_red);

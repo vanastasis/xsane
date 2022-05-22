@@ -607,7 +607,8 @@ typedef struct XsaneSlider
   double value[3];
   double min, max;
   int active;
-  GtkWidget *preview;
+  GtkWidget *widget;
+  GtkWidget *event_box;
   int r, g, b;
 } XsaneSlider;
 
