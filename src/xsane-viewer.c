@@ -2227,10 +2227,17 @@ static int xsane_viewer_read_image_header(Viewer *v)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
+void viewer_pixbuf_data_destroy(guchar* pixels, gpointer data) {
+  DBG(DBG_proc, "viewer_pixbuf_data_destroy\n");
+  free(pixels);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
 
 static int xsane_viewer_read_image(Viewer *v)
 {
- unsigned char *cms_row, *row, *src_row;
+ unsigned char *cms_row, *row, *src_row, *imgbuf;
  int x, y;
  int last_y;
  long int pos0;
@@ -2423,16 +2430,8 @@ static int xsane_viewer_read_image(Viewer *v)
   }
 
   /* the preview area */
-  if (image_info.channels == 3) /* RGB */
-  {
-    v->window = gtk_preview_new(GTK_PREVIEW_COLOR);
-  }
-  else /* grayscale */
-  {
-    v->window = gtk_preview_new(GTK_PREVIEW_GRAYSCALE);
-  }
-
-  gtk_preview_size(GTK_PREVIEW(v->window), (gint) ((double) image_info.image_width * v->zoom), (int) ((double) image_info.image_height * v->zoom));
+  v->window = gtk_image_new();
+  gtk_widget_set_size_request(v->window, (gint) ((double) image_info.image_width * v->zoom), (int) ((double) image_info.image_height * v->zoom));
   gtk_container_add(GTK_CONTAINER(v->viewport), v->window);
   gtk_widget_show(v->window);
 
@@ -2459,7 +2458,10 @@ static int xsane_viewer_read_image(Viewer *v)
     cms_row = row;
   }
 
-  if (!row || !src_row || !cms_row)
+  imgbuf = malloc(((size_t) ((double) image_info.image_width * v->zoom) * (size_t) image_info.channels)
+                  * (size_t) ((double) image_info.image_height * v->zoom));
+
+  if (!row || !src_row || !cms_row || !imgbuf)
   {
     if (src_row)
     {
@@ -2478,6 +2480,11 @@ static int xsane_viewer_read_image(Viewer *v)
       free(cms_row);
     }
 #endif
+
+    if (imgbuf)
+    {
+      free(imgbuf);
+    }
 
     fclose(infile);
     DBG(DBG_error, "could not allocate memory\n");
@@ -2591,11 +2598,16 @@ static int xsane_viewer_read_image(Viewer *v)
       cmsDoTransform(hTransform, row, cms_row, (cmsUInt32Number)((double) image_info.image_width * v->zoom));
     }
 #endif
-    gtk_preview_draw_row(GTK_PREVIEW(v->window), cms_row, 0, y, (gint) ((double) image_info.image_width * v->zoom));
+    memcpy(imgbuf + (size_t) y * (size_t) ((double) image_info.image_width * v->zoom) * (size_t) image_info.channels, cms_row,
+            ((size_t) ((double) image_info.image_width * v->zoom))* (size_t) image_info.channels);
   }
 
-  gtk_preview_put(GTK_PREVIEW(v->window), gtk_widget_get_window(v->window), gtk_widget_get_style(v->window)->black_gc, 0, 0, 0, 0, 
-                  (gint) ((double) image_info.image_width * v->zoom), (gint) ((double) image_info.image_height * v->zoom));
+  GdkPixbuf* pixbuf = gdk_pixbuf_new_from_data(imgbuf, GDK_COLORSPACE_RGB, FALSE, 8, (gint) ((double) image_info.image_width * v->zoom),
+                                               (gint) ((double) image_info.image_height * v->zoom),
+                                               ((gint) ((double) image_info.image_width * v->zoom)) * image_info.channels,
+                                               viewer_pixbuf_data_destroy, NULL);
+  gtk_image_set_from_pixbuf(GTK_IMAGE(v->window), pixbuf);
+  g_object_unref(pixbuf);
 
   size = (double) (image_info.image_width * image_info.image_height * image_info.channels);
   if (image_info.depth == 16)
