@@ -66,8 +66,6 @@ typedef struct
   double brightness_blue;
   int enhancement_rgb_default;
   int negative;
-  GtkWidget *label;
-  GtkWidget *gtk_preview;
   guint gtk_preview_size;
 } Batch_Scan_Parameters;
 

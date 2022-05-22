@@ -817,34 +817,32 @@ void xsane_progress_update(gdouble newval)
 
 /* add the scanner vendor's logo if available */
 /* when the logo is not available use the xsane logo */
-GtkWidget *xsane_vendor_pixmap_new(GdkWindow *window, GtkWidget *parent)
+GtkWidget *xsane_vendor_pixbuf_new(GdkWindow *window, GtkWidget *parent)
 {
  char filename[PATH_MAX];
  GtkWidget *hbox, *vbox;
  GtkWidget *pixmapwidget = NULL;
- GdkBitmap *mask = NULL;
- GdkPixmap *pixmap = NULL;
- GdkColor *bg_trans = NULL;
+ GdkPixbuf *pixbuf = NULL;
 
   if (xsane.devlist[xsane.selected_dev]->vendor)
   {
     xsane_back_gtk_make_path(sizeof(filename), filename, "xsane", NULL, NULL, xsane.devlist[xsane.selected_dev]->vendor, "-logo.xpm", XSANE_PATH_SYSTEM);
-    pixmap = gdk_pixmap_create_from_xpm(window, &mask, bg_trans, filename);
+    pixbuf = gdk_pixbuf_new_from_file(filename, NULL);
   }
 
-  if (!pixmap) /* vendor logo not available, use backend logo */
+  if (!pixbuf) /* vendor logo not available, use backend logo */
   {
     xsane_back_gtk_make_path(sizeof(filename), filename, "xsane", NULL, NULL, xsane.backend, "-logo.xpm", XSANE_PATH_SYSTEM);
-    pixmap = gdk_pixmap_create_from_xpm(window, &mask, bg_trans, filename);
+    pixbuf = gdk_pixbuf_new_from_file(filename, NULL);
   }
 
-  if (!pixmap) /* backend logo not available, use xsane logo */
+  if (!pixbuf) /* backend logo not available, use xsane logo */
   {
     xsane_back_gtk_make_path(sizeof(filename), filename, "xsane", NULL, NULL, "sane-xsane", "-logo.xpm", XSANE_PATH_SYSTEM);
-    pixmap = gdk_pixmap_create_from_xpm(window, &mask, bg_trans, filename);
+    pixbuf = gdk_pixbuf_new_from_file(filename, NULL);
   }
 
-  if (pixmap) /* ok, we have a pixmap, so let's show it */
+  if (pixbuf) /* ok, we have a pixmap, so let's show it */
   {
     vbox = gtk_vbox_new(FALSE, 0);
     gtk_box_pack_end(GTK_BOX(parent), vbox, FALSE, FALSE, 0);
@@ -855,10 +853,9 @@ GtkWidget *xsane_vendor_pixmap_new(GdkWindow *window, GtkWidget *parent)
     gtk_container_set_border_width(GTK_CONTAINER(hbox), 0);
     gtk_widget_show(hbox);
 
-    pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask); /* now add the pixmap */
+    pixmapwidget = gtk_image_new_from_pixbuf(pixbuf); /* now add the pixmap */
     gtk_box_pack_start(GTK_BOX(hbox), pixmapwidget, FALSE /* expand */, FALSE /* fill */, 2);
-    gdk_drawable_unref(pixmap);
-    gdk_drawable_unref(mask);
+    g_object_unref(pixbuf);
     gtk_widget_show(pixmapwidget);
   }
 
@@ -867,25 +864,23 @@ GtkWidget *xsane_vendor_pixmap_new(GdkWindow *window, GtkWidget *parent)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-GtkWidget *xsane_toggle_button_new_with_pixmap(GdkWindow *window, GtkWidget *parent, const char *xpm_d[], const char *desc,
+GtkWidget *xsane_toggle_button_new_with_pixbuf(GdkWindow *window, GtkWidget *parent, const char *xpm_d[], const char *desc,
                                          int *state, void *xsane_toggle_button_callback)
 {
  GtkWidget *button;
  GtkWidget *pixmapwidget;
- GdkBitmap *mask;
- GdkPixmap *pixmap;
+ GdkPixbuf *pixbuf;
 
-  DBG(DBG_proc, "xsane_toggle_button_new_with_pixmap\n");
+  DBG(DBG_proc, "xsane_toggle_button_new_with_pixbuf\n");
 
   button = gtk_toggle_button_new();
   xsane_back_gtk_set_tooltip(xsane.tooltips, button, desc);
 
-  pixmap = gdk_pixmap_create_from_xpm_d(window, &mask, xsane.bg_trans, (gchar **) xpm_d);
-  pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
+  pixbuf = gdk_pixbuf_new_from_xpm_data(xpm_d);
+  pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
   gtk_container_add(GTK_CONTAINER(button), pixmapwidget);
   gtk_widget_show(pixmapwidget);
-  gdk_drawable_unref(pixmap);
-  gdk_drawable_unref(mask);
+  g_object_unref(pixbuf);
 
   gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(button), *state);
   g_signal_connect(G_OBJECT(button), "toggled", G_CALLBACK(xsane_toggle_button_callback), (gpointer) state);
@@ -897,25 +892,23 @@ GtkWidget *xsane_toggle_button_new_with_pixmap(GdkWindow *window, GtkWidget *par
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-GtkWidget *xsane_button_new_with_pixmap(GdkWindow *window, GtkWidget *parent, const char *xpm_d[], const char *desc,
+GtkWidget *xsane_button_new_with_pixbuf(GdkWindow *window, GtkWidget *parent, const char *xpm_d[], const char *desc,
                                   void *xsane_button_callback, gpointer data)
 {
  GtkWidget *button;
  GtkWidget *pixmapwidget;
- GdkBitmap *mask;
- GdkPixmap *pixmap;
+ GdkPixbuf *pixbuf;
 
-  DBG(DBG_proc, "xsane_button_new_with_pixmap\n");
+  DBG(DBG_proc, "xsane_button_new_with_pixbuf\n");
 
   button = gtk_button_new();
   xsane_back_gtk_set_tooltip(xsane.tooltips, button, desc);
 
-  pixmap = gdk_pixmap_create_from_xpm_d(window, &mask, xsane.bg_trans, (gchar **) xpm_d);
-  pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
+  pixbuf = gdk_pixbuf_new_from_xpm_data(xpm_d);
+  pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
   gtk_container_add(GTK_CONTAINER(button), pixmapwidget);
   gtk_widget_show(pixmapwidget);
-  gdk_drawable_unref(pixmap);
-  gdk_drawable_unref(mask);
+  g_object_unref(pixbuf);
 
   if (xsane_button_callback)
   {
@@ -946,7 +939,7 @@ static guint xsane_combobox_lookup(MenuItem menu_items[], const char *string)
 
 static void xsane_combobox_callback(GtkWidget *widget, gpointer data)
 {
- GValue value={0,};
+ GValue value=G_VALUE_INIT;
  const SANE_Option_Descriptor *opt;
  int opt_num;
  double dval;
@@ -1039,6 +1032,7 @@ void xsane_combobox_new(GtkWidget *parent, char *str_list[], const char *val, SA
 
   combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
   g_object_unref(store);
+  g_object_ref(G_OBJECT(combobox)); // XXX Is this a gtk bug? Without this line the combobox gets destroyed
 
   if (widget_name)
   {
@@ -1077,24 +1071,24 @@ void xsane_combobox_new(GtkWidget *parent, char *str_list[], const char *val, SA
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void xsane_combobox_new_with_pixmap(GdkWindow *window, GtkBox *parent, const char *xpm_d[], const char *desc,
+void xsane_combobox_new_with_pixbuf(GdkWindow *window, GtkBox *parent, const char *xpm_d[], const char *desc,
                                        char *str_list[], const char *val, SANE_Constraint_Type constraint_type,
                                        GtkWidget **data, int option,
                                        void *combobox_callback, SANE_Int settable, const gchar *widget_name)
 {
  GtkWidget *hbox;
  GtkWidget *pixmapwidget;
- GdkBitmap *mask;
- GdkPixmap *pixmap;
+ GdkPixbuf *pixbuf;
 
-  DBG(DBG_proc, "xsane_combobox_new_with_pixmap\n");
+  DBG(DBG_proc, "xsane_combobox_new_with_pixbuf\n");
 
   hbox = gtk_hbox_new(FALSE, 5);
   gtk_box_pack_start(parent, hbox, FALSE, FALSE, 2);
 
-  pixmap = gdk_pixmap_create_from_xpm_d(window, &mask, xsane.bg_trans, (gchar **) xpm_d);
-  pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
+  pixbuf = gdk_pixbuf_new_from_xpm_data(xpm_d);
+  pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
   gtk_box_pack_start(GTK_BOX(hbox), pixmapwidget, FALSE, FALSE, 2);
+  g_object_unref(pixbuf);
   gtk_widget_show(pixmapwidget);
 
   xsane_combobox_new(hbox, str_list, val, constraint_type, option, desc, combobox_callback, settable, widget_name);
@@ -1203,7 +1197,7 @@ void xsane_range_new(GtkBox *parent, const char *labeltext, const char *desc,
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void xsane_range_new_with_pixmap(GdkWindow *window, GtkBox *parent, const char *xpm_d[], const char *desc,
+void xsane_range_new_with_pixbuf(GdkWindow *window, GtkBox *parent, const char *xpm_d[], const char *desc,
                                  double min, double max, double quant, double page_step,
                                  int digits, double *val, GtkWidget **data, int option,
                                  void *xsane_range_callback, SANE_Int settable)
@@ -1212,21 +1206,19 @@ void xsane_range_new_with_pixmap(GdkWindow *window, GtkBox *parent, const char *
  GtkWidget *slider = NULL;
  GtkWidget *spinbutton;
  GtkWidget *pixmapwidget;
- GdkBitmap *mask;
- GdkPixmap *pixmap;
+ GdkPixbuf *pixbuf;
  GtkWidget *value_label;
 
-  DBG(DBG_proc, "xsane_slider_new_with_pixmap\n");
+  DBG(DBG_proc, "xsane_range_new_with_pixbuf\n");
 
   hbox = gtk_hbox_new(FALSE, 5);
   gtk_box_pack_start(parent, hbox, FALSE, FALSE, 2);
 
-  pixmap = gdk_pixmap_create_from_xpm_d(window, &mask, xsane.bg_trans, (gchar **) xpm_d);
-  pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
+  pixbuf = gdk_pixbuf_new_from_xpm_data(xpm_d);
+  pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
   gtk_box_pack_start(GTK_BOX(hbox), pixmapwidget, FALSE, FALSE, 2);
   gtk_widget_show(pixmapwidget);
-  gdk_drawable_unref(pixmap);
-  gdk_drawable_unref(mask);
+  g_object_unref(pixbuf);
 
   *data = (GtkWidget *) gtk_adjustment_new(*val, min, max, quant, page_step, 0);
 
@@ -1383,7 +1375,7 @@ void xsane_set_filename(gchar *filename)
 
 static void xsane_filename_counter_step_callback(GtkWidget *widget, gpointer data)
 {
-  GValue value={0,};
+  GValue value=G_VALUE_INIT;
 
   DBG(DBG_proc, "xsane_filename_counter_step_callback\n");
 
@@ -1401,7 +1393,7 @@ static void xsane_filetype_callback(GtkWidget *widget, gpointer data)
 {
   char buffer[PATH_MAX];
   char *filename;
-  GValue value={0,};
+  GValue value=G_VALUE_INIT;
 
   GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(widget));
   GtkTreeIter iter;
@@ -1481,8 +1473,7 @@ void xsane_outputfilename_new(GtkWidget *vbox)
  GtkWidget *xsane_filename_counter_step_combobox;
  GtkWidget *xsane_label;
  GtkWidget *pixmapwidget;
- GdkBitmap *mask;
- GdkPixmap *pixmap;
+ GdkPixbuf *pixbuf;
  gchar buf[200];
  guint i;
  int j;
@@ -1495,7 +1486,7 @@ void xsane_outputfilename_new(GtkWidget *vbox)
   hbox = gtk_hbox_new(FALSE, 0);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
-  button = xsane_button_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), hbox, file_xpm, DESC_BROWSE_FILENAME,
+  button = xsane_button_new_with_pixbuf(gtk_widget_get_window(xsane.xsane_window), hbox, file_xpm, DESC_BROWSE_FILENAME,
                                         G_CALLBACK(xsane_browse_filename_callback), NULL);
   gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_KEY_F, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED);
 
@@ -1522,12 +1513,11 @@ void xsane_outputfilename_new(GtkWidget *vbox)
 
   /* filename counter step */
 
-  pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(xsane.xsane_window), &mask, xsane.bg_trans, (gchar **) step_xpm);
-  pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
+  pixbuf = gdk_pixbuf_new_from_xpm_data(step_xpm);
+  pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
   gtk_box_pack_start(GTK_BOX(hbox), pixmapwidget, FALSE, FALSE, 2);
   gtk_widget_show(pixmapwidget);
-  gdk_drawable_unref(pixmap);
-  gdk_drawable_unref(mask);
+  g_object_unref(pixbuf);
  
   GtkListStore *store = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_INT);
   GtkTreeIter iter;
@@ -2552,30 +2542,6 @@ int xsane_front_gtk_getname_dialog(const char *dialog_title, const char *desc_te
                                                                                                                                  
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void xsane_front_gtk_list_entries_swap(GtkWidget *list_item_1, GtkWidget *list_item_2)
-{
- char *page1;
- char *page2;
- char *type1;
- char *type2;
-
-  DBG(DBG_proc, "xsane_front_gtk_list_entries_swap\n");
-
-  page1 = (char *) g_object_get_data(G_OBJECT(list_item_1), "list_item_data");
-  type1 = (char *) g_object_get_data(G_OBJECT(list_item_1), "list_item_type");
-  page2 = (char *) g_object_get_data(G_OBJECT(list_item_2), "list_item_data");
-  type2 = (char *) g_object_get_data(G_OBJECT(list_item_2), "list_item_type");
-
-  gtk_label_set_text(GTK_LABEL(gtk_container_get_children(GTK_CONTAINER(list_item_1))->data), page2);
-  gtk_label_set_text(GTK_LABEL(gtk_container_get_children(GTK_CONTAINER(list_item_2))->data), page1);
-  g_object_set_data(G_OBJECT(list_item_1), "list_item_data", page2);
-  g_object_set_data(G_OBJECT(list_item_1), "list_item_type", type2);
-  g_object_set_data(G_OBJECT(list_item_2), "list_item_data", page1);
-  g_object_set_data(G_OBJECT(list_item_2), "list_item_type", type1);
-}
-
-/* ---------------------------------------------------------------------------------------------------------------------- */
-
 void xsane_front_gtk_add_process_to_list(pid_t pid)
 {
  XsaneChildprocess *newprocess;
@@ -2667,7 +2633,7 @@ gboolean xsane_keypress_callback(GtkWidget *self, GdkEventKey *event, gpointer u
 	  if ((gdk_keyval_to_lower(modus_accel[i].accel_key) == event->keyval)
 		  	&& (modus_accel[i].accel_mods
 					== (event->state & (GDK_SHIFT_MASK | GDK_CONTROL_MASK)))) {
-        GValue value={0,};
+        GValue value=G_VALUE_INIT;
         GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(xsane.xsanemode_widget));
         GtkTreeIter iter;
         gtk_tree_model_get_iter_first(model, &iter);
@@ -2716,7 +2682,7 @@ void xsane_col_renderer(GtkCellLayout* cell_layout, GtkCellRenderer* cell, GtkTr
                         GtkTreeIter* iter, gpointer data)
 {
   gint column = GPOINTER_TO_INT(data);
-  GValue value={0,};
+  GValue value=G_VALUE_INIT;
 
   DBG(DBG_proc3, "xsane_col_renderer\n");
   gtk_tree_model_get_value(tree_model, iter, column, &value);
@@ -2726,13 +2692,42 @@ void xsane_col_renderer(GtkCellLayout* cell_layout, GtkCellRenderer* cell, GtkTr
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
+void xsane_tree_view_col_renderer(GtkTreeViewColumn* tree_column, GtkCellRenderer* cell, GtkTreeModel* tree_model,
+                                  GtkTreeIter* iter, gpointer data)
+{
+  gint column = GPOINTER_TO_INT(data);
+  GValue value=G_VALUE_INIT;
+
+  DBG(DBG_proc3, "xsane_tree_view_col_renderer\n");
+  gtk_tree_model_get_value(tree_model, iter, column, &value);
+  g_object_set(cell, "text", g_value_get_string(&value), NULL);
+  g_value_unset(&value);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
+void xsane_tree_view_col_renderer_pixbuf(GtkTreeViewColumn* tree_column, GtkCellRenderer* cell, GtkTreeModel* tree_model,
+                                          GtkTreeIter* iter, gpointer data)
+{
+  gint column = GPOINTER_TO_INT(data);
+  GValue value=G_VALUE_INIT;
+
+  DBG(DBG_proc3, "xsane_tree_view_col_renderer_pixbuf\n");
+  gtk_tree_model_get_value(tree_model, iter, column, &value);
+  g_object_set(cell, "pixbuf", g_value_get_object(&value), NULL);
+  g_value_unset(&value);
+}
+
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
 void xsane_col_renderer_pixbuf(GtkCellLayout* cell_layout, GtkCellRenderer* cell, GtkTreeModel* tree_model,
                                 GtkTreeIter* iter, gpointer data)
 {
   gint column = GPOINTER_TO_INT(data);
-  GValue value={0,};
+  GValue value=G_VALUE_INIT;
 
-  DBG(DBG_proc3, "xsane_col_renderer\n");
+  DBG(DBG_proc3, "xsane_col_renderer_pixbuf\n");
   gtk_tree_model_get_value(tree_model, iter, column, &value);
   g_object_set(cell, "pixbuf", g_value_get_object(&value), NULL);
   g_value_unset(&value);
@@ -2759,4 +2754,50 @@ void xsane_combobox_realize_callback(GtkWidget *widget, gpointer data)
   }
 
   gtk_widget_set_size_request(widget, ModusWantedSize.width,ModusWantedSize.height);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
+gboolean xsane_get_previous_iter(GtkTreeModel* model, GtkTreeIter* iter, GtkTreeIter* piter)
+{
+  if (!iter) {
+   return FALSE;
+  }
+  gchar *path = gtk_tree_model_get_string_from_iter(model, iter);
+  gboolean still_items = gtk_tree_model_get_iter_first(model, piter);
+  while (still_items) {
+    GtkTreeIter niter = *piter;
+    gboolean next_value = gtk_tree_model_iter_next(model, &niter);
+    if (next_value) {
+      gchar *nextpath = gtk_tree_model_get_string_from_iter(model, &niter);
+      if (!strcmp(path, nextpath)) {
+        g_free(path);
+        g_free(nextpath);
+        return TRUE;
+      }
+      g_free(nextpath);
+    }
+    still_items = gtk_tree_model_iter_next(model, piter);
+  }
+  g_free(path);
+  return FALSE;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
+GtkWidget* xsane_get_simple_list_treeview(void)
+{
+  GtkWidget *list = gtk_tree_view_new();
+  GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
+  GtkTreeViewColumn *column = gtk_tree_view_column_new();
+  gtk_tree_view_column_pack_start(column, renderer, TRUE);
+  gtk_tree_view_column_set_cell_data_func(column, renderer, xsane_tree_view_col_renderer, GINT_TO_POINTER(0), NULL);
+  gtk_tree_view_append_column(GTK_TREE_VIEW(list), column);
+  GtkTreeSelection *selection = gtk_tree_view_get_selection(GTK_TREE_VIEW(list));
+  gtk_tree_selection_set_mode(selection, GTK_SELECTION_BROWSE);
+  GtkListStore *store = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_STRING);
+  gtk_tree_view_set_model(GTK_TREE_VIEW(list), GTK_TREE_MODEL(store));
+  g_object_unref(store);
+  gtk_tree_view_set_headers_visible(GTK_TREE_VIEW(list), FALSE);
+  return list;
 }

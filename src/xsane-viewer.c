@@ -168,7 +168,7 @@ static gint xsane_viewer_close_callback(GtkWidget *widget, gpointer data)
 
     snprintf(buf, sizeof(buf), WARN_VIEWER_IMAGE_NOT_SAVED);
     xsane_viewer_set_sensitivity(v, FALSE);
-    if (xsane_back_gtk_decision(ERR_HEADER_WARNING, (gchar **) warning_xpm, buf, BUTTON_DO_NOT_CLOSE, BUTTON_DISCARD_IMAGE, TRUE /* wait */))
+    if (xsane_back_gtk_decision(ERR_HEADER_WARNING, warning_xpm, buf, BUTTON_DO_NOT_CLOSE, BUTTON_DISCARD_IMAGE, TRUE /* wait */))
     {
       xsane_viewer_set_sensitivity(v, TRUE);
       return TRUE;
@@ -324,7 +324,7 @@ static void xsane_viewer_save_callback(GtkWidget *window, gpointer data)
  
       fclose(testfile);
       snprintf(buf, sizeof(buf), WARN_FILE_EXISTS, v->output_filename);
-      if (xsane_back_gtk_decision(ERR_HEADER_WARNING, (gchar **) warning_xpm, buf, BUTTON_OVERWRITE, BUTTON_CANCEL, TRUE /* wait */) == FALSE)
+      if (xsane_back_gtk_decision(ERR_HEADER_WARNING, warning_xpm, buf, BUTTON_OVERWRITE, BUTTON_CANCEL, TRUE /* wait */) == FALSE)
       {
         xsane_viewer_set_sensitivity(v, TRUE);
        return;
@@ -582,8 +582,7 @@ static void xsane_viewer_scale_callback(GtkWidget *window, gpointer data)
  GtkAdjustment *adjustment_size_x;
  GtkAdjustment *adjustment_size_y;
  GtkWidget *spinbutton;
- GdkPixmap *pixmap;
- GdkBitmap *mask;
+ GdkPixbuf *pixbuf;
  GtkWidget *pixmapwidget;
  char buf[TEXTBUFSIZE];
  FILE *infile;
@@ -681,19 +680,18 @@ static void xsane_viewer_scale_callback(GtkWidget *window, gpointer data)
     gtk_widget_show(hbox);
 
     /* scale factor: <-> */
-    xsane_range_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(hbox), zoom_xpm, 
+    xsane_range_new_with_pixbuf(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(hbox), zoom_xpm, 
                                 DESC_SCALE_FACTOR,
                                 0.01, 4.0, 0.01, 0.1, 2, &v->x_scale_factor, &scale_widget,
                                 0, xsane_viewer_scale_set_scale_value_and_adjustments,
                                 TRUE);
 
     /* x-size */
-    pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(selection_dialog), &mask, xsane.bg_trans, (gchar **) size_x_xpm);
-    pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
+    pixbuf = gdk_pixbuf_new_from_xpm_data(size_x_xpm);
+    pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
     gtk_box_pack_start(GTK_BOX(hbox), pixmapwidget, FALSE, FALSE, 20);
     gtk_widget_show(pixmapwidget);
-    gdk_drawable_unref(pixmap);
-    gdk_drawable_unref(mask);
+    g_object_unref(pixbuf);
 
     adjustment_size_x = (GtkAdjustment *) gtk_adjustment_new(v->x_scale_factor * image_info.image_width , 0.01 * image_info.image_width, 4.0 * image_info.image_width, 1.0, 5.0, 0.0);
     spinbutton = gtk_spin_button_new(adjustment_size_x, 0, 0);
@@ -705,12 +703,11 @@ static void xsane_viewer_scale_callback(GtkWidget *window, gpointer data)
     xsane_back_gtk_set_tooltip(xsane.tooltips, spinbutton, DESC_SCALE_WIDTH); 
 
     /* y-size */
-    pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(selection_dialog), &mask, xsane.bg_trans, (gchar **) size_y_xpm);
-    pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
+    pixbuf = gdk_pixbuf_new_from_xpm_data(size_y_xpm);
+    pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
     gtk_box_pack_start(GTK_BOX(hbox), pixmapwidget, FALSE, FALSE, 20);
     gtk_widget_show(pixmapwidget);
-    gdk_drawable_unref(pixmap);
-    gdk_drawable_unref(mask);
+    g_object_unref(pixbuf);
 
     adjustment_size_y = (GtkAdjustment *) gtk_adjustment_new(v->x_scale_factor * image_info.image_height , 0.01 * image_info.image_height, 4.0 * image_info.image_height, 1.0, 5.0, 0.0);
     spinbutton = gtk_spin_button_new(adjustment_size_y, 0, 0);
@@ -745,19 +742,18 @@ static void xsane_viewer_scale_callback(GtkWidget *window, gpointer data)
     gtk_widget_show(hbox);
 
     /* x_scale factor: <-> */
-    xsane_range_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(hbox), zoom_x_xpm,
+    xsane_range_new_with_pixbuf(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(hbox), zoom_x_xpm,
                                 DESC_X_SCALE_FACTOR,
                                 0.01, 4.0, 0.01, 0.1, 2, &v->x_scale_factor, &scalex_widget,
                                 0, xsane_viewer_scale_set_scale_value_and_adjustments,
                                 TRUE);
 
     /* x-size */
-    pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(selection_dialog), &mask, xsane.bg_trans, (gchar **) size_x_xpm);
-    pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
+    pixbuf = gdk_pixbuf_new_from_xpm_data(size_x_xpm);
+    pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
     gtk_box_pack_start(GTK_BOX(hbox), pixmapwidget, FALSE, FALSE, 20);
     gtk_widget_show(pixmapwidget);
-    gdk_drawable_unref(pixmap);
-    gdk_drawable_unref(mask);
+    g_object_unref(pixbuf);
 
     adjustment_size_x = (GtkAdjustment *) gtk_adjustment_new(v->x_scale_factor * image_info.image_width , 0.01 * image_info.image_width, 4.0 * image_info.image_width, 1.0, 5.0, 0.0);
     spinbutton = gtk_spin_button_new(adjustment_size_x, 0, 0);
@@ -784,19 +780,18 @@ static void xsane_viewer_scale_callback(GtkWidget *window, gpointer data)
     gtk_widget_show(hbox);
 
     /* y_scale factor: <-> */
-    xsane_range_new_with_pixmap(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(hbox), zoom_y_xpm,
+    xsane_range_new_with_pixbuf(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(hbox), zoom_y_xpm,
                                 DESC_Y_SCALE_FACTOR,
                                 0.01, 4.0, 0.01, 0.1, 2, &v->y_scale_factor, &scaley_widget,
                                 0, xsane_viewer_scale_set_scale_value_and_adjustments,
                                 TRUE);
 
     /* y-size */
-    pixmap = gdk_pixmap_create_from_xpm_d(gtk_widget_get_window(selection_dialog), &mask, xsane.bg_trans, (gchar **) size_y_xpm);
-    pixmapwidget = gtk_image_new_from_pixmap(pixmap, mask);
+    pixbuf = gdk_pixbuf_new_from_xpm_data(size_y_xpm);
+    pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
     gtk_box_pack_start(GTK_BOX(hbox), pixmapwidget, FALSE, FALSE, 20);
     gtk_widget_show(pixmapwidget);
-    gdk_drawable_unref(pixmap);
-    gdk_drawable_unref(mask);
+    g_object_unref(pixbuf);
 
     adjustment_size_y = (GtkAdjustment *) gtk_adjustment_new(v->y_scale_factor * image_info.image_height , 0.01 * image_info.image_height, 4.0 * image_info.image_height, 1.0, 5.0, 0.0);
     spinbutton = gtk_spin_button_new(adjustment_size_y, 0, 0);
@@ -1467,7 +1462,7 @@ static void xsane_viewer_mirror_y_callback(GtkWidget *window, gpointer data)
 
 static void xsane_viewer_zoom_callback(GtkWidget *widget, gpointer data)
 {
-  GValue value={0,};
+  GValue value=G_VALUE_INIT;
   Viewer *v = (Viewer *) data;
 
   DBG(DBG_proc, "xsane_viewer_zoom_callback\n");
@@ -3072,9 +3067,9 @@ Viewer *xsane_viewer_new(const char *filename, const char *selection_filetype, i
   gtk_box_pack_start(GTK_BOX(v->button_box), v->file_button_box, FALSE, FALSE, 0);
   gtk_widget_show(v->file_button_box);
 
-  v->save      = xsane_button_new_with_pixmap(gtk_widget_get_window(v->top), v->file_button_box, save_xpm,      DESC_VIEWER_SAVE,      G_CALLBACK(xsane_viewer_save_callback), v);
-  v->ocr       = xsane_button_new_with_pixmap(gtk_widget_get_window(v->top), v->file_button_box, ocr_xpm,       DESC_VIEWER_OCR,       G_CALLBACK(xsane_viewer_ocr_callback), v);
-  v->clone     = xsane_button_new_with_pixmap(gtk_widget_get_window(v->top), v->button_box, clone_xpm,     DESC_VIEWER_CLONE,     G_CALLBACK(xsane_viewer_clone_callback), v);
+  v->save      = xsane_button_new_with_pixbuf(gtk_widget_get_window(v->top), v->file_button_box, save_xpm,      DESC_VIEWER_SAVE,      G_CALLBACK(xsane_viewer_save_callback), v);
+  v->ocr       = xsane_button_new_with_pixbuf(gtk_widget_get_window(v->top), v->file_button_box, ocr_xpm,       DESC_VIEWER_OCR,       G_CALLBACK(xsane_viewer_ocr_callback), v);
+  v->clone     = xsane_button_new_with_pixbuf(gtk_widget_get_window(v->top), v->button_box, clone_xpm,     DESC_VIEWER_CLONE,     G_CALLBACK(xsane_viewer_clone_callback), v);
 
 
   /* top hbox for edit icons */
@@ -3083,7 +3078,7 @@ Viewer *xsane_viewer_new(const char *filename, const char *selection_filetype, i
   gtk_box_pack_start(GTK_BOX(v->button_box), v->edit_button_box, FALSE, FALSE, 0);
   gtk_widget_show(v->edit_button_box);
 
-  v->undo      = xsane_button_new_with_pixmap(gtk_widget_get_window(v->top), v->edit_button_box, undo_xpm,      DESC_VIEWER_UNDO,      G_CALLBACK(xsane_viewer_undo_callback), v);
+  v->undo      = xsane_button_new_with_pixbuf(gtk_widget_get_window(v->top), v->edit_button_box, undo_xpm,      DESC_VIEWER_UNDO,      G_CALLBACK(xsane_viewer_undo_callback), v);
 
 
   /* top hbox for filter icons */
@@ -3092,8 +3087,8 @@ Viewer *xsane_viewer_new(const char *filename, const char *selection_filetype, i
   gtk_box_pack_start(GTK_BOX(v->button_box), v->filters_button_box, FALSE, FALSE, 0);
   gtk_widget_show(v->filters_button_box);
 
-  v->despeckle = xsane_button_new_with_pixmap(gtk_widget_get_window(v->top), v->filters_button_box, despeckle_xpm, DESC_VIEWER_DESPECKLE, G_CALLBACK(xsane_viewer_despeckle_callback), v);
-  v->blur      = xsane_button_new_with_pixmap(gtk_widget_get_window(v->top), v->filters_button_box, blur_xpm,      DESC_VIEWER_BLUR,      G_CALLBACK(xsane_viewer_blur_callback), v);
+  v->despeckle = xsane_button_new_with_pixbuf(gtk_widget_get_window(v->top), v->filters_button_box, despeckle_xpm, DESC_VIEWER_DESPECKLE, G_CALLBACK(xsane_viewer_despeckle_callback), v);
+  v->blur      = xsane_button_new_with_pixbuf(gtk_widget_get_window(v->top), v->filters_button_box, blur_xpm,      DESC_VIEWER_BLUR,      G_CALLBACK(xsane_viewer_blur_callback), v);
 
 
   /* top hbox for geometry icons */
@@ -3102,12 +3097,12 @@ Viewer *xsane_viewer_new(const char *filename, const char *selection_filetype, i
   gtk_box_pack_start(GTK_BOX(v->button_box), v->geometry_button_box, FALSE, FALSE, 0);
   gtk_widget_show(v->geometry_button_box);
 
-  xsane_button_new_with_pixmap(gtk_widget_get_window(v->top), v->geometry_button_box, scale_xpm,     DESC_VIEWER_SCALE,     G_CALLBACK(xsane_viewer_scale_callback), v);
-  xsane_button_new_with_pixmap(gtk_widget_get_window(v->top), v->geometry_button_box, rotate90_xpm,  DESC_ROTATE90,         G_CALLBACK(xsane_viewer_rotate90_callback), v);
-  xsane_button_new_with_pixmap(gtk_widget_get_window(v->top) , v->geometry_button_box, rotate180_xpm, DESC_ROTATE180,       G_CALLBACK(xsane_viewer_rotate180_callback), v);
-  xsane_button_new_with_pixmap(gtk_widget_get_window(v->top), v->geometry_button_box, rotate270_xpm, DESC_ROTATE270,        G_CALLBACK(xsane_viewer_rotate270_callback), v);
-  xsane_button_new_with_pixmap(gtk_widget_get_window(v->top), v->geometry_button_box, mirror_x_xpm,  DESC_MIRROR_X,         G_CALLBACK(xsane_viewer_mirror_x_callback), v);
-  xsane_button_new_with_pixmap(gtk_widget_get_window(v->top), v->geometry_button_box, mirror_y_xpm,  DESC_MIRROR_Y,         G_CALLBACK(xsane_viewer_mirror_y_callback), v);
+  xsane_button_new_with_pixbuf(gtk_widget_get_window(v->top), v->geometry_button_box, scale_xpm,     DESC_VIEWER_SCALE,     G_CALLBACK(xsane_viewer_scale_callback), v);
+  xsane_button_new_with_pixbuf(gtk_widget_get_window(v->top), v->geometry_button_box, rotate90_xpm,  DESC_ROTATE90,         G_CALLBACK(xsane_viewer_rotate90_callback), v);
+  xsane_button_new_with_pixbuf(gtk_widget_get_window(v->top) , v->geometry_button_box, rotate180_xpm, DESC_ROTATE180,       G_CALLBACK(xsane_viewer_rotate180_callback), v);
+  xsane_button_new_with_pixbuf(gtk_widget_get_window(v->top), v->geometry_button_box, rotate270_xpm, DESC_ROTATE270,        G_CALLBACK(xsane_viewer_rotate270_callback), v);
+  xsane_button_new_with_pixbuf(gtk_widget_get_window(v->top), v->geometry_button_box, mirror_x_xpm,  DESC_MIRROR_X,         G_CALLBACK(xsane_viewer_mirror_x_callback), v);
+  xsane_button_new_with_pixbuf(gtk_widget_get_window(v->top), v->geometry_button_box, mirror_y_xpm,  DESC_MIRROR_Y,         G_CALLBACK(xsane_viewer_mirror_y_callback), v);
 
 
   /* "Zoom" submenu: */

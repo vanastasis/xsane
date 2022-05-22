@@ -258,7 +258,8 @@ extern void preview_redraw_rulers(Preview *p);					/* redraw preview rulers */
 extern void preview_set_maximum_output_size(Preview *p, double width, double height, int paper_orientation); /* set maximum outut size */
 extern void preview_select_full_preview_area(Preview *p);
 extern void preview_display_valid(Preview *p);
-extern void preview_create_batch_icon(const Preview *p, const Batch_Scan_Parameters *parameters);
+extern void preview_create_batch_icon(const Preview *p, const Batch_Scan_Parameters *parameters,
+					GdkPixbuf** pixbuf);
 
 /* ------------------------------------------------------------------------------------------------------ */
 

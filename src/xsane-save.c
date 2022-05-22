@@ -775,7 +775,7 @@ int xsane_copy_file(FILE *outfile, FILE *infile, GtkProgressBar *progress_bar, i
 
       snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_READ, strerror(errno));
       DBG(DBG_error, "%s\n", buf);
-      xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+      xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
       *cancel_save = 1;
      break;
     }
@@ -786,7 +786,7 @@ int xsane_copy_file(FILE *outfile, FILE *infile, GtkProgressBar *progress_bar, i
 
       snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, strerror(errno));
       DBG(DBG_error, "%s\n", buf);
-      xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+      xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
       *cancel_save = 1;
      break;
     }
@@ -1041,7 +1041,7 @@ int xsane_save_grayscale_image_as_lineart(FILE *outfile, FILE *imagefile, Image_
 
       snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, strerror(errno));
       DBG(DBG_error, "%s\n", buf);
-      xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+      xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
       *cancel_save = 1;
      break;
     }
@@ -1158,7 +1158,7 @@ int xsane_save_scaled_image(FILE *outfile, FILE *imagefile, Image_info *image_in
 
          snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, strerror(errno));
          DBG(DBG_error, "xsane_save_scaled_image: short read (%s)\n", buf);
-         xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+         xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
          *cancel_save = 1;
         break;
       }
@@ -1246,7 +1246,7 @@ int xsane_save_scaled_image(FILE *outfile, FILE *imagefile, Image_info *image_in
  
         snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, strerror(errno));
         DBG(DBG_error, "%s\n", buf);
-        xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+        xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
         *cancel_save = 1;
        break;
       }
@@ -1570,7 +1570,7 @@ int xsane_save_despeckle_image(FILE *outfile, FILE *imagefile, Image_info *image
 
       snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, strerror(errno));
       DBG(DBG_error, "%s\n", buf);
-      xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+      xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
       *cancel_save = 1;
      break;
     }
@@ -1801,7 +1801,7 @@ int xsane_save_blur_image(FILE *outfile, FILE *imagefile, Image_info *image_info
 
       snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, strerror(errno));
       DBG(DBG_error, "%s\n", buf);
-      xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+      xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
       *cancel_save = 1;
      break;
     }
@@ -2030,7 +2030,7 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, Image_info *image_in
 
           snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, strerror(errno));
           DBG(DBG_error, "%s\n", buf);
-          xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+          xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
           *cancel_save = 1;
          break;
         }
@@ -2085,7 +2085,7 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, Image_info *image_in
 
           snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, strerror(errno));
           DBG(DBG_error, "%s\n", buf);
-          xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+          xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
           *cancel_save = 1;
          break;
         }
@@ -2135,7 +2135,7 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, Image_info *image_in
 
           snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, strerror(errno));
           DBG(DBG_error, "%s\n", buf);
-          xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+          xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
           *cancel_save = 1;
          break;
         }
@@ -2190,7 +2190,7 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, Image_info *image_in
 
           snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, strerror(errno));
           DBG(DBG_error, "%s\n", buf);
-          xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+          xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
           *cancel_save = 1;
          break;
         }
@@ -2239,7 +2239,7 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, Image_info *image_in
 
           snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, strerror(errno));
           DBG(DBG_error, "%s\n", buf);
-          xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+          xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
           *cancel_save = 1;
          break;
         }
@@ -2294,7 +2294,7 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, Image_info *image_in
 
           snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, strerror(errno));
           DBG(DBG_error, "%s\n", buf);
-          xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+          xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
           *cancel_save = 1;
          break;
         }
@@ -2344,7 +2344,7 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, Image_info *image_in
 
           snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, strerror(errno));
           DBG(DBG_error, "%s\n", buf);
-          xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+          xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
           *cancel_save = 1;
          break;
         }
@@ -2399,7 +2399,7 @@ int xsane_save_rotate_image(FILE *outfile, FILE *imagefile, Image_info *image_in
 
           snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, strerror(errno));
           DBG(DBG_error, "%s\n", buf);
-          xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+          xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
           *cancel_save = 1;
          break;
         }
@@ -3102,7 +3102,7 @@ static int xsane_save_ps_pdf_bw(FILE *outfile, FILE *imagefile, const Image_info
       
     snprintf(buf, sizeof(buf), "%s malloc failed", ERR_DURING_SAVE);
     DBG(DBG_error, "%s\n", buf);
-    xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+    xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
     *cancel_save = 1;
    return (*cancel_save);
   }
@@ -3155,7 +3155,7 @@ static int xsane_save_ps_pdf_bw(FILE *outfile, FILE *imagefile, const Image_info
       }
 
       DBG(DBG_error, "%s\n", buf);
-      xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+      xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
       *cancel_save = 1;
 
      break;
@@ -3215,7 +3215,7 @@ static int xsane_save_ps_pdf_gray(FILE *outfile, FILE *imagefile, const Image_in
         
       snprintf(buf, sizeof(buf), "%s malloc for line16 failed", ERR_DURING_SAVE);
       DBG(DBG_error, "%s\n", buf);
-      xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+      xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
       *cancel_save = 1;
      return (*cancel_save);
     }
@@ -3236,7 +3236,7 @@ static int xsane_save_ps_pdf_gray(FILE *outfile, FILE *imagefile, const Image_in
       
     snprintf(buf, sizeof(buf), "%s malloc failed", ERR_DURING_SAVE);
     DBG(DBG_error, "%s\n", buf);
-    xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+    xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
     *cancel_save = 1;
    return (*cancel_save);
   }
@@ -3256,7 +3256,7 @@ static int xsane_save_ps_pdf_gray(FILE *outfile, FILE *imagefile, const Image_in
        
       snprintf(buf, sizeof(buf), "%s malloc for line_raw failed", ERR_DURING_SAVE);
       DBG(DBG_error, "%s\n", buf);
-      xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+      xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
 
       free(line);
 
@@ -3309,7 +3309,7 @@ static int xsane_save_ps_pdf_gray(FILE *outfile, FILE *imagefile, const Image_in
 
          snprintf(buf, sizeof(buf), "%s: %s", ERR_DURING_SAVE, ERR_INPUT_TRUNCATED);
          DBG(DBG_error, "%s\n", buf);
-         xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+         xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
 
          free(line);
 
@@ -3386,7 +3386,7 @@ static int xsane_save_ps_pdf_gray(FILE *outfile, FILE *imagefile, const Image_in
 
        snprintf(buf, sizeof(buf), "%s: %s", ERR_DURING_SAVE, ERR_INPUT_TRUNCATED);
        DBG(DBG_error, "%s\n", buf);
-       xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+       xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
 
        free(line);
 
@@ -3439,7 +3439,7 @@ static int xsane_save_ps_pdf_gray(FILE *outfile, FILE *imagefile, const Image_in
       }
 
       DBG(DBG_error, "%s\n", buf);
-      xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+      xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
       *cancel_save = 1;
 
      break;
@@ -3512,7 +3512,7 @@ static int xsane_save_ps_pdf_color(FILE *outfile, FILE *imagefile, const Image_i
         
       snprintf(buf, sizeof(buf), "%s malloc for line16 failed", ERR_DURING_SAVE);
       DBG(DBG_error, "%s\n", buf);
-      xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+      xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
       *cancel_save = 1;
      return (*cancel_save);
     }
@@ -3533,7 +3533,7 @@ static int xsane_save_ps_pdf_color(FILE *outfile, FILE *imagefile, const Image_i
       
     snprintf(buf, sizeof(buf), "%s malloc for line failed", ERR_DURING_SAVE);
     DBG(DBG_error, "%s\n", buf);
-    xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+    xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
 
     if (line16)
     {
@@ -3558,7 +3558,7 @@ static int xsane_save_ps_pdf_color(FILE *outfile, FILE *imagefile, const Image_i
        
       snprintf(buf, sizeof(buf), "%s malloc for line_raw failed", ERR_DURING_SAVE);
       DBG(DBG_error, "%s\n", buf);
-      xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+      xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
 
       free(line);
 
@@ -3605,7 +3605,7 @@ static int xsane_save_ps_pdf_color(FILE *outfile, FILE *imagefile, const Image_i
 
         snprintf(buf, sizeof(buf), "%s: %s", ERR_DURING_SAVE, ERR_INPUT_TRUNCATED);
         DBG(DBG_error, "%s\n", buf);
-        xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+        xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
 
         if (line16)
         {
@@ -3686,7 +3686,7 @@ static int xsane_save_ps_pdf_color(FILE *outfile, FILE *imagefile, const Image_i
 
         snprintf(buf, sizeof(buf), "%s: %s", ERR_DURING_SAVE, ERR_INPUT_TRUNCATED);
         DBG(DBG_error, "%s\n", buf);
-        xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+        xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
 
         if (line16)
         {
@@ -3737,7 +3737,7 @@ static int xsane_save_ps_pdf_color(FILE *outfile, FILE *imagefile, const Image_i
       }
 
       DBG(DBG_error, "%s\n", buf);
-      xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+      xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
       *cancel_save = 1;
 
      break;
@@ -3907,7 +3907,7 @@ int xsane_save_ps_page(FILE *outfile, int page, FILE *imagefile, const Image_inf
 
     snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, strerror(errno));
     DBG(DBG_error, "%s\n", buf);
-    xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+    xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
     *cancel_save = 1;
   }
 
@@ -3920,7 +3920,7 @@ int xsane_save_ps(FILE *outfile, FILE *imagefile, const Image_info *image_info, 
                   int paper_left_margin, int paper_bottom_margin, int paper_width, int paper_height,
                   int paper_orientation, int flatedecode,
 		  cmsHTRANSFORM hTransform, int apply_ICM_profile, int embed_CSA, const char *CSA_profile,
-                  int embed_CRD, const char *CRD_profile, int cms_bpc, guint intent,
+                  int embed_CRD, const char *CRD_profile, int cms_bpc, cmsUInt32Number intent,
                   GtkProgressBar *progress_bar, int *cancel_save)
 {
   DBG(DBG_proc, "xsane_save_ps\n");
@@ -3951,7 +3951,7 @@ int xsane_save_ps(FILE *outfile, FILE *imagefile, const Image_info *image_info, 
 
     snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, strerror(errno));
     DBG(DBG_error, "%s\n", buf);
-    xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+    xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
     *cancel_save = 1;
   }
 
@@ -4398,7 +4398,7 @@ int xsane_save_pdf_page(FILE *outfile, struct pdf_xref *xref, int page,
 
     snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, strerror(errno));
     DBG(DBG_error, "%s\n", buf);
-    xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+    xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
     *cancel_save = 1;
   }
 
@@ -4443,7 +4443,7 @@ int xsane_save_pdf(FILE *outfile, FILE *imagefile, const Image_info *image_info,
 
     snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, strerror(errno));
     DBG(DBG_error, "%s\n", buf);
-    xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+    xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
     *cancel_save = 1;
   }
 
@@ -5066,7 +5066,7 @@ int xsane_save_tiff_page(TIFF *tiffile, int page, int pages, int quality,
 
       snprintf(buf, sizeof(buf), "%s", ERR_DURING_SAVE);
       DBG(DBG_error, "%s\n", buf);
-      xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+      xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
       *cancel_save = 1;
      break;
     }
@@ -5669,7 +5669,7 @@ static int xsane_save_pnm_16_ascii_gray(FILE *outfile, FILE *imagefile, const Im
 
       snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, strerror(errno));
       DBG(DBG_error, "%s\n", buf);
-      xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+      xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
       *cancel_save = 1;
      break;
     }
@@ -5799,7 +5799,7 @@ static int xsane_save_pnm_16_ascii_color(FILE *outfile, FILE *imagefile, const I
 
       snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, strerror(errno));
       DBG(DBG_error, "%s\n", buf);
-      xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+      xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
       *cancel_save = 1;
      break;
     }
@@ -5921,7 +5921,7 @@ static int xsane_save_pnm_16_binary_gray(FILE *outfile, FILE *imagefile, const I
 
       snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, strerror(errno));
       DBG(DBG_error, "%s\n", buf);
-      xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+      xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
       *cancel_save = 1;
      break;
     }
@@ -6043,7 +6043,7 @@ static int xsane_save_pnm_16_binary_color(FILE *outfile, FILE *imagefile, const 
 
       snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, strerror(errno));
       DBG(DBG_error, "%s\n", buf);
-      xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+      xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
       *cancel_save = 1;
      break;
     }
@@ -6160,7 +6160,7 @@ static int xsane_save_pnm_8_gray(FILE *outfile, FILE *imagefile, const Image_inf
 
       snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, strerror(errno));
       DBG(DBG_error, "%s\n", buf);
-      xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+      xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
       *cancel_save = 1;
      break;
     }
@@ -6278,7 +6278,7 @@ static int xsane_save_pnm_8_color(FILE *outfile, FILE *imagefile, const Image_in
 
       snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, strerror(errno));
       DBG(DBG_error, "%s\n", buf);
-      xsane_back_gtk_decision(ERR_HEADER_ERROR, (gchar **) error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+      xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
       *cancel_save = 1;
      break;
     }
@@ -7040,8 +7040,7 @@ static void xsane_gimp_query(void)
  static int nreturn_vals = 0;
  char mpath[1024];
  char name[1024];
- size_t len;
- int i, j;
+ int i;
 
   DBG(DBG_proc, "xsane_gimp_query\n");
 
@@ -8234,7 +8233,7 @@ int pop3_login(int fd_socket, const char *user, const char *passwd)
   DBG(DBG_info2, "< %s\n", buf);
 
   snprintf(buf, sizeof(buf), "USER %s\r\n", user);
-  DBG(DBG_info2, "> USER xxx\n");
+  DBG(DBG_info2, "> USER XXX\n");
   if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
   {
     return -1;
@@ -8251,7 +8250,7 @@ int pop3_login(int fd_socket, const char *user, const char *passwd)
   }
 
   snprintf(buf, sizeof(buf), "PASS %s\r\n", passwd);
-  DBG(DBG_info2, "> PASS xxx\n");
+  DBG(DBG_info2, "> PASS XXX\n");
   if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
   {
     return -1;
@@ -8269,7 +8268,7 @@ int pop3_login(int fd_socket, const char *user, const char *passwd)
 
   snprintf(buf, sizeof(buf), "QUIT\r\n");
   DBG(DBG_info2, "> QUIT\n");
-  if (write(fd_socket, buf, strlen(buf)))
+  if (write(fd_socket, buf, strlen(buf)) != strlen(buf))
   {
     return -1;
   }

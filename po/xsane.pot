@@ -2811,7 +2811,11 @@ msgid "Device dialog..."
 msgstr ""
 
 #. XSANE_GIMP_MENU
-msgid "<Toolbox>/File/Acquire/XSane: "
+msgid "<Image>/File/Create/Acquire/XSane"
+msgstr ""
+
+#. SANE_GIMP_MENU_DEVICE
+msgid "<Image>/File/Create/Acquire/XSane/Device"
 msgstr ""
 
 #. HELP_NO_DEVICES
