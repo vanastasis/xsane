@@ -1113,7 +1113,7 @@ static void xsane_setup_browse_printer_icm_profile_callback(GtkWidget *widget, g
 #else
   if (strlen(old_printer_icm_profile)) /* if (old_printer_icm_profile[0]=='/') XXX */
   {
-    strncpy(printer_icm_profile, old_printer_icm_profile, sizeof(printer_icm_profile));
+    strcpy(printer_icm_profile, old_printer_icm_profile); // size is sufficient (PATH_MAX)
   }
   else
   {
@@ -1569,7 +1569,7 @@ static void xsane_setup_browse_tmp_path_callback(GtkWidget *widget, gpointer dat
   DBG(DBG_proc, "xsane_setup_browse_tmp_path_callback\n");
 
   old_tmp_path = gtk_entry_get_text(GTK_ENTRY(xsane_setup.tmp_path_entry));
-  strncpy(tmp_path, old_tmp_path, sizeof(tmp_path));
+  strcpy(tmp_path, old_tmp_path); // size is sufficient (PATH_MAX)
 
   snprintf(windowname, sizeof(windowname), "%s %s", xsane.prog_name, WINDOW_TMP_PATH);
   xsane_back_gtk_get_filename(windowname, tmp_path, sizeof(tmp_path), tmp_path, NULL, NULL, XSANE_FILE_CHOOSER_ACTION_SELECT_FOLDER, XSANE_GET_FILENAME_SHOW_NOTHING, 0, 0);
@@ -1589,7 +1589,7 @@ static void xsane_setup_browse_scanner_default_color_icm_profile_callback(GtkWid
   DBG(DBG_proc, "xsane_setup_browse_scanner_default_color_icm_profile_callback\n");
 
   old_scanner_default_color_icm_profile = gtk_entry_get_text(GTK_ENTRY(xsane_setup.scanner_default_color_icm_profile_entry));
-  strncpy(scanner_default_color_icm_profile, old_scanner_default_color_icm_profile, sizeof(scanner_default_color_icm_profile));
+  strcpy(scanner_default_color_icm_profile, old_scanner_default_color_icm_profile); // size is sufficient (PATH_MAX)
 
   snprintf(windowname, sizeof(windowname), "%s %s", xsane.prog_name, WINDOW_SCANNER_DEFAULT_COLOR_ICM_PROFILE);
   xsane_back_gtk_get_filename(windowname, scanner_default_color_icm_profile, sizeof(scanner_default_color_icm_profile), scanner_default_color_icm_profile, NULL, NULL, XSANE_FILE_CHOOSER_ACTION_SELECT_OPEN, XSANE_GET_FILENAME_SHOW_NOTHING, XSANE_FILE_FILTER_ALL | XSANE_FILE_FILTER_ICM, XSANE_FILE_FILTER_ICM);
@@ -1608,7 +1608,7 @@ static void xsane_setup_browse_scanner_default_gray_icm_profile_callback(GtkWidg
   DBG(DBG_proc, "xsane_setup_browse_scanner_default_gray_icm_profile_callback\n");
 
   old_scanner_default_gray_icm_profile = gtk_entry_get_text(GTK_ENTRY(xsane_setup.scanner_default_gray_icm_profile_entry));
-  strncpy(scanner_default_gray_icm_profile, old_scanner_default_gray_icm_profile, sizeof(scanner_default_gray_icm_profile));
+  strcpy(scanner_default_gray_icm_profile, old_scanner_default_gray_icm_profile); // size is sufficient (PATH_MAX)
 
   snprintf(windowname, sizeof(windowname), "%s %s", xsane.prog_name, WINDOW_SCANNER_DEFAULT_GRAY_ICM_PROFILE);
   xsane_back_gtk_get_filename(windowname, scanner_default_gray_icm_profile, sizeof(scanner_default_gray_icm_profile), scanner_default_gray_icm_profile, NULL, NULL, XSANE_FILE_CHOOSER_ACTION_SELECT_OPEN, XSANE_GET_FILENAME_SHOW_NOTHING, XSANE_FILE_FILTER_ALL | XSANE_FILE_FILTER_ICM, XSANE_FILE_FILTER_ICM);
@@ -1627,7 +1627,7 @@ static void xsane_setup_browse_display_icm_profile_callback(GtkWidget *widget, g
   DBG(DBG_proc, "xsane_setup_browse_display_icm_profile_callback\n");
 
   old_display_icm_profile = gtk_entry_get_text(GTK_ENTRY(xsane_setup.display_icm_profile_entry));
-  strncpy(display_icm_profile, old_display_icm_profile, sizeof(display_icm_profile));
+  strcpy(display_icm_profile, old_display_icm_profile); // size is sufficient (PATH_MAX)
 
   snprintf(windowname, sizeof(windowname), "%s %s", xsane.prog_name, WINDOW_DISPLAY_ICM_PROFILE);
   xsane_back_gtk_get_filename(windowname, display_icm_profile, sizeof(display_icm_profile), display_icm_profile, NULL, NULL, XSANE_FILE_CHOOSER_ACTION_SELECT_OPEN, XSANE_GET_FILENAME_SHOW_NOTHING, XSANE_FILE_FILTER_ALL | XSANE_FILE_FILTER_ICM, XSANE_FILE_FILTER_ICM);
@@ -1646,7 +1646,7 @@ static void xsane_setup_browse_custom_proofing_icm_profile_callback(GtkWidget *w
   DBG(DBG_proc, "xsane_setup_browse_custom_proofing_icm_profile_callback\n");
 
   old_custom_proofing_icm_profile = gtk_entry_get_text(GTK_ENTRY(xsane_setup.custom_proofing_icm_profile_entry));
-  strncpy(custom_proofing_icm_profile, old_custom_proofing_icm_profile, sizeof(custom_proofing_icm_profile));
+  strcpy(custom_proofing_icm_profile, old_custom_proofing_icm_profile); // size is sufficient (PATH_MAX)
 
   snprintf(windowname, sizeof(windowname), "%s %s", xsane.prog_name, WINDOW_CUSTOM_PROOFING_ICM_PROFILE);
   xsane_back_gtk_get_filename(windowname, custom_proofing_icm_profile, sizeof(custom_proofing_icm_profile), custom_proofing_icm_profile, NULL, NULL, XSANE_FILE_CHOOSER_ACTION_SELECT_OPEN, XSANE_GET_FILENAME_SHOW_NOTHING, XSANE_FILE_FILTER_ALL | XSANE_FILE_FILTER_ICM, XSANE_FILE_FILTER_ICM);
@@ -1665,7 +1665,7 @@ static void xsane_setup_browse_working_color_space_icm_profile_callback(GtkWidge
   DBG(DBG_proc, "xsane_setup_browse_working_color_space_icm_profile_callback\n");
 
   old_working_color_space_icm_profile = gtk_entry_get_text(GTK_ENTRY(xsane_setup.working_color_space_icm_profile_entry));
-  strncpy(working_color_space_icm_profile, old_working_color_space_icm_profile, sizeof(working_color_space_icm_profile));
+  strcpy(working_color_space_icm_profile, old_working_color_space_icm_profile); // size is sufficient (PATH_MAX)
 
   snprintf(windowname, sizeof(windowname), "%s %s", xsane.prog_name, WINDOW_WORKING_COLOR_SPACE_ICM_PROFILE);
   xsane_back_gtk_get_filename(windowname, working_color_space_icm_profile, sizeof(working_color_space_icm_profile), working_color_space_icm_profile, NULL, NULL, XSANE_FILE_CHOOSER_ACTION_SELECT_OPEN, XSANE_GET_FILENAME_SHOW_NOTHING, XSANE_FILE_FILTER_ALL | XSANE_FILE_FILTER_ICM, XSANE_FILE_FILTER_ICM);

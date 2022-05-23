@@ -361,7 +361,7 @@ static void xsane_batch_scan_load_list(void)
   {
     if (xsane_batch_scan_load_list_from_file(filename)) /* error while loading file ? */
     {
-     char buf[TEXTBUFSIZE];
+     char buf[BIGTEXTBUFSIZE]; // size: make C compiler happy
 
       snprintf(buf, sizeof(buf), "%s `%s': %s", ERR_OPEN_FAILED, filename, strerror(errno));
       xsane_back_gtk_error(buf, TRUE);
@@ -443,7 +443,7 @@ static void xsane_batch_scan_save_list(void)
     }
     else
     {
-     char buf[TEXTBUFSIZE];
+     char buf[BIGTEXTBUFSIZE]; // size: make C compiler happy
 
       snprintf(buf, sizeof(buf), "%s `%s': %s", ERR_OPEN_FAILED, filename, strerror(errno));
       xsane_back_gtk_error(buf, TRUE);

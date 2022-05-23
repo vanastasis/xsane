@@ -2097,7 +2097,7 @@ static int xsane_pref_restore(void)
   if (!preferences.filename)
   {
    char filename[PATH_MAX];
-   char buf[PATH_MAX];
+   char buf[BIGTEXTBUFSIZE]; // size: make C compiler happy
 
     if (getenv(STRINGIFY(ENVIRONMENT_HOME_DIR_NAME)) != NULL)
     {
@@ -2128,7 +2128,7 @@ static int xsane_pref_restore(void)
   if (!preferences.fax_project)
   {
    char filename[PATH_MAX];
-   char buf[PATH_MAX];
+   char buf[BIGTEXTBUFSIZE]; // size: make C compiler happy
 
     if (getenv(STRINGIFY(ENVIRONMENT_HOME_DIR_NAME)) != NULL)
     {
@@ -2210,7 +2210,7 @@ static int xsane_pref_restore(void)
   if (!preferences.email_project)
   {
    char filename[PATH_MAX];
-   char buf[PATH_MAX];
+   char buf[BIGTEXTBUFSIZE]; // size: make C compiler happy
 
     if (getenv(STRINGIFY(ENVIRONMENT_HOME_DIR_NAME)) != NULL)
     {
@@ -2237,7 +2237,7 @@ static int xsane_pref_restore(void)
   if (!preferences.multipage_project)
   {
    char filename[PATH_MAX];
-   char buf[PATH_MAX];
+   char buf[BIGTEXTBUFSIZE];
 
     if (getenv(STRINGIFY(ENVIRONMENT_HOME_DIR_NAME)) != NULL)
     {
@@ -3792,7 +3792,7 @@ static void xsane_close_fds_for_exec(signed int first_fd_to_leave_open, ...)
 static void xsane_show_doc_via_nsr(GtkWidget *widget, gpointer data) /* show via netscape remote */
 {
  char *name = (char *) data;
- char buf[TEXTBUFSIZE];
+ char buf[BIGTEXTBUFSIZE]; // size: make C compiler happy
  pid_t pid;
  char *arg[5];
  struct stat st;

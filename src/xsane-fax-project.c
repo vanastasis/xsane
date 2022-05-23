@@ -480,7 +480,7 @@ void xsane_fax_project_save()
   if (xsane_create_secure_file(filename)) /* remove possibly existing symbolic links for security
 */
   {
-   char buf[TEXTBUFSIZE];
+   char buf[BIGTEXTBUFSIZE]; // size: make C compiler happy
 
     snprintf(buf, sizeof(buf), "%s %s %s\n", ERR_DURING_SAVE, ERR_CREATE_SECURE_FILE, filename);
     xsane_back_gtk_error(buf, TRUE);
@@ -897,7 +897,7 @@ static void xsane_fax_entry_insert_callback(GtkWidget *widget, gpointer data)
     sourcefile = fopen(filename, "rb"); /* read binary (b for win32) */
     if (sourcefile) /* file exists */
     {
-     char buf[1024];
+     char buf[BIGTEXTBUFSIZE];
 
       if (fgets(buf, sizeof(buf), sourcefile))
       {
@@ -906,14 +906,14 @@ static void xsane_fax_entry_insert_callback(GtkWidget *widget, gpointer data)
 		 FILE *destfile;
 		 char destpath[PATH_MAX];
 		 char *destfilename;
-		 char destfiletype[PATH_MAX];
+		 char destfiletype[TEXTBUFSIZE];
 		 char *extension;
 
 		  destfilename = strdup(strrchr(filename, '/')+1);
 		  extension = strrchr(destfilename, '.');
 		  if (extension)
 		  {
-		        strncpy(destfiletype, extension, sizeof(destfiletype));
+		        strcpy(destfiletype, extension); // size is sufficient (>>PATH_MAX)
 			*extension = 0;
 		  }
 		  else
@@ -1156,7 +1156,7 @@ static int xsane_fax_convert_pnm_to_ps(const char *source_filename, const char *
  FILE *outfile;
  FILE *infile;
  Image_info image_info;
- char buf[TEXTBUFSIZE];
+ char buf[BIGTEXTBUFSIZE];		// size: make compiler happy
  int cancel_save;
 
   /* open progressbar */
@@ -1212,8 +1212,6 @@ static int xsane_fax_convert_pnm_to_ps(const char *source_filename, const char *
     }
     else
     {
-     char buf[TEXTBUFSIZE];
-
       DBG(DBG_info, "open of faxfile `%s'failed : %s\n", fax_filename, strerror(errno));
 
       snprintf(buf, sizeof(buf), "%s `%s': %s", ERR_OPEN_FAILED, fax_filename, strerror(errno));
@@ -1224,8 +1222,6 @@ static int xsane_fax_convert_pnm_to_ps(const char *source_filename, const char *
   }
   else
   {
-   char buf[TEXTBUFSIZE];
-
     DBG(DBG_info, "open of faxfile `%s'failed : %s\n", source_filename, strerror(errno));
 
     snprintf(buf, sizeof(buf), "%s `%s': %s", ERR_OPEN_FAILED, source_filename, strerror(errno));
@@ -1323,7 +1319,7 @@ static void xsane_fax_send()
       snprintf(fax_filename, sizeof(fax_filename), "%s/%s-fax%s", preferences.fax_project, page, fax_type);
       if (xsane_create_secure_file(fax_filename)) /* remove possibly existing symbolic links for security */
       {
-       char buf[TEXTBUFSIZE];
+       char buf[BIGTEXTBUFSIZE]; // size: make c compiler happy
 
         free(type);
         free(page);

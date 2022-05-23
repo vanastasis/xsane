@@ -251,7 +251,7 @@ static void xsane_viewer_dialog_cancel(GtkWidget *window, gpointer data)
 static void xsane_viewer_save_callback(GtkWidget *window, gpointer data)
 {
  Viewer *v = (Viewer *) data;
- char outputfilename[1024];
+ char outputfilename[BIGTEXTBUFSIZE]; // size: make C compiler happy
  char *inputfilename;
  char windowname[TEXTBUFSIZE];
  int output_format;
@@ -272,11 +272,11 @@ static void xsane_viewer_save_callback(GtkWidget *window, gpointer data)
 
   if (v->output_filename)
   {
-    strncpy(outputfilename, v->output_filename, sizeof(outputfilename));
+    strcpy(outputfilename, v->output_filename); // size is sufficient (>>PATH_MAX)
   }
   else
   {
-    strncpy(outputfilename, preferences.filename, sizeof(outputfilename));
+    strcpy(outputfilename, preferences.filename); // size is sufficient (>>PATH_MAX)
   }
 
   if (v->allow_modification == VIEWER_FULL_MODIFICATION) /* it is allowed to rename the image */

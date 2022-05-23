@@ -6664,7 +6664,7 @@ int xsane_save_image_as(const char *output_filename, const char *input_filename,
     infile = fopen(input_filename, "rb"); /* read binary (b for win32) */
     if (infile == 0)
     {
-     char buf[TEXTBUFSIZE];
+     char buf[BIGTEXTBUFSIZE]; // size: make C compiler happy
       snprintf(buf, sizeof(buf), "%s `%s': %s", ERR_OPEN_FAILED, input_filename, strerror(errno));
       xsane_back_gtk_error(buf, TRUE);     
 
@@ -6673,7 +6673,7 @@ int xsane_save_image_as(const char *output_filename, const char *input_filename,
 
     if (xsane_read_pnm_header(infile, &image_info) != 0)
     {
-      char buf[TEXTBUFSIZE];
+      char buf[BIGTEXTBUFSIZE]; // size: make C compiler happy
 
       fclose(infile);
       snprintf(buf, sizeof(buf), "%s `%s': failed to read image pnm header", ERR_OPEN_FAILED, input_filename);
@@ -8406,7 +8406,7 @@ int write_smtp_header(int fd_socket, const char *from, const char *to, int auth_
 {
  char buf[1024];
  ssize_t len;
- char to_line[1024];
+ char to_line[BIGTEXTBUFSIZE];
  char *to_pos = NULL;
  char *pos = NULL;
 
@@ -8488,7 +8488,8 @@ int write_smtp_header(int fd_socket, const char *from, const char *to, int auth_
   }
  
 
-  strncpy(to_line, to, sizeof(to_line)); /* it is not allowed to modify the "to" string, so we make a copy */
+  // the entry-field is sufficently limited in size to make the follwoing copy safe
+  strcpy(to_line, to); /* it is not allowed to modify the "to" string, so we make a copy */
   to_pos = to_line;
   while (to_pos != NULL)
   {

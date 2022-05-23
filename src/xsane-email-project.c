@@ -900,7 +900,7 @@ void xsane_email_project_save()
 
   if (xsane_create_secure_file(filename)) /* remove possibly existing symbolic links for security */
   {
-   char buf[TEXTBUFSIZE];
+   char buf[BIGTEXTBUFSIZE]; // size: make C compiler happy
 
     snprintf(buf, sizeof(buf), "%s %s %s\n", ERR_DURING_SAVE, ERR_CREATE_SECURE_FILE, filename);
     xsane_back_gtk_error(buf, TRUE);
@@ -1516,7 +1516,7 @@ static int xsane_create_email_html(int fd, const char *email_text, guint attachm
                                    const char **attachment_filename, int display_images_inline,
                                    const char *mime_type)
 {
-  char buf[TEXTBUFSIZE];
+  char buf[BIGTEXTBUFSIZE]; // size: make C compiler happy
   guint use_attachment = 0;
   const char *image_filename;
   char content_id[TEXTBUFSIZE];
@@ -1920,7 +1920,7 @@ static void xsane_email_send_process()
 
   for (i=0; i<strlen(password); i++)
   {
-    password[i] ^= 0xa3;
+    password[i] ^= (char) 0xa3;
   } 
 
   /* pop3 authentication */

@@ -117,6 +117,7 @@ typedef unsigned int cmsUInt32Number;
 #define XSANE_DEFAULT_DEVICE		"SANE_DEFAULT_DEVICE"
 #define XSANE_3PASS_BUFFER_RGB_SIZE	1024
 #define TEXTBUFSIZE			255
+#define BIGTEXTBUFSIZE			5000
 
 #ifndef M_PI_2
 # define M_PI_2 1.57079632679489661923 /* pi/2 */

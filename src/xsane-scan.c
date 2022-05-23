@@ -1104,14 +1104,14 @@ void xsane_scan_done(SANE_Status status)
       {
         if (xsane.scanner_default_gray_icm_profile)
         {
-          strncpy(image_info.icm_profile, xsane.scanner_default_gray_icm_profile, sizeof(image_info.icm_profile));
+          strcpy(image_info.icm_profile, xsane.scanner_default_gray_icm_profile); // entry is sufficiently restricted for copy to be safe (PATH_MAX)
         }
       }
       else
       {
         if (xsane.scanner_default_color_icm_profile)
         {
-          strncpy(image_info.icm_profile, xsane.scanner_default_color_icm_profile, sizeof(image_info.icm_profile));
+          strcpy(image_info.icm_profile, xsane.scanner_default_color_icm_profile); // entry is sufficiently restricted for copy to be safe (PATH_MAX)
         }
       }
 
@@ -1820,14 +1820,14 @@ static void xsane_start_scan(void)
     {
       if (xsane.scanner_default_gray_icm_profile)
       {
-        strncpy(image_info.icm_profile, xsane.scanner_default_gray_icm_profile, sizeof(image_info.icm_profile));
+        strcpy(image_info.icm_profile, xsane.scanner_default_gray_icm_profile); // entry is sufficiently restricted for copy to be safe (PATH_MAX)
       }
     }
     else
     {
       if (xsane.scanner_default_color_icm_profile)
       {
-        strncpy(image_info.icm_profile, xsane.scanner_default_color_icm_profile, sizeof(image_info.icm_profile));
+        strcpy(image_info.icm_profile, xsane.scanner_default_color_icm_profile); // entry is sufficiently restricted for copy to be safe (PATH_MAX)
       }
     }
 
