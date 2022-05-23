@@ -121,7 +121,6 @@ Preferences preferences =
        0,		/* don`t show resolution list */
       10.0,		/* length unit */
        1,		/* main window fixed (1) or scrolled (0) */
-       0,		/* preview_own_cmap */
        1.5,		/* preview_oversampling */
        1.0,		/* preview_gamma */
        1.0,		/* preview_gamma_red */
@@ -240,7 +239,6 @@ desc[] =
     {"display-icm-profile",		xsane_rc_pref_string,	POFFSET(display_icm_profile)},
     {"custom-proofing-icm-profile",	xsane_rc_pref_string,	POFFSET(custom_proofing_icm_profile)},
     {"working-color-space-icm-profile",	xsane_rc_pref_string,	POFFSET(working_color_space_icm_profile)},
-    {"preview-own-cmap",		xsane_rc_pref_int,	POFFSET(preview_own_cmap)},
     {"preview-oversampling",		xsane_rc_pref_double,	POFFSET(preview_oversampling)},
     {"preview-gamma",			xsane_rc_pref_double,	POFFSET(preview_gamma)},
     {"preview-gamma-red",		xsane_rc_pref_double,	POFFSET(preview_gamma_red)},

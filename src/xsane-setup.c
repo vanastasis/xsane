@@ -548,7 +548,6 @@ static void xsane_setup_display_apply_changes(GtkWidget *widget, gpointer data)
   DBG(DBG_proc, "xsane_setup_display_apply_changes\n");
 
   xsane_update_bool(xsane_setup.main_window_fixed_button,          &preferences.main_window_fixed);
-  xsane_update_bool(xsane_setup.preview_own_cmap_button,           &preferences.preview_own_cmap);
 
   preferences.show_range_mode = xsane_setup.show_range_mode;
 
@@ -2881,18 +2880,6 @@ static void xsane_display_notebook(GtkWidget *notebook)
   gtk_widget_show(button);
   gtk_widget_show(hbox);
   xsane_setup.main_window_fixed_button = button;
-
-  /* private colormap: */
-
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
-  gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
-  button = gtk_check_button_new_with_label(RADIO_BUTTON_PRIVATE_COLORMAP);
-  xsane_back_gtk_set_tooltip(xsane.tooltips, button, DESC_PREVIEW_COLORMAP);
-  gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(button), preferences.preview_own_cmap);
-  gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 2);
-  gtk_widget_show(button);
-  gtk_widget_show(hbox);
-  xsane_setup.preview_own_cmap_button = button;
 
   xsane_separator_new(vbox, 2);
 

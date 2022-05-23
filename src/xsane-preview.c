@@ -3821,9 +3821,6 @@ Preview *preview_new(void)
   p->current_zoom.zoom_mode = Zoom_mode_fit_to_window;
   p->previous_zoom.zoom_mode = Zoom_mode_undefined;
 
-  gtk_preview_set_gamma(1.0);
-  gtk_preview_set_install_cmap(preferences.preview_own_cmap);
-
   preview_generate_preview_filenames(p);
 
   p->preset_surface[0] = 0;

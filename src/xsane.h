@@ -1025,7 +1025,6 @@ typedef struct XsaneSetup
   GtkWidget *auto_correct_colors_button;
   GtkWidget *disable_gimp_preview_gamma_button;
   GtkWidget *preview_oversampling_entry;
-  GtkWidget *preview_own_cmap_button;
   GtkWidget *browser_entry;
 
   GtkWidget *fax_command_entry;
