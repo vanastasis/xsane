@@ -193,7 +193,7 @@ static void preview_transform_coordinate_window_to_image(const Preview *p, const
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 static void preview_bound_selection(Preview *p);
-static void preview_draw_rect(Preview *p, GdkWindow *win, GdkGC *gc, double coord[4]);
+static void preview_draw_rect(Preview *p, cairo_t *cr, double coord[4], gboolean is_maximum);
 static void preview_draw_selection(Preview *p);
 static void preview_update_selection(Preview *p);
 static void preview_establish_selection(Preview *p);
@@ -687,7 +687,7 @@ static void preview_bound_selection(Preview *p)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void preview_draw_rect(Preview *p, GdkWindow *win, GdkGC *gc, double preview_coord[4])
+static void preview_draw_rect(Preview *p, cairo_t *cr, double preview_coord[4], gboolean is_maximum)
 {
   double win_coord[4];
 
@@ -706,11 +706,27 @@ static void preview_draw_rect(Preview *p, GdkWindow *win, GdkGC *gc, double prev
 
   if( width < 3 || height < 3)
   {
-    gdk_draw_point(win, gc, (gint) win_coord[0], (gint) win_coord[1]);
+    cairo_set_operator(cr, CAIRO_OPERATOR_SOURCE);
+    cairo_set_source_rgb(cr, 1.0, 1.0, 1.0);
+    cairo_move_to(cr, win_coord[0], win_coord[1]);
+    cairo_close_path (cr);
+    cairo_stroke(cr);
   }
   else
   {
-    gdk_draw_rectangle(win, gc, FALSE, (gint) win_coord[0], (gint) win_coord[1], width - 1, height - 1);
+    if (!is_maximum) cairo_set_line_width(cr, 0.5);
+    const double dashes1[2] = {4.0, 4.0};
+    cairo_set_dash(cr, dashes1, sizeof(dashes1)/sizeof(dashes1[0]), 0);
+    cairo_set_operator(cr, CAIRO_OPERATOR_SOURCE);
+    cairo_set_source_rgb(cr, 0.0, 0.0, 0.0);
+    cairo_rectangle(cr, win_coord[0], win_coord[1], width - 1, height - 1);
+    cairo_stroke(cr);
+    cairo_set_source_rgb(cr, 1.0, 1.0, 1.0);
+    const double dashes2[4] = {0.0, 4.0, 4.0, 0.0};
+    cairo_set_dash(cr, dashes2, sizeof(dashes2)/sizeof(dashes2[0]), 0);
+    cairo_set_source_rgb(cr, 1.0, 1.0, 1.0);
+    cairo_rectangle(cr, win_coord[0], win_coord[1], width - 1, height - 1);
+    cairo_stroke(cr);
   }
 }
 
@@ -720,45 +736,41 @@ static void preview_draw_selection(Preview *p)
 {
   DBG(DBG_proc, "preview_draw_selection\n");
 
-  if (!p->gc_selection) /* window isn't mapped yet */
+  if (!p->drawable) return;
+
+  cairo_t *cr = gdk_cairo_create(gtk_widget_get_window(p->window));
+  cairo_set_source_surface(cr, p->surface_cairo, 0.0, 0.0);
+  cairo_paint(cr);
+
+  if (!(p->show_selection == FALSE) && (!p->calibration) )
   {
-    return;
+    if (p->previous_selection.active)
+    {
+      preview_draw_rect(p, cr, p->previous_selection.coordinate, FALSE);
+    }
+
+    if (p->selection.active)
+    {
+      preview_draw_rect(p, cr, p->selection.coordinate, FALSE);
+    }
+
+    p->previous_selection = p->selection;
+
+
+    if (p->previous_selection_maximum.active)
+    {
+      preview_draw_rect(p, cr, p->previous_selection_maximum.coordinate, TRUE);
+    }
+
+    if (p->selection_maximum.active)
+    {
+      preview_draw_rect(p, cr, p->selection_maximum.coordinate, TRUE);
+    }
+
+    p->previous_selection_maximum = p->selection_maximum;
+
   }
-
-  if ( (p->show_selection == FALSE) || (p->calibration) )
-  {
-    return;
-  }
-
-  if (p->previous_selection.active)
-  {
-    preview_draw_rect(p, gtk_widget_get_window(p->window), p->gc_selection, p->previous_selection.coordinate);
-  }
-
-  if (p->selection.active)
-  {
-    preview_draw_rect(p, gtk_widget_get_window(p->window), p->gc_selection, p->selection.coordinate);
-  }
-
-  p->previous_selection = p->selection;
-
-
-  if (!p->gc_selection_maximum) /* window isn't mapped yet */
-  {
-    return;
-  }
-
-  if (p->previous_selection_maximum.active)
-  {
-    preview_draw_rect(p, gtk_widget_get_window(p->window), p->gc_selection_maximum, p->previous_selection_maximum.coordinate);
-  }
-
-  if (p->selection_maximum.active)
-  {
-    preview_draw_rect(p, gtk_widget_get_window(p->window), p->gc_selection_maximum, p->selection_maximum.coordinate);
-  }
-
-  p->previous_selection_maximum = p->selection_maximum;
+  cairo_destroy(cr);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -865,12 +877,19 @@ static void preview_update_batch_selection(Preview *p)
 
   while (batch_selection)
   {
-    preview_draw_rect(p, p->window->window, p->gc_selection, batch_selection->coordinate);
+    preview_draw_rect(p, cr, batch_selection->coordinate, FALSE);
 
     batch_selection = batch_selection->next;
   }
 }
 #endif
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
+void preview_pixbuf_data_destroy(guchar* pixels, gpointer data) {
+  DBG(DBG_proc, "slider_pixbuf_data_destroy\n");
+  free(pixels);
+}
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
@@ -909,16 +928,18 @@ static void preview_paint_image(Preview *p)
 
   int y;
 
+  guchar *buf = malloc((size_t) p->preview_window_width * (size_t) p->preview_window_height * 3);
+
   /* Paint the top and bottom gaps. */
   memset(p->preview_row, 0x80, (guint) p->preview_window_width * 3);
   for(y = 0; y < image_top_limit; y++)
   {
-    gtk_preview_draw_row(GTK_PREVIEW(p->window), p->preview_row, 0, y, (gint) p->preview_window_width);
+    memcpy(buf + (size_t) y * (size_t) p->preview_window_width * 3, p->preview_row, (size_t) p->preview_window_width * 3);
   }
   memset(p->preview_row, 0x80, 3 * (guint) p->preview_window_width);
   for(y = image_bottom_limit; y < p->preview_window_height; y++)
   {
-    gtk_preview_draw_row(GTK_PREVIEW(p->window), p->preview_row, 0, y, (gint) p->preview_window_width);
+    memcpy(buf + (size_t) y * (size_t) p->preview_window_width * 3, p->preview_row, (size_t) p->preview_window_width * 3);
   }
 
   /* Paint the image. */
@@ -953,9 +974,20 @@ static void preview_paint_image(Preview *p)
         }
       }
 
-      gtk_preview_draw_row(GTK_PREVIEW(p->window), p->preview_row, 0, y, (gint) p->preview_window_width);
+      memcpy(buf + (size_t) y * (size_t) p->preview_window_width * 3, p->preview_row, (size_t) p->preview_window_width * 3);
     }
   }
+  GdkPixbuf* pixbuf = gdk_pixbuf_new_from_data(buf, GDK_COLORSPACE_RGB, FALSE, 8, p->preview_window_width,
+                                               p->preview_window_height, p->preview_window_width * 3, preview_pixbuf_data_destroy, NULL);
+
+  if (p->surface_cairo)
+    cairo_surface_destroy(p->surface_cairo);
+  p->surface_cairo = cairo_image_surface_create(CAIRO_FORMAT_RGB24, p->preview_window_width, p->preview_window_height);
+  cairo_t *cr = cairo_create(p->surface_cairo);
+  gdk_cairo_set_source_pixbuf(cr, pixbuf, 0, 0);
+  cairo_paint(cr);
+  cairo_destroy(cr);
+  g_object_unref(pixbuf);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -968,17 +1000,13 @@ static void preview_display_partial_image(Preview *p)
 
   if (gtk_widget_is_drawable(p->window))
   {
-    GtkPreview *preview = GTK_PREVIEW(p->window);
-    GtkAllocation alloc;
-    int src_x, src_y;
+    cairo_t *cr = gdk_cairo_create(gtk_widget_get_window(p->window));
+    cairo_set_source_surface(cr, p->surface_cairo, 0.0, 0.0);
+    cairo_paint(cr);
 
-    gtk_widget_get_allocation(p->window, &alloc);
-    src_x = (alloc.width - preview->buffer_width)/2;
-    src_y = (alloc.height - preview->buffer_height)/2;
-
-    gtk_preview_put(preview, gtk_widget_get_window(p->window), gtk_widget_get_style(p->window)->black_gc, src_x, src_y,
-                    0, 0, (gint) p->preview_window_width, (gint) p->preview_window_height);
+    cairo_destroy(cr);
   }
+
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -1614,7 +1642,7 @@ static void preview_scan_done(Preview *p, int save_image)
   if ((preferences.preselect_scan_area) && (!p->startimage) && (!xsane.medium_calibration))
   {
     preview_autoselect_scan_area(p, p->selection.coordinate); /* get autoselection coordinates */
-    preview_draw_selection(p); 
+    preview_draw_selection(p);
     preview_establish_selection(p); 
     xsane_update_histogram(TRUE /* update_raw */); /* update histogram (necessary because overwritten by preview_update_surface) */
   }
@@ -1715,15 +1743,42 @@ static void preview_scan_start(Preview *p)
   gtk_widget_set_sensitive(p->cancel, TRUE);
   xsane_set_sensitivity(FALSE);
 
-  const guint win_image_width = (guint) geom_get_width_of_surface(p->win_image_surface);
+  const guint win_image_width  = (guint) geom_get_width_of_surface(p->win_image_surface);
+  const guint win_image_height = (guint) geom_get_height_of_surface(p->win_image_surface);
+  const guint win_image_yoff   = (guint) p->win_image_surface[1];
+  const guint win_image_ymax   = (guint) p->win_image_surface[3];
 
   /* clear preview row */
   memset(p->preview_row, 0xff, 3 * win_image_width);
 
-  for (y = (int) p->win_image_surface[1]; y < p->win_image_surface[3]; ++y)
+  guchar *imgbuf = malloc(3 * (size_t) win_image_width * (size_t) win_image_height);
+
+  memset(imgbuf, 0xff, 3 * (size_t) win_image_width * (size_t) win_image_height);
+
+  g_assert(imgbuf != NULL);
+
+  for (y = (gint) win_image_yoff; y < win_image_ymax; ++y)
   {
-    gtk_preview_draw_row(GTK_PREVIEW(p->window), p->preview_row, (gint) p->win_image_surface[0], y, (gint) win_image_width);
+    memcpy(imgbuf + 3 * (size_t) ((guint) y - win_image_yoff) * (size_t) win_image_width, p->preview_row, 3 * win_image_width);
   }
+
+  GdkPixbuf* pixbuf = gdk_pixbuf_new_from_data(imgbuf, GDK_COLORSPACE_RGB, FALSE, 8, (gint) win_image_width,
+                                               (gint) win_image_height, (gint) win_image_width * 3, preview_pixbuf_data_destroy, NULL);
+
+  if (p->surface_cairo)
+    cairo_surface_destroy(p->surface_cairo);
+  p->surface_cairo = cairo_image_surface_create(CAIRO_FORMAT_RGB24, (gint) win_image_width, (gint) win_image_height);
+  cairo_t *cr = cairo_create(p->surface_cairo);
+  gdk_cairo_set_source_pixbuf(cr, pixbuf, 0, 0);
+  cairo_paint(cr);
+  cairo_destroy(cr);
+  g_object_unref(pixbuf);
+
+  cr = gdk_cairo_create(gtk_widget_get_window(p->window));
+  cairo_set_source_surface(cr, p->surface_cairo, 0.0, 0.0);
+  cairo_paint(cr);
+
+  cairo_destroy(cr);
 
   if (p->input_active)
   {
@@ -3584,41 +3639,19 @@ static int expose_event_selection_active, expose_event_selection_maximum_active;
 static gint preview_expose_event_handler_start(GtkWidget *window, GdkEvent *event, gpointer data)
 {
  Preview *p = data;
- GdkColor color;
- GdkColormap *colormap; 
 
   DBG(DBG_proc, "preview_expose_event_handler_start\n");
 
   if (event->type == GDK_EXPOSE)
   {
-    if (!p->gc_selection)
-    {
-      DBG(DBG_info, "defining line styles for selection and page frames\n");
-      colormap = gdk_drawable_get_colormap(gtk_widget_get_window(p->window));
+    p->drawable = TRUE;
 
-      p->gc_selection = gdk_gc_new(gtk_widget_get_window(p->window));
-      gdk_gc_set_function(p->gc_selection, GDK_INVERT);
-      gdk_gc_set_line_attributes(p->gc_selection, 1, GDK_LINE_ON_OFF_DASH, GDK_CAP_BUTT, GDK_JOIN_MITER);
-
-      p->gc_selection_maximum = gdk_gc_new(gtk_widget_get_window(p->window));
-      gdk_gc_set_function(p->gc_selection_maximum, GDK_XOR);
-      gdk_gc_set_line_attributes(p->gc_selection_maximum, 1, GDK_LINE_ON_OFF_DASH, GDK_CAP_BUTT, GDK_JOIN_MITER);
-
-      color.red   = 0;
-      color.green = 65535;
-      color.blue  = 30000;
-      gdk_color_alloc(colormap, &color);
-      gdk_gc_set_foreground(p->gc_selection_maximum, &color);   
-    }
-    else
-    {
-      expose_event_selection_active         = p->selection.active;
-      expose_event_selection_maximum_active = p->selection_maximum.active;
-      p->selection_maximum.active = FALSE;
-      p->selection.active = FALSE; /* do not draw new selections */
-      p->selection_maximum.active = FALSE;
-      preview_draw_selection(p); /* undraw selections */
-    }
+    expose_event_selection_active         = p->selection.active;
+    expose_event_selection_maximum_active = p->selection_maximum.active;
+    p->selection_maximum.active = FALSE;
+    p->selection.active = FALSE; /* do not draw new selections */
+    p->selection_maximum.active = FALSE;
+    preview_draw_selection(p); /* undraw selections */
   }
 
  return FALSE;
@@ -3629,38 +3662,14 @@ static gint preview_expose_event_handler_start(GtkWidget *window, GdkEvent *even
 static gint preview_expose_event_handler_end(GtkWidget *window, GdkEvent *event, gpointer data)
 {
  Preview *p = data;
- GdkColor color;
- GdkColormap *colormap; 
 
   DBG(DBG_proc, "preview_expose_event_handler_end\n");
 
   if (event->type == GDK_EXPOSE)
   {
-    if (!p->gc_selection)
-    {
-      DBG(DBG_info, "defining line styles for selection and page frames\n");
-      colormap = gdk_drawable_get_colormap(gtk_widget_get_window(p->window));
-
-      p->gc_selection = gdk_gc_new(gtk_widget_get_window(p->window));
-      gdk_gc_set_function(p->gc_selection, GDK_INVERT);
-      gdk_gc_set_line_attributes(p->gc_selection, 1, GDK_LINE_ON_OFF_DASH, GDK_CAP_BUTT, GDK_JOIN_MITER);
-
-      p->gc_selection_maximum = gdk_gc_new(gtk_widget_get_window(p->window));
-      gdk_gc_set_function(p->gc_selection_maximum, GDK_XOR);
-      gdk_gc_set_line_attributes(p->gc_selection_maximum, 1, GDK_LINE_ON_OFF_DASH, GDK_CAP_BUTT, GDK_JOIN_MITER);
-
-      color.red   = 0;
-      color.green = 65535;
-      color.blue  = 30000;
-      gdk_color_alloc(colormap, &color);
-      gdk_gc_set_foreground(p->gc_selection_maximum, &color);   
-    }
-    else
-    {
-      p->selection.active         = expose_event_selection_active;
-      p->selection_maximum.active = expose_event_selection_maximum_active;
-      preview_draw_selection(p); /* draw selections again */
-    }
+    p->selection.active         = expose_event_selection_active;
+    p->selection_maximum.active = expose_event_selection_maximum_active;
+    preview_draw_selection(p); /* draw selections again */
   }
 
  return FALSE;
@@ -3830,11 +3839,6 @@ Preview *preview_new(void)
   p->invalid = TRUE; /* no valid preview */
   p->ratio = 0.0;
 
-#ifndef XSERVER_WITH_BUGGY_VISUALS
-  gtk_widget_push_visual(gtk_preview_get_visual()); /* this has no function for gtk+-2.0 */
-#endif
-  gtk_widget_push_colormap(gtk_preview_get_cmap());
-
   snprintf(buf, sizeof(buf), "%s %s", WINDOW_PREVIEW, xsane.device_text);
   p->top = gtk_window_new(GTK_WINDOW_TOPLEVEL);
   gtk_window_set_title(GTK_WINDOW(p->top), buf);
@@ -3934,8 +3938,9 @@ Preview *preview_new(void)
   gtk_widget_show(p->vruler);
 
   /* the preview area */
-  p->window = gtk_preview_new(GTK_PREVIEW_COLOR);
-  gtk_preview_set_expand(GTK_PREVIEW(p->window), TRUE);
+  p->window = gtk_drawing_area_new();
+  p->surface_cairo = NULL;
+  p->drawable = FALSE;
 
   gtk_widget_set_events(p->window, GDK_EXPOSURE_MASK | GDK_POINTER_MOTION_MASK | GDK_POINTER_MOTION_HINT_MASK |
 			GDK_BUTTON_PRESS_MASK | GDK_BUTTON_RELEASE_MASK);
@@ -4180,11 +4185,6 @@ Preview *preview_new(void)
   gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
   gdk_cursor_unref(cursor);
   p->cursornr = XSANE_CURSOR_PREVIEW;
-
-  gtk_widget_pop_colormap();
-#ifndef XSERVER_WITH_BUGGY_VISUALS
-  gtk_widget_pop_visual();
-#endif
 
   preview_display_valid(p);
 
@@ -4879,14 +4879,9 @@ void preview_destroy(Preview *p)
     p->preview_row = 0;
   }
 
-  if (p->gc_selection)
+  if (p->surface_cairo)
   {
-    gdk_gc_unref(p->gc_selection);
-  }
-
-  if (p->gc_selection_maximum)
-  {
-    gdk_gc_unref(p->gc_selection_maximum);
+    cairo_surface_destroy(p->surface_cairo);
   }
 
   if (p->top)

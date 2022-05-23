@@ -587,7 +587,6 @@ typedef struct XsaneHistogram
 {
   GtkWidget *frame;
   cairo_surface_t *surface;
-  GdkPixbuf *pixbuf;
   GtkWidget *widget;
 } XsaneHistogram;
 

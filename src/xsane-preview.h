@@ -164,8 +164,6 @@ typedef struct
   guint16 *image_data_raw;	/* 3 * image_width * image_height bytes * 2 */
   u_char *image_data_enh;	/* 3 * image_width * image_height bytes */
 
-  GdkGC *gc_selection;
-  GdkGC *gc_selection_maximum;
   int selection_drag;
   int selection_drag_edge;
   double selection_pos[2];
@@ -223,6 +221,9 @@ typedef struct
   GtkWidget *invalid_pixmap;	/* pixmap that shows preview is invalid */
   GtkWidget *incomplete_pixmap;	/* pixmap that shows preview is incomplete */
   GtkWidget *rgb_label;		/* label to show RGB values */
+
+ cairo_surface_t *surface_cairo;
+ gboolean drawable;
 }
 Preview;
 
