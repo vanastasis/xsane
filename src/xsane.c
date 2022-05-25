@@ -2919,7 +2919,7 @@ static gint xsane_medium_delete_callback(GtkWidget *widget, gpointer user_data)
 
 static gboolean xsane_popup_open = FALSE;
 
-void xsane_popup_deactivate_callback(void) {
+static void xsane_popup_deactivate_callback(void) {
  xsane_popup_open = FALSE;
 }
 
@@ -6097,7 +6097,8 @@ static void xsane_help_no_devices(void)
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 static void xsane_event_handler(GdkEvent *event, void *user_data) {
-  if (!xsane_medium_context_menu_callback(event)) {
+  if (!xsane_medium_context_menu_callback(event)&&
+      !preview_preset_area_context_menu_callback(event)) {
     gtk_main_do_event(event);
   }
 }

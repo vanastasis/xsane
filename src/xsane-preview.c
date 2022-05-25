@@ -249,12 +249,11 @@ static void preview_init_autoraise_scan_area(GtkWidget *window, gpointer data);
 static void preview_full_preview_area_callback(GtkWidget *widget, gpointer call_data);
 static void preview_135_film_half_frame_area_callback(GtkWidget *widget, gpointer call_data);
 static void preview_delete_images_callback(GtkWidget *widget, gpointer call_data);
-static gint preview_preset_area_rename_callback(GtkWidget *widget, GtkWidget *preset_area_widget);
-static gint preview_preset_area_add_callback(GtkWidget *widget, GtkWidget *preset_area_widget);
-static gint preview_preset_area_delete_callback(GtkWidget *widget, GtkWidget *preset_area_widget);
-static gint preview_preset_area_move_up_callback(GtkWidget *widget, GtkWidget *preset_area_widget);
-static gint preview_preset_area_move_down_callback(GtkWidget *widget, GtkWidget *preset_area_widget);
-static gint preview_preset_area_context_menu_callback(GtkWidget *widget, GdkEvent *event);
+static gint preview_preset_area_rename_callback(GtkWidget *widget, gpointer user_data);
+static gint preview_preset_area_add_callback(GtkWidget *widget, gpointer user_data);
+static gint preview_preset_area_delete_callback(GtkWidget *widget, gpointer user_data);
+static gint preview_preset_area_move_up_callback(GtkWidget *widget, gpointer user_data);
+static gint preview_preset_area_move_down_callback(GtkWidget *widget, gpointer user_data);
 static void preview_preset_area_callback(GtkWidget *widget, gpointer data);
 static void preview_rotation_callback(GtkWidget *widget, gpointer data);
 static void preview_establish_ratio(Preview *p);
@@ -3709,28 +3708,22 @@ static void preview_cancel_button_clicked(GtkWidget *widget, gpointer data)
 
 static void preview_create_preset_area_menu(Preview *p, guint selection)
 {
- int i;
- GtkWidget *preset_area_menu, *preset_area_item;
+  GtkListStore *store = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_INT);
+  GtkTreeIter iter;
 
-  preset_area_menu = gtk_menu_new();
 
-  for (i = 0; i < preferences.preset_area_definitions; ++i)
+  for (int i = 0; i < preferences.preset_area_definitions; ++i)
   {
-    preset_area_item = gtk_menu_item_new_with_label(preferences.preset_area[i]->name);
-    gtk_container_add(GTK_CONTAINER(preset_area_menu), preset_area_item);
-    g_signal_connect(G_OBJECT(preset_area_item), "button_press_event", G_CALLBACK(preview_preset_area_context_menu_callback), p);
-    g_signal_connect(G_OBJECT(preset_area_item), "activate", G_CALLBACK(preview_preset_area_callback), p);
-    g_object_set_data(G_OBJECT(preset_area_item), "Selection", GINT_TO_POINTER(i));
-    g_object_set_data(G_OBJECT(preset_area_item), "Preview", (void *) p);
-
-    gtk_widget_show(preset_area_item);
+    gtk_list_store_append(store, &iter);
+    gtk_list_store_set(store, &iter, 0, preferences.preset_area[i]->name, 1, i, -1);
   }                  
 
-  gtk_option_menu_set_menu(GTK_OPTION_MENU(p->preset_area_option_menu), preset_area_menu);
-  gtk_option_menu_set_history(GTK_OPTION_MENU(p->preset_area_option_menu), selection); 
+  gtk_combo_box_set_model(GTK_COMBO_BOX(p->preset_area_combobox), GTK_TREE_MODEL(store));
+  g_object_unref(store);
 
-  gtk_widget_show(preset_area_menu);
-  gtk_widget_queue_draw(p->preset_area_option_menu);
+  gtk_combo_box_set_active(GTK_COMBO_BOX(p->preset_area_combobox), (gint) selection);
+
+  gtk_widget_queue_draw(p->preset_area_combobox);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -3787,7 +3780,7 @@ Preview *preview_new(void)
  GtkWidget *vbox, *action_box;
  GtkWidget *outer_hbox, *middle_vbox;
  GdkCursor *cursor;
- GtkWidget *preset_area_option_menu;
+ GtkWidget *preset_area_combobox;
  GtkWidget *rotation_combobox;
  GtkWidget *ratio_combobox;
  GtkWidget *delete_images;
@@ -4001,12 +3994,21 @@ Preview *preview_new(void)
   gtk_widget_show(pixmapwidget);
   g_object_unref(pixbuf);
 
-  preset_area_option_menu = gtk_option_menu_new();
-  xsane_back_gtk_set_tooltip(xsane.tooltips, preset_area_option_menu, DESC_PRESET_AREA);
-  gtk_box_pack_start(GTK_BOX(p->menu_box), preset_area_option_menu, FALSE, FALSE, 0);
-  gtk_widget_show(preset_area_option_menu);
-  p->preset_area_option_menu = preset_area_option_menu;
+  preset_area_combobox = gtk_combo_box_new();
+  xsane_back_gtk_set_tooltip(xsane.tooltips, preset_area_combobox, DESC_PRESET_AREA);
+  gtk_box_pack_start(GTK_BOX(p->menu_box), preset_area_combobox, FALSE, FALSE, 0);
+  gtk_widget_show(preset_area_combobox);
+  p->preset_area_combobox = preset_area_combobox;
   preview_create_preset_area_menu(p, 0); /* build menu and set default to 0=full size */
+
+  {
+    GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
+    gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(preset_area_combobox), renderer, TRUE);
+    gtk_cell_layout_set_cell_data_func(GTK_CELL_LAYOUT(preset_area_combobox), renderer, xsane_col_renderer, GINT_TO_POINTER(0), NULL);
+  }
+
+  g_signal_connect(G_OBJECT(preset_area_combobox), "changed", G_CALLBACK(preview_preset_area_callback), p);
+
 
   xsane_vseparator_new(p->menu_box, 3);
 
@@ -4549,13 +4551,13 @@ void preview_update_surface(Preview *p, int surface_changed)
 
   if (p->show_selection)
   {
-    gtk_widget_set_sensitive(p->preset_area_option_menu, TRUE); /* enable preset area */
+    gtk_widget_set_sensitive(p->preset_area_combobox, TRUE); /* enable preset area */
     gtk_widget_set_sensitive(p->full_area,  TRUE); /* enable selection buttons */
     gtk_widget_set_sensitive(p->autoselect, TRUE);
   }
   else
   {
-    gtk_widget_set_sensitive(p->preset_area_option_menu, FALSE); /* disable preset area */
+    gtk_widget_set_sensitive(p->preset_area_combobox, FALSE); /* disable preset area */
     gtk_widget_set_sensitive(p->full_area,  FALSE); /* no selection */
     gtk_widget_set_sensitive(p->autoselect, FALSE); /* no selection */
   }
@@ -5343,44 +5345,29 @@ static void preview_delete_images_callback(GtkWidget *widget, gpointer call_data
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static gint preview_preset_area_rename_callback(GtkWidget *widget, GtkWidget *preset_area_widget)
+static gint preview_preset_area_rename_callback(GtkWidget *widget, gpointer user_data)
 {
- int selection;
  char *oldname;
  char *newname;
- Preview *p;
- GtkWidget *old_preset_area_menu;
- guint old_selection;
 
   DBG(DBG_proc, "preview_preset_area_rename_callback\n");
 
-  selection = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(preset_area_widget), "Selection"));
-  p = (Preview *) g_object_get_data(G_OBJECT(preset_area_widget), "Preview");
+  const int selection = GPOINTER_TO_INT(user_data);
+  Preview *p = xsane.preview;
 
   DBG(DBG_info ,"rename %s\n", preferences.preset_area[selection]->name);
 
-  /* set menu in correct state, is a bit strange this way but I do not have a better idea */
-  old_preset_area_menu = gtk_option_menu_get_menu(GTK_OPTION_MENU(p->preset_area_option_menu));
-  old_selection = GPOINTER_TO_UINT(g_object_get_data(G_OBJECT(gtk_menu_get_active(GTK_MENU(old_preset_area_menu))), "Selection"));
-  gtk_menu_popdown(GTK_MENU(old_preset_area_menu));
-  gtk_option_menu_set_history(GTK_OPTION_MENU(p->preset_area_option_menu), old_selection);
+  gtk_combo_box_popdown(GTK_COMBO_BOX(p->preset_area_combobox));
 
   oldname = strdup(preferences.preset_area[selection]->name);
 
   if (!xsane_front_gtk_getname_dialog(WINDOW_PRESET_AREA_RENAME, DESC_PRESET_AREA_RENAME, oldname, &newname))
   {
-    gtk_option_menu_remove_menu(GTK_OPTION_MENU(p->preset_area_option_menu));
-
-    if (GTK_IS_WIDGET(old_preset_area_menu)) /* the menu normally is closed when we come here */
-    {
-      gtk_widget_destroy(old_preset_area_menu);
-    }
-
     free(preferences.preset_area[selection]->name);
     preferences.preset_area[selection]->name = strdup(newname);
     DBG(DBG_info, "renaming %s to %s\n", oldname, newname);
 
-    preview_create_preset_area_menu(p, old_selection);
+    preview_create_preset_area_menu(p, (guint) selection);
   }
  
   free(oldname);
@@ -5393,26 +5380,19 @@ static gint preview_preset_area_rename_callback(GtkWidget *widget, GtkWidget *pr
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static gint preview_preset_area_add_callback(GtkWidget *widget, GtkWidget *preset_area_widget)
+static gint preview_preset_area_add_callback(GtkWidget *widget, gpointer user_data)
 {
- int selection, i;
- guint old_selection = 0;
- Preview *p;
+ int i;
  double coord[4];
  char suggested_name[PATH_MAX];
  char *newname;
- GtkWidget *old_preset_area_menu;
 
   DBG(DBG_proc, "preview_preset_area_add_callback\n");
 
-  selection = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(preset_area_widget), "Selection"));
-  p = (Preview *) g_object_get_data(G_OBJECT(preset_area_widget), "Preview");
+  const int selection = GPOINTER_TO_INT(user_data);
+  Preview *p = xsane.preview;
 
-  /* set menu in correct state, is a bit strange this way but I do not have a better idea */
-  old_preset_area_menu = gtk_option_menu_get_menu(GTK_OPTION_MENU(p->preset_area_option_menu));
-  old_selection = GPOINTER_TO_UINT(g_object_get_data(G_OBJECT(gtk_menu_get_active(GTK_MENU(old_preset_area_menu))), "Selection"));
-  gtk_menu_popdown(GTK_MENU(old_preset_area_menu));
-  gtk_option_menu_set_history(GTK_OPTION_MENU(p->preset_area_option_menu), old_selection);
+  gtk_combo_box_popdown(GTK_COMBO_BOX(p->preset_area_combobox));
 
   /* suggest name = size in mm */
   geom_rotate_back_surface(p, p->selection.coordinate, coord);
@@ -5440,7 +5420,7 @@ static gint preview_preset_area_add_callback(GtkWidget *widget, GtkWidget *prese
 
     preferences.preset_area_definitions++;
 
-    preview_create_preset_area_menu(p, old_selection);
+    preview_create_preset_area_menu(p, (guint) selection + 1);
   }
 
   return TRUE; /* event is handled */
@@ -5448,49 +5428,29 @@ static gint preview_preset_area_add_callback(GtkWidget *widget, GtkWidget *prese
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static gint preview_preset_area_delete_callback(GtkWidget *widget, GtkWidget *preset_area_widget)
+static gint preview_preset_area_delete_callback(GtkWidget *widget, gpointer user_data)
 {
- int selection, i;
- guint old_selection = 0;
- Preview *p;
- GtkWidget *old_preset_area_menu;
-
   DBG(DBG_proc, "preview_preset_area_delete_callback\n");
 
-  selection = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(preset_area_widget), "Selection"));
-  p = (Preview *) g_object_get_data(G_OBJECT(preset_area_widget), "Preview");
-
+  const int selection = GPOINTER_TO_INT(user_data);
+  Preview *p = xsane.preview;
 
   if (selection) /* full size can not be deleted */
   {
     DBG(DBG_info ,"deleting %s\n", preferences.preset_area[selection]->name);
 
+    gtk_combo_box_popdown(GTK_COMBO_BOX(p->preset_area_combobox));
+
     free(preferences.preset_area[selection]);
 
-    for (i=selection; i<preferences.preset_area_definitions-1; i++)
+    for (int i=selection; i<preferences.preset_area_definitions-1; i++)
     {
       preferences.preset_area[i] = preferences.preset_area[i+1];
     }
 
     preferences.preset_area_definitions--;
 
-    old_preset_area_menu = gtk_option_menu_get_menu(GTK_OPTION_MENU(p->preset_area_option_menu));
-
-    gtk_option_menu_remove_menu(GTK_OPTION_MENU(p->preset_area_option_menu));
-    old_selection = GPOINTER_TO_UINT(g_object_get_data(G_OBJECT(gtk_menu_get_active(GTK_MENU(old_preset_area_menu))), "Selection"));
-
-    if (old_selection == selection) /* we are deleting the selected surface */
-    {
-      old_selection = 0;
-    }
-    else if (old_selection > selection) /* we are deleting the selected surface */
-    {
-      old_selection--;
-    }
-
-    gtk_widget_destroy(old_preset_area_menu);
-
-    preview_create_preset_area_menu(p, old_selection); /* build menu and set default to 0=full size */
+    preview_create_preset_area_menu(p, (guint) selection - 1); /* build menu and set default to 0=full size */
   }
 
   return TRUE; /* event is handled */
@@ -5498,21 +5458,18 @@ static gint preview_preset_area_delete_callback(GtkWidget *widget, GtkWidget *pr
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static gint preview_preset_area_move_up_callback(GtkWidget *widget, GtkWidget *preset_area_widget)
+static gint preview_preset_area_move_up_callback(GtkWidget *widget, gpointer user_data)
 {
- int selection;
- guint old_selection = 0;
- Preview *p;
- GtkWidget *old_preset_area_menu;
-
   DBG(DBG_proc, "preview_preset_area_move_up_callback\n");
 
-  selection = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(preset_area_widget), "Selection"));
-  p = (Preview *) g_object_get_data(G_OBJECT(preset_area_widget), "Preview");
+  const int selection = GPOINTER_TO_INT(user_data);
+  Preview *p = xsane.preview;
 
   if (selection > 1) /* make sure "full area" stays at top */
   {
    Preferences_preset_area_t *help_area;
+
+    gtk_combo_box_popdown(GTK_COMBO_BOX(p->preset_area_combobox));
 
     DBG(DBG_info ,"moving up %s\n", preferences.preset_area[selection]->name);
 
@@ -5520,23 +5477,7 @@ static gint preview_preset_area_move_up_callback(GtkWidget *widget, GtkWidget *p
     preferences.preset_area[selection-1] = preferences.preset_area[selection];
     preferences.preset_area[selection] = help_area;
 
-    old_preset_area_menu = gtk_option_menu_get_menu(GTK_OPTION_MENU(p->preset_area_option_menu));
-
-    gtk_option_menu_remove_menu(GTK_OPTION_MENU(p->preset_area_option_menu));
-    old_selection = GPOINTER_TO_UINT(g_object_get_data(G_OBJECT(gtk_menu_get_active(GTK_MENU(old_preset_area_menu))), "Selection"));
-
-    if (old_selection == selection)
-    {
-      old_selection--;
-    }
-    else if (old_selection == selection-1)
-    {
-      old_selection++;
-    }
-
-    gtk_widget_destroy(old_preset_area_menu);
-
-    preview_create_preset_area_menu(p, old_selection); /* build menu and set default to 0=full size */
+    preview_create_preset_area_menu(p, (guint) selection - 1); /* build menu and set default to 0=full size */
   }
 
   return TRUE; /* event is handled */
@@ -5544,22 +5485,19 @@ static gint preview_preset_area_move_up_callback(GtkWidget *widget, GtkWidget *p
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static gint preview_preset_area_move_down_callback(GtkWidget *widget, GtkWidget *preset_area_widget)
+static gint preview_preset_area_move_down_callback(GtkWidget *widget, gpointer user_data)
 {
- int selection;
- guint old_selection = 0;
- Preview *p;
- GtkWidget *old_preset_area_menu;
-
   DBG(DBG_proc, "preview_preset_area_move_down_callback\n");
 
-  selection = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(preset_area_widget), "Selection"));
-  p = (Preview *) g_object_get_data(G_OBJECT(preset_area_widget), "Preview");
+  const int selection = GPOINTER_TO_INT(user_data);
+  Preview *p = xsane.preview;
 
   /* full size can not moved down */
   if ((selection) && (selection < preferences.preset_area_definitions-1))
   {
    Preferences_preset_area_t *help_area;
+
+    gtk_combo_box_popdown(GTK_COMBO_BOX(p->preset_area_combobox));
 
     DBG(DBG_info ,"moving down %s\n", preferences.preset_area[selection]->name);
 
@@ -5567,23 +5505,7 @@ static gint preview_preset_area_move_down_callback(GtkWidget *widget, GtkWidget 
     preferences.preset_area[selection] = preferences.preset_area[selection+1];
     preferences.preset_area[selection+1] = help_area;
 
-    old_preset_area_menu = gtk_option_menu_get_menu(GTK_OPTION_MENU(p->preset_area_option_menu));
-
-    gtk_option_menu_remove_menu(GTK_OPTION_MENU(p->preset_area_option_menu));
-    old_selection = GPOINTER_TO_UINT(g_object_get_data(G_OBJECT(gtk_menu_get_active(GTK_MENU(old_preset_area_menu))), "Selection"));
-
-    if (old_selection == selection)
-    {
-      old_selection++;
-    }
-    else if (old_selection == selection+1)
-    {
-      old_selection--;
-    }
-
-    gtk_widget_destroy(old_preset_area_menu);
-
-    preview_create_preset_area_menu(p, old_selection); /* build menu and set default to 0=full size */
+    preview_create_preset_area_menu(p, (guint) selection + 1); /* build menu and set default to 0=full size */
   }
 
   return TRUE; /* event is handled */
@@ -5591,81 +5513,114 @@ static gint preview_preset_area_move_down_callback(GtkWidget *widget, GtkWidget 
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static gint preview_preset_area_context_menu_callback(GtkWidget *widget, GdkEvent *event)
+static gboolean xsane_popup_open = FALSE;
+
+static void xsane_popup_deactivate_callback(void) {
+ xsane_popup_open = FALSE;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
+gboolean preview_preset_area_context_menu_callback(GdkEvent *event)
 {
  GtkWidget *menu;
  GtkWidget *menu_item;
- GdkEventButton *event_button;
- int selection;
- char buf[TEXTBUFSIZE];
 
   DBG(DBG_proc, "preview_preset_area_context_menu_callback\n");
 
-  selection = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(widget), "Selection"));
-
   if (event->type == GDK_BUTTON_PRESS)
   {
-    event_button = (GdkEventButton *) event;
+    const GdkEventButton *event_button = (GdkEventButton *) event;
 
     if (event_button->button == 3)
     {
-      menu = gtk_menu_new();
 
-      /** add selection */
-      menu_item = gtk_menu_item_new_with_label(MENU_ITEM_PRESET_AREA_ADD_SEL);
-      gtk_widget_show(menu_item);
-      gtk_container_add(GTK_CONTAINER(menu), menu_item);
-      g_signal_connect(G_OBJECT(menu_item), "activate", G_CALLBACK(preview_preset_area_add_callback), widget);
-
-      /* add separator */
-      menu_item = gtk_menu_item_new();
-      gtk_widget_show(menu_item);
-      gtk_container_add(GTK_CONTAINER(menu), menu_item);
-
-      /* rename preset area */
-      snprintf(buf, sizeof(buf), "%s: %s", preferences.preset_area[selection]->name, MENU_ITEM_RENAME);
-      menu_item = gtk_menu_item_new_with_label(buf);
-      gtk_widget_show(menu_item);
-      gtk_container_add(GTK_CONTAINER(menu), menu_item);
-      g_signal_connect(G_OBJECT(menu_item), "activate", G_CALLBACK(preview_preset_area_rename_callback), widget);
-
-      if (selection) /* not available for "full area" */
+      if ((!xsane_popup_open) && (xsane.preview) && (xsane.preview->preset_area_combobox))
       {
-        /* delete preset area */
-        snprintf(buf, sizeof(buf), "%s: %s", preferences.preset_area[selection]->name, MENU_ITEM_DELETE);
-        menu_item = gtk_menu_item_new_with_label(buf);
-        gtk_widget_show(menu_item);
-        gtk_container_add(GTK_CONTAINER(menu), menu_item);
-        g_signal_connect(G_OBJECT(menu_item), "activate", G_CALLBACK(preview_preset_area_delete_callback), widget);
+        GValue value=G_VALUE_INIT;
+
+        g_object_get_property(G_OBJECT(xsane.preview->preset_area_combobox), "popup-shown", &value);
+        const gboolean is_shown = g_value_get_boolean(&value);
+        g_value_unset(&value);
+
+        if (is_shown) {
+          GtkWidget *widget = gtk_get_event_widget(event);
+
+          if (widget && GTK_IS_MENU_ITEM(widget)) {
+            GtkWidget *child = gtk_bin_get_child (GTK_BIN (widget));
+
+            if (child && GTK_IS_CELL_VIEW(child))
+            {
+              GtkTreePath *path = gtk_cell_view_get_displayed_row(GTK_CELL_VIEW(child));
+              GtkTreeModel *model = gtk_cell_view_get_model(GTK_CELL_VIEW(child));
+              GtkTreeIter iter;
+              if (gtk_tree_model_get_iter(model, &iter, path))
+              {
+                gtk_tree_model_get_value(model, &iter, 1, &value);
+                const int selection = g_value_get_int(&value);
+
+                char buf[TEXTBUFSIZE];
+
+                menu = gtk_menu_new();
+
+                /** add selection */
+                menu_item = gtk_menu_item_new_with_label(MENU_ITEM_PRESET_AREA_ADD_SEL);
+                gtk_widget_show(menu_item);
+                gtk_container_add(GTK_CONTAINER(menu), menu_item);
+                g_signal_connect(G_OBJECT(menu_item), "activate", G_CALLBACK(preview_preset_area_add_callback), GINT_TO_POINTER(selection));
+
+                /* add separator */
+                menu_item = gtk_menu_item_new();
+                gtk_widget_show(menu_item);
+                gtk_container_add(GTK_CONTAINER(menu), menu_item);
+
+                /* rename preset area */
+                snprintf(buf, sizeof(buf), "%s: %s", preferences.preset_area[selection]->name, MENU_ITEM_RENAME);
+                menu_item = gtk_menu_item_new_with_label(buf);
+                gtk_widget_show(menu_item);
+                gtk_container_add(GTK_CONTAINER(menu), menu_item);
+                g_signal_connect(G_OBJECT(menu_item), "activate", G_CALLBACK(preview_preset_area_rename_callback), GINT_TO_POINTER(selection));
+
+                if (selection) /* not available for "full area" */
+                {
+                  /* delete preset area */
+                  snprintf(buf, sizeof(buf), "%s: %s", preferences.preset_area[selection]->name, MENU_ITEM_DELETE);
+                  menu_item = gtk_menu_item_new_with_label(buf);
+                  gtk_widget_show(menu_item);
+                  gtk_container_add(GTK_CONTAINER(menu), menu_item);
+                  g_signal_connect(G_OBJECT(menu_item), "activate", G_CALLBACK(preview_preset_area_delete_callback), GINT_TO_POINTER(selection));
+                }
+
+                if (selection>1) /* available from 3rd item */
+                {
+                  /* move up */
+                  snprintf(buf, sizeof(buf), "%s: %s", preferences.preset_area[selection]->name, MENU_ITEM_MOVE_UP);
+                  menu_item = gtk_menu_item_new_with_label(buf);
+                  gtk_widget_show(menu_item);
+                  gtk_container_add(GTK_CONTAINER(menu), menu_item);
+                  g_signal_connect(G_OBJECT(menu_item), "activate", G_CALLBACK(preview_preset_area_move_up_callback), GINT_TO_POINTER(selection));
+                }
+
+                if ((selection) && (selection < preferences.preset_area_definitions-1))
+                {
+                  /* move down */
+                  snprintf(buf, sizeof(buf), "%s: %s", preferences.preset_area[selection]->name, MENU_ITEM_MOVE_DWN);
+                  menu_item = gtk_menu_item_new_with_label(buf);
+                  gtk_widget_show(menu_item);
+                  gtk_container_add(GTK_CONTAINER(menu), menu_item);
+                  g_signal_connect(G_OBJECT(menu_item), "activate", G_CALLBACK(preview_preset_area_move_down_callback), GINT_TO_POINTER(selection));
+                }
+                g_signal_connect(G_OBJECT(menu), "deactivate", G_CALLBACK(xsane_popup_deactivate_callback), NULL);
+                gtk_menu_popup(GTK_MENU(menu), NULL, NULL, NULL, NULL, event_button->button, event_button->time);
+                xsane_popup_open = TRUE;
+                return TRUE; /* event is handled */
+              }
+            }
+          }
+        }
       }
-
-      if (selection>1) /* available from 3rd item */
-      {
-        /* move up */
-        snprintf(buf, sizeof(buf), "%s: %s", preferences.preset_area[selection]->name, MENU_ITEM_MOVE_UP);
-        menu_item = gtk_menu_item_new_with_label(buf);
-        gtk_widget_show(menu_item);
-        gtk_container_add(GTK_CONTAINER(menu), menu_item);
-        g_signal_connect(G_OBJECT(menu_item), "activate", G_CALLBACK(preview_preset_area_move_up_callback), widget);
-      }
-
-      if ((selection) && (selection < preferences.preset_area_definitions-1))
-      {
-        /* move down */
-        snprintf(buf, sizeof(buf), "%s: %s", preferences.preset_area[selection]->name, MENU_ITEM_MOVE_DWN);
-        menu_item = gtk_menu_item_new_with_label(buf);
-        gtk_widget_show(menu_item);
-        gtk_container_add(GTK_CONTAINER(menu), menu_item);
-        g_signal_connect(G_OBJECT(menu_item), "activate", G_CALLBACK(preview_preset_area_move_down_callback), widget);
-      }
-
-/*      gtk_widget_show(menu); */
-      gtk_menu_popup(GTK_MENU(menu), NULL, NULL, NULL, NULL, event_button->button, event_button->time);
-
-     return TRUE; /* event is handled */
     }
   }
-
  return FALSE;
 }
 
@@ -5674,11 +5629,17 @@ static gint preview_preset_area_context_menu_callback(GtkWidget *widget, GdkEven
 static void preview_preset_area_callback(GtkWidget *widget, gpointer data)
 {
  Preview *p = data;
- int selection;
 
   DBG(DBG_proc, "preview_preset_area_callback\n");
 
-  selection = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(widget), "Selection"));
+  GValue value=G_VALUE_INIT;
+
+  GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(widget));
+  GtkTreeIter iter;
+  gtk_combo_box_get_active_iter(GTK_COMBO_BOX(widget), &iter);
+  gtk_tree_model_get_value(model, &iter, 1, &value);
+  int selection = g_value_get_int(&value);
+  g_value_unset(&value);
 
   p->preset_surface[0] = (double) preferences.preset_area[selection]->xoffset;
   p->preset_surface[1] = (double) preferences.preset_area[selection]->yoffset;

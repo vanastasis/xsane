@@ -350,7 +350,7 @@ static void xsane_setup_printer_model_build(GtkWidget *combobox)
   }
 
   gtk_combo_box_set_model(GTK_COMBO_BOX(combobox), GTK_TREE_MODEL(store));
-
+  g_object_unref(store);
 
   gtk_combo_box_set_active(GTK_COMBO_BOX(combobox), preferences.printernr);
 }
