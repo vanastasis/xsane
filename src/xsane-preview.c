@@ -5355,6 +5355,14 @@ static gint preview_preset_area_rename_callback(GtkWidget *widget, gpointer user
   const int selection = GPOINTER_TO_INT(user_data);
   Preview *p = xsane.preview;
 
+  GValue value=G_VALUE_INIT;
+  GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(p->preset_area_combobox));
+  GtkTreeIter iter;
+  gtk_combo_box_get_active_iter(GTK_COMBO_BOX(p->preset_area_combobox), &iter);
+  gtk_tree_model_get_value(model, &iter, 1, &value);
+  int old_selection = g_value_get_int(&value);
+  g_value_unset(&value);
+
   DBG(DBG_info ,"rename %s\n", preferences.preset_area[selection]->name);
 
   gtk_combo_box_popdown(GTK_COMBO_BOX(p->preset_area_combobox));
@@ -5367,7 +5375,7 @@ static gint preview_preset_area_rename_callback(GtkWidget *widget, gpointer user
     preferences.preset_area[selection]->name = strdup(newname);
     DBG(DBG_info, "renaming %s to %s\n", oldname, newname);
 
-    preview_create_preset_area_menu(p, (guint) selection);
+    preview_create_preset_area_menu(p, (guint) old_selection);
   }
  
   free(oldname);
@@ -5391,6 +5399,14 @@ static gint preview_preset_area_add_callback(GtkWidget *widget, gpointer user_da
 
   const int selection = GPOINTER_TO_INT(user_data);
   Preview *p = xsane.preview;
+
+  GValue value=G_VALUE_INIT;
+  GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(p->preset_area_combobox));
+  GtkTreeIter iter;
+  gtk_combo_box_get_active_iter(GTK_COMBO_BOX(p->preset_area_combobox), &iter);
+  gtk_tree_model_get_value(model, &iter, 1, &value);
+  int old_selection = g_value_get_int(&value);
+  g_value_unset(&value);
 
   gtk_combo_box_popdown(GTK_COMBO_BOX(p->preset_area_combobox));
 
@@ -5420,7 +5436,9 @@ static gint preview_preset_area_add_callback(GtkWidget *widget, gpointer user_da
 
     preferences.preset_area_definitions++;
 
-    preview_create_preset_area_menu(p, (guint) selection + 1);
+    if (old_selection > selection) ++old_selection;
+
+    preview_create_preset_area_menu(p, (guint) old_selection);
   }
 
   return TRUE; /* event is handled */
@@ -5434,6 +5452,14 @@ static gint preview_preset_area_delete_callback(GtkWidget *widget, gpointer user
 
   const int selection = GPOINTER_TO_INT(user_data);
   Preview *p = xsane.preview;
+
+  GValue value=G_VALUE_INIT;
+  GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(p->preset_area_combobox));
+  GtkTreeIter iter;
+  gtk_combo_box_get_active_iter(GTK_COMBO_BOX(p->preset_area_combobox), &iter);
+  gtk_tree_model_get_value(model, &iter, 1, &value);
+  int old_selection = g_value_get_int(&value);
+  g_value_unset(&value);
 
   if (selection) /* full size can not be deleted */
   {
@@ -5450,7 +5476,17 @@ static gint preview_preset_area_delete_callback(GtkWidget *widget, gpointer user
 
     preferences.preset_area_definitions--;
 
-    preview_create_preset_area_menu(p, (guint) selection - 1); /* build menu and set default to 0=full size */
+    if (old_selection == selection) /* we are deleting the selected surface */
+    {
+      old_selection = 0;
+    }
+    else if (old_selection > selection) /* we are deleting the selected surface */
+    {
+      old_selection--;
+    }
+
+
+    preview_create_preset_area_menu(p, (guint) old_selection); /* build menu and set default to 0=full size */
   }
 
   return TRUE; /* event is handled */
@@ -5465,6 +5501,14 @@ static gint preview_preset_area_move_up_callback(GtkWidget *widget, gpointer use
   const int selection = GPOINTER_TO_INT(user_data);
   Preview *p = xsane.preview;
 
+  GValue value=G_VALUE_INIT;
+  GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(p->preset_area_combobox));
+  GtkTreeIter iter;
+  gtk_combo_box_get_active_iter(GTK_COMBO_BOX(p->preset_area_combobox), &iter);
+  gtk_tree_model_get_value(model, &iter, 1, &value);
+  int old_selection = g_value_get_int(&value);
+  g_value_unset(&value);
+
   if (selection > 1) /* make sure "full area" stays at top */
   {
    Preferences_preset_area_t *help_area;
@@ -5477,7 +5521,16 @@ static gint preview_preset_area_move_up_callback(GtkWidget *widget, gpointer use
     preferences.preset_area[selection-1] = preferences.preset_area[selection];
     preferences.preset_area[selection] = help_area;
 
-    preview_create_preset_area_menu(p, (guint) selection - 1); /* build menu and set default to 0=full size */
+    if (old_selection == selection)
+    {
+      old_selection--;
+    }
+    else if (old_selection == selection-1)
+    {
+      old_selection++;
+    }
+
+    preview_create_preset_area_menu(p, (guint) old_selection); /* build menu and set default to 0=full size */
   }
 
   return TRUE; /* event is handled */
@@ -5492,6 +5545,14 @@ static gint preview_preset_area_move_down_callback(GtkWidget *widget, gpointer u
   const int selection = GPOINTER_TO_INT(user_data);
   Preview *p = xsane.preview;
 
+  GValue value=G_VALUE_INIT;
+  GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(p->preset_area_combobox));
+  GtkTreeIter iter;
+  gtk_combo_box_get_active_iter(GTK_COMBO_BOX(p->preset_area_combobox), &iter);
+  gtk_tree_model_get_value(model, &iter, 1, &value);
+  int old_selection = g_value_get_int(&value);
+  g_value_unset(&value);
+
   /* full size can not moved down */
   if ((selection) && (selection < preferences.preset_area_definitions-1))
   {
@@ -5505,7 +5566,17 @@ static gint preview_preset_area_move_down_callback(GtkWidget *widget, gpointer u
     preferences.preset_area[selection] = preferences.preset_area[selection+1];
     preferences.preset_area[selection+1] = help_area;
 
-    preview_create_preset_area_menu(p, (guint) selection + 1); /* build menu and set default to 0=full size */
+    if (old_selection == selection)
+    {
+      old_selection++;
+    }
+    else if (old_selection == selection+1)
+    {
+      old_selection--;
+    }
+
+
+    preview_create_preset_area_menu(p, (guint) old_selection); /* build menu and set default to 0=full size */
   }
 
   return TRUE; /* event is handled */
