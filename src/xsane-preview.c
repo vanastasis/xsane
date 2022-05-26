@@ -705,9 +705,12 @@ static void preview_draw_rect(Preview *p, cairo_t *cr, double preview_coord[4], 
 
   if( width < 3 || height < 3)
   {
-    cairo_set_operator(cr, CAIRO_OPERATOR_SOURCE);
+    cairo_set_operator(cr, CAIRO_OPERATOR_XOR);
+    cairo_set_line_width(cr, 3.0);
+    cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND);
     cairo_set_source_rgb(cr, 1.0, 1.0, 1.0);
     cairo_move_to(cr, win_coord[0], win_coord[1]);
+
     cairo_close_path (cr);
     cairo_stroke(cr);
   }
