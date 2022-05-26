@@ -205,13 +205,13 @@ const char *xsane_back_gtk_unit_string(SANE_Unit unit)
 
 /* ----------------------------------------------------------------------------------------------------------------- */
 
-void xsane_back_gtk_set_tooltip(GtkTooltips *tooltips, GtkWidget *widget, const gchar *desc)
+void xsane_back_gtk_set_tooltip(GtkWidget *widget, const gchar *desc)
 {
   DBG(DBG_proc, "xsane_back_gtk_set_tooltip\n");
 
   if (desc && desc[0])
   {
-    gtk_tooltips_set_tip(tooltips, widget, desc, 0);
+    gtk_widget_set_tooltip_text(widget, desc);
   }
 }
 
@@ -998,7 +998,7 @@ GtkWidget *xsane_back_gtk_filetype_combobox_new(const char *filetype, GCallback 
   xsane_filetype_combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
   g_object_unref(store);
 
-  xsane_back_gtk_set_tooltip(xsane.tooltips, xsane_filetype_combobox, DESC_FILETYPE);
+  xsane_back_gtk_set_tooltip(xsane_filetype_combobox, DESC_FILETYPE);
 
   {
     GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
@@ -1033,7 +1033,7 @@ GtkWidget *xsane_back_gtk_cms_function_combobox_new(guint select_cms_function, G
   xsane_cms_function_combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
   g_object_unref(store);
 
-  xsane_back_gtk_set_tooltip(xsane.tooltips, xsane_cms_function_combobox, DESC_CMS_FUNCTION);
+  xsane_back_gtk_set_tooltip(xsane_cms_function_combobox, DESC_CMS_FUNCTION);
 
   {
     GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
@@ -1789,8 +1789,7 @@ static gint xsane_back_gtk_autobutton_update(GtkWidget *widget, DialogElement *e
 
 /* ----------------------------------------------------------------------------------------------------------------- */
 
-static void xsane_back_gtk_autobutton_new(GtkWidget *parent, DialogElement *elem,
-		                          GtkTooltips *tooltips)
+static void xsane_back_gtk_autobutton_new(GtkWidget *parent, DialogElement *elem)
 {
  GtkWidget *button;
 
@@ -1800,7 +1799,7 @@ static void xsane_back_gtk_autobutton_new(GtkWidget *parent, DialogElement *elem
   gtk_container_set_border_width(GTK_CONTAINER(button), 0);
   gtk_widget_set_size_request(button, 20, 20);
   g_signal_connect(G_OBJECT(button), "toggled", G_CALLBACK(xsane_back_gtk_autobutton_update), elem);
-  xsane_back_gtk_set_tooltip(tooltips, button, DESC_AUTOMATIC);
+  xsane_back_gtk_set_tooltip(button, DESC_AUTOMATIC);
 
   gtk_box_pack_end(GTK_BOX(parent), button, FALSE, FALSE, 2);
   gtk_widget_show(button);
@@ -1827,8 +1826,7 @@ static gint xsane_back_gtk_button_update(GtkWidget * widget, DialogElement * ele
 /* ----------------------------------------------------------------------------------------------------------------- */
 
 void xsane_back_gtk_button_new(GtkWidget * parent, const char *name, SANE_Word val,
-	                       DialogElement * elem, GtkTooltips *tooltips, const char *desc,
-	                       SANE_Int settable)
+	                       DialogElement * elem, const char *desc, SANE_Int settable)
 {
  GtkWidget *button;
 
@@ -1839,7 +1837,7 @@ void xsane_back_gtk_button_new(GtkWidget * parent, const char *name, SANE_Word v
   g_signal_connect(G_OBJECT(button), "toggled", G_CALLBACK(xsane_back_gtk_button_update), elem);
   gtk_box_pack_start(GTK_BOX(parent), button, FALSE, TRUE, 0);
   gtk_widget_show(button);
-  xsane_back_gtk_set_tooltip(tooltips, button, desc);
+  xsane_back_gtk_set_tooltip(button, desc);
 
   gtk_widget_set_sensitive(button, settable);
 
@@ -1956,8 +1954,7 @@ static void xsane_back_gtk_range_display_value_right_callback(GtkAdjustment *adj
 
 void xsane_back_gtk_range_new(GtkWidget *parent, const char *name, gdouble val,
 	                      gdouble min, gdouble max, gdouble quant, int automatic,
-                              DialogElement *elem, GtkTooltips *tooltips,
-                              const char *desc, SANE_Int settable)
+                              DialogElement *elem, const char *desc, SANE_Int settable)
 {
  GtkWidget *hbox, *label, *slider = NULL, *spinbutton;
  int digits;
@@ -2016,7 +2013,7 @@ void xsane_back_gtk_range_new(GtkWidget *parent, const char *name, gdouble val,
       gtk_widget_set_size_request(spinbutton, 100, -1);
     }
 
-    xsane_back_gtk_set_tooltip(xsane.tooltips, spinbutton, desc);
+    xsane_back_gtk_set_tooltip(spinbutton, desc);
     gtk_spin_button_set_wrap(GTK_SPIN_BUTTON(spinbutton), FALSE);
     gtk_box_pack_end(GTK_BOX(hbox), spinbutton, FALSE, FALSE, 5); /* make spinbutton not sizeable */
     gtk_widget_show(spinbutton);
@@ -2036,7 +2033,7 @@ void xsane_back_gtk_range_new(GtkWidget *parent, const char *name, gdouble val,
     {
       slider = gtk_hscrollbar_new(GTK_ADJUSTMENT(elem->data));
     }
-    xsane_back_gtk_set_tooltip(xsane.tooltips, slider, desc);
+    xsane_back_gtk_set_tooltip(slider, desc);
     gtk_widget_set_size_request(slider, 140, -1);
     /* GTK_UPDATE_CONTINUOUS, GTK_UPDATE_DISCONTINUOUS, GTK_UPDATE_DELAYED */
     gtk_range_set_update_policy(GTK_RANGE(slider), preferences.gtk_update_policy);
@@ -2047,7 +2044,7 @@ void xsane_back_gtk_range_new(GtkWidget *parent, const char *name, gdouble val,
 
   if (automatic)
   {
-    xsane_back_gtk_autobutton_new(hbox, elem, tooltips);
+    xsane_back_gtk_autobutton_new(hbox, elem);
   }
 
   g_signal_connect(G_OBJECT(elem->data), "value_changed", G_CALLBACK(xsane_back_gtk_value_update), elem);
@@ -2069,8 +2066,7 @@ void xsane_back_gtk_range_new(GtkWidget *parent, const char *name, gdouble val,
 
 void xsane_back_gtk_value_new(GtkWidget *parent, const char *name, gdouble val,
                               gdouble quant, int automatic,
-                              DialogElement *elem, GtkTooltips *tooltips, const char *desc,
-                              SANE_Int settable)
+                              DialogElement *elem, const char *desc, SANE_Int settable)
 {
  GtkWidget *hbox, *label, *spinbutton;
  int digits;
@@ -2113,7 +2109,7 @@ void xsane_back_gtk_value_new(GtkWidget *parent, const char *name, gdouble val,
     gtk_widget_set_size_request(spinbutton, 100, -1);
   }
 
-  xsane_back_gtk_set_tooltip(xsane.tooltips, spinbutton, desc);
+  xsane_back_gtk_set_tooltip(spinbutton, desc);
   gtk_spin_button_set_wrap(GTK_SPIN_BUTTON(spinbutton), FALSE);
   gtk_box_pack_end(GTK_BOX(hbox), spinbutton, FALSE, FALSE, 5); /* make spinbutton not sizeable */
   gtk_widget_show(spinbutton);
@@ -2122,7 +2118,7 @@ void xsane_back_gtk_value_new(GtkWidget *parent, const char *name, gdouble val,
 
   if (automatic)
   {
-    xsane_back_gtk_autobutton_new(hbox, elem, tooltips);
+    xsane_back_gtk_autobutton_new(hbox, elem);
   }
 
   g_signal_connect(G_OBJECT(elem->data), "value_changed", G_CALLBACK(xsane_back_gtk_value_update), elem);
@@ -2220,7 +2216,7 @@ static void xsane_back_gtk_combobox_callback(GtkWidget * widget, gpointer data)
 
 void xsane_back_gtk_combobox_new(GtkWidget *parent, const char *name, char *str_list[],
                                     const char *val, SANE_Constraint_Type constraint_type, DialogElement *elem,
-                                    GtkTooltips *tooltips, const char *desc, SANE_Int settable)
+                                    const char *desc, SANE_Int settable)
 {
  GtkWidget *hbox, *label, *combobox;
  MenuItem *menu_items;
@@ -2271,7 +2267,7 @@ void xsane_back_gtk_combobox_new(GtkWidget *parent, const char *name, char *str_
   combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
   g_object_unref(store);
 
-  xsane_back_gtk_set_tooltip(tooltips, combobox, desc);
+  xsane_back_gtk_set_tooltip(combobox, desc);
 
   {
     GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
@@ -2330,7 +2326,7 @@ static void xsane_back_gtk_text_entry_callback(GtkWidget *w, gpointer data)
 /* ----------------------------------------------------------------------------------------------------------------- */
 
 void xsane_back_gtk_text_entry_new(GtkWidget * parent, const char *name, const char *val, DialogElement *elem,
-                                   GtkTooltips *tooltips, const char *desc, SANE_Int settable)
+                                   const char *desc, SANE_Int settable)
 {
  GtkWidget *hbox, *text, *label;
 
@@ -2348,7 +2344,7 @@ void xsane_back_gtk_text_entry_new(GtkWidget * parent, const char *name, const c
 /*  gtk_box_pack_start(GTK_BOX(hbox), text, FALSE, TRUE, 0); */ /* text entry fixed */
   gtk_box_pack_start(GTK_BOX(hbox), text, TRUE, TRUE, 0); /* text entry sizeable */
   g_signal_connect(G_OBJECT(text), "changed", G_CALLBACK(xsane_back_gtk_text_entry_callback), elem);
-  xsane_back_gtk_set_tooltip(tooltips, text, desc);
+  xsane_back_gtk_set_tooltip(text, desc);
 
   gtk_widget_show(hbox);
   gtk_widget_show(label);
@@ -2379,16 +2375,6 @@ GtkWidget *xsane_back_gtk_group_new(GtkWidget *parent, const char *title)
   return vbox;
 }
 
-/* ----------------------------------------------------------------------------------------------------------------- */
-#if 0
-static void tooltips_destroy(void)
-{
-  DBG(DBG_proc, "tooltips_destroy\n");
-
-  g_object_unref(G_OBJECT(xsane.tooltips));
-  xsane.tooltips = 0;
-}
-#endif
 /* ----------------------------------------------------------------------------------------------------------------- */
 
 static void xsane_back_gtk_panel_destroy(void)
@@ -2584,12 +2570,7 @@ void xsane_back_gtk_update_vector(int opt_num, SANE_Int *vector)
 void xsane_back_gtk_set_tooltips(int enable)
 {
   DBG(DBG_proc, "xsane_back_gtk_set_tooltips\n");
-
-  if (!xsane.tooltips)
-  {
-    return;
-  }
-
+#ifdef GTK3_TODO
   if (enable)
   {
     gtk_tooltips_enable(xsane.tooltips);
@@ -2598,6 +2579,7 @@ void xsane_back_gtk_set_tooltips(int enable)
   {
     gtk_tooltips_disable(xsane.tooltips);
   }
+#endif
 }
 
 /* ----------------------------------------------------------------------------------------------------------------- */

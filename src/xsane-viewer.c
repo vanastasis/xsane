@@ -699,7 +699,7 @@ static void xsane_viewer_scale_callback(GtkWidget *window, gpointer data)
     gtk_widget_set_size_request(spinbutton, 80, -1);
     gtk_box_pack_start(GTK_BOX(hbox), spinbutton, FALSE, FALSE, 0);
     gtk_widget_show(spinbutton);
-    xsane_back_gtk_set_tooltip(xsane.tooltips, spinbutton, DESC_SCALE_WIDTH); 
+    xsane_back_gtk_set_tooltip(spinbutton, DESC_SCALE_WIDTH); 
 
     /* y-size */
     pixbuf = gdk_pixbuf_new_from_xpm_data(size_y_xpm);
@@ -715,7 +715,7 @@ static void xsane_viewer_scale_callback(GtkWidget *window, gpointer data)
     gtk_widget_set_size_request(spinbutton, 80, -1);
     gtk_box_pack_start(GTK_BOX(hbox), spinbutton, FALSE, FALSE, 0);
     gtk_widget_show(spinbutton);
-    xsane_back_gtk_set_tooltip(xsane.tooltips, spinbutton, DESC_SCALE_HEIGHT); 
+    xsane_back_gtk_set_tooltip(spinbutton, DESC_SCALE_HEIGHT); 
 
     g_object_set_data(G_OBJECT(scale_widget), "size-x-adjustment", (void *) adjustment_size_x);
     g_object_set_data(G_OBJECT(scale_widget), "size-y-adjustment", (void *) adjustment_size_y);
@@ -761,7 +761,7 @@ static void xsane_viewer_scale_callback(GtkWidget *window, gpointer data)
     gtk_widget_set_size_request(spinbutton, 80, -1);
     gtk_box_pack_start(GTK_BOX(hbox), spinbutton, FALSE, FALSE, 0);
     gtk_widget_show(spinbutton);
-    xsane_back_gtk_set_tooltip(xsane.tooltips, spinbutton, DESC_SCALE_WIDTH); 
+    xsane_back_gtk_set_tooltip(spinbutton, DESC_SCALE_WIDTH); 
 
     g_object_set_data(G_OBJECT(scalex_widget), "size-x-adjustment",  (void *) adjustment_size_x);
     g_object_set_data(G_OBJECT(scalex_widget), "image_width",        GINT_TO_POINTER(image_info.image_width));
@@ -799,7 +799,7 @@ static void xsane_viewer_scale_callback(GtkWidget *window, gpointer data)
     gtk_widget_set_size_request(spinbutton, 80, -1);
     gtk_box_pack_start(GTK_BOX(hbox), spinbutton, FALSE, FALSE, 0);
     gtk_widget_show(spinbutton);
-    xsane_back_gtk_set_tooltip(xsane.tooltips, spinbutton, DESC_SCALE_HEIGHT); 
+    xsane_back_gtk_set_tooltip(spinbutton, DESC_SCALE_HEIGHT); 
 
     g_object_set_data(G_OBJECT(scaley_widget), "size-y-adjustment", (void *) adjustment_size_y);
     g_object_set_data(G_OBJECT(scaley_widget), "image_width",       GINT_TO_POINTER(image_info.image_width));
@@ -3132,7 +3132,7 @@ Viewer *xsane_viewer_new(const char *filename, const char *selection_filetype, i
   zoom_combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
   g_object_unref(store);
 
-  xsane_back_gtk_set_tooltip(xsane.tooltips, zoom_combobox, DESC_VIEWER_ZOOM); 
+  xsane_back_gtk_set_tooltip(zoom_combobox, DESC_VIEWER_ZOOM); 
 
   {
     GtkCellRenderer *renderer = gtk_cell_renderer_text_new();

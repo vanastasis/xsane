@@ -848,7 +848,7 @@ GtkWidget *xsane_toggle_button_new_with_pixbuf(GdkWindow *window, GtkWidget *par
   DBG(DBG_proc, "xsane_toggle_button_new_with_pixbuf\n");
 
   button = gtk_toggle_button_new();
-  xsane_back_gtk_set_tooltip(xsane.tooltips, button, desc);
+  xsane_back_gtk_set_tooltip(button, desc);
 
   pixbuf = gdk_pixbuf_new_from_xpm_data(xpm_d);
   pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
@@ -876,7 +876,7 @@ GtkWidget *xsane_button_new_with_pixbuf(GdkWindow *window, GtkWidget *parent, co
   DBG(DBG_proc, "xsane_button_new_with_pixbuf\n");
 
   button = gtk_button_new();
-  xsane_back_gtk_set_tooltip(xsane.tooltips, button, desc);
+  xsane_back_gtk_set_tooltip(button, desc);
 
   pixbuf = gdk_pixbuf_new_from_xpm_data(xpm_d);
   pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
@@ -1013,7 +1013,7 @@ void xsane_combobox_new(GtkWidget *parent, char *str_list[], const char *val, SA
     gtk_widget_set_name(combobox, widget_name);
   }
 
-  xsane_back_gtk_set_tooltip(xsane.tooltips, combobox, desc);
+  xsane_back_gtk_set_tooltip(combobox, desc);
 
   {
     GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
@@ -1129,7 +1129,7 @@ void xsane_range_new(GtkBox *parent, const char *labeltext, const char *desc,
     {
       gtk_widget_set_size_request(spinbutton, 100, -1);
     }
-    xsane_back_gtk_set_tooltip(xsane.tooltips, spinbutton, desc);
+    xsane_back_gtk_set_tooltip(spinbutton, desc);
     gtk_spin_button_set_wrap(GTK_SPIN_BUTTON(spinbutton), FALSE);
     gtk_box_pack_end(GTK_BOX(hbox), spinbutton, FALSE, FALSE, 5); /* make spinbutton not sizeable */
     gtk_widget_show(spinbutton);
@@ -1149,7 +1149,7 @@ void xsane_range_new(GtkBox *parent, const char *labeltext, const char *desc,
     {
       slider = gtk_hscrollbar_new(GTK_ADJUSTMENT(*data));
     }
-    xsane_back_gtk_set_tooltip(xsane.tooltips, slider, desc);
+    xsane_back_gtk_set_tooltip(slider, desc);
     gtk_widget_set_size_request(slider, 180, -1);
     /* GTK_UPDATE_CONTINUOUS, GTK_UPDATE_DISCONTINUOUS, GTK_UPDATE_DELAYED */
     gtk_range_set_update_policy(GTK_RANGE(slider), preferences.gtk_update_policy);
@@ -1212,7 +1212,7 @@ void xsane_range_new_with_pixbuf(GdkWindow *window, GtkBox *parent, const char *
     gtk_adjustment_set_page_size(GTK_ADJUSTMENT(*data), 0);
     GtkWidget *spinbutton = gtk_spin_button_new(GTK_ADJUSTMENT(*data), 0, (guint) digits);
     gtk_widget_set_size_request(spinbutton, 60, -1);
-    xsane_back_gtk_set_tooltip(xsane.tooltips, spinbutton, desc);
+    xsane_back_gtk_set_tooltip(spinbutton, desc);
     gtk_spin_button_set_wrap(GTK_SPIN_BUTTON(spinbutton), FALSE);
     if (preferences.show_range_mode & 3) /* slider also visible */
     {
@@ -1239,7 +1239,7 @@ void xsane_range_new_with_pixbuf(GdkWindow *window, GtkBox *parent, const char *
     {
       slider = gtk_hscrollbar_new(GTK_ADJUSTMENT(*data));
     }
-    xsane_back_gtk_set_tooltip(xsane.tooltips, slider, desc);
+    xsane_back_gtk_set_tooltip(slider, desc);
     gtk_widget_set_size_request(slider, 170, -1);
     /* GTK_UPDATE_CONTINUOUS, GTK_UPDATE_DISCONTINUOUS, GTK_UPDATE_DELAYED */
     gtk_range_set_update_policy(GTK_RANGE(slider), preferences.gtk_update_policy);
@@ -1463,7 +1463,7 @@ void xsane_outputfilename_new(GtkWidget *vbox)
 
   text = gtk_entry_new();
   gtk_widget_set_size_request(text, 80, -1); /* set minimum size */
-  xsane_back_gtk_set_tooltip(xsane.tooltips, text, DESC_FILENAME);
+  xsane_back_gtk_set_tooltip(text, DESC_FILENAME);
   gtk_entry_set_max_length(GTK_ENTRY(text), 255);
   gtk_entry_set_text(GTK_ENTRY(text), (char *) preferences.filename);
   gtk_editable_set_position(GTK_EDITABLE(text), (gint) strlen(preferences.filename)); /* set cursor to right position of filename */
@@ -1509,7 +1509,7 @@ void xsane_outputfilename_new(GtkWidget *vbox)
   xsane_filename_counter_step_combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
   g_object_unref(store);
 
-  xsane_back_gtk_set_tooltip(xsane.tooltips, xsane_filename_counter_step_combobox, DESC_FILENAME_COUNTER_STEP);
+  xsane_back_gtk_set_tooltip(xsane_filename_counter_step_combobox, DESC_FILENAME_COUNTER_STEP);
 
   {
     GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
@@ -2352,7 +2352,7 @@ int xsane_front_gtk_getname_dialog(const char *dialog_title, const char *desc_te
                                                                                                                                  
   text = gtk_entry_new();
   gtk_entry_set_max_length(GTK_ENTRY(text), 64);
-  xsane_back_gtk_set_tooltip(xsane.tooltips, text, desc_text);
+  xsane_back_gtk_set_tooltip(text, desc_text);
   gtk_entry_set_text(GTK_ENTRY(text), oldname);
   gtk_widget_set_size_request(text, 300, -1);
   gtk_box_pack_start(GTK_BOX(vbox), text, TRUE, TRUE, 4);

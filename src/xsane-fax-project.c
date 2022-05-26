@@ -121,7 +121,7 @@ void xsane_fax_dialog()
                               G_CALLBACK(xsane_fax_project_browse_filename_callback), NULL);
 
   text = gtk_entry_new();
-  xsane_back_gtk_set_tooltip(xsane.tooltips, text, DESC_FAXPROJECT);
+  xsane_back_gtk_set_tooltip(text, DESC_FAXPROJECT);
   gtk_entry_set_max_length(GTK_ENTRY(text), 128);
   gtk_entry_set_text(GTK_ENTRY(text), (char *) preferences.fax_project);
   gtk_box_pack_start(GTK_BOX(hbox), text, TRUE, TRUE, 4);
@@ -151,7 +151,7 @@ void xsane_fax_dialog()
   g_object_unref(pixbuf);
 
   text = gtk_entry_new();
-  xsane_back_gtk_set_tooltip(xsane.tooltips, text, DESC_FAXRECEIVER);
+  xsane_back_gtk_set_tooltip(text, DESC_FAXRECEIVER);
   gtk_entry_set_max_length(GTK_ENTRY(text), 128);
   gtk_box_pack_start(GTK_BOX(hbox), text, TRUE, TRUE, 4);
   g_signal_connect(G_OBJECT(text), "changed", G_CALLBACK(xsane_fax_receiver_changed_callback), NULL);
@@ -164,7 +164,7 @@ void xsane_fax_dialog()
 
   /* fine mode */
   button = gtk_check_button_new_with_label(RADIO_BUTTON_FINE_MODE);
-  xsane_back_gtk_set_tooltip(xsane.tooltips, button, DESC_FAX_FINE_MODE);
+  xsane_back_gtk_set_tooltip(button, DESC_FAX_FINE_MODE);
   gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(button), preferences.fax_fine_mode);
   gtk_box_pack_start(GTK_BOX(fax_project_vbox), button, FALSE, FALSE, 2);
   gtk_widget_show(button);
@@ -809,7 +809,7 @@ static void xsane_fax_entry_rename_callback(GtkWidget *widget, gpointer data)
     gtk_widget_show(rename_dialog);
 
     text = gtk_entry_new();
-    xsane_back_gtk_set_tooltip(xsane.tooltips, text, DESC_FAXPAGENAME);
+    xsane_back_gtk_set_tooltip(text, DESC_FAXPAGENAME);
     gtk_entry_set_max_length(GTK_ENTRY(text), 64);
     gtk_entry_set_text(GTK_ENTRY(text), oldpage);
     gtk_widget_set_size_request(text, 300, -1);

@@ -1313,7 +1313,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
   xsane_spinbutton = gtk_spin_button_new(GTK_ADJUSTMENT(adjustment), 0, 0);
   gtk_widget_set_size_request(xsane_spinbutton, 55, -1);
   gtk_spin_button_set_wrap(GTK_SPIN_BUTTON(xsane_spinbutton), FALSE);
-  xsane_back_gtk_set_tooltip(xsane.tooltips, xsane_spinbutton, DESC_ADF_PAGES_MAX);
+  xsane_back_gtk_set_tooltip(xsane_spinbutton, DESC_ADF_PAGES_MAX);
   g_signal_connect(G_OBJECT(xsane_spinbutton), "changed", G_CALLBACK(xsane_adf_pages_max_callback), NULL);
   xsane.adf_pages_max_entry = xsane_spinbutton;
   gtk_box_pack_start(GTK_BOX(hbox), xsane_spinbutton, FALSE, FALSE, 5);
@@ -1344,7 +1344,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
       g_signal_connect(G_OBJECT(xsane_modus_combo_box), "realize", G_CALLBACK(xsane_combobox_realize_callback), (gpointer) renderer);
     }
 
-    xsane_back_gtk_set_tooltip(xsane.tooltips, xsane_modus_combo_box, DESC_XSANE_MODE);
+    xsane_back_gtk_set_tooltip(xsane_modus_combo_box, DESC_XSANE_MODE);
 
     gtk_box_pack_end(GTK_BOX(hbox), xsane_modus_combo_box, FALSE, FALSE, 5);
 
@@ -1392,7 +1392,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
     xsane_spinbutton = gtk_spin_button_new(GTK_ADJUSTMENT(adjustment), 0, 0);
     gtk_widget_set_size_request(xsane_spinbutton, 40, -1);
     gtk_spin_button_set_wrap(GTK_SPIN_BUTTON(xsane_spinbutton), FALSE);
-    xsane_back_gtk_set_tooltip(xsane.tooltips, xsane_spinbutton, DESC_COPY_NUMBER);
+    xsane_back_gtk_set_tooltip(xsane_spinbutton, DESC_COPY_NUMBER);
     xsane.copy_number_entry = xsane_spinbutton;
     gtk_box_pack_start(GTK_BOX(hbox), xsane_spinbutton, FALSE, FALSE, 5);
     gtk_widget_show(xsane_spinbutton);
@@ -1465,7 +1465,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
     paper_orientation_combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
     g_object_unref(store);
 
-    xsane_back_gtk_set_tooltip(xsane.tooltips, paper_orientation_combobox, DESC_PAPER_ORIENTATION);
+    xsane_back_gtk_set_tooltip(paper_orientation_combobox, DESC_PAPER_ORIENTATION);
 
     {
       GtkCellRenderer *renderer = gtk_cell_renderer_pixbuf_new();
@@ -1506,7 +1506,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
     xsane_printer_combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
     g_object_unref(store);
 
-    xsane_back_gtk_set_tooltip(xsane.tooltips, xsane_printer_combobox, DESC_PRINTER_SELECT);
+    xsane_back_gtk_set_tooltip(xsane_printer_combobox, DESC_PRINTER_SELECT);
 
     {
       GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
@@ -1675,7 +1675,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
 
     xsane_medium_combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
     g_object_unref(store);
-    xsane_back_gtk_set_tooltip(xsane.tooltips, xsane_medium_combobox, DESC_XSANE_MEDIUM);
+    xsane_back_gtk_set_tooltip(xsane_medium_combobox, DESC_XSANE_MEDIUM);
 
     {
       GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
@@ -4708,7 +4708,7 @@ void xsane_panel_build()
           {
             goto get_value_failed;
           }
-          xsane_back_gtk_button_new(parent, title, val, elem, xsane.tooltips, _BGT(opt->desc), SANE_OPTION_IS_SETTABLE(opt->cap));
+          xsane_back_gtk_button_new(parent, title, val, elem, _BGT(opt->desc), SANE_OPTION_IS_SETTABLE(opt->cap));
           gtk_widget_show(gtk_widget_get_parent(parent));
         }
        break;
@@ -4737,7 +4737,7 @@ void xsane_panel_build()
         {
           case SANE_CONSTRAINT_NONE:
             xsane_back_gtk_value_new(parent, title, (gdouble) val, 1,
-                      (opt->cap & SANE_CAP_AUTOMATIC), elem, xsane.tooltips, _BGT(opt->desc), SANE_OPTION_IS_SETTABLE(opt->cap));
+                      (opt->cap & SANE_CAP_AUTOMATIC), elem, _BGT(opt->desc), SANE_OPTION_IS_SETTABLE(opt->cap));
             gtk_widget_show(gtk_widget_get_parent(parent));
            break;
 
@@ -4754,7 +4754,7 @@ void xsane_panel_build()
               }
 
               xsane_back_gtk_range_new(parent, title, (double) val, (double) opt->constraint.range->min, (double) opt->constraint.range->max, (double) quant,
-                        (opt->cap & SANE_CAP_AUTOMATIC), elem, xsane.tooltips, _BGT(opt->desc), SANE_OPTION_IS_SETTABLE(opt->cap));
+                        (opt->cap & SANE_CAP_AUTOMATIC), elem, _BGT(opt->desc), SANE_OPTION_IS_SETTABLE(opt->cap));
               gtk_widget_show(gtk_widget_get_parent(parent));
             }
            break;
@@ -4774,7 +4774,7 @@ void xsane_panel_build()
               }
               str_list[j] = 0;
               sprintf(str, "%d", val);
-              xsane_back_gtk_combobox_new(parent, title, str_list, str, opt->constraint_type, elem, xsane.tooltips, _BGT(opt->desc),
+              xsane_back_gtk_combobox_new(parent, title, str_list, str, opt->constraint_type, elem, _BGT(opt->desc),
                                           SANE_OPTION_IS_SETTABLE(opt->cap));
               free(str_list);
               gtk_widget_show(gtk_widget_get_parent(parent));
@@ -4818,7 +4818,7 @@ void xsane_panel_build()
             }
 
             xsane_back_gtk_value_new(parent, title, (double) dval, 0.001, (opt->cap & SANE_CAP_AUTOMATIC), elem,
-                                     xsane.tooltips, _BGT(opt->desc), SANE_OPTION_IS_SETTABLE(opt->cap));
+                                     _BGT(opt->desc), SANE_OPTION_IS_SETTABLE(opt->cap));
             gtk_widget_show(gtk_widget_get_parent(parent));
            break;
 
@@ -4851,7 +4851,7 @@ void xsane_panel_build()
               }
 
               xsane_back_gtk_range_new(parent, title, (double) dval, (double) dmin, (double) dmax, (double) dquant, (opt->cap & SANE_CAP_AUTOMATIC), elem,
-                                       xsane.tooltips, _BGT(opt->desc), SANE_OPTION_IS_SETTABLE(opt->cap));
+                                       _BGT(opt->desc), SANE_OPTION_IS_SETTABLE(opt->cap));
               gtk_widget_show(gtk_widget_get_parent(parent));
             }
            break;
@@ -4871,7 +4871,7 @@ void xsane_panel_build()
               }
               str_list[j] = 0;
               sprintf(str, "%g", SANE_UNFIX(val));
-              xsane_back_gtk_combobox_new(parent, title, str_list, str, opt->constraint_type, elem, xsane.tooltips, _BGT(opt->desc), SANE_OPTION_IS_SETTABLE(opt->cap));
+              xsane_back_gtk_combobox_new(parent, title, str_list, str, opt->constraint_type, elem, _BGT(opt->desc), SANE_OPTION_IS_SETTABLE(opt->cap));
               free (str_list);
               gtk_widget_show(gtk_widget_get_parent(parent));
             }
@@ -4917,13 +4917,13 @@ void xsane_panel_build()
             {
               /* use a "list-selection" widget */
               xsane_back_gtk_combobox_new(parent, title, (char **) opt->constraint.string_list, buf, opt->constraint_type,
-                                          elem, xsane.tooltips, _BGT(opt->desc), SANE_OPTION_IS_SETTABLE(opt->cap));
+                                          elem, _BGT(opt->desc), SANE_OPTION_IS_SETTABLE(opt->cap));
               gtk_widget_show (gtk_widget_get_parent(parent));
             }
            break;
 
           case SANE_CONSTRAINT_NONE:
-            xsane_back_gtk_text_entry_new(parent, title, buf, elem, xsane.tooltips, _BGT(opt->desc), SANE_OPTION_IS_SETTABLE(opt->cap));
+            xsane_back_gtk_text_entry_new(parent, title, buf, elem, _BGT(opt->desc), SANE_OPTION_IS_SETTABLE(opt->cap));
             gtk_widget_show (gtk_widget_get_parent(parent));
            break;
 
@@ -4946,7 +4946,7 @@ void xsane_panel_build()
 
         button = gtk_button_new();
         g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_back_gtk_push_button_callback), elem);
-        xsane_back_gtk_set_tooltip(xsane.tooltips, button, _BGT(opt->desc));
+        xsane_back_gtk_set_tooltip(button, _BGT(opt->desc));
 
         label = gtk_label_new(title);
         gtk_container_add(GTK_CONTAINER (button), label);
@@ -5330,10 +5330,9 @@ static void xsane_device_dialog(void)
   }
 
 
-
+#ifdef GTK3_TODO
   /* define tooltips colors */
 
-  xsane.tooltips = gtk_tooltips_new();
   colormap = gdk_drawable_get_colormap(gtk_widget_get_window(xsane.dialog));
 
   /* use black as foreground: */
@@ -5348,13 +5347,11 @@ static void xsane_device_dialog(void)
   xsane.tooltips_bg.blue  = 35979;
   gdk_color_alloc(colormap, &xsane.tooltips_bg);
 
-  gtk_tooltips_force_window(xsane.tooltips);
-
   current_style = gtk_style_copy(gtk_widget_get_style(xsane.tooltips->tip_window));
   current_style->bg[GTK_STATE_NORMAL] = xsane.tooltips_bg;
   current_style->fg[GTK_STATE_NORMAL] = xsane.tooltips_fg;
   gtk_widget_set_style(xsane.tooltips->tip_window, current_style);  
-
+#endif
   xsane_back_gtk_set_tooltips(preferences.tooltips_enabled);
 
 
@@ -5406,7 +5403,7 @@ static void xsane_device_dialog(void)
 
   /* The Scan button */
   button = gtk_button_new_with_label(BUTTON_SCAN);
-  xsane_back_gtk_set_tooltip(xsane.tooltips, button, DESC_SCAN_START);
+  xsane_back_gtk_set_tooltip(button, DESC_SCAN_START);
   gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_KEY_Return, GDK_CONTROL_MASK, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_scan_callback), NULL);
   gtk_widget_show(button);
@@ -5416,7 +5413,7 @@ static void xsane_device_dialog(void)
 
   /* The Cancel button */
   button = gtk_button_new_from_stock(GTK_STOCK_CANCEL);
-  xsane_back_gtk_set_tooltip(xsane.tooltips, button, DESC_SCAN_CANCEL);
+  xsane_back_gtk_set_tooltip(button, DESC_SCAN_CANCEL);
   gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_KEY_Escape, 0, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
   gtk_widget_show(button);
   gtk_widget_set_sensitive(GTK_WIDGET(button), FALSE); 

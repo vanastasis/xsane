@@ -3983,7 +3983,7 @@ Preview *preview_new(void)
   g_object_unref(pixbuf);
 
   preset_area_combobox = gtk_combo_box_new();
-  xsane_back_gtk_set_tooltip(xsane.tooltips, preset_area_combobox, DESC_PRESET_AREA);
+  xsane_back_gtk_set_tooltip(preset_area_combobox, DESC_PRESET_AREA);
   gtk_box_pack_start(GTK_BOX(p->menu_box), preset_area_combobox, FALSE, FALSE, 0);
   gtk_widget_show(preset_area_combobox);
   p->preset_area_combobox = preset_area_combobox;
@@ -4036,7 +4036,7 @@ Preview *preview_new(void)
   rotation_combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
   g_object_unref(store);
 
-  xsane_back_gtk_set_tooltip(xsane.tooltips, rotation_combobox, DESC_ROTATION);
+  xsane_back_gtk_set_tooltip(rotation_combobox, DESC_ROTATION);
   gtk_box_pack_start(GTK_BOX(p->menu_box), rotation_combobox, FALSE, FALSE, 0);
 
   {
@@ -4077,7 +4077,7 @@ Preview *preview_new(void)
   ratio_combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
   g_object_unref(store);
 
-  xsane_back_gtk_set_tooltip(xsane.tooltips, ratio_combobox, DESC_RATIO);
+  xsane_back_gtk_set_tooltip(ratio_combobox, DESC_RATIO);
   gtk_box_pack_start(GTK_BOX(p->menu_box), ratio_combobox, FALSE, FALSE, 0);
 
   {
@@ -4139,7 +4139,7 @@ Preview *preview_new(void)
 
   /* Start button */
   p->start = gtk_button_new_with_label(BUTTON_PREVIEW_ACQUIRE);
-  xsane_back_gtk_set_tooltip(xsane.tooltips, p->start, DESC_PREVIEW_ACQUIRE);
+  xsane_back_gtk_set_tooltip(p->start, DESC_PREVIEW_ACQUIRE);
   g_signal_connect(G_OBJECT(p->start), "clicked", G_CALLBACK(preview_start_button_clicked), p);
   gtk_box_pack_start(GTK_BOX(action_box), p->start, TRUE, TRUE, 5);
   gtk_widget_add_accelerator(p->start, "clicked", xsane.accelerator_group, GDK_KEY_P, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED); /* Alt P */
@@ -4147,7 +4147,7 @@ Preview *preview_new(void)
 
   /* Cancel button */
   p->cancel = gtk_button_new_with_label(BUTTON_PREVIEW_CANCEL);
-  xsane_back_gtk_set_tooltip(xsane.tooltips, p->cancel, DESC_PREVIEW_CANCEL);
+  xsane_back_gtk_set_tooltip(p->cancel, DESC_PREVIEW_CANCEL);
   g_signal_connect(G_OBJECT(p->cancel), "clicked", G_CALLBACK(preview_cancel_button_clicked), p);
   gtk_box_pack_start(GTK_BOX(action_box), p->cancel, TRUE, TRUE, 5);
   gtk_widget_add_accelerator(p->cancel, "clicked", xsane.accelerator_group, GDK_KEY_Escape, GDK_MOD1_MASK, DEF_GTK_ACCEL_LOCKED); /* Alt ESC */

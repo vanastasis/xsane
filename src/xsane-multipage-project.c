@@ -144,7 +144,7 @@ void xsane_multipage_dialog()
                               G_CALLBACK(xsane_multipage_project_browse_filename_callback), NULL);
 
   text = gtk_entry_new();
-  xsane_back_gtk_set_tooltip(xsane.tooltips, text, DESC_MULTIPAGE_PROJECT);
+  xsane_back_gtk_set_tooltip(text, DESC_MULTIPAGE_PROJECT);
   gtk_entry_set_max_length(GTK_ENTRY(text), 128);
   gtk_entry_set_text(GTK_ENTRY(text), (char *) preferences.multipage_project);
   gtk_box_pack_start(GTK_BOX(hbox), text, TRUE, TRUE, 4);
@@ -207,7 +207,7 @@ void xsane_multipage_dialog()
   filetype_combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
   g_object_unref(store);
 
-  xsane_back_gtk_set_tooltip(xsane.tooltips, filetype_combobox, DESC_MULTIPAGE_FILETYPE);
+  xsane_back_gtk_set_tooltip(filetype_combobox, DESC_MULTIPAGE_FILETYPE);
 
   {
     GtkCellRenderer *renderer = gtk_cell_renderer_text_new();

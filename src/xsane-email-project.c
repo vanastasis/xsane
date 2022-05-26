@@ -161,7 +161,7 @@ void xsane_email_dialog()
                                G_CALLBACK(xsane_email_project_browse_filename_callback), NULL);
 
   text = gtk_entry_new();
-  xsane_back_gtk_set_tooltip(xsane.tooltips, text, DESC_EMAIL_PROJECT);
+  xsane_back_gtk_set_tooltip(text, DESC_EMAIL_PROJECT);
   gtk_entry_set_max_length(GTK_ENTRY(text), 128);
   gtk_entry_set_text(GTK_ENTRY(text), (char *) preferences.email_project);
   gtk_box_pack_start(GTK_BOX(hbox), text, TRUE, TRUE, 4);
@@ -192,7 +192,7 @@ void xsane_email_dialog()
 
   text = gtk_entry_new();
   gtk_entry_set_max_length(GTK_ENTRY(text), 128);
-  xsane_back_gtk_set_tooltip(xsane.tooltips, text, DESC_EMAIL_RECEIVER);
+  xsane_back_gtk_set_tooltip(text, DESC_EMAIL_RECEIVER);
   gtk_box_pack_start(GTK_BOX(hbox), text, TRUE, TRUE, 4);
   g_signal_connect(G_OBJECT(text), "changed", G_CALLBACK(xsane_email_receiver_changed_callback), NULL);
 
@@ -216,7 +216,7 @@ void xsane_email_dialog()
   g_object_unref(pixbuf);
 
   text = gtk_entry_new();
-  xsane_back_gtk_set_tooltip(xsane.tooltips, text, DESC_EMAIL_SUBJECT);
+  xsane_back_gtk_set_tooltip(text, DESC_EMAIL_SUBJECT);
   gtk_entry_set_max_length(GTK_ENTRY(text), 128);
   gtk_box_pack_start(GTK_BOX(hbox), text, TRUE, TRUE, 4);
   g_signal_connect(G_OBJECT(text), "changed", G_CALLBACK(xsane_email_subject_changed_callback), NULL);
@@ -259,7 +259,7 @@ void xsane_email_dialog()
 
   /* html email */
   button = gtk_check_button_new_with_label(RADIO_BUTTON_HTML_EMAIL);
-  xsane_back_gtk_set_tooltip(xsane.tooltips, button, DESC_HTML_EMAIL);
+  xsane_back_gtk_set_tooltip(button, DESC_HTML_EMAIL);
   gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(button), xsane.email_html_mode);
   gtk_box_pack_start(GTK_BOX(email_project_vbox), button, FALSE, FALSE, 2);
   gtk_widget_show(button);
@@ -334,7 +334,7 @@ void xsane_email_dialog()
   filetype_combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
   g_object_unref(store);
 
-  xsane_back_gtk_set_tooltip(xsane.tooltips, filetype_combobox, DESC_EMAIL_FILETYPE);
+  xsane_back_gtk_set_tooltip(filetype_combobox, DESC_EMAIL_FILETYPE);
 
   {
     GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
@@ -1294,7 +1294,7 @@ static void xsane_email_entry_rename_callback(GtkWidget *widget, gpointer data)
     gtk_widget_show(rename_dialog);
 
     text = gtk_entry_new();
-    xsane_back_gtk_set_tooltip(xsane.tooltips, text, DESC_EMAIL_IMAGENAME);
+    xsane_back_gtk_set_tooltip(text, DESC_EMAIL_IMAGENAME);
     gtk_entry_set_max_length(GTK_ENTRY(text), 64);
     gtk_entry_set_text(GTK_ENTRY(text), oldpage);
     gtk_widget_set_size_request(text, 300, -1);

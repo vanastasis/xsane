@@ -910,8 +910,8 @@ static void xsane_batch_scan_rename_callback(GtkWidget *widget, gpointer data)
       g_signal_connect(G_OBJECT(rename_dialog), "delete_event", G_CALLBACK(xsane_batch_scan_rename_button_callback), GINT_TO_POINTER(-1));
       gtk_widget_show(rename_dialog);
 
-      GtkWidget *text = gtk_entry_new();
-      xsane_back_gtk_set_tooltip(xsane.tooltips, text, DESC_BATCH_RENAME);
+      text = gtk_entry_new();
+      xsane_back_gtk_set_tooltip(text, DESC_BATCH_RENAME);
       gtk_entry_set_max_length(GTK_ENTRY(text), 64);
       gtk_entry_set_text(GTK_ENTRY(text), parameters->name);
       gtk_widget_set_size_request(text, 300, -1);

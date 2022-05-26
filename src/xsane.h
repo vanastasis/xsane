@@ -629,9 +629,10 @@ typedef struct Xsane
     GtkWidget *xsaneprinter_widget;
 
     GtkAccelGroup *accelerator_group;
-    GtkTooltips *tooltips;
+#ifdef GTK3_TODO
     GdkColor tooltips_fg;
     GdkColor tooltips_bg;
+#endif
 
     SANE_Handle *dev;
     const char *dev_name;
