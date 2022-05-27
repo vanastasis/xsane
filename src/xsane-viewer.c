@@ -658,7 +658,8 @@ static void xsane_viewer_scale_callback(GtkWidget *window, gpointer data)
   gtk_container_add(GTK_CONTAINER(selection_dialog), frame);
   gtk_widget_show(frame);
 
-  vbox = gtk_vbox_new(FALSE, 5);
+  vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 5);
+  gtk_box_set_homogeneous(GTK_BOX(vbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(vbox), 4); 
   gtk_container_add(GTK_CONTAINER(frame), vbox);
   gtk_widget_show(vbox);
@@ -673,7 +674,8 @@ static void xsane_viewer_scale_callback(GtkWidget *window, gpointer data)
 
   if (v->bind_scale)
   {
-    hbox = gtk_hbox_new(FALSE, 0);
+    hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
     gtk_container_set_border_width(GTK_CONTAINER(hbox), 4); 
     gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
     gtk_widget_show(hbox);
@@ -735,7 +737,8 @@ static void xsane_viewer_scale_callback(GtkWidget *window, gpointer data)
   else
   {
     /* X */
-    hbox = gtk_hbox_new(FALSE, 0);
+    hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
     gtk_container_set_border_width(GTK_CONTAINER(hbox), 4); 
     gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
     gtk_widget_show(hbox);
@@ -773,7 +776,8 @@ static void xsane_viewer_scale_callback(GtkWidget *window, gpointer data)
 
 
     /* Y */
-    hbox = gtk_hbox_new(FALSE, 0);
+    hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
     gtk_container_set_border_width(GTK_CONTAINER(hbox), 4); 
     gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
     gtk_widget_show(hbox);
@@ -812,7 +816,8 @@ static void xsane_viewer_scale_callback(GtkWidget *window, gpointer data)
 
   /* Apply Cancel */
 
-  hbox = gtk_hbox_new(FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 4); 
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
   gtk_widget_show(hbox);
@@ -881,7 +886,8 @@ static void xsane_viewer_despeckle_callback(GtkWidget *window, gpointer data)
   gtk_container_add(GTK_CONTAINER(selection_dialog), frame);
   gtk_widget_show(frame);
 
-  vbox = gtk_vbox_new(FALSE, 5);
+  vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 5);
+  gtk_box_set_homogeneous(GTK_BOX(vbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(vbox), 4); 
   gtk_container_add(GTK_CONTAINER(frame), vbox);
   gtk_widget_show(vbox);
@@ -890,7 +896,8 @@ static void xsane_viewer_despeckle_callback(GtkWidget *window, gpointer data)
 
   v->despeckle_radius = 2;
 
-  hbox = gtk_hbox_new(FALSE, 2);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 5);
   gtk_widget_show(hbox);
 
@@ -907,7 +914,8 @@ static void xsane_viewer_despeckle_callback(GtkWidget *window, gpointer data)
 
   /* Apply Cancel */
 
-  hbox = gtk_hbox_new(FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 4); 
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
   gtk_widget_show(hbox);
@@ -975,7 +983,8 @@ static void xsane_viewer_blur_callback(GtkWidget *window, gpointer data)
   gtk_container_add(GTK_CONTAINER(selection_dialog), frame);
   gtk_widget_show(frame);
 
-  vbox = gtk_vbox_new(FALSE, 5);
+  vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 5);
+  gtk_box_set_homogeneous(GTK_BOX(vbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(vbox), 4); 
   gtk_container_add(GTK_CONTAINER(frame), vbox);
   gtk_widget_show(vbox);
@@ -985,7 +994,8 @@ static void xsane_viewer_blur_callback(GtkWidget *window, gpointer data)
 
   v->blur_radius = 1.0;
 
-  hbox = gtk_hbox_new(FALSE, 2);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 5);
   gtk_widget_show(hbox);
 
@@ -1002,7 +1012,8 @@ static void xsane_viewer_blur_callback(GtkWidget *window, gpointer data)
 
   /* Apply Cancel */
 
-  hbox = gtk_hbox_new(FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 4); 
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
   gtk_widget_show(hbox);
@@ -2998,7 +3009,8 @@ Viewer *xsane_viewer_new(const char *filename, const char *selection_filetype, i
   g_signal_connect(G_OBJECT(v->top), "delete_event", G_CALLBACK(xsane_viewer_close_callback), NULL);
 
   /* set the main vbox */
-  vbox = gtk_vbox_new(FALSE, 0);
+  vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(vbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(vbox), 0);
   gtk_container_add(GTK_CONTAINER(v->top), vbox);
   gtk_widget_show(vbox);
@@ -3055,21 +3067,24 @@ Viewer *xsane_viewer_new(const char *filename, const char *selection_filetype, i
 
  
   /* set the main hbox */
-  hbox = gtk_hbox_new(FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_end(GTK_BOX(vbox), hbox, FALSE, FALSE, 5);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 5);
   gtk_widget_show(hbox);
  
  
   /* top hbox for icons */
-  v->button_box = gtk_hbox_new(FALSE, 1);
+  v->button_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 1);
+  gtk_box_set_homogeneous(GTK_BOX(v->button_box), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(v->button_box), 1);
   gtk_box_pack_start(GTK_BOX(vbox), v->button_box, FALSE, FALSE, 0);
   gtk_widget_show(v->button_box);
 
 
   /* top hbox for file icons */
-  v->file_button_box = gtk_hbox_new(FALSE, 0);
+  v->file_button_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(v->file_button_box), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(v->file_button_box), 0);
   gtk_box_pack_start(GTK_BOX(v->button_box), v->file_button_box, FALSE, FALSE, 0);
   gtk_widget_show(v->file_button_box);
@@ -3080,7 +3095,8 @@ Viewer *xsane_viewer_new(const char *filename, const char *selection_filetype, i
 
 
   /* top hbox for edit icons */
-  v->edit_button_box = gtk_hbox_new(FALSE, 0);
+  v->edit_button_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(v->edit_button_box), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(v->edit_button_box), 0);
   gtk_box_pack_start(GTK_BOX(v->button_box), v->edit_button_box, FALSE, FALSE, 0);
   gtk_widget_show(v->edit_button_box);
@@ -3089,7 +3105,8 @@ Viewer *xsane_viewer_new(const char *filename, const char *selection_filetype, i
 
 
   /* top hbox for filter icons */
-  v->filters_button_box = gtk_hbox_new(FALSE, 0);
+  v->filters_button_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(v->filters_button_box), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(v->filters_button_box), 0);
   gtk_box_pack_start(GTK_BOX(v->button_box), v->filters_button_box, FALSE, FALSE, 0);
   gtk_widget_show(v->filters_button_box);
@@ -3099,7 +3116,8 @@ Viewer *xsane_viewer_new(const char *filename, const char *selection_filetype, i
 
 
   /* top hbox for geometry icons */
-  v->geometry_button_box = gtk_hbox_new(FALSE, 0);
+  v->geometry_button_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(v->geometry_button_box), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(v->geometry_button_box), 0);
   gtk_box_pack_start(GTK_BOX(v->button_box), v->geometry_button_box, FALSE, FALSE, 0);
   gtk_widget_show(v->geometry_button_box);
@@ -3162,7 +3180,8 @@ Viewer *xsane_viewer_new(const char *filename, const char *selection_filetype, i
 
 
   /* image info label */
-  hbox = gtk_hbox_new(FALSE, 1);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 1);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 1);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 0);
   gtk_widget_show(hbox);

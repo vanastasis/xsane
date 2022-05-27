@@ -129,14 +129,16 @@ void xsane_multipage_dialog()
   xsane_add_main_accel(multipage_dialog);
 
   /* set the main vbox */
-  multipage_scan_vbox = gtk_vbox_new(FALSE, 0);
+  multipage_scan_vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(multipage_scan_vbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(multipage_scan_vbox), 0);
   gtk_container_add(GTK_CONTAINER(multipage_dialog), multipage_scan_vbox);
   gtk_widget_show(multipage_scan_vbox);
 
 
   /* multipage project */
-  hbox = gtk_hbox_new(FALSE, 2);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 2);
   gtk_box_pack_start(GTK_BOX(multipage_scan_vbox), hbox, FALSE, FALSE, 1);
 
@@ -156,14 +158,16 @@ void xsane_multipage_dialog()
   gtk_widget_show(text);
   gtk_widget_show(hbox);
 
-  multipage_project_vbox = gtk_vbox_new(/* homogeneous */ FALSE, 0);
+  multipage_project_vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(multipage_project_vbox), FALSE);
   gtk_box_pack_start(GTK_BOX(multipage_scan_vbox), multipage_project_vbox, TRUE, TRUE, 0);
   gtk_widget_show(multipage_project_vbox);
 
 
   /* FILETYPE MENU */
   /* button box, active when project exists */
-  hbox = gtk_hbox_new(FALSE, 2);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 2);
   gtk_box_pack_start(GTK_BOX(multipage_project_vbox), hbox, FALSE, FALSE, 1);
   gtk_widget_show(hbox);
@@ -243,7 +247,8 @@ void xsane_multipage_dialog()
   xsane.project_list = list;
 
   /* button box, active when project exists */
-  hbox = gtk_hbox_new(FALSE, 2);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 2);
   gtk_box_pack_start(GTK_BOX(multipage_project_vbox), hbox, FALSE, FALSE, 1);
 
@@ -270,14 +275,16 @@ void xsane_multipage_dialog()
   xsane.project_box = multipage_project_vbox;
 
   /* set the main hbox */
-  hbox = gtk_hbox_new(FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   xsane_separator_new(multipage_scan_vbox, 2);
   gtk_box_pack_end(GTK_BOX(multipage_scan_vbox), hbox, FALSE, FALSE, 5);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 5);
   gtk_widget_show(hbox);     
 
 
-  multipage_project_exists_hbox = gtk_hbox_new(FALSE, 2);
+  multipage_project_exists_hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
+  gtk_box_set_homogeneous(GTK_BOX(multipage_project_exists_hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(hbox), multipage_project_exists_hbox, TRUE, TRUE, 0);
 
   button = gtk_button_new_with_label(BUTTON_SAVE_MULTIPAGE);

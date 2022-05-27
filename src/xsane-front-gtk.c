@@ -567,7 +567,8 @@ gint xsane_authorization_callback(SANE_String_Const resource,
     gtk_window_set_title(GTK_WINDOW(authorize_dialog), buf);
     xsane_set_window_icon(authorize_dialog, 0);
 
-    vbox = gtk_vbox_new(/* not homogeneous */ FALSE, 10); /* y-space between all box items */
+    vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10); /* y-space between all box items */
+    gtk_box_set_homogeneous(GTK_BOX(vbox), FALSE);
     gtk_container_add(GTK_CONTAINER(authorize_dialog), vbox);
     gtk_widget_show(vbox);
 
@@ -591,7 +592,8 @@ gint xsane_authorization_callback(SANE_String_Const resource,
     gtk_widget_show(label);
 
     /* ask for username */
-    hbox = gtk_hbox_new(FALSE, 10); /* x-space between label and input filed */
+    hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10); /* x-space between label and input filed */
+    gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
     gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 0); /* y-space around inner items */
 
     label = gtk_label_new(TEXT_USERNAME);
@@ -608,7 +610,8 @@ gint xsane_authorization_callback(SANE_String_Const resource,
 
 
     /* ask for password */
-    hbox = gtk_hbox_new(FALSE, 10); /* x-space between label and input filed */
+    hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10); /* x-space between label and input filed */
+    gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
     gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 0); /* y-space around inner items */
 
     label = gtk_label_new(TEXT_PASSWORD);
@@ -625,7 +628,8 @@ gint xsane_authorization_callback(SANE_String_Const resource,
     gtk_widget_show(hbox);
 
     /* buttons */
-    hbox = gtk_hbox_new(TRUE, 10); /* x-space between buttons */
+    hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10); /* x-space between buttons */
+    gtk_box_set_homogeneous(GTK_BOX(hbox), TRUE);
     gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 10);  /* y-space around buttons */
 
     button = gtk_button_new_from_stock(GTK_STOCK_CANCEL);
@@ -818,11 +822,13 @@ GtkWidget *xsane_vendor_pixbuf_new(GdkWindow *window, GtkWidget *parent)
 
   if (pixbuf) /* ok, we have a pixmap, so let's show it */
   {
-    GtkWidget *vbox = gtk_vbox_new(FALSE, 0);
+    vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+    gtk_box_set_homogeneous(GTK_BOX(vbox), FALSE);
     gtk_box_pack_end(GTK_BOX(parent), vbox, FALSE, FALSE, 0);
     gtk_widget_show(vbox);   
 
-    GtkWidget *hbox = gtk_hbox_new(TRUE /* homogeneous */ , 2);
+    hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
+    gtk_box_set_homogeneous(GTK_BOX(hbox), TRUE);
     gtk_container_add(GTK_CONTAINER(vbox), hbox);
     gtk_container_set_border_width(GTK_CONTAINER(hbox), 0);
     gtk_widget_show(hbox);
@@ -1056,7 +1062,8 @@ void xsane_combobox_new_with_pixbuf(GdkWindow *window, GtkBox *parent, const cha
 
   DBG(DBG_proc, "xsane_combobox_new_with_pixbuf\n");
 
-  hbox = gtk_hbox_new(FALSE, 5);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 5);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(parent, hbox, FALSE, FALSE, 2);
 
   pixbuf = gdk_pixbuf_new_from_xpm_data(xpm_d);
@@ -1094,7 +1101,8 @@ void xsane_range_new(GtkBox *parent, const char *labeltext, const char *desc,
 
   DBG(DBG_proc, "xsane_range_new\n");
 
-  hbox = gtk_hbox_new(FALSE, 5);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 5);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(parent, hbox, FALSE, FALSE, 2);
 
   label = gtk_label_new(labeltext);
@@ -1181,7 +1189,8 @@ void xsane_range_new_with_pixbuf(GdkWindow *window, GtkBox *parent, const char *
 
   DBG(DBG_proc, "xsane_range_new_with_pixbuf\n");
 
-  hbox = gtk_hbox_new(FALSE, 5);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 5);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(parent, hbox, FALSE, FALSE, 2);
 
   pixbuf = gdk_pixbuf_new_from_xpm_data(xpm_d);
@@ -1454,7 +1463,8 @@ void xsane_outputfilename_new(GtkWidget *vbox)
 
   /* first line: disk icon, filename box */
 
-  hbox = gtk_hbox_new(FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   button = xsane_button_new_with_pixbuf(gtk_widget_get_window(xsane.xsane_window), hbox, file_xpm, DESC_BROWSE_FILENAME,
@@ -1479,7 +1489,8 @@ void xsane_outputfilename_new(GtkWidget *vbox)
 
   /* second line: Step, Type */
 
-  hbox = gtk_hbox_new(FALSE, 5);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 5);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   /* filename counter step */
@@ -1572,7 +1583,8 @@ GtkWidget *xsane_info_table_text_new(GtkWidget *table, const gchar *text, guint 
 
   DBG(DBG_proc, "xsane_info_table_text_new\n");
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   if (hbox)
   {
     gtk_table_attach_defaults(GTK_TABLE(table), hbox, row, row+1, colomn, colomn+1);
@@ -1604,7 +1616,8 @@ GtkWidget *xsane_info_text_new(GtkWidget *parent, const gchar *text)
 
   DBG(DBG_proc, "xsane_info_text_new\n");
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(parent), hbox, TRUE, TRUE, 5);
   gtk_widget_show(hbox);
 
@@ -1954,7 +1967,8 @@ int xsane_display_eula(int ask_for_accept)
   gtk_container_add(GTK_CONTAINER(eula_dialog), frame);
   gtk_widget_show(frame);
 
-  vbox = gtk_vbox_new(FALSE, 5);
+  vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 5);
+  gtk_box_set_homogeneous(GTK_BOX(vbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(vbox), 5);
   gtk_container_add(GTK_CONTAINER(frame), vbox);
   gtk_widget_show(vbox); 
@@ -1982,7 +1996,8 @@ int xsane_display_eula(int ask_for_accept)
   gtk_widget_show(label);
 
   /* add hbox with text and scrollbar to display the eula text */
-  hbox = gtk_hbox_new(FALSE, 2);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 4);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, TRUE, TRUE, 0); 
   gtk_widget_show(hbox);
@@ -2033,7 +2048,8 @@ int xsane_display_eula(int ask_for_accept)
 
 
 
-  hbox = gtk_hbox_new(FALSE, 2);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 4);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 0); 
 
@@ -2146,7 +2162,8 @@ void xsane_display_gpl(void)
   gtk_container_add(GTK_CONTAINER(license_dialog), frame);
   gtk_widget_show(frame);
 
-  vbox = gtk_vbox_new(FALSE, 5);
+  vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 5);
+  gtk_box_set_homogeneous(GTK_BOX(vbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(vbox), 5);
   gtk_container_add(GTK_CONTAINER(frame), vbox);
   gtk_widget_show(vbox); 
@@ -2174,7 +2191,8 @@ void xsane_display_gpl(void)
   gtk_widget_show(label);
 
   /* add hbox with text and scrollbar to display the license text */
-  hbox = gtk_hbox_new(FALSE, 2);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 4);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, TRUE, TRUE, 0); 
   gtk_widget_show(hbox);
@@ -2225,7 +2243,8 @@ void xsane_display_gpl(void)
 
 
 
-  hbox = gtk_hbox_new(FALSE, 2);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 4);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 0); 
 
@@ -2336,15 +2355,17 @@ int xsane_front_gtk_getname_dialog(const char *dialog_title, const char *desc_te
   gtk_window_set_title(GTK_WINDOW(getname_dialog), buf);
   g_signal_connect(G_OBJECT(getname_dialog), "delete_event", G_CALLBACK(xsane_front_gtk_getname_button_callback), GINT_TO_POINTER(-1));
   gtk_widget_show(getname_dialog);
-                                                                                                                                 
+
   /* set the main vbox */
-  vbox = gtk_vbox_new(FALSE, 0);
+  vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(vbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(vbox), 0);
   gtk_container_add(GTK_CONTAINER(getname_dialog), vbox);
   gtk_widget_show(vbox);
                                                                                                                                  
   /* set the main hbox */
-  hbox = gtk_hbox_new(FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   xsane_separator_new(vbox, 2);
   gtk_box_pack_end(GTK_BOX(vbox), hbox, FALSE, FALSE, 5);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 5);

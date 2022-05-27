@@ -3825,7 +3825,8 @@ Preview *preview_new(void)
 
 
   /* set the main vbox */
-  vbox = gtk_vbox_new(FALSE, 0);
+  vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(vbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(vbox), 0);
   gtk_container_add(GTK_CONTAINER(p->top), vbox);
   gtk_widget_show(vbox);     
@@ -3833,7 +3834,8 @@ Preview *preview_new(void)
 
 
   /* the button_box (hbox) */
-  p->button_box = gtk_hbox_new(FALSE, 1);
+  p->button_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 1);
+  gtk_box_set_homogeneous(GTK_BOX(p->button_box), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(p->button_box), 0);
   gtk_box_pack_start(GTK_BOX(vbox), p->button_box, FALSE, FALSE, 0);
 
@@ -3956,19 +3958,22 @@ Preview *preview_new(void)
   /* the preview area is ready */
 
   /* the outer hbox at the bottom */
-  outer_hbox = gtk_hbox_new(FALSE, 4);
+  outer_hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 4);
+  gtk_box_set_homogeneous(GTK_BOX(outer_hbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(outer_hbox), 1);
   gtk_box_pack_start(GTK_BOX(vbox), outer_hbox, FALSE, FALSE, 0);
   gtk_widget_show(outer_hbox);
 
   /* the middle vbox at the bottom */
-  middle_vbox = gtk_vbox_new(FALSE, 4);
+  middle_vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 4);
+  gtk_box_set_homogeneous(GTK_BOX(middle_vbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(middle_vbox), 1);
   gtk_box_pack_start(GTK_BOX(outer_hbox), middle_vbox, FALSE, FALSE, 0);
   gtk_widget_show(middle_vbox);
 
   /* the menu_box (hbox) */
-  p->menu_box = gtk_hbox_new(FALSE, 4);
+  p->menu_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 4);
+  gtk_box_set_homogeneous(GTK_BOX(p->menu_box), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(p->menu_box), 1);
   gtk_box_pack_start(GTK_BOX(middle_vbox), p->menu_box, FALSE, FALSE, 0);
 
@@ -4106,7 +4111,8 @@ Preview *preview_new(void)
   /* the menu box is ready */
 
   /* set the action_hbox */
-  action_box = gtk_hbox_new(FALSE, 0);
+  action_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(action_box), FALSE);
   gtk_box_pack_start(GTK_BOX(middle_vbox), action_box, FALSE, FALSE, 2);
   gtk_container_set_border_width(GTK_CONTAINER(action_box), 0);
   gtk_widget_show(action_box);

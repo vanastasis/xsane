@@ -945,7 +945,8 @@ static void xsane_permission_box(GtkWidget *parent, const gchar *name, const gch
 
   if (header)
   {
-    hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+    hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
     gtk_box_pack_start(GTK_BOX(parent), hbox, FALSE, FALSE, 2);
 
     label = gtk_label_new(TEXT_SETUP_PERMISSION_USER);
@@ -966,7 +967,8 @@ static void xsane_permission_box(GtkWidget *parent, const gchar *name, const gch
     gtk_widget_show(hbox);
   }
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(parent), hbox, FALSE, FALSE, 2);
 
   button = gtk_toggle_button_new_with_label("r");
@@ -999,7 +1001,8 @@ static void xsane_permission_box(GtkWidget *parent, const gchar *name, const gch
   gtk_widget_show(button);
   gtk_widget_set_sensitive(button, x_sensitivity & user_sensitivity);
 
-  hspace = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hspace = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hspace), FALSE);
   gtk_box_pack_start(GTK_BOX(hbox), hspace, FALSE, FALSE, 6);
   gtk_widget_show(hspace);
 
@@ -1031,7 +1034,8 @@ static void xsane_permission_box(GtkWidget *parent, const gchar *name, const gch
   gtk_widget_show(button);
   gtk_widget_set_sensitive(button, x_sensitivity);
 
-  hspace = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hspace = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hspace), FALSE);
   gtk_box_pack_start(GTK_BOX(hbox), hspace, FALSE, FALSE, 6);
   gtk_widget_show(hspace);
 
@@ -1063,7 +1067,8 @@ static void xsane_permission_box(GtkWidget *parent, const gchar *name, const gch
   gtk_widget_show(button);
   gtk_widget_set_sensitive(button, x_sensitivity);
 
-  hspace = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hspace = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hspace), FALSE);
   gtk_box_pack_start(GTK_BOX(hbox), hspace, FALSE, FALSE, 5);
   gtk_widget_show(hspace);
 
@@ -1138,14 +1143,16 @@ static void xsane_printer_notebook(GtkWidget *notebook)
 
   /* Printer options notebook page */
 
-  setup_vbox = gtk_vbox_new(FALSE, 0);
+  setup_vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(setup_vbox), FALSE);
 
   label = gtk_label_new(NOTEBOOK_COPY_OPTIONS);
   gtk_notebook_append_page(GTK_NOTEBOOK(notebook), setup_vbox, label);
   gtk_widget_show(setup_vbox);
 
 
-  vbox = gtk_vbox_new(FALSE, 0);
+  vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(vbox), FALSE);
   gtk_box_pack_start(GTK_BOX(setup_vbox), vbox, TRUE, TRUE, 2); /* sizeable framehight, 2 pixels at top and bottom */
   gtk_container_set_border_width(GTK_CONTAINER(vbox), 6); /* 6 pixels left and right */
   gtk_widget_show(vbox);
@@ -1153,7 +1160,8 @@ static void xsane_printer_notebook(GtkWidget *notebook)
 
   /* printer selection : */
 
-  hbox = gtk_hbox_new(FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   label = gtk_label_new(TEXT_SETUP_PRINTER_SEL);
@@ -1179,7 +1187,8 @@ static void xsane_printer_notebook(GtkWidget *notebook)
 
   /* printername : */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   label = gtk_label_new(TEXT_SETUP_PRINTER_NAME);
@@ -1197,7 +1206,8 @@ static void xsane_printer_notebook(GtkWidget *notebook)
 
   /* printcommand : */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   label = gtk_label_new(TEXT_SETUP_PRINTER_CMD);
@@ -1215,7 +1225,8 @@ static void xsane_printer_notebook(GtkWidget *notebook)
 
   /* copy number option : */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   label = gtk_label_new(TEXT_SETUP_COPY_NR_OPT);
@@ -1238,7 +1249,8 @@ static void xsane_printer_notebook(GtkWidget *notebook)
   gtk_widget_show(table);
 
   /* title */
-  title_hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  title_hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(title_hbox), FALSE);
   label = gtk_label_new(TEXT_SETUP_SCAN_RESOLUTION_PRINTER);
   gtk_box_pack_start(GTK_BOX(title_hbox), label, FALSE, FALSE, 2);
   gtk_table_attach(GTK_TABLE(table), title_hbox, 0, 1, 0, 1, GTK_FILL, 0, 0 , 0);
@@ -1297,7 +1309,8 @@ static void xsane_printer_notebook(GtkWidget *notebook)
   gtk_table_set_row_spacing(GTK_TABLE(table), 2, 4);
 
   /* title */
-  title_hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  title_hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(title_hbox), FALSE);
   label = gtk_label_new(TEXT_SETUP_PRINTER_PAPER_GEOMETRIE);
   gtk_box_pack_start(GTK_BOX(title_hbox), label, FALSE, FALSE, 2);
   gtk_table_attach(GTK_TABLE(table), title_hbox, 0, 1, 3, 4, GTK_FILL, 0, 0 , 0);
@@ -1375,7 +1388,8 @@ static void xsane_printer_notebook(GtkWidget *notebook)
   gtk_table_set_row_spacing(GTK_TABLE(table), 5, 4);
 
   /* title */
-  title_hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  title_hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(title_hbox), FALSE);
   label = gtk_label_new(TEXT_SETUP_PRINTER_GAMMA_CORRECTION);
   gtk_box_pack_start(GTK_BOX(title_hbox), label, FALSE, FALSE, 2);
   gtk_table_attach(GTK_TABLE(table), title_hbox, 0, 1, 6, 7, GTK_FILL, 0, 0 , 0);
@@ -1446,7 +1460,8 @@ static void xsane_printer_notebook(GtkWidget *notebook)
   xsane_separator_new(vbox, 2);
 
   /* printer ICM profile: */
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   label = gtk_label_new(TEXT_SETUP_PRINTER_ICM_PROFILE);
@@ -1480,7 +1495,8 @@ static void xsane_printer_notebook(GtkWidget *notebook)
   gtk_widget_show(hbox);
 
   /* embed csa */
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
   button = gtk_check_button_new_with_label(TEXT_SETUP_PRINTER_EMBED_CSA);
   xsane_back_gtk_set_tooltip(button, DESC_PRINTER_EMBED_CSA);
@@ -1491,7 +1507,8 @@ static void xsane_printer_notebook(GtkWidget *notebook)
   xsane_setup.printer_embed_csa_button = button;
 
   /* embed crd */
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
   button = gtk_check_button_new_with_label(TEXT_SETUP_PRINTER_EMBED_CRD);
   xsane_back_gtk_set_tooltip(button, DESC_PRINTER_EMBED_CRD);
@@ -1502,7 +1519,8 @@ static void xsane_printer_notebook(GtkWidget *notebook)
   xsane_setup.printer_embed_crd_button = button;
 
   /* black point compensation */
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
   button = gtk_check_button_new_with_label(TEXT_SETUP_PRINTER_CMS_BPC);
   xsane_back_gtk_set_tooltip(button, DESC_PRINTER_CMS_BPC);
@@ -1517,7 +1535,8 @@ static void xsane_printer_notebook(GtkWidget *notebook)
   xsane_separator_new(vbox, 2);
 
   /* flatedecoded = ps level 3 */
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
   button = gtk_check_button_new_with_label(TEXT_SETUP_PRINTER_PS_FLATEDECODED);
   xsane_back_gtk_set_tooltip(button, DESC_PRINTER_PS_FLATEDECODED);
@@ -1532,11 +1551,13 @@ static void xsane_printer_notebook(GtkWidget *notebook)
 
   /* "apply" "add printer" "delete printer" */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_end(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
   gtk_widget_show(hbox);
 
-  button_box = gtk_hbox_new(/* homogeneous */ TRUE, 0);
+  button_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(button_box), TRUE);
   gtk_box_pack_end(GTK_BOX(hbox), button_box, FALSE, FALSE, 0);
   gtk_widget_show(button_box);
 
@@ -1684,19 +1705,22 @@ static void xsane_saving_notebook(GtkWidget *notebook)
   DBG(DBG_proc, "xsane_saving_notebook\n");
 
   /* Saving options notebook page */
-  setup_vbox = gtk_vbox_new(FALSE, 0);
+  setup_vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(setup_vbox), FALSE);
 
   label = gtk_label_new(NOTEBOOK_SAVING_OPTIONS);
   gtk_notebook_append_page(GTK_NOTEBOOK(notebook), setup_vbox, label);
   gtk_widget_show(setup_vbox);
 
-  vbox = gtk_vbox_new(FALSE, 0);
+  vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(vbox), FALSE);
   gtk_box_pack_start(GTK_BOX(setup_vbox), vbox, TRUE, TRUE, 2); /* sizeable framehight */
   gtk_container_set_border_width(GTK_CONTAINER(vbox), 6);
   gtk_widget_show(vbox);
 
   /* tmp path : */
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   label = gtk_label_new(TEXT_SETUP_TMP_PATH);
@@ -1734,7 +1758,8 @@ static void xsane_saving_notebook(GtkWidget *notebook)
   xsane_separator_new(vbox, 4);
 
   /* overwrite warning */
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
   button = gtk_check_button_new_with_label(RADIO_BUTTON_OVERWRITE_WARNING);
   xsane_back_gtk_set_tooltip(button, DESC_OVERWRITE_WARNING);
@@ -1745,7 +1770,8 @@ static void xsane_saving_notebook(GtkWidget *notebook)
   xsane_setup.overwrite_warning_button = button;
 
   /* skip existing numbers */
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
   button = gtk_check_button_new_with_label(RADIO_BUTTON_SKIP_EXISTING_NRS);
   xsane_back_gtk_set_tooltip(button, DESC_SKIP_EXISTING);
@@ -1756,7 +1782,8 @@ static void xsane_saving_notebook(GtkWidget *notebook)
   xsane_setup.skip_existing_numbers_button = button;
 
   /* filename counter length */
-  hbox = gtk_hbox_new(FALSE, 2);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 2);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 0);
 
@@ -1806,7 +1833,8 @@ static void xsane_saving_notebook(GtkWidget *notebook)
   xsane_separator_new(vbox, 4);
 
   /* save device preferences at exit */
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
   button = gtk_check_button_new_with_label(RADIO_BUTTON_SAVE_DEVPREFS_AT_EXIT);
   xsane_back_gtk_set_tooltip(button, DESC_SAVE_DEVPREFS_AT_EXIT);
@@ -1820,7 +1848,8 @@ static void xsane_saving_notebook(GtkWidget *notebook)
 
   /* apply button */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_end(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   button = gtk_button_new_from_stock(GTK_STOCK_APPLY);
@@ -1890,19 +1919,22 @@ static void xsane_filetype_notebook(GtkWidget *notebook)
   DBG(DBG_proc, "xsane_filetype_notebook\n");
 
   /* Image options notebook page */
-  setup_vbox = gtk_vbox_new(FALSE, 0);
+  setup_vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(setup_vbox), FALSE);
 
   label = gtk_label_new(NOTEBOOK_FILETYPE_OPTIONS);
   gtk_notebook_append_page(GTK_NOTEBOOK(notebook), setup_vbox, label);
   gtk_widget_show(setup_vbox);
 
-  vbox = gtk_vbox_new(FALSE, 0);
+  vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(vbox), FALSE);
   gtk_box_pack_start(GTK_BOX(setup_vbox), vbox, TRUE, TRUE, 2); /* sizeable framehight */
   gtk_container_set_border_width(GTK_CONTAINER(vbox), 6);
   gtk_widget_show(vbox);
 
   /* reduce 16bit to 8bit */
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
   button = gtk_check_button_new_with_label(RADIO_BUTTON_REDUCE_16BIT_TO_8BIT);
   xsane_back_gtk_set_tooltip(button, DESC_REDUCE_16BIT_TO_8BIT);
@@ -1915,7 +1947,8 @@ static void xsane_filetype_notebook(GtkWidget *notebook)
   xsane_separator_new(vbox, 4);
 
   /* save pnm16 as ascii */
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
   button = gtk_check_button_new_with_label(RADIO_BUTTON_SAVE_PNM16_AS_ASCII);
   xsane_back_gtk_set_tooltip(button, DESC_SAVE_PNM16_AS_ASCII);
@@ -1927,7 +1960,8 @@ static void xsane_filetype_notebook(GtkWidget *notebook)
 
 #ifdef HAVE_LIBZ
   /* save ps with zlib compression / flatedecode = ps level 3 */
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
   button = gtk_check_button_new_with_label(RADIO_BUTTON_SAVE_PS_FLATEDECODED);
   xsane_back_gtk_set_tooltip(button, DESC_SAVE_PS_FLATEDECODED);
@@ -1938,7 +1972,8 @@ static void xsane_filetype_notebook(GtkWidget *notebook)
   xsane_setup.save_ps_flatedecoded_button = button;
 
   /* save pdf with zlib compression / flatedecode */
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
   button = gtk_check_button_new_with_label(RADIO_BUTTON_SAVE_PDF_FLATEDECODED);
   xsane_back_gtk_set_tooltip(button, DESC_SAVE_PDF_FLATEDECODED);
@@ -1986,7 +2021,8 @@ static void xsane_filetype_notebook(GtkWidget *notebook)
 
   /* TIFF 16 BIT IMAGES COMPRESSION */
 
-  hbox = gtk_hbox_new(FALSE, 2);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 2);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 0);
 
@@ -2030,7 +2066,8 @@ static void xsane_filetype_notebook(GtkWidget *notebook)
 
   /* TIFF 8 BIT IMAGES COMPRESSION */
 
-  hbox = gtk_hbox_new(FALSE, 2);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 2);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 0);
 
@@ -2073,7 +2110,8 @@ static void xsane_filetype_notebook(GtkWidget *notebook)
 
   /* TIFF 1 BIT IMAGES COMPRESSION */
 
-  hbox = gtk_hbox_new(FALSE, 2);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 2);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 0);
 
@@ -2120,7 +2158,8 @@ static void xsane_filetype_notebook(GtkWidget *notebook)
 
   /* apply button */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_end(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   button = gtk_button_new_from_stock(GTK_STOCK_APPLY);
@@ -2174,20 +2213,23 @@ static void xsane_fax_notebook(GtkWidget *notebook)
 
   /* Fax options notebook page */
 
-  setup_vbox = gtk_vbox_new(FALSE, 0);
+  setup_vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(setup_vbox), FALSE);
 
   label = gtk_label_new(NOTEBOOK_FAX_OPTIONS);
   gtk_notebook_append_page(GTK_NOTEBOOK(notebook), setup_vbox, label);
   gtk_widget_show(setup_vbox);
 
-  vbox = gtk_vbox_new(FALSE, 0);
+  vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(vbox), FALSE);
   gtk_box_pack_start(GTK_BOX(setup_vbox), vbox, TRUE, TRUE, 2); /* sizeable framehight */
   gtk_container_set_border_width(GTK_CONTAINER(vbox), 6);
   gtk_widget_show(vbox);
 
   /* faxcommand : */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL,0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   label = gtk_label_new(TEXT_SETUP_FAX_COMMAND);
@@ -2205,7 +2247,8 @@ static void xsane_fax_notebook(GtkWidget *notebook)
 
   /* fax receiver option: */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   label = gtk_label_new(TEXT_SETUP_FAX_RECEIVER_OPTION);
@@ -2223,7 +2266,8 @@ static void xsane_fax_notebook(GtkWidget *notebook)
   
 /* fax postscript option: */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   label = gtk_label_new(TEXT_SETUP_FAX_POSTSCRIPT_OPT);
@@ -2241,7 +2285,8 @@ static void xsane_fax_notebook(GtkWidget *notebook)
 
   /* fax normal mode option : */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   label = gtk_label_new(TEXT_SETUP_FAX_NORMAL_MODE_OPT);
@@ -2259,7 +2304,8 @@ static void xsane_fax_notebook(GtkWidget *notebook)
 
   /* fax fine mode option : */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   label = gtk_label_new(TEXT_SETUP_FAX_FINE_MODE_OPT);
@@ -2277,7 +2323,8 @@ static void xsane_fax_notebook(GtkWidget *notebook)
 
   /* fax set program default options : */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   label = gtk_label_new(TEXT_SETUP_FAX_PROGRAM_DEFAULTS);
@@ -2298,7 +2345,8 @@ static void xsane_fax_notebook(GtkWidget *notebook)
 
   /* faxviewer */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   label = gtk_label_new(TEXT_SETUP_FAX_VIEWER);
@@ -2318,7 +2366,8 @@ static void xsane_fax_notebook(GtkWidget *notebook)
 
   /* fax width: */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   snprintf(buf, sizeof(buf), "%s [%s]:", TEXT_SETUP_FAX_WIDTH, xsane_back_gtk_unit_string(SANE_UNIT_MM));
@@ -2338,7 +2387,8 @@ static void xsane_fax_notebook(GtkWidget *notebook)
 
   /* fax height: */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   snprintf(buf, sizeof(buf), "%s [%s]:", TEXT_SETUP_FAX_HEIGHT, xsane_back_gtk_unit_string(SANE_UNIT_MM));
@@ -2358,7 +2408,8 @@ static void xsane_fax_notebook(GtkWidget *notebook)
 
   /* fax left offset : */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   snprintf(buf, sizeof(buf), "%s [%s]:", TEXT_SETUP_FAX_LEFT, xsane_back_gtk_unit_string(SANE_UNIT_MM));
@@ -2378,7 +2429,8 @@ static void xsane_fax_notebook(GtkWidget *notebook)
 
   /* fax bottom offset : */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   snprintf(buf, sizeof(buf), "%s [%s]:", TEXT_SETUP_FAX_BOTTOM, xsane_back_gtk_unit_string(SANE_UNIT_MM));
@@ -2400,7 +2452,8 @@ static void xsane_fax_notebook(GtkWidget *notebook)
   xsane_separator_new(vbox, 4);
 
   /* flatedecoded = ps level 3 */
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
   button = gtk_check_button_new_with_label(TEXT_SETUP_FAX_PS_FLATEDECODED);
   xsane_back_gtk_set_tooltip(button, DESC_FAX_PS_FLATEDECODED);
@@ -2415,7 +2468,8 @@ static void xsane_fax_notebook(GtkWidget *notebook)
 
   /* apply button */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_end(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   button = gtk_button_new_from_stock(GTK_STOCK_APPLY);
@@ -2452,19 +2506,22 @@ static void xsane_email_notebook(GtkWidget *notebook)
 
   /* Mail options notebook page */
 
-  setup_vbox = gtk_vbox_new(FALSE, 0);
+  setup_vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(setup_vbox), FALSE);
 
   label = gtk_label_new(NOTEBOOK_EMAIL_OPTIONS);
   gtk_notebook_append_page(GTK_NOTEBOOK(notebook), setup_vbox, label);
   gtk_widget_show(setup_vbox);
 
-  vbox = gtk_vbox_new(FALSE, 0);
+  vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(vbox), FALSE);
   gtk_box_pack_start(GTK_BOX(setup_vbox), vbox, TRUE, TRUE, 2); /* sizeable framehight */
   gtk_container_set_border_width(GTK_CONTAINER(vbox), 6);
   gtk_widget_show(vbox);
 
   /* from */
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   label = gtk_label_new(TEXT_SETUP_EMAIL_FROM);
@@ -2481,7 +2538,8 @@ static void xsane_email_notebook(GtkWidget *notebook)
   xsane_setup.email_from_entry = text;
 
   /* reply to */
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   label = gtk_label_new(TEXT_SETUP_EMAIL_REPLY_TO);
@@ -2500,7 +2558,8 @@ static void xsane_email_notebook(GtkWidget *notebook)
   xsane_separator_new(vbox, 2);
 
   /* smtp server */
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   label = gtk_label_new(TEXT_SETUP_SMTP_SERVER);
@@ -2517,7 +2576,8 @@ static void xsane_email_notebook(GtkWidget *notebook)
   xsane_setup.email_smtp_server_entry = text;
 
   /* smtp port */
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   label = gtk_label_new(TEXT_SETUP_SMTP_PORT);
@@ -2537,11 +2597,13 @@ static void xsane_email_notebook(GtkWidget *notebook)
   xsane_separator_new(vbox, 2);
 
   /* create vbox for pop3 settings */
-  pop3_vbox = gtk_vbox_new(FALSE, 5);
+  pop3_vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 5);
+  gtk_box_set_homogeneous(GTK_BOX(pop3_vbox), FALSE);
   gtk_widget_show(pop3_vbox);
 
   /* email authentication */
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   label = gtk_label_new(TEXT_SETUP_EMAIL_AUTHENTICATION);
@@ -2596,7 +2658,8 @@ static void xsane_email_notebook(GtkWidget *notebook)
   xsane_setup.email_authentication = preferences.email_authentication;
 
   /* email authorization username */
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   label = gtk_label_new(TEXT_SETUP_EMAIL_AUTH_USER);
@@ -2620,7 +2683,8 @@ static void xsane_email_notebook(GtkWidget *notebook)
     password[i] ^= (char) 0xa3;
   }
  
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   label = gtk_label_new(TEXT_SETUP_EMAIL_AUTH_PASS);
@@ -2644,7 +2708,8 @@ static void xsane_email_notebook(GtkWidget *notebook)
   gtk_widget_set_sensitive(pop3_vbox, preferences.email_authentication == EMAIL_AUTH_POP3);
 
   /* pop3 server */
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(pop3_vbox), hbox, FALSE, FALSE, 2);
 
   label = gtk_label_new(TEXT_SETUP_POP3_SERVER);
@@ -2661,7 +2726,8 @@ static void xsane_email_notebook(GtkWidget *notebook)
   xsane_setup.email_pop3_server_entry = text;
 
   /* pop3 port */
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(pop3_vbox), hbox, FALSE, FALSE, 2);
 
   label = gtk_label_new(TEXT_SETUP_POP3_PORT);
@@ -2684,7 +2750,8 @@ static void xsane_email_notebook(GtkWidget *notebook)
 
   /* apply button */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_end(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   button = gtk_button_new_from_stock(GTK_STOCK_APPLY);
@@ -2707,20 +2774,23 @@ static void xsane_ocr_notebook(GtkWidget *notebook)
 
   /* OCR options notebook page */
 
-  setup_vbox = gtk_vbox_new(FALSE, 0);
+  setup_vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(setup_vbox), FALSE);
 
   label = gtk_label_new(NOTEBOOK_OCR_OPTIONS);
   gtk_notebook_append_page(GTK_NOTEBOOK(notebook), setup_vbox, label);
   gtk_widget_show(setup_vbox);
 
-  vbox = gtk_vbox_new(FALSE, 0);
+  vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(vbox), FALSE);
   gtk_box_pack_start(GTK_BOX(setup_vbox), vbox, TRUE, TRUE, 2); /* sizeable framehight */
   gtk_container_set_border_width(GTK_CONTAINER(vbox), 6);
   gtk_widget_show(vbox);
 
   /* ocr command : */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   label = gtk_label_new(TEXT_SETUP_OCR_COMMAND);
@@ -2738,7 +2808,8 @@ static void xsane_ocr_notebook(GtkWidget *notebook)
 
   /* ocr inputfile option : */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   label = gtk_label_new(TEXT_SETUP_OCR_INPUTFILE_OPT);
@@ -2756,7 +2827,8 @@ static void xsane_ocr_notebook(GtkWidget *notebook)
 
   /* ocr outputfile option : */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   label = gtk_label_new(TEXT_SETUP_OCR_OUTPUTFILE_OPT);
@@ -2773,7 +2845,8 @@ static void xsane_ocr_notebook(GtkWidget *notebook)
   xsane_setup.ocr_outputfile_option_entry = text;
 
   /* ocr use gui pipe button */
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
   button = gtk_check_button_new_with_label(RADIO_BUTTON_OCR_USE_GUI_PIPE);
   xsane_back_gtk_set_tooltip(button, DESC_OCR_USE_GUI_PIPE_OPT);
@@ -2785,7 +2858,8 @@ static void xsane_ocr_notebook(GtkWidget *notebook)
 
   /* ocr gui outfd option : */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   label = gtk_label_new(TEXT_SETUP_OCR_OUTFD_OPT);
@@ -2803,7 +2877,8 @@ static void xsane_ocr_notebook(GtkWidget *notebook)
 
   /* ocr progress keyword : */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   label = gtk_label_new(TEXT_SETUP_OCR_PROGRESS_KEYWORD);
@@ -2823,7 +2898,8 @@ static void xsane_ocr_notebook(GtkWidget *notebook)
 
   /* apply button */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_end(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   button = gtk_button_new_from_stock(GTK_STOCK_APPLY);
@@ -2856,20 +2932,23 @@ static void xsane_display_notebook(GtkWidget *notebook)
 
   /* Display options notebook page */
 
-  setup_vbox = gtk_vbox_new(FALSE, 0);
+  setup_vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(setup_vbox), FALSE);
 
   label = gtk_label_new(NOTEBOOK_DISPLAY_OPTIONS);
   gtk_notebook_append_page(GTK_NOTEBOOK(notebook), setup_vbox, label);
   gtk_widget_show(setup_vbox);
 
-  vbox = gtk_vbox_new(FALSE, 0);
+  vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(vbox), FALSE);
   gtk_box_pack_start(GTK_BOX(setup_vbox), vbox, TRUE, TRUE, 2); /* sizeable framehight */
   gtk_container_set_border_width(GTK_CONTAINER(vbox), 6);
   gtk_widget_show(vbox);
 
   /* main window fixed: */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
   button = gtk_check_button_new_with_label(RADIO_BUTTON_WINDOW_FIXED);
   xsane_back_gtk_set_tooltip(button, DESC_MAIN_WINDOW_FIXED);
@@ -2897,7 +2976,8 @@ static void xsane_display_notebook(GtkWidget *notebook)
   show_range_mode_strings[4].name   = MENU_ITEM_RANGE_SCROLL_SPIN;
   show_range_mode_strings[4].number = 6; /* 2 + 4 = scrollbar + spinbutton */
 
-  hbox = gtk_hbox_new(FALSE, 2);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 2);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 0);
 
@@ -2943,7 +3023,8 @@ static void xsane_display_notebook(GtkWidget *notebook)
 
 /* preview oversampling value: */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
   gtk_widget_show(hbox);
 
@@ -2964,7 +3045,8 @@ static void xsane_display_notebook(GtkWidget *notebook)
 
   /* preview gamma correction value: */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
   gtk_widget_show(hbox);
 
@@ -2983,7 +3065,8 @@ static void xsane_display_notebook(GtkWidget *notebook)
 
   /* red preview gamma correction value: */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
   gtk_widget_show(hbox);
 
@@ -3002,7 +3085,8 @@ static void xsane_display_notebook(GtkWidget *notebook)
 
   /* green preview gamma correction value: */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
   gtk_widget_show(hbox);
 
@@ -3021,7 +3105,8 @@ static void xsane_display_notebook(GtkWidget *notebook)
 
   /* blue preview gamma correction value: */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
   gtk_widget_show(hbox);
 
@@ -3040,7 +3125,8 @@ static void xsane_display_notebook(GtkWidget *notebook)
 
   /* disable preview gamma for gimp plugin: */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
   button = gtk_check_button_new_with_label(RADIO_BUTTON_DISABLE_GIMP_PREVIEW_GAMMA);
   xsane_back_gtk_set_tooltip(button, DESC_DISABLE_GIMP_PREVIEW_GAMMA);
@@ -3054,7 +3140,8 @@ static void xsane_display_notebook(GtkWidget *notebook)
 
   /* docviewer */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   label = gtk_label_new(TEXT_SETUP_HELPFILE_VIEWER);
@@ -3074,7 +3161,8 @@ static void xsane_display_notebook(GtkWidget *notebook)
 
   /* apply button */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_end(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   button = gtk_button_new_from_stock(GTK_STOCK_APPLY);
@@ -3241,13 +3329,15 @@ static void xsane_enhance_notebook(GtkWidget *notebook)
 
   /* enhancement options notebook page */
 
-  setup_vbox = gtk_vbox_new(FALSE, 0);
+  setup_vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(setup_vbox), FALSE);
 
   label = gtk_label_new(NOTEBOOK_ENHANCE_OPTIONS);
   gtk_notebook_append_page(GTK_NOTEBOOK(notebook), setup_vbox, label);
   gtk_widget_show(setup_vbox);
 
-  vbox = gtk_vbox_new(FALSE, 0);
+  vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(vbox), FALSE);
   gtk_box_pack_start(GTK_BOX(setup_vbox), vbox, TRUE, TRUE, 2); /* sizeable framehight */
   gtk_container_set_border_width(GTK_CONTAINER(vbox), 6);
   gtk_widget_show(vbox);
@@ -3260,7 +3350,8 @@ static void xsane_enhance_notebook(GtkWidget *notebook)
   lineart_mode_strings[2].name   = MENU_ITEM_LINEART_MODE_GRAY;
   lineart_mode_strings[2].number = XSANE_LINEART_GRAYSCALE;
 
-  hbox = gtk_hbox_new(FALSE, 2);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 2);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 0);
 
@@ -3303,7 +3394,8 @@ static void xsane_enhance_notebook(GtkWidget *notebook)
 
   /* threshold minimum value: */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
   gtk_widget_show(hbox);
 
@@ -3322,7 +3414,8 @@ static void xsane_enhance_notebook(GtkWidget *notebook)
   
   /* threshold maximum value: */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
   gtk_widget_show(hbox);
 
@@ -3341,7 +3434,8 @@ static void xsane_enhance_notebook(GtkWidget *notebook)
   
   /* threshold multiplier value: */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
   gtk_widget_show(hbox);
 
@@ -3360,7 +3454,8 @@ static void xsane_enhance_notebook(GtkWidget *notebook)
   
   /* threshold offset value: */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
   gtk_widget_show(hbox);
 
@@ -3379,7 +3474,8 @@ static void xsane_enhance_notebook(GtkWidget *notebook)
 
   /* grayscale scanmode name */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   label = gtk_label_new(TEXT_SETUP_GRAYSCALE_SCANMODE);
@@ -3468,7 +3564,8 @@ static void xsane_enhance_notebook(GtkWidget *notebook)
   xsane_separator_new(vbox, 2);
 
   /* autoenhance gamma */
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
   button = gtk_check_button_new_with_label(RADIO_BUTTON_AUTOENHANCE_GAMMA);
   xsane_back_gtk_set_tooltip(button, DESC_AUTOENHANCE_GAMMA);
@@ -3479,7 +3576,8 @@ static void xsane_enhance_notebook(GtkWidget *notebook)
   xsane_setup.auto_enhance_gamma_button = button;
 
   /* autoselect scan area */
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
   button = gtk_check_button_new_with_label(RADIO_BUTTON_PRESELECT_SCAN_AREA);
   xsane_back_gtk_set_tooltip(button, DESC_PRESELECT_SCAN_AREA);
@@ -3490,7 +3588,8 @@ static void xsane_enhance_notebook(GtkWidget *notebook)
   xsane_setup.preselect_scan_area_button = button;
 
   /* autocorrect colors */
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
   button = gtk_check_button_new_with_label(RADIO_BUTTON_AUTOCORRECT_COLORS);
   xsane_back_gtk_set_tooltip(button, DESC_AUTOCORRECT_COLORS);
@@ -3501,7 +3600,8 @@ static void xsane_enhance_notebook(GtkWidget *notebook)
   xsane_setup.auto_correct_colors_button = button;
 
   /* preview pipette range */
-  hbox = gtk_hbox_new(FALSE, 2);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 2);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 0);
 
@@ -3549,7 +3649,8 @@ static void xsane_enhance_notebook(GtkWidget *notebook)
 
   /* apply button */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_end(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   button = gtk_button_new_from_stock(GTK_STOCK_APPLY);
@@ -3575,19 +3676,22 @@ static void xsane_color_management_notebook(GtkWidget *notebook)
 
   /* color management options notebook page */
 
-  setup_vbox = gtk_vbox_new(FALSE, 0);
+  setup_vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(setup_vbox), FALSE);
 
   label = gtk_label_new(NOTEBOOK_COLOR_MANAGEMENT_OPTIONS);
   gtk_notebook_append_page(GTK_NOTEBOOK(notebook), setup_vbox, label);
   gtk_widget_show(setup_vbox);
 
-  vbox = gtk_vbox_new(FALSE, 0);
+  vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(vbox), FALSE);
   gtk_box_pack_start(GTK_BOX(setup_vbox), vbox, TRUE, TRUE, 2); /* sizeable framehight */
   gtk_container_set_border_width(GTK_CONTAINER(vbox), 6);
   gtk_widget_show(vbox);
 
   /* black point compensation */
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
   button = gtk_check_button_new_with_label(RADIO_BUTTON_CMS_BPC);
   xsane_back_gtk_set_tooltip(button, DESC_CMS_BPC);
@@ -3598,7 +3702,8 @@ static void xsane_color_management_notebook(GtkWidget *notebook)
   xsane_setup.cms_bpc_button = button;
 
   /* Intent menu */
-  hbox = gtk_hbox_new(FALSE, 2);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 2);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 0);
 
@@ -3661,7 +3766,8 @@ static void xsane_color_management_notebook(GtkWidget *notebook)
   xsane_separator_new(vbox, 4);
 
   /* scanner_default_color_icm_profile filename : */
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   label = gtk_label_new(TEXT_SETUP_SCANNER_DEFAULT_COLOR_ICM_PROFILE);
@@ -3691,7 +3797,8 @@ static void xsane_color_management_notebook(GtkWidget *notebook)
   gtk_widget_show(hbox);
 
   /* scanner_default_gray_icm_profile filename : */
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   label = gtk_label_new(TEXT_SETUP_SCANNER_DEFAULT_GRAY_ICM_PROFILE);
@@ -3725,7 +3832,8 @@ static void xsane_color_management_notebook(GtkWidget *notebook)
 
 
   /* scanner_tran icm-profile filename : */
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   label = gtk_label_new(TEXT_SETUP_SCANNER_TRAN_ICM_PROFILE);
@@ -3755,7 +3863,8 @@ static void xsane_color_management_notebook(GtkWidget *notebook)
   gtk_widget_show(hbox);
 
   /* scanner_tran_gray icm-profile filename : */
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   label = gtk_label_new(TEXT_SETUP_SCANNER_TRAN_GRAY_ICM_PROFILE);
@@ -3788,7 +3897,8 @@ static void xsane_color_management_notebook(GtkWidget *notebook)
   xsane_separator_new(vbox, 4);
 
   /* display icm-profile filename : */
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   label = gtk_label_new(TEXT_SETUP_DISPLAY_ICM_PROFILE);
@@ -3818,7 +3928,8 @@ static void xsane_color_management_notebook(GtkWidget *notebook)
   gtk_widget_show(hbox);
 
   /* custom output icm-profile filename : */
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   label = gtk_label_new(TEXT_SETUP_CUSTOM_PROOFING_ICM_PROFILE);
@@ -3850,7 +3961,8 @@ static void xsane_color_management_notebook(GtkWidget *notebook)
   xsane_separator_new(vbox, 4);
 
   /* working color space icm-profile filename : */
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   label = gtk_label_new(TEXT_SETUP_WORKING_COLOR_SPACE_ICM_PROFILE);
@@ -3883,7 +3995,8 @@ static void xsane_color_management_notebook(GtkWidget *notebook)
 
   /* apply button */
 
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_end(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
   button = gtk_button_new_from_stock(GTK_STOCK_APPLY);
@@ -3919,7 +4032,8 @@ void xsane_setup_dialog(GtkWidget *widget, gpointer data)
   xsane_set_window_icon(setup_dialog, 0);
 
   /* set the main vbox */
-  setup_vbox = gtk_vbox_new(FALSE, 0);
+  setup_vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(setup_vbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(setup_vbox), 0);
   gtk_container_add(GTK_CONTAINER(setup_dialog), setup_vbox);
   gtk_widget_show(setup_vbox);
@@ -3944,12 +4058,14 @@ void xsane_setup_dialog(GtkWidget *widget, gpointer data)
 #endif
 
   /* set the main hbox */
-  hbox = gtk_hbox_new(FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_end(GTK_BOX(setup_vbox), hbox, FALSE, FALSE, 4);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 4);
   gtk_widget_show(hbox);   
 
-  button_box = gtk_hbox_new(TRUE, 0);
+  button_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(button_box), TRUE);
   gtk_box_pack_end(GTK_BOX(hbox), button_box, FALSE, FALSE, 0);
   gtk_container_set_border_width(GTK_CONTAINER(button_box), 0);
   gtk_widget_show(button_box);   

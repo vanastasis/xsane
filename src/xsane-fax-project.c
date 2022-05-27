@@ -106,14 +106,16 @@ void xsane_fax_dialog()
   xsane_add_main_accel(fax_dialog);
 
   /* set the main vbox */
-  fax_scan_vbox = gtk_vbox_new(FALSE, 0);
+  fax_scan_vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(fax_scan_vbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(fax_scan_vbox), 0);
   gtk_container_add(GTK_CONTAINER(fax_dialog), fax_scan_vbox);
   gtk_widget_show(fax_scan_vbox);
 
   /* fax project */
 
-  hbox = gtk_hbox_new(FALSE, 2);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 2);
   gtk_box_pack_start(GTK_BOX(fax_scan_vbox), hbox, FALSE, FALSE, 1);
 
@@ -133,13 +135,15 @@ void xsane_fax_dialog()
   gtk_widget_show(text);
   gtk_widget_show(hbox);
 
-  fax_project_vbox = gtk_vbox_new(/* homogeneous */ FALSE, 0);
+  fax_project_vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(fax_project_vbox), FALSE);
   gtk_box_pack_start(GTK_BOX(fax_scan_vbox), fax_project_vbox, TRUE, TRUE, 0);
   gtk_widget_show(fax_project_vbox);
 
   /* fax receiver */
 
-  hbox = gtk_hbox_new(FALSE, 2);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 2);
   gtk_box_pack_start(GTK_BOX(fax_project_vbox), hbox, FALSE, FALSE, 1);
 
@@ -190,7 +194,8 @@ void xsane_fax_dialog()
   xsane.project_list = list;
 
 
-  hbox = gtk_hbox_new(FALSE, 2);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 2);
   gtk_box_pack_start(GTK_BOX(fax_project_vbox), hbox, FALSE, FALSE, 1);
 
@@ -222,14 +227,16 @@ void xsane_fax_dialog()
   xsane.project_box = fax_project_vbox;
 
   /* set the main hbox */
-  hbox = gtk_hbox_new(FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   xsane_separator_new(fax_project_vbox, 2);
   gtk_box_pack_end(GTK_BOX(fax_scan_vbox), hbox, FALSE, FALSE, 5);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 5);
   gtk_widget_show(hbox);     
 
 
-  fax_project_exists_hbox = gtk_hbox_new(FALSE, 2);
+  fax_project_exists_hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
+  gtk_box_set_homogeneous(GTK_BOX(fax_project_exists_hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(hbox), fax_project_exists_hbox, TRUE, TRUE, 0);
 
   button = gtk_button_new_with_label(BUTTON_SEND_PROJECT);
@@ -790,13 +797,15 @@ static void xsane_fax_entry_rename_callback(GtkWidget *widget, gpointer data)
     xsane_set_window_icon(rename_dialog, 0);
 
     /* set the main vbox */
-    vbox = gtk_vbox_new(FALSE, 10);
+    vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
+    gtk_box_set_homogeneous(GTK_BOX(vbox), FALSE);
     gtk_container_set_border_width(GTK_CONTAINER(vbox), 10);
     gtk_container_add(GTK_CONTAINER(rename_dialog), vbox);
     gtk_widget_show(vbox);
 
     /* set the main hbox */
-    hbox = gtk_hbox_new(FALSE, 0);
+    hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
     gtk_box_pack_end(GTK_BOX(vbox), hbox, FALSE, FALSE, 0);
     gtk_container_set_border_width(GTK_CONTAINER(hbox), 0);
     gtk_widget_show(hbox); 

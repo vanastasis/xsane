@@ -2238,7 +2238,8 @@ void xsane_create_histogram_dialog(const char *devicetext)
   xsane_set_window_icon(xsane.histogram_dialog, 0);
   xsane_add_main_accel(xsane.histogram_dialog);
 
-  xsane_histogram_vbox = gtk_vbox_new(FALSE, 0);
+  xsane_histogram_vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(xsane_histogram_vbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(xsane_histogram_vbox), 5);
   gtk_container_add(GTK_CONTAINER(xsane.histogram_dialog), xsane_histogram_vbox);
   gtk_widget_show(xsane_histogram_vbox);
@@ -2344,7 +2345,8 @@ void xsane_create_histogram_dialog(const char *devicetext)
 
   xsane_create_histogram(xsane_histogram_vbox, FRAME_ENHANCED_IMAGE, 256, 100, &(xsane.histogram_enh));
 
-  xsane_color_hbox = gtk_hbox_new(TRUE, 5);
+  xsane_color_hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 5);
+  gtk_box_set_homogeneous(GTK_BOX(xsane_color_hbox), TRUE);
   gtk_container_set_border_width(GTK_CONTAINER(xsane_color_hbox), 5);
   gtk_container_add(GTK_CONTAINER(xsane_histogram_vbox), xsane_color_hbox);
   gtk_widget_show(xsane_color_hbox);
@@ -2506,7 +2508,8 @@ GtkWidget* xsane_gamma_curve_notebook_page_new(GtkWidget *notebook, char *title)
   fmax = 1.0;
 
   label = gtk_label_new((char *) title);
-  vbox = gtk_vbox_new(/* homogeneous */ FALSE, 0);
+  vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(vbox), FALSE);
   gtk_notebook_append_page(GTK_NOTEBOOK(notebook), vbox, label);
   gtk_widget_show(vbox);
   gtk_widget_show(label);
@@ -2552,7 +2555,8 @@ void xsane_create_gamma_dialog(const char *devicetext)
   xsane_set_window_icon(xsane.gamma_dialog, 0);
   xsane_add_main_accel(xsane.gamma_dialog);
 
-  xsane_vbox_gamma = gtk_vbox_new(TRUE, 5);
+  xsane_vbox_gamma = gtk_box_new(GTK_ORIENTATION_VERTICAL, 5);
+  gtk_box_set_homogeneous(GTK_BOX(xsane_vbox_gamma), TRUE);
   gtk_container_set_border_width(GTK_CONTAINER(xsane_vbox_gamma), 5);
   gtk_container_add(GTK_CONTAINER(xsane.gamma_dialog), xsane_vbox_gamma);
   gtk_widget_show(xsane_vbox_gamma);
