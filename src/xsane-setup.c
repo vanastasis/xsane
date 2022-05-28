@@ -1303,7 +1303,7 @@ static void xsane_printer_notebook(GtkWidget *notebook)
   xsane_setup.printer_color_resolution_entry = text;
 
   gtk_table_set_row_spacing(GTK_TABLE(table), 1, 4);
-  separator = gtk_hseparator_new();
+  separator = gtk_separator_new(GTK_ORIENTATION_HORIZONTAL);
   gtk_table_attach(GTK_TABLE(table), separator, 0, 5, 2, 3, GTK_FILL, 0, 0 , 0);
   gtk_widget_show(separator);
   gtk_table_set_row_spacing(GTK_TABLE(table), 2, 4);
@@ -1382,7 +1382,7 @@ static void xsane_printer_notebook(GtkWidget *notebook)
   xsane_setup.printer_bottomoffset_entry = text;
 
   gtk_table_set_row_spacing(GTK_TABLE(table), 4, 4);
-  separator = gtk_hseparator_new();
+  separator = gtk_separator_new(GTK_ORIENTATION_HORIZONTAL);
   gtk_table_attach(GTK_TABLE(table), separator, 0, 5, 5, 6, GTK_FILL, 0, 0 , 0);
   gtk_widget_show(separator);
   gtk_table_set_row_spacing(GTK_TABLE(table), 5, 4);

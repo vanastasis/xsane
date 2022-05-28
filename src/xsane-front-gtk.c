@@ -1560,7 +1560,7 @@ void xsane_separator_new(GtkWidget *xsane_parent, guint dist)
 
   DBG(DBG_proc, "xsane_separator_new\n");
 
-  xsane_separator = gtk_hseparator_new();
+  xsane_separator = gtk_separator_new(GTK_ORIENTATION_HORIZONTAL);
   gtk_box_pack_start(GTK_BOX(xsane_parent), xsane_separator, FALSE, FALSE, dist);
   gtk_widget_show(xsane_separator);
 }
@@ -1573,7 +1573,7 @@ void xsane_vseparator_new(GtkWidget *xsane_parent, guint dist)
 
   DBG(DBG_proc, "xsane_vseparator_new\n");
 
-  xsane_vseparator = gtk_vseparator_new();
+  xsane_vseparator = gtk_separator_new(GTK_ORIENTATION_VERTICAL);
   gtk_box_pack_start(GTK_BOX(xsane_parent), xsane_vseparator, FALSE, FALSE, dist);
   gtk_widget_show(xsane_vseparator);
 
