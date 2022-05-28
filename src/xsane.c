@@ -5055,7 +5055,6 @@ static void xsane_device_dialog(void)
  GtkWidget *xsane_vbox_main;
  GtkWidget *xsane_vbox_standard;
  GtkWidget *xsane_vbox_advanced;
- GdkColormap *colormap;
  SANE_Status status;
  SANE_Handle sane_handle;
 
@@ -5787,7 +5786,6 @@ static int xsane_init(int argc, char **argv)
 #ifdef HAVE_ANY_GIMP
   gtk_rc_parse(gimp_gtkrc());
 
-  gdk_set_use_xshm(TRUE);
   gegl_init(&argc, &argv);
 #endif
 

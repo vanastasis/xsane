@@ -3914,7 +3914,7 @@ Preview *preview_new(void)
   p->unit_label = gtk_label_new("cm");
   gtk_container_add(GTK_CONTAINER(frame), p->unit_label);
   gtk_widget_show(p->unit_label);
-
+#ifdef GTK3_TODO
   /* the horizontal ruler */
   p->hruler = gtk_hruler_new();
   gtk_table_attach(GTK_TABLE(table), p->hruler, 1, 2, 0, 1, GTK_FILL, 0, 0, 0);
@@ -3924,7 +3924,7 @@ Preview *preview_new(void)
   p->vruler = gtk_vruler_new();
   gtk_table_attach(GTK_TABLE(table), p->vruler, 0, 1, 1, 2, 0, GTK_FILL, 0, 0);
   gtk_widget_show(p->vruler);
-
+#endif
   /* the preview area */
   p->window = gtk_drawing_area_new();
   p->surface_cairo = NULL;
@@ -3942,7 +3942,7 @@ Preview *preview_new(void)
   g_signal_connect_after(G_OBJECT(p->window), "size_allocate", G_CALLBACK(preview_area_resize_handler), p);
   /* the second expose_event is responsible to redraw the selection frame */
   g_signal_connect_after(G_OBJECT(p->window), "expose_event",  G_CALLBACK(preview_expose_event_handler_end), p);
-
+#ifdef GTK3_TODO
   /* Connect the motion-notify events of the preview area with the rulers.  Nifty stuff!  */
 
   class = (GtkWidgetClass *) GTK_HSCROLLBAR_GET_CLASS(p->hruler);
@@ -3954,7 +3954,7 @@ Preview *preview_new(void)
 
   signal_func = G_CALLBACK(class->motion_notify_event);
   g_signal_connect_swapped(G_OBJECT(p->window), "motion_notify_event", G_CALLBACK(signal_func), G_OBJECT(p->vruler));
-
+#endif
 
   p->viewport = gtk_frame_new(/* label */ 0);
   gtk_frame_set_shadow_type(GTK_FRAME(p->viewport), GTK_SHADOW_IN);
@@ -6297,11 +6297,12 @@ void preview_redraw_rulers(Preview *p)
   /* Values for the bottom right corner of window. */
   const double right_value = left_value + (double) p->preview_window_width / p->current_zoom.zoom_factor;
   const double bottom_value = top_value + (double) p->preview_window_height / p->current_zoom.zoom_factor;
-
+#ifdef GTK3_TODO
   gtk_ruler_set_range(GTK_RULER(p->hruler), left_value, right_value, p->win_image_surface[0], 20);
   gtk_ruler_set_range(GTK_RULER(p->vruler), top_value, bottom_value, p->win_image_surface[1], 20);
 
   gtk_label_set_text(GTK_LABEL(p->unit_label), xsane_back_gtk_unit_string(p->surface_unit));
+#endif
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
