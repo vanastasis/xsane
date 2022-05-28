@@ -1168,49 +1168,49 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
     default:
     case XSANE_FILE_CHOOSER_ACTION_OPEN:
       chooser_action = GTK_FILE_CHOOSER_ACTION_OPEN;
-      accept_text = GTK_STOCK_OPEN;
+      accept_text = dgettext( "gtk30", "_Open");
       accept_code = GTK_RESPONSE_ACCEPT;
-      reject_text = GTK_STOCK_CANCEL;
+      reject_text = dgettext( "gtk30", "_Cancel");
       reject_code = GTK_RESPONSE_CANCEL;
      break;
 
     case XSANE_FILE_CHOOSER_ACTION_SELECT_OPEN:
       chooser_action = GTK_FILE_CHOOSER_ACTION_OPEN;
-      accept_text = GTK_STOCK_OK;
+      accept_text = dgettext( "gtk30", "_OK");
       accept_code = GTK_RESPONSE_ACCEPT;
-      reject_text = GTK_STOCK_CANCEL;
+      reject_text = dgettext( "gtk30", "_Cancel");
       reject_code = GTK_RESPONSE_CANCEL;
      break;
 
     case XSANE_FILE_CHOOSER_ACTION_SAVE:
       chooser_action = GTK_FILE_CHOOSER_ACTION_SAVE;
-      accept_text = GTK_STOCK_SAVE;
+      accept_text = dgettext( "gtk30", "_Save");
       accept_code = GTK_RESPONSE_ACCEPT;
-      reject_text = GTK_STOCK_CANCEL;
+      reject_text = dgettext( "gtk30", "_Cancel");
       reject_code = GTK_RESPONSE_CANCEL;
      break;
 
     case XSANE_FILE_CHOOSER_ACTION_SELECT_SAVE:
       chooser_action = GTK_FILE_CHOOSER_ACTION_SAVE;
-      accept_text = GTK_STOCK_OK;
+      accept_text = dgettext( "gtk30", "_OK");
       accept_code = GTK_RESPONSE_ACCEPT;
-      reject_text = GTK_STOCK_CANCEL;
+      reject_text = dgettext( "gtk30", "_Cancel");
       reject_code = GTK_RESPONSE_CANCEL;
      break;
 
     case XSANE_FILE_CHOOSER_ACTION_SELECT_FOLDER:
       chooser_action = GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER;
-      accept_text = GTK_STOCK_OK;
+      accept_text = dgettext( "gtk30", "_OK");
       accept_code = GTK_RESPONSE_ACCEPT;
-      reject_text = GTK_STOCK_CANCEL;
+      reject_text = dgettext( "gtk30", "_Cancel");
       reject_code = GTK_RESPONSE_CANCEL;
      break;
 
     case XSANE_FILE_CHOOSER_ACTION_SELECT_PROJECT:
       chooser_action = GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER;
-      accept_text = GTK_STOCK_OK;
+      accept_text = dgettext( "gtk30", "_OK");
       accept_code = GTK_RESPONSE_NO; /* when we would use ACCEPT, OK, YES or APPLY then the filechooser_dialog would create non existant directories */
-      reject_text = GTK_STOCK_CANCEL;
+      reject_text = dgettext( "gtk30", "_Cancel");
       reject_code = GTK_RESPONSE_CANCEL;
      break;
   }
