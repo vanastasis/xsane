@@ -731,7 +731,7 @@ void xsane_progress_bar_set_fraction(GtkProgressBar *progress_bar, gdouble fract
 void xsane_progress_cancel(GtkWidget *widget, gpointer data)
 {
  void *cancel_data_pointer;
- GtkFunction callback = (GtkFunction) data;
+ XsaneCancelCallback callback = (XsaneCancelCallback) data;
 
   DBG(DBG_proc, "xsane_progress_cancel\n");
 
@@ -742,7 +742,7 @@ void xsane_progress_cancel(GtkWidget *widget, gpointer data)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void xsane_progress_new(const char *bar_text, const char *info, GCallback callback, int *cancel_data_pointer)
+void xsane_progress_new(const char *bar_text, const char *info, XsaneCancelCallback callback, int *cancel_data_pointer)
 {
   DBG(DBG_proc, "xsane_progress_new\n");
 

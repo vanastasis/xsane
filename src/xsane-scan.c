@@ -948,7 +948,7 @@ static int xsane_reduce_to_lineart()
  int abort = 0;
 
   /* open progressbar */
-  xsane_progress_new(PROGRESS_PACKING_DATA, PROGRESS_TRANSFERRING_DATA, G_CALLBACK(xsane_cancel_save), &xsane.cancel_save);
+  xsane_progress_new(PROGRESS_PACKING_DATA, PROGRESS_TRANSFERRING_DATA, xsane_cancel_save, &xsane.cancel_save);
   while (gtk_events_pending())
   {
     gtk_main_iteration();
@@ -1134,7 +1134,7 @@ void xsane_scan_done(SANE_Status status)
           char *old_dummy_filename;
 
           /* open progressbar */
-          xsane_progress_new(PROGRESS_ROTATING_DATA, PROGRESS_TRANSFERRING_DATA, G_CALLBACK(xsane_cancel_save), &xsane.cancel_save);
+          xsane_progress_new(PROGRESS_ROTATING_DATA, PROGRESS_TRANSFERRING_DATA, xsane_cancel_save, &xsane.cancel_save);
           while (gtk_events_pending())
           {
             gtk_main_iteration();
@@ -1254,7 +1254,7 @@ void xsane_scan_done(SANE_Status status)
       { /* ok, we have to do a transformation */
 
         /* open progressbar */
-        xsane_progress_new(PROGRESS_CONVERTING_DATA, PROGRESS_TRANSFERRING_DATA, G_CALLBACK(xsane_cancel_save), &xsane.cancel_save);
+        xsane_progress_new(PROGRESS_CONVERTING_DATA, PROGRESS_TRANSFERRING_DATA, xsane_cancel_save, &xsane.cancel_save);
         while (gtk_events_pending())
         {
           gtk_main_iteration();
@@ -1313,7 +1313,7 @@ void xsane_scan_done(SANE_Status status)
       }
 
       /* open progressbar */
-      xsane_progress_new(PROGRESS_CONVERTING_DATA, PROGRESS_TRANSFERRING_DATA, G_CALLBACK(xsane_cancel_save), &xsane.cancel_save);
+      xsane_progress_new(PROGRESS_CONVERTING_DATA, PROGRESS_TRANSFERRING_DATA, xsane_cancel_save, &xsane.cancel_save);
 
       while (gtk_events_pending())
       {
@@ -1836,13 +1836,20 @@ static void xsane_start_scan(void)
   
   if (preferences.adf_pages_max > 1)
   {
-    char buf2[TEXTBUFSIZE];
-    snprintf(buf2, sizeof(buf2), "%s (%d/%d)", PROGRESS_SCANNING, xsane.adf_page_counter+1, preferences.adf_pages_max);
-    xsane_progress_new(buf, buf2, G_CALLBACK(xsane_cancel), NULL);
+   char buf2[TEXTBUFSIZE];
+    if (preferences.adf_pages_max > 1)
+    {
+      snprintf(buf2, sizeof(buf2), "%s (%d/%d)", PROGRESS_SCANNING, xsane.adf_page_counter+1, preferences.adf_pages_max);
+    }
+    else
+    {
+      snprintf(buf2, sizeof(buf2), "%s (%d)", PROGRESS_SCANNING, xsane.adf_page_counter+1);
+    }
+    xsane_progress_new(buf, buf2, (XsaneCancelCallback) xsane_cancel, NULL);
   }
   else
   {
-    xsane_progress_new(buf, PROGRESS_SCANNING, G_CALLBACK(xsane_cancel), NULL);
+    xsane_progress_new(buf, PROGRESS_SCANNING, (XsaneCancelCallback) xsane_cancel, NULL);
   }
 
   while (gtk_events_pending())

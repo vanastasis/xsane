@@ -606,6 +606,10 @@ typedef struct XsaneChildprocess
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
+typedef void (*XsaneCancelCallback)(int *cancel_data_pointer);
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
 typedef struct Xsane
 {
     SANE_Int sane_backend_versioncode;
@@ -706,7 +710,7 @@ typedef struct Xsane
     GtkWidget *info_label;
     GObject *start_button;
     GObject *cancel_button;
-    GCallback cancel_callback;
+    XsaneCancelCallback cancel_callback;
     Viewer    *viewer_list;
     Preview   *preview;
     guint preview_gamma_size;
