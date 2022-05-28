@@ -740,7 +740,10 @@ static void preview_draw_selection(Preview *p)
 
   if (!p->drawable) return;
 
-  cairo_t *cr = gdk_cairo_create(gtk_widget_get_window(p->window));
+  cairo_region_t *region = gdk_window_get_clip_region(gtk_widget_get_window(p->window));
+  GdkDrawingContext *draw_context = gdk_window_begin_draw_frame(gtk_widget_get_window(p->window), region);
+  cairo_t *cr = gdk_drawing_context_get_cairo_context(draw_context);
+
   cairo_set_source_surface(cr, p->surface_cairo, 0.0, 0.0);
   cairo_paint(cr);
 
@@ -772,7 +775,10 @@ static void preview_draw_selection(Preview *p)
     p->previous_selection_maximum = p->selection_maximum;
 
   }
-  cairo_destroy(cr);
+
+  gdk_window_end_draw_frame(gtk_widget_get_window(p->window), draw_context);
+
+  cairo_region_destroy(region);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -998,11 +1004,16 @@ static void preview_display_partial_image(Preview *p)
 
   if (gtk_widget_is_drawable(p->window))
   {
-    cairo_t *cr = gdk_cairo_create(gtk_widget_get_window(p->window));
+    cairo_region_t *region = gdk_window_get_clip_region(gtk_widget_get_window(p->window));
+    GdkDrawingContext *draw_context = gdk_window_begin_draw_frame(gtk_widget_get_window(p->window), region);
+    cairo_t *cr = gdk_drawing_context_get_cairo_context(draw_context);
+
     cairo_set_source_surface(cr, p->surface_cairo, 0.0, 0.0);
     cairo_paint(cr);
 
-    cairo_destroy(cr);
+    gdk_window_end_draw_frame(gtk_widget_get_window(p->window), draw_context);
+
+    cairo_region_destroy(region);
   }
 
 }
@@ -1768,11 +1779,17 @@ static void preview_scan_start(Preview *p)
   cairo_destroy(cr);
   g_object_unref(pixbuf);
 
-  cr = gdk_cairo_create(gtk_widget_get_window(p->window));
+
+  cairo_region_t *region = gdk_window_get_clip_region(gtk_widget_get_window(p->window));
+  GdkDrawingContext *draw_context = gdk_window_begin_draw_frame(gtk_widget_get_window(p->window), region);
+  cr = gdk_drawing_context_get_cairo_context(draw_context);
+
   cairo_set_source_surface(cr, p->surface_cairo, 0.0, 0.0);
   cairo_paint(cr);
 
-  cairo_destroy(cr);
+  gdk_window_end_draw_frame(gtk_widget_get_window(p->window), draw_context);
+
+  cairo_region_destroy(region);
 
   if (p->input_active)
   {
