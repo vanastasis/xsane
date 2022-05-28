@@ -1149,7 +1149,7 @@ void xsane_range_new(GtkBox *parent, const char *labeltext, const char *desc,
   {
     if (preferences.show_range_mode & 1) /* bit 0 (val 1) : scale */
     {
-      slider = gtk_hscale_new(GTK_ADJUSTMENT(*data));
+      slider = gtk_scale_new(GTK_ORIENTATION_HORIZONTAL, GTK_ADJUSTMENT(*data));
       gtk_scale_set_draw_value(GTK_SCALE(slider), FALSE);
       gtk_scale_set_digits(GTK_SCALE(slider), digits);
     }
@@ -1240,7 +1240,7 @@ void xsane_range_new_with_pixbuf(GdkWindow *window, GtkBox *parent, const char *
   {
     if (preferences.show_range_mode & 1) /* bit 0 (val 1) : scale */
     {
-      slider = gtk_hscale_new(GTK_ADJUSTMENT(*data));
+      slider = gtk_scale_new(GTK_ORIENTATION_HORIZONTAL, GTK_ADJUSTMENT(*data));
       gtk_scale_set_draw_value(GTK_SCALE(slider), FALSE);
       gtk_scale_set_digits(GTK_SCALE(slider), digits);
     }

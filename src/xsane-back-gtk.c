@@ -2035,7 +2035,7 @@ void xsane_back_gtk_range_new(GtkWidget *parent, const char *name, gdouble val,
   {
     if (preferences.show_range_mode & 1) /* bit 0 (val 1) : scale */
     {
-      slider = gtk_hscale_new(GTK_ADJUSTMENT(elem->data));
+      slider = gtk_scale_new(GTK_ORIENTATION_HORIZONTAL, GTK_ADJUSTMENT(elem->data));
       gtk_scale_set_draw_value(GTK_SCALE(slider), FALSE);
     }
     else /* bit 1 (val 2) : scrollbar */
