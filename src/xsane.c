@@ -1329,6 +1329,19 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
   if ( (xsane.mode == XSANE_STANDALONE) && (xsane.mode_selection) ) /* display xsane mode selection menu */
   {
     GtkListStore *store = gtk_list_store_new(3, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_INT);
+    GtkListStore *simple_model = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_STRING);
+
+    GtkTreeIter iter;
+    gtk_list_store_append(simple_model, &iter);
+    gtk_list_store_set(simple_model, &iter, 0, MENU_ITEM_VIEWER, 1, "", -1);
+    gtk_list_store_append(simple_model, &iter);
+    gtk_list_store_set(simple_model, &iter, 0, MENU_ITEM_SAVE, 1, "" ,-1);
+    gtk_list_store_append(simple_model, &iter);
+    gtk_list_store_set(simple_model, &iter, 0, MENU_ITEM_COPY, 1, ""-1);
+    gtk_list_store_append(simple_model, &iter);
+    gtk_list_store_set(simple_model, &iter, 0, MENU_ITEM_MULTIPAGE, 1, "", -1);
+    gtk_list_store_append(simple_model, &iter);
+    gtk_list_store_set(simple_model, &iter, 0, MENU_ITEM_FAX, 1, "", -1);
 
     xsane_modus_add_row(store, XSANE_VIEWER, MENU_ITEM_VIEWER);
     xsane_modus_add_row(store, XSANE_SAVE, MENU_ITEM_SAVE);
@@ -1338,6 +1351,8 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
 
 #ifdef XSANE_ACTIVATE_EMAIL
     xsane_modus_add_row(store, XSANE_EMAIL, MENU_ITEM_EMAIL);
+    gtk_list_store_append(simple_model, &iter);
+    gtk_list_store_set(simple_model, &iter, 0, MENU_ITEM_EMAIL, 1, "", -1);
 #endif
 
     GtkWidget *xsane_modus_combo_box = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
@@ -1347,8 +1362,17 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
       GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
       gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(xsane_modus_combo_box), renderer, TRUE);
       gtk_cell_layout_set_cell_data_func(GTK_CELL_LAYOUT(xsane_modus_combo_box), renderer, xsane_col_renderer, GINT_TO_POINTER(0), NULL);
-      g_signal_connect(G_OBJECT(xsane_modus_combo_box), "realize", G_CALLBACK(xsane_combobox_realize_callback), (gpointer) renderer);
     }
+
+    {
+      GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
+      gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(xsane_modus_combo_box), renderer, TRUE); // Accels will not be aligned if set to false
+      gtk_cell_layout_set_cell_data_func(GTK_CELL_LAYOUT(xsane_modus_combo_box), renderer, xsane_col_renderer, GINT_TO_POINTER(1), NULL);
+      g_object_set(renderer, "xalign", 1.0, NULL); // right-aligned
+    }
+
+    GtkWidget *child = gtk_bin_get_child(GTK_BIN(xsane_modus_combo_box));
+    gtk_cell_view_set_model(GTK_CELL_VIEW(child), GTK_TREE_MODEL(simple_model));
 
     xsane_back_gtk_set_tooltip(xsane_modus_combo_box, DESC_XSANE_MODE);
 
@@ -1496,6 +1520,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
     gtk_widget_show(paper_orientation_combobox);
 
     store = gtk_list_store_new(3, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_INT);
+    GtkListStore *simple_model = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_STRING);
 
     for (i=0; i < preferences.printerdefinitions; i++)
     {
@@ -1508,6 +1533,9 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
         gtk_list_store_append(store, &iter);
         gtk_list_store_set(store, &iter, 0, preferences.printer[i]->name, 1, "", 2, i, -1);
       }
+      gtk_list_store_append(simple_model, &iter);
+      gtk_list_store_set(simple_model, &iter, 0, preferences.printer[i]->name, 1, "", -1);
+
     }
 
     xsane_printer_combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
@@ -1519,9 +1547,17 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
       GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
       gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(xsane_printer_combobox), renderer, TRUE);
       gtk_cell_layout_set_cell_data_func(GTK_CELL_LAYOUT(xsane_printer_combobox), renderer, xsane_col_renderer, GINT_TO_POINTER(0), NULL);
-      g_signal_connect(G_OBJECT(xsane_printer_combobox), "realize", G_CALLBACK(xsane_combobox_realize_callback), (gpointer) renderer);
-
     }
+
+    {
+      GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
+      gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(xsane_printer_combobox), renderer, TRUE); // Accels will not be aligned if set to false
+      gtk_cell_layout_set_cell_data_func(GTK_CELL_LAYOUT(xsane_printer_combobox), renderer, xsane_col_renderer, GINT_TO_POINTER(1), NULL);
+      g_object_set(renderer, "xalign", 1.0, NULL); // right-aligned
+    }
+
+    GtkWidget *child = gtk_bin_get_child(GTK_BIN(xsane_printer_combobox));
+    gtk_cell_view_set_model(GTK_CELL_VIEW(child), GTK_TREE_MODEL(simple_model));
 
     gtk_combo_box_set_active(GTK_COMBO_BOX(xsane_printer_combobox), preferences.printernr);
     g_signal_connect(G_OBJECT(xsane_printer_combobox), "changed", G_CALLBACK(xsane_printer_callback), NULL);

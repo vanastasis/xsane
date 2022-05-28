@@ -2622,29 +2622,6 @@ void xsane_col_renderer_pixbuf(GtkCellLayout* cell_layout, GtkCellRenderer* cell
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-void xsane_combobox_realize_callback(GtkWidget *widget, gpointer data)
-{
-  GtkCellRenderer *renderer = GTK_CELL_RENDERER(data);
-  DBG(DBG_proc, "xsane_modus_realize_callback\n");
-
-  // We do not want to show the accelerator column, widget size is fine as without it
-  GtkRequisition ModusWantedSize;
-  gtk_widget_size_request(widget, &ModusWantedSize);
-  // without the following, the combobox displays the second column for short titles
-  gtk_cell_renderer_set_fixed_size(renderer, ModusWantedSize.width, -1);
-
-  {
-    GtkCellRenderer *new_renderer = gtk_cell_renderer_text_new();
-    gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(widget), new_renderer, TRUE); // Accels will not be aligned if set to false
-    gtk_cell_layout_set_cell_data_func(GTK_CELL_LAYOUT(widget), new_renderer, xsane_col_renderer, GINT_TO_POINTER(1), NULL);
-    g_object_set(new_renderer, "xalign", 1.0, NULL); // right-aligned
-  }
-
-  gtk_widget_set_size_request(widget, ModusWantedSize.width,ModusWantedSize.height);
-}
-
-/* ---------------------------------------------------------------------------------------------------------------------- */
-
 gboolean xsane_get_previous_iter(GtkTreeModel* model, GtkTreeIter* iter, GtkTreeIter* piter)
 {
   if (!iter) {
