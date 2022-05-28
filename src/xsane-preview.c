@@ -2871,14 +2871,17 @@ static gint preview_motion_event_handler(GtkWidget *window, GdkEvent *event, gpo
 
         preview_bound_selection(p);
 
+#if 0 // not available in gtk3
         if (preferences.gtk_update_policy == GTK_UPDATE_CONTINUOUS)
         {
+#endif
           if (!p->hold_timer) /* hold timer active? then remove it, we had a motion */
           {
             p->hold_timer = g_timeout_add(XSANE_CONTINUOUS_HOLD_TIME, preview_hold_event_handler, (gpointer) p);
           }
           preview_update_maximum_output_size(p);
           preview_draw_selection(p);
+#if 0 // not available in gtk3
         }
         else if (preferences.gtk_update_policy == GTK_UPDATE_DELAYED)
         {
@@ -2897,6 +2900,7 @@ static gint preview_motion_event_handler(GtkWidget *window, GdkEvent *event, gpo
           preview_update_maximum_output_size(p);
           preview_draw_selection(p); /* only draw selection, do not update backend geometry options */
         }
+#endif
       }
 
       /* Select cursor image to show. */
@@ -3017,14 +3021,17 @@ static gint preview_motion_event_handler(GtkWidget *window, GdkEvent *event, gpo
         p->selection.active = TRUE;
         geom_shift_surface_by_point(p->selection.coordinate, shift);
 
+#if 0 // not available in gtk3
         if (preferences.gtk_update_policy == GTK_UPDATE_CONTINUOUS)
         {
+#endif
           if (!p->hold_timer) /* hold timer active? then remove it, we had a motion */
           {
             p->hold_timer = g_timeout_add(XSANE_CONTINUOUS_HOLD_TIME, preview_hold_event_handler, (gpointer) p);
           }
           preview_update_maximum_output_size(p);
           preview_draw_selection(p);
+#if 0 // not available in gtk3
         }
         else if (preferences.gtk_update_policy == GTK_UPDATE_DELAYED)
         {
@@ -3042,6 +3049,7 @@ static gint preview_motion_event_handler(GtkWidget *window, GdkEvent *event, gpo
           preview_update_maximum_output_size(p);
           preview_draw_selection(p);
         }
+#endif
       }
      break;
 

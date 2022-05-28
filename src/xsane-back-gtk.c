@@ -2044,8 +2044,10 @@ void xsane_back_gtk_range_new(GtkWidget *parent, const char *name, gdouble val,
     }
     xsane_back_gtk_set_tooltip(slider, desc);
     gtk_widget_set_size_request(slider, 140, -1);
+#if 0 // not available in gtk3
     /* GTK_UPDATE_CONTINUOUS, GTK_UPDATE_DISCONTINUOUS, GTK_UPDATE_DELAYED */
     gtk_range_set_update_policy(GTK_RANGE(slider), preferences.gtk_update_policy);
+#endif
     gtk_box_pack_end(GTK_BOX(hbox), slider, FALSE, FALSE, 5); /* make slider not sizeable */
     gtk_widget_show(slider);
     gtk_widget_set_sensitive(slider, settable);

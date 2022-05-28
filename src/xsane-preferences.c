@@ -146,7 +146,9 @@ Preferences preferences =
        1,		/* autoenhance_gamma: change gamma value with autoenhance button */
        1,		/* preselect_scan_area after preview scan */
        1,		/* auto_correct_colors after preview scan */
+#if 0 // not available in gtk3
  GTK_UPDATE_DISCONTINUOUS, /* update policy for gtk frontend sliders */
+#endif
        0,		/* medium_nr */
        0,		/* paper_orientation */
        0,		/* preset_area_definitions */
@@ -264,7 +266,9 @@ desc[] =
     {"auto-enhance-gamma",		xsane_rc_pref_int,	POFFSET(auto_enhance_gamma)},
     {"preselect-scan-area",		xsane_rc_pref_int,	POFFSET(preselect_scan_area)},
     {"auto-correct-colors",		xsane_rc_pref_int,	POFFSET(auto_correct_colors)},
+#if 0 // not available in gtk3
     {"gtk-update-policy",		xsane_rc_pref_int,	POFFSET(gtk_update_policy)},
+#endif
     {"medium-nr",			xsane_rc_pref_int,	POFFSET(medium_nr)},
     {"paper-orientation",		xsane_rc_pref_int,	POFFSET(paper_orientation)},
     {"preset-area-definitions",		xsane_rc_pref_int,	POFFSET(preset_area_definitions)},

@@ -182,7 +182,9 @@ static gint xsane_medium_context_menu_callback(GdkEvent *event);
 static void xsane_set_medium_callback(GtkWidget *widget, gpointer data);
 static void xsane_set_pref_unit_callback(GtkWidget *widget, gpointer data);
 static void xsane_edit_medium_definition_callback(GtkWidget *widget, gpointer data);
+#if 0 // not available in gtk3
 static void xsane_set_update_policy_callback(GtkWidget *widget, gpointer data);
+#endif
 static gint xsane_close_info_callback(GtkWidget *widget, gpointer data);
 static void xsane_info_dialog(GtkWidget *widget, gpointer data);
 static void xsane_about_dialog(GtkWidget *widget, gpointer data);
@@ -3218,7 +3220,7 @@ static void xsane_edit_medium_definition_callback(GtkWidget *widget, gpointer da
 
   xsane_update_gamma_curve(TRUE); /* if necessary update preview gamma */
 }
-
+#if 0 // not available in gtk3
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 static void xsane_set_update_policy_callback(GtkWidget *widget, gpointer data)
@@ -3265,7 +3267,7 @@ static void xsane_set_update_policy_callback(GtkWidget *widget, gpointer data)
 
   xsane_back_gtk_refresh_dialog();
 }
-
+#endif
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 static gint xsane_close_info_callback(GtkWidget *widget, gpointer data)
@@ -4155,7 +4157,7 @@ static GtkWidget *xsane_view_build_menu(void)
   gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   gtk_widget_show(item);
 
-
+#if 0 // not available in gtk3
   /* update policy */
 
   item = gtk_menu_item_new_with_label(MENU_ITEM_UPDATE_POLICY);
@@ -4202,7 +4204,7 @@ static GtkWidget *xsane_view_build_menu(void)
   item = gtk_menu_item_new();
   gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   gtk_widget_show(item);
-
+#endif
 
   /* length unit */
 

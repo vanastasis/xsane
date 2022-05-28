@@ -680,8 +680,10 @@ static gint xsane_slider_callback(GtkWidget *widget, GdkEvent *event, XsaneSlide
     }
     xsane_set_slider(slider, slider->value[0], slider->value[1], slider->value[2]);
 
+#if 0 // not available in gtk3
     if (preferences.gtk_update_policy == GTK_UPDATE_CONTINUOUS)
     {
+#endif
       /* call xsane_enhancement_by_histogram by event handler */
       if (!xsane.slider_timer)
       {
@@ -691,6 +693,7 @@ static gint xsane_slider_callback(GtkWidget *widget, GdkEvent *event, XsaneSlide
       {
         xsane.slider_timer_restart = TRUE;
       }
+#if 0 // not available in gtk3
     }
     else if (preferences.gtk_update_policy == GTK_UPDATE_DELAYED)
     {
@@ -701,6 +704,7 @@ static gint xsane_slider_callback(GtkWidget *widget, GdkEvent *event, XsaneSlide
       /* call xsane_slider_hold_event if mouse is not moved for ??? ms */
       xsane.slider_timer = g_timeout_add(XSANE_HOLD_TIME, xsane_slider_hold_event, 0);
     }
+#endif
   }
 
  return 0;
