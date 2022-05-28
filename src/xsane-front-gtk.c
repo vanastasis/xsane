@@ -1155,7 +1155,7 @@ void xsane_range_new(GtkBox *parent, const char *labeltext, const char *desc,
     }
     else /* bit 1 (val 2) : scrollbar */
     {
-      slider = gtk_hscrollbar_new(GTK_ADJUSTMENT(*data));
+      slider = gtk_scrollbar_new(GTK_ORIENTATION_HORIZONTAL, GTK_ADJUSTMENT(*data));
     }
     xsane_back_gtk_set_tooltip(slider, desc);
     gtk_widget_set_size_request(slider, 180, -1);
@@ -1246,7 +1246,7 @@ void xsane_range_new_with_pixbuf(GdkWindow *window, GtkBox *parent, const char *
     }
     else /* bit 1 (val 2) : scrollbar */
     {
-      slider = gtk_hscrollbar_new(GTK_ADJUSTMENT(*data));
+      slider = gtk_scrollbar_new(GTK_ORIENTATION_HORIZONTAL, GTK_ADJUSTMENT(*data));
     }
     xsane_back_gtk_set_tooltip(slider, desc);
     gtk_widget_set_size_request(slider, 170, -1);

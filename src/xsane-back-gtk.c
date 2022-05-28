@@ -2040,7 +2040,7 @@ void xsane_back_gtk_range_new(GtkWidget *parent, const char *name, gdouble val,
     }
     else /* bit 1 (val 2) : scrollbar */
     {
-      slider = gtk_hscrollbar_new(GTK_ADJUSTMENT(elem->data));
+      slider = gtk_scrollbar_new(GTK_ORIENTATION_HORIZONTAL, GTK_ADJUSTMENT(elem->data));
     }
     xsane_back_gtk_set_tooltip(slider, desc);
     gtk_widget_set_size_request(slider, 140, -1);
