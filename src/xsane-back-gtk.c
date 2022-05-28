@@ -1159,7 +1159,7 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
 
   if (filechooser)
   {
-    gdk_beep();
+    gdk_display_beep(gdk_display_get_default());
     return -1; /* cancel => do not allow to open more than one filechooser dialog */
   }
 
@@ -1612,7 +1612,7 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
 
   if (fileselection)
   {
-    gdk_beep();
+    gdk_display_beep(gdk_display_get_default());
     return -1; /* cancel => do not allow to open more than one fileselection dialog */
   }
 

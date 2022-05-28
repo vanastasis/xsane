@@ -157,7 +157,7 @@ static gint xsane_viewer_close_callback(GtkWidget *widget, gpointer data)
 
   if (v->block_actions) /* actions blocked: return */
   {
-    gdk_beep();
+    gdk_display_beep(gdk_display_get_default());
     DBG(DBG_info, "xsane_viewer_close_callback: actions are blocked\n");
    return TRUE;
   }
@@ -260,7 +260,7 @@ static void xsane_viewer_save_callback(GtkWidget *window, gpointer data)
 
   if (v->block_actions) /* actions blocked: return */
   {
-    gdk_beep();
+    gdk_display_beep(gdk_display_get_default());
     DBG(DBG_info, "xsane_viewer_save_callback: actions are blocked\n");
    return;
   }
@@ -400,7 +400,7 @@ static void xsane_viewer_ocr_callback(GtkWidget *window, gpointer data)
 
   if (v->block_actions) /* actions blocked: return */
   {
-    gdk_beep();
+    gdk_display_beep(gdk_display_get_default());
     DBG(DBG_info, "xsane_viewer_ocr_callback: actions are blocked\n");
    return;
   }
@@ -449,7 +449,7 @@ static void xsane_viewer_clone_callback(GtkWidget *window, gpointer data)
 
   if (v->block_actions) /* actions blocked: return */
   {
-    gdk_beep();
+    gdk_display_beep(gdk_display_get_default());
     DBG(DBG_info, "xsane_viewer_clone_callback: actions are blocked\n");
    return;
   }
@@ -589,7 +589,7 @@ static void xsane_viewer_scale_callback(GtkWidget *window, gpointer data)
 
   if (v->block_actions == TRUE) /* actions blocked: return */
   {
-    gdk_beep();
+    gdk_display_beep(gdk_display_get_default());
     DBG(DBG_info, "xsane_viewer_scale_callback: actions are blocked\n");
    return;
   }
@@ -854,7 +854,7 @@ static void xsane_viewer_despeckle_callback(GtkWidget *window, gpointer data)
 
   if (v->block_actions) /* actions blocked: return */
   {
-    gdk_beep();
+    gdk_display_beep(gdk_display_get_default());
     DBG(DBG_info, "xsane_viewer_despeckle_callback: actions are blocked\n");
    return;
   }
@@ -951,7 +951,7 @@ static void xsane_viewer_blur_callback(GtkWidget *window, gpointer data)
 
   if (v->block_actions) /* actions blocked: return */
   {
-    gdk_beep();
+    gdk_display_beep(gdk_display_get_default());
     DBG(DBG_info, "xsane_viewer_blur_callback: actions are blocked\n");
    return;
   }
@@ -1334,7 +1334,7 @@ static void xsane_viewer_rotate(Viewer *v, guint rotation)
 
   if (v->block_actions) /* actions blocked: return */
   {
-    gdk_beep();
+    gdk_display_beep(gdk_display_get_default());
     DBG(DBG_info, "xsane_viewer_rotate: actions are blocked\n");
    return;
   }
