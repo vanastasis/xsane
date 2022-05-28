@@ -2976,9 +2976,9 @@ static gint preview_motion_event_handler(GtkWidget *window, GdkEvent *event, gpo
 
         if (cursornr != p->cursornr)
         {
-          GdkCursor *cursor = gdk_cursor_new(cursornr); /* set cursor */
+          GdkCursor *cursor = gdk_cursor_new_for_display(gdk_display_get_default(), cursornr); /* set cursor */
           gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
-          gdk_cursor_unref(cursor);
+          g_object_unref(cursor);
           p->cursornr = cursornr;
         }
       }
@@ -3119,9 +3119,9 @@ static gint preview_motion_event_handler(GtkWidget *window, GdkEvent *event, gpo
 
         if (cursornr != p->cursornr)
         {
-          GdkCursor *cursor = gdk_cursor_new(cursornr); /* set cursor */
+          GdkCursor *cursor = gdk_cursor_new_for_display(gdk_display_get_default(), cursornr); /* set cursor */
           gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
-          gdk_cursor_unref(cursor);
+          g_object_unref(cursor);
           p->cursornr = cursornr;
         }
       }
@@ -3232,9 +3232,10 @@ static gint preview_button_press_event_handler(GtkWidget *window, GdkEvent *even
 
         p->mode = MODE_NORMAL;
 
-        GdkCursor *cursor = gdk_cursor_new(XSANE_CURSOR_PREVIEW);
+        cursor = gdk_cursor_new_for_display(gdk_display_get_default(), XSANE_CURSOR_PREVIEW);
+
         gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
-        gdk_cursor_unref(cursor);
+        g_object_unref(cursor);
         p->cursornr = XSANE_CURSOR_PREVIEW;
       }
       break;
@@ -3337,9 +3338,9 @@ static gint preview_button_press_event_handler(GtkWidget *window, GdkEvent *even
 
         p->mode = MODE_NORMAL;
 
-        GdkCursor *cursor = gdk_cursor_new(XSANE_CURSOR_PREVIEW);
+        cursor = gdk_cursor_new_for_display(gdk_display_get_default(), XSANE_CURSOR_PREVIEW);
         gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
-        gdk_cursor_unref(cursor);
+        g_object_unref(cursor);
         p->cursornr = XSANE_CURSOR_PREVIEW;
       }
       break;
@@ -3427,9 +3428,10 @@ static gint preview_button_press_event_handler(GtkWidget *window, GdkEvent *even
 
         p->mode = MODE_NORMAL;
 
-        GdkCursor *cursor = gdk_cursor_new(XSANE_CURSOR_PREVIEW);
+
+        cursor = gdk_cursor_new_for_display(gdk_display_get_default(), XSANE_CURSOR_PREVIEW);
         gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
-        gdk_cursor_unref(cursor);
+        g_object_unref(cursor);
         p->cursornr = XSANE_CURSOR_PREVIEW;
       }
       break;
@@ -3446,9 +3448,9 @@ static gint preview_button_press_event_handler(GtkWidget *window, GdkEvent *even
 
         p->mode = MODE_NORMAL;
 
-        GdkCursor *cursor = gdk_cursor_new(XSANE_CURSOR_PREVIEW);
+        cursor = gdk_cursor_new_for_display(gdk_display_get_default(), XSANE_CURSOR_PREVIEW);
         gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
-        gdk_cursor_unref(cursor);
+        g_object_unref(cursor);
         p->cursornr = XSANE_CURSOR_PREVIEW;
       }
       break;
@@ -3466,9 +3468,9 @@ static gint preview_button_press_event_handler(GtkWidget *window, GdkEvent *even
         {
           p->mode = MODE_NORMAL;
 
-          GdkCursor *cursor = gdk_cursor_new(XSANE_CURSOR_PREVIEW);
+          cursor = gdk_cursor_new_for_display(gdk_display_get_default(), XSANE_CURSOR_PREVIEW);
           gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
-          gdk_cursor_unref(cursor);
+          g_object_unref(cursor);
           p->cursornr = XSANE_CURSOR_PREVIEW;
         }
       }
@@ -3546,10 +3548,10 @@ static gint preview_button_press_event_handler(GtkWidget *window, GdkEvent *even
                 p->selection.coordinate[1] = p->selection.coordinate[3] = mouse_point[1];
                 p->selection_drag = TRUE;
 
-                int cursornr = GDK_CROSS;
-                GdkCursor *cursor = gdk_cursor_new(cursornr);	/* set cursor */
+                cursornr = GDK_CROSS;
+                cursor = gdk_cursor_new_for_display(gdk_display_get_default(), cursornr); /* set cursor */
                 gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
-                gdk_cursor_unref(cursor);
+                g_object_unref(cursor);
                 p->cursornr = cursornr;
               }
              break;
@@ -3567,10 +3569,10 @@ static gint preview_button_press_event_handler(GtkWidget *window, GdkEvent *even
                 p->selection_drag = TRUE;
                 preview_transform_coordinate_window_to_device(p, event->button.x, event->button.y, p->selection_pos);
 
-                int cursornr = GDK_HAND2;
-                GdkCursor *cursor = gdk_cursor_new(cursornr);	/* set curosr */
+                cursornr = GDK_HAND2;
+                cursor = gdk_cursor_new_for_display(gdk_display_get_default(), cursornr); /* set cursor */
                 gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
-                gdk_cursor_unref(cursor);
+                g_object_unref(cursor);
                 p->cursornr = cursornr;
               }
              break;
@@ -3606,10 +3608,10 @@ static gint preview_button_release_event_handler(GtkWidget *window, GdkEvent *ev
           if (p->selection_drag)
           {
             DBG(DBG_info, "selection finished\n");
-            int cursornr = XSANE_CURSOR_PREVIEW;
-            GdkCursor *cursor = gdk_cursor_new(cursornr);	/* set curosr */
+            cursornr = XSANE_CURSOR_PREVIEW;
+            cursor = gdk_cursor_new_for_display(gdk_display_get_default(), cursornr); /* set cursor */
             gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
-            gdk_cursor_unref(cursor);
+            g_object_unref(cursor);
             p->cursornr = cursornr;
           }
 
@@ -4178,9 +4180,9 @@ Preview *preview_new(void)
   gtk_widget_show(p->window);
   gtk_widget_show(p->top);
 
-  cursor = gdk_cursor_new(XSANE_CURSOR_PREVIEW);	/* set default cursor */
+  cursor = gdk_cursor_new_for_display(gdk_display_get_default(), XSANE_CURSOR_PREVIEW); /* set default cursor */
   gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
-  gdk_cursor_unref(cursor);
+  g_object_unref(cursor);
   p->cursornr = XSANE_CURSOR_PREVIEW;
 
   preview_display_valid(p);
@@ -5129,7 +5131,7 @@ static void preview_pipette_white(GtkWidget *window, gpointer data)
     GdkCursor *cursor = gdk_cursor_new_from_pixbuf(display, pixbuf, CURSOR_PIPETTE_HOT_X, CURSOR_PIPETTE_HOT_Y);
 
     gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
-    gdk_cursor_unref(cursor);
+    g_object_unref(cursor);
     g_object_unref(pixbuf);
     p->cursornr = -1;
   }
@@ -5154,7 +5156,7 @@ static void preview_pipette_gray(GtkWidget *window, gpointer data)
     GdkCursor *cursor = gdk_cursor_new_from_pixbuf(display, pixbuf, CURSOR_PIPETTE_HOT_X, CURSOR_PIPETTE_HOT_Y);
 
     gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
-    gdk_cursor_unref(cursor);
+    g_object_unref(cursor);
     g_object_unref(pixbuf);
     p->cursornr = -1;
   }
@@ -5179,7 +5181,7 @@ static void preview_pipette_black(GtkWidget *window, gpointer data)
     GdkCursor *cursor = gdk_cursor_new_from_pixbuf(display, pixbuf, CURSOR_PIPETTE_HOT_X, CURSOR_PIPETTE_HOT_Y);
 
     gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
-    gdk_cursor_unref(cursor);
+    g_object_unref(cursor);
     g_object_unref(pixbuf);
     p->cursornr = -1;
   }
@@ -5204,7 +5206,7 @@ static void preview_init_autoraise_scan_area(GtkWidget *window, gpointer data)
     GdkCursor *cursor = gdk_cursor_new_from_pixbuf(display, pixbuf, CURSOR_AUTORAISE_SCAN_AREA_HOT_X, CURSOR_AUTORAISE_SCAN_AREA_HOT_Y);
 
     gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
-    gdk_cursor_unref(cursor);
+    g_object_unref(cursor);
     g_object_unref(pixbuf);
     p->cursornr = -1;
   }
@@ -5229,7 +5231,7 @@ static void preview_zoom_in(GtkWidget *window, gpointer data)
     GdkCursor *cursor = gdk_cursor_new_from_pixbuf(display, pixbuf, CURSOR_ZOOM_HOT_X, CURSOR_ZOOM_HOT_Y);
 
     gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
-    gdk_cursor_unref(cursor);
+    g_object_unref(cursor);
     g_object_unref(pixbuf);
     p->cursornr = -1;
   }

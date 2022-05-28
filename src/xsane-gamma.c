@@ -228,10 +228,12 @@ static void xsane_draw_histogram_with_points(XsaneHistogram *hist,
 
   gtk_widget_queue_draw(hist->widget);
 
+#if 0 // needed?
   if (gtk_widget_get_window(hist->widget))
   {
     gdk_window_process_updates(gtk_widget_get_window(hist->widget), FALSE);
   }
+#endif
 }
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
@@ -316,11 +318,12 @@ static void xsane_draw_histogram_with_lines(XsaneHistogram *hist,
   cairo_destroy(cr);
 
   gtk_widget_queue_draw(hist->widget);
-
+#if 0 // needed?
   if (gtk_widget_get_window(hist->widget))
   {
     gdk_window_process_updates(gtk_widget_get_window(hist->widget), FALSE);
   }
+#endif
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -438,11 +441,12 @@ void xsane_establish_slider(XsaneSlider *slider)
   g_object_unref(pixbuf);
 
   gtk_widget_queue_draw(slider->widget);
-
+#if 0 // needed ?
   if (gtk_widget_get_window(slider->widget))
   {
     gdk_window_process_updates(gtk_widget_get_window(slider->widget), FALSE);
   }
+#endif
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -485,10 +489,12 @@ void xsane_draw_slider_level(XsaneSlider *slider)
 
   gtk_widget_queue_draw(slider->widget);
 
+#if 0 // needed?
   if (gtk_widget_get_window(slider->widget))
   {
     gdk_window_process_updates(gtk_widget_get_window(slider->widget), FALSE);
   }
+#endif
 }
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
@@ -735,7 +741,7 @@ static gboolean xsane_hist_configure_event_cb(GtkWidget *widget, GdkEventConfigu
     cairo_surface_destroy(hist->surface);
 
   GtkRequisition wanted_size;
-  gtk_widget_size_request(widget, &wanted_size);
+  gtk_widget_get_preferred_size(widget, NULL, &wanted_size);
 
   hist->surface = gdk_window_create_similar_surface(gtk_widget_get_window(widget),
                                                      CAIRO_CONTENT_COLOR,

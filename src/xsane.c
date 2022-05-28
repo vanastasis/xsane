@@ -1335,9 +1335,9 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
     gtk_list_store_append(simple_model, &iter);
     gtk_list_store_set(simple_model, &iter, 0, MENU_ITEM_VIEWER, 1, "", -1);
     gtk_list_store_append(simple_model, &iter);
-    gtk_list_store_set(simple_model, &iter, 0, MENU_ITEM_SAVE, 1, "" ,-1);
+    gtk_list_store_set(simple_model, &iter, 0, MENU_ITEM_SAVE, 1, "" , -1);
     gtk_list_store_append(simple_model, &iter);
-    gtk_list_store_set(simple_model, &iter, 0, MENU_ITEM_COPY, 1, ""-1);
+    gtk_list_store_set(simple_model, &iter, 0, MENU_ITEM_COPY, 1, "", -1);
     gtk_list_store_append(simple_model, &iter);
     gtk_list_store_set(simple_model, &iter, 0, MENU_ITEM_MULTIPAGE, 1, "", -1);
     gtk_list_store_append(simple_model, &iter);
