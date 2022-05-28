@@ -448,8 +448,8 @@ void xsane_email_dialog()
   /* progress bar */
   xsane.project_progress_bar = (GtkProgressBar *) gtk_progress_bar_new();
   gtk_box_pack_start(GTK_BOX(email_scan_vbox), (GtkWidget *) xsane.project_progress_bar, FALSE, FALSE, 0);
-  gtk_progress_set_show_text(GTK_PROGRESS(xsane.project_progress_bar), TRUE);
-  gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), "");
+  gtk_progress_bar_set_show_text(xsane.project_progress_bar, TRUE);
+  gtk_progress_bar_set_text(xsane.project_progress_bar, "");
   gtk_widget_show(GTK_WIDGET(xsane.project_progress_bar));
 
 
@@ -524,14 +524,14 @@ static void xsane_email_project_display_status()
  
         if (xsane.project_progress_bar)
         {
-          gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), _(xsane.email_status));
+          gtk_progress_bar_set_text(xsane.project_progress_bar, _(xsane.email_status));
         }
       }
 
       xsane.email_progress_val = (double) val / 100.0;
       if (xsane.project_progress_bar)
       {
-        xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), xsane.email_progress_val);
+        xsane_progress_bar_set_fraction(xsane.project_progress_bar, xsane.email_progress_val);
       }
 
       DBG(DBG_info, "reading from lockfile: email_status %s, email_progress_val %1.3f\n" , xsane.email_status, xsane.email_progress_val);
@@ -560,8 +560,8 @@ static void xsane_email_project_display_status()
     DBG(DBG_info, "no lockfile present\n");
     if (xsane.project_progress_bar)
     {
-      gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), _(xsane.email_status));
-      xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), xsane.email_progress_val);
+      gtk_progress_bar_set_text(xsane.project_progress_bar, _(xsane.email_status));
+      xsane_progress_bar_set_fraction(xsane.project_progress_bar, xsane.email_progress_val);
     }
   
     while (gtk_events_pending())
@@ -820,8 +820,8 @@ static void xsane_email_project_load()
     fclose(projectfile);
   }
 
-  gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), _(xsane.email_status));
-  xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), xsane.email_progress_val);
+  gtk_progress_bar_set_text(xsane.project_progress_bar, _(xsane.email_status));
+  xsane_progress_bar_set_fraction(xsane.project_progress_bar, xsane.email_progress_val);
 
   xsane_email_project_display_status();
 
@@ -918,14 +918,14 @@ void xsane_email_project_save()
 
     snprintf(buf, 33, "%s@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@", xsane.email_status); /* fill 32 characters status line */
     fprintf(projectfile, "%s\n", buf); /* first line is status of email */
-    gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), _(xsane.email_status));
-    xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), 0.0);
+    gtk_progress_bar_set_text(xsane.project_progress_bar, _(xsane.email_status));
+    xsane_progress_bar_set_fraction(xsane.project_progress_bar, 0.0);
   }
   else
   {
     fprintf(projectfile, "                                \n"); /* no email status */
-    gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), "");
-    xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), 0.0);
+    gtk_progress_bar_set_text(xsane.project_progress_bar, "");
+    xsane_progress_bar_set_fraction(xsane.project_progress_bar, 0.0);
   }
 
   if (xsane.email_receiver)
@@ -1498,8 +1498,8 @@ static void xsane_email_edit_callback(GtkWidget *widget, gpointer data)
     xsane_back_gtk_make_path(sizeof(outfilename), outfilename, 0, 0, "xsane-viewer-", xsane.dev_name, ".pnm", XSANE_PATH_TMP);
     xsane_copy_file_by_name(outfilename, filename, xsane.multipage_progress_bar, &cancel_save);
 
-    gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), "");
-    xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), 0.0);
+    gtk_progress_bar_set_text(xsane.project_progress_bar, "");
+    xsane_progress_bar_set_fraction(xsane.project_progress_bar, 0.0);
 
     xsane_viewer_new(outfilename, NULL, FALSE, filename, VIEWER_NO_NAME_MODIFICATION, IMAGE_SAVED);
   }

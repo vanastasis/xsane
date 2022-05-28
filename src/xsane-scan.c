@@ -1489,8 +1489,8 @@ void xsane_scan_done(SANE_Status status)
 
       xsane_multipage_project_save();
 
-      gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), _(xsane.multipage_status));
-      xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), 0.0);
+      gtk_progress_bar_set_text(xsane.project_progress_bar, _(xsane.multipage_status));
+      xsane_progress_bar_set_fraction(xsane.project_progress_bar, 0.0);
     }
     else if (xsane.xsane_mode == XSANE_FAX)
     {
@@ -1528,8 +1528,8 @@ void xsane_scan_done(SANE_Status status)
 
       xsane_fax_project_save();
 
-      gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), _(xsane.fax_status));
-      xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), 0.0);
+      gtk_progress_bar_set_text(xsane.project_progress_bar, _(xsane.fax_status));
+      xsane_progress_bar_set_fraction(xsane.project_progress_bar, 0.0);
     }
 #ifdef XSANE_ACTIVATE_EMAIL
     else if (xsane.xsane_mode == XSANE_EMAIL)
@@ -1568,8 +1568,8 @@ void xsane_scan_done(SANE_Status status)
 
       xsane_email_project_save();
 
-      gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), _(xsane.email_status));
-      xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), 0.0);
+      gtk_progress_bar_set_text(xsane.project_progress_bar, _(xsane.email_status));
+      xsane_progress_bar_set_fraction(xsane.project_progress_bar, 0.0);
     }
 #endif
   }

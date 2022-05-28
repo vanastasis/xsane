@@ -747,8 +747,8 @@ void xsane_progress_new(const char *bar_text, const char *info, XsaneCancelCallb
   DBG(DBG_proc, "xsane_progress_new\n");
 
   gtk_label_set_text(GTK_LABEL(xsane.info_label), info);
-  gtk_progress_set_format_string(GTK_PROGRESS(xsane.progress_bar), bar_text); 
-  gtk_progress_bar_update(GTK_PROGRESS_BAR(xsane.progress_bar), 0.0);
+  gtk_progress_bar_set_text(xsane.progress_bar, bar_text);
+  gtk_progress_bar_set_fraction(xsane.progress_bar, 0.0);
   gtk_widget_set_sensitive(GTK_WIDGET(xsane.cancel_button), TRUE);
   g_object_set_data(G_OBJECT(xsane.cancel_button), "progress-cancel-data-pointer", cancel_data_pointer);
   g_signal_connect(G_OBJECT(xsane.cancel_button), "clicked", G_CALLBACK(xsane_progress_cancel), callback);
@@ -762,8 +762,8 @@ void xsane_progress_clear()
   DBG(DBG_proc, "xsane_progress_clear\n");
 
   /* do not call xsane_update_param() here because it overrites the good scanning parameters with bad guessed ones */
-  gtk_progress_set_format_string(GTK_PROGRESS(xsane.progress_bar), ""); 
-  gtk_progress_bar_update(GTK_PROGRESS_BAR(xsane.progress_bar), 0.0);
+  gtk_progress_bar_set_text(xsane.progress_bar, "");
+  gtk_progress_bar_set_fraction(xsane.progress_bar, 0.0);
   gtk_widget_set_sensitive(GTK_WIDGET(xsane.cancel_button), FALSE);
 
   if (xsane.cancel_callback)
@@ -789,7 +789,7 @@ void xsane_progress_update(gdouble newval)
     newval = 1.0;
   }
 
-  gtk_progress_bar_update(GTK_PROGRESS_BAR(xsane.progress_bar), newval);
+  gtk_progress_bar_set_fraction(xsane.progress_bar, newval);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -1740,7 +1740,7 @@ void xsane_update_param(void *arg)
     dy = fabs(xsane.preview->selection.coordinate[3] - xsane.preview->selection.coordinate[1]) / preferences.length_unit;
 
     snprintf(buf, sizeof(buf), "%1.2f %s x %1.2f %s", dx, unit, dy, unit);
-    gtk_progress_set_format_string(GTK_PROGRESS(xsane.progress_bar), buf);
+    gtk_progress_bar_set_text(xsane.progress_bar, buf);
   }
 
   xsane_update_histogram(TRUE /* update raw */);

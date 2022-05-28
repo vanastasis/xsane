@@ -350,7 +350,7 @@ static void xsane_viewer_save_callback(GtkWidget *window, gpointer data)
     }
 
     snprintf(buf, sizeof(buf), "%s: %s", PROGRESS_SAVING_DATA, v->output_filename);
-    gtk_progress_set_format_string(GTK_PROGRESS(v->progress_bar), buf);
+    gtk_progress_bar_set_text(v->progress_bar, buf);
 
     xsane_copy_file_by_name(v->output_filename, v->filename, v->progress_bar, &v->cancel_save);
   }
@@ -459,7 +459,7 @@ static void xsane_viewer_clone_callback(GtkWidget *window, gpointer data)
   xsane_viewer_set_sensitivity(v, FALSE);
 
   xsane_back_gtk_make_path(sizeof(outfilename), outfilename, 0, 0, "xsane-viewer-", xsane.dev_name, ".ppm", XSANE_PATH_TMP);
-  gtk_progress_set_format_string(GTK_PROGRESS(v->progress_bar), PROGRESS_CLONING_DATA);
+  gtk_progress_bar_set_text(v->progress_bar, PROGRESS_CLONING_DATA);
   xsane_copy_file_by_name(outfilename, v->filename, v->progress_bar, &v->cancel_save);
 
   xsane_viewer_set_sensitivity(v, TRUE);
@@ -1115,9 +1115,9 @@ static void xsane_viewer_scale_image(GtkWidget *window, gpointer data)
    return;
   }
 
-  gtk_progress_set_format_string(GTK_PROGRESS(v->progress_bar), PROGRESS_SCALING_DATA);
+  gtk_progress_bar_set_text(v->progress_bar, PROGRESS_SCALING_DATA);
 
-  xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(v->progress_bar), 0.0);
+  xsane_progress_bar_set_fraction(v->progress_bar, 0.0);
 
   if (v->bind_scale)
   {
@@ -1129,8 +1129,8 @@ static void xsane_viewer_scale_image(GtkWidget *window, gpointer data)
   fclose(infile);
   fclose(outfile);
 
-  gtk_progress_set_format_string(GTK_PROGRESS(v->progress_bar), "");
-  xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(v->progress_bar), 0.0);
+  gtk_progress_bar_set_text(v->progress_bar, "");
+  xsane_progress_bar_set_fraction(v->progress_bar, 0.0);
 
   if (v->undo_filename)
   {
@@ -1202,17 +1202,17 @@ static void xsane_viewer_despeckle_image(GtkWidget *window, gpointer data)
    return;
   }
 
-  gtk_progress_set_format_string(GTK_PROGRESS(v->progress_bar), PROGRESS_DESPECKLING_DATA);
+  gtk_progress_bar_set_text(v->progress_bar, PROGRESS_DESPECKLING_DATA);
 
-  xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(v->progress_bar), 0.0);
+  xsane_progress_bar_set_fraction(v->progress_bar, 0.0);
 
   xsane_save_despeckle_image(outfile, infile, &image_info, v->despeckle_radius, v->progress_bar, &v->cancel_save);
 
   fclose(infile);
   fclose(outfile);
 
-  gtk_progress_set_format_string(GTK_PROGRESS(v->progress_bar), "");
-  xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(v->progress_bar), 0.0);
+  gtk_progress_bar_set_text(v->progress_bar, "");
+  xsane_progress_bar_set_fraction(v->progress_bar, 0.0);
 
   if (v->undo_filename)
   {
@@ -1284,17 +1284,17 @@ static void xsane_viewer_blur_image(GtkWidget *window, gpointer data)
    return;
   }
 
-  gtk_progress_set_format_string(GTK_PROGRESS(v->progress_bar), PROGRESS_BLURING_DATA);
+  gtk_progress_bar_set_text(v->progress_bar, PROGRESS_BLURING_DATA);
 
-  xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(v->progress_bar), 0.0);
+  xsane_progress_bar_set_fraction(v->progress_bar, 0.0);
 
   xsane_save_blur_image(outfile, infile, &image_info, v->blur_radius, v->progress_bar, &v->cancel_save);
 
   fclose(infile);
   fclose(outfile);
 
-  gtk_progress_set_format_string(GTK_PROGRESS(v->progress_bar), "");
-  xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(v->progress_bar), 0.0);
+  gtk_progress_bar_set_text(v->progress_bar, "");
+  xsane_progress_bar_set_fraction(v->progress_bar, 0.0);
 
   if (v->undo_filename)
   {
@@ -1374,22 +1374,22 @@ static void xsane_viewer_rotate(Viewer *v, guint rotation)
 
   if (rotation <4)
   {
-    gtk_progress_set_format_string(GTK_PROGRESS(v->progress_bar), PROGRESS_ROTATING_DATA);
+    gtk_progress_bar_set_text(v->progress_bar, PROGRESS_ROTATING_DATA);
   }
   else
   {
-    gtk_progress_set_format_string(GTK_PROGRESS(v->progress_bar), PROGRESS_MIRRORING_DATA);
+    gtk_progress_bar_set_text(v->progress_bar, PROGRESS_MIRRORING_DATA);
   }
 
-  xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(v->progress_bar), 0.0);
+  xsane_progress_bar_set_fraction(v->progress_bar, 0.0);
 
   xsane_save_rotate_image(outfile, infile, &image_info, rotation, v->progress_bar, &v->cancel_save);
 
   fclose(infile);
   fclose(outfile);
 
-  gtk_progress_set_format_string(GTK_PROGRESS(v->progress_bar), "");
-  xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(v->progress_bar), 0.0);
+  gtk_progress_bar_set_text(v->progress_bar, "");
+  xsane_progress_bar_set_fraction(v->progress_bar, 0.0);
 
   if (v->undo_filename)
   {
@@ -3201,8 +3201,8 @@ Viewer *xsane_viewer_new(const char *filename, const char *selection_filetype, i
   gtk_widget_set_size_request(v->progress_bar, 0, 25);
 #endif
   gtk_box_pack_start(GTK_BOX(vbox), (GtkWidget *) v->progress_bar, FALSE, FALSE, 0);
-  gtk_progress_set_show_text(GTK_PROGRESS(v->progress_bar), TRUE);
-  gtk_progress_set_format_string(GTK_PROGRESS(v->progress_bar), "");
+  gtk_progress_bar_set_show_text(v->progress_bar, TRUE);
+  gtk_progress_bar_set_text(v->progress_bar, "");
   gtk_widget_show(GTK_WIDGET(v->progress_bar));
 
   xsane_viewer_set_sensitivity(v, TRUE);

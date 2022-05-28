@@ -5434,8 +5434,8 @@ static void xsane_device_dialog(void)
 
   /* progress bar */
   xsane.progress_bar = (GtkProgressBar *) gtk_progress_bar_new();
-  gtk_progress_set_show_text(GTK_PROGRESS(xsane.progress_bar), TRUE);
-  gtk_progress_set_format_string(GTK_PROGRESS(xsane.progress_bar), "");
+  gtk_progress_bar_set_show_text(xsane.progress_bar, TRUE);
+  gtk_progress_bar_set_text(xsane.progress_bar, "");
   gtk_widget_show(GTK_WIDGET(xsane.progress_bar));
   gtk_table_attach_defaults(GTK_TABLE(table), GTK_WIDGET(xsane.progress_bar), 0, 1, 1, 2);
 

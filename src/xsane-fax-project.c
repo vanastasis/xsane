@@ -260,8 +260,8 @@ void xsane_fax_dialog()
   /* progress bar */
   xsane.project_progress_bar = (GtkProgressBar *) gtk_progress_bar_new();
   gtk_box_pack_start(GTK_BOX(fax_scan_vbox), (GtkWidget *) xsane.project_progress_bar, FALSE, FALSE, 0);
-  gtk_progress_set_show_text(GTK_PROGRESS(xsane.project_progress_bar), TRUE);
-  gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), "");
+  gtk_progress_bar_set_show_text(xsane.project_progress_bar, TRUE);
+  gtk_progress_bar_set_text(xsane.project_progress_bar, "");
   gtk_widget_show(GTK_WIDGET(xsane.project_progress_bar));
 
 
@@ -410,8 +410,8 @@ static void xsane_fax_project_load()
 
   g_signal_connect(G_OBJECT(xsane.fax_receiver_entry), "changed", G_CALLBACK(xsane_fax_receiver_changed_callback), NULL);
 
-  gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), _(xsane.fax_status));
-  xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), 0.0);
+  gtk_progress_bar_set_text(xsane.project_progress_bar, _(xsane.fax_status));
+  xsane_progress_bar_set_fraction(xsane.project_progress_bar, 0.0);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -507,14 +507,14 @@ void xsane_fax_project_save()
 
     snprintf(buf, 33, "%s@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@", xsane.fax_status); /* fill 32 characters status line */
     fprintf(projectfile, "%s\n", buf); /* first line is status of mail */
-    gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), _(xsane.fax_status));
-    xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), 0.0);
+    gtk_progress_bar_set_text(xsane.project_progress_bar, _(xsane.fax_status));
+    xsane_progress_bar_set_fraction(xsane.project_progress_bar, 0.0);
   }
   else
   {
     fprintf(projectfile, "                                \n"); /* no mail status */
-    gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), "");
-    xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), 0.0);
+    gtk_progress_bar_set_text(xsane.project_progress_bar, "");
+    xsane_progress_bar_set_fraction(xsane.project_progress_bar, 0.0);
   }
 
   if (xsane.fax_receiver)
@@ -593,8 +593,8 @@ static void xsane_fax_receiver_changed_callback(GtkWidget *widget, gpointer data
 
   xsane_fax_project_save();
 
-  gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), _(xsane.fax_status));
-  xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), 0.0);
+  gtk_progress_bar_set_text(xsane.project_progress_bar, _(xsane.fax_status));
+  xsane_progress_bar_set_fraction(xsane.project_progress_bar, 0.0);
 }
 
 /* ----------------------------------------------------------------------------------------------------------------- */
@@ -1166,8 +1166,8 @@ static int xsane_fax_convert_pnm_to_ps(const char *source_filename, const char *
 
   /* open progressbar */
   snprintf(buf, sizeof(buf), "%s - %s", PROGRESS_CONVERTING_DATA, source_filename);
-  gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), buf);
-  xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), 0.0);
+  gtk_progress_bar_set_text(xsane.project_progress_bar, buf);
+  xsane_progress_bar_set_fraction(xsane.project_progress_bar, 0.0);
 
   while (gtk_events_pending())
   {
@@ -1233,8 +1233,8 @@ static int xsane_fax_convert_pnm_to_ps(const char *source_filename, const char *
     xsane_back_gtk_error(buf, TRUE);
   }
 
-  gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), "");
-  xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), 0.0);
+  gtk_progress_bar_set_text(xsane.project_progress_bar, "");
+  xsane_progress_bar_set_fraction(xsane.project_progress_bar, 0.0);
 
   while (gtk_events_pending())
   {
@@ -1407,8 +1407,8 @@ static void xsane_fax_send()
     }
     xsane.fax_status = strdup(TEXT_FAX_STATUS_QUEUEING_FAX);
     xsane_fax_project_update_project_status();
-    gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), _(xsane.fax_status));
-    xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), 0.0);
+    gtk_progress_bar_set_text(xsane.project_progress_bar, _(xsane.fax_status));
+    xsane_progress_bar_set_fraction(xsane.project_progress_bar, 0.0);
 
     while (pid)
     {
@@ -1450,8 +1450,8 @@ static void xsane_fax_send()
 
     xsane.fax_status = strdup(TEXT_FAX_STATUS_FAX_QUEUED);
     xsane_fax_project_update_project_status();
-    gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), _(xsane.fax_status));
-    xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), 0.0);
+    gtk_progress_bar_set_text(xsane.project_progress_bar, _(xsane.fax_status));
+    xsane_progress_bar_set_fraction(xsane.project_progress_bar, 0.0);
 
     xsane_set_sensitivity(TRUE);
 

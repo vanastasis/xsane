@@ -754,7 +754,7 @@ int xsane_copy_file(FILE *outfile, FILE *infile, GtkProgressBar *progress_bar, i
   size = ftell(infile);
   fseek(infile, 0, SEEK_SET);
 
-  xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(progress_bar), 0.0);
+  xsane_progress_bar_set_fraction(progress_bar, 0.0);
 
   while (!feof(infile))
   {
@@ -847,8 +847,8 @@ int xsane_copy_file_by_name(const char *output_filename, const char *input_filen
   fclose(infile);
   fclose(outfile);
 
-  gtk_progress_set_format_string(GTK_PROGRESS(progress_bar), "");
-  xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(progress_bar), 0.0);
+  gtk_progress_bar_set_text(progress_bar, "");
+  xsane_progress_bar_set_fraction(progress_bar, 0.0);
 
  return (*cancel_save);
 }
@@ -6526,7 +6526,7 @@ int xsane_save_image_as_text(const char *output_filename, const char *input_file
  
   if (ocr_progress) /* pipe available */
   {
-    xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(progress_bar), 0.0);
+    xsane_progress_bar_set_fraction(progress_bar, 0.0);
  
     while (!feof(ocr_progress))
     {
@@ -6541,7 +6541,7 @@ int xsane_save_image_as_text(const char *output_filename, const char *input_file
 
         sscanf(buf + strlen(preferences.ocr_progress_keyword), "%d %d", &progress, &subprogress);
         snprintf(buf, sizeof(buf), "%s (%d:%d)", PROGRESS_OCR, progress, subprogress);
-        gtk_progress_set_format_string(GTK_PROGRESS(progress_bar), buf);
+        gtk_progress_bar_set_text(progress_bar, buf);
  
         double fprogress = progress / 100.0;
  
@@ -6555,7 +6555,7 @@ int xsane_save_image_as_text(const char *output_filename, const char *input_file
           fprogress = 1.0;
         }
  
-        xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(progress_bar), fprogress);
+        xsane_progress_bar_set_fraction(progress_bar, fprogress);
       }
  
       while (gtk_events_pending())
@@ -6564,8 +6564,8 @@ int xsane_save_image_as_text(const char *output_filename, const char *input_file
       }
     }
  
-    gtk_progress_set_format_string(GTK_PROGRESS(progress_bar), "");
-    xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(progress_bar), 0.0);
+    gtk_progress_bar_set_text(progress_bar, "");
+    xsane_progress_bar_set_fraction(progress_bar, 0.0);
   }
   else /* no pipe available */
   {
@@ -6641,8 +6641,8 @@ int xsane_save_image_as(const char *output_filename, const char *input_filename,
 
     snprintf(buf, sizeof(buf), "%s: %s", PROGRESS_PACKING_DATA, output_filename);
 
-    gtk_progress_set_format_string(GTK_PROGRESS(progress_bar), buf);
-    xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(progress_bar), 0.0);
+    gtk_progress_bar_set_text(progress_bar, buf);
+    xsane_progress_bar_set_fraction(progress_bar, 0.0);
 
     xsane_save_image_as_lineart(temporary_filename, input_filename, progress_bar, cancel_save);
 
@@ -6687,9 +6687,9 @@ int xsane_save_image_as(const char *output_filename, const char *input_filename,
     snprintf(buf, sizeof(buf), "%s", PROGRESS_SAVING_DATA);
   }
 
-  gtk_progress_bar_set_ellipsize(GTK_PROGRESS_BAR(progress_bar), PANGO_ELLIPSIZE_START); /* this is new API, can be removed for old GTK versions */
-  gtk_progress_set_format_string(GTK_PROGRESS(progress_bar), buf);
-  xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(progress_bar), 0.0);
+  gtk_progress_bar_set_ellipsize(progress_bar, PANGO_ELLIPSIZE_START); /* this is new API, can be removed for old GTK versions */
+  gtk_progress_bar_set_text(progress_bar, buf);
+  xsane_progress_bar_set_fraction(progress_bar, 0.0);
 
 
 #ifdef HAVE_LIBTIFF
@@ -6840,8 +6840,8 @@ int xsane_save_image_as(const char *output_filename, const char *input_filename,
             remove(input_filename); /* remove lineart pbm file  */
           }
 
-          gtk_progress_set_format_string(GTK_PROGRESS(progress_bar), "");
-          xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(progress_bar), 0.0);
+          gtk_progress_bar_set_text(progress_bar, "");
+          xsane_progress_bar_set_fraction(progress_bar, 0.0);
 
           return -2;
         }
@@ -6861,8 +6861,8 @@ int xsane_save_image_as(const char *output_filename, const char *input_filename,
         remove(input_filename); /* remove lineart pbm file  */
       }
 
-      gtk_progress_set_format_string(GTK_PROGRESS(progress_bar), "");
-      xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(progress_bar), 0.0);
+      gtk_progress_bar_set_text(progress_bar, "");
+      xsane_progress_bar_set_fraction(progress_bar, 0.0);
 
      return -2;
     }
@@ -6887,8 +6887,8 @@ int xsane_save_image_as(const char *output_filename, const char *input_filename,
     remove(output_filename);
   }
 
-  gtk_progress_set_format_string(GTK_PROGRESS(progress_bar), "");
-  xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(progress_bar), 0.0);
+  gtk_progress_bar_set_text(progress_bar, "");
+  xsane_progress_bar_set_fraction(progress_bar, 0.0);
 
  return (*cancel_save);
 }

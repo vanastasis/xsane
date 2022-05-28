@@ -308,8 +308,8 @@ void xsane_multipage_dialog()
   /* progress bar */
   xsane.project_progress_bar = (GtkProgressBar *) gtk_progress_bar_new();
   gtk_box_pack_start(GTK_BOX(multipage_scan_vbox), (GtkWidget *) xsane.project_progress_bar, FALSE, FALSE, 0);
-  gtk_progress_set_show_text(GTK_PROGRESS(xsane.project_progress_bar), TRUE);
-  gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), "");
+  gtk_progress_bar_set_show_text(xsane.project_progress_bar, TRUE);
+  gtk_progress_bar_set_text(xsane.project_progress_bar, "");
   gtk_widget_show(GTK_WIDGET(xsane.project_progress_bar));
 
 
@@ -469,8 +469,8 @@ static void xsane_multipage_project_load()
     fclose(projectfile);
   }
 
-  gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), _(xsane.multipage_status));
-  xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), 0.0);
+  gtk_progress_bar_set_text(xsane.project_progress_bar, _(xsane.multipage_status));
+  xsane_progress_bar_set_fraction(xsane.project_progress_bar, 0.0);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -542,14 +542,14 @@ void xsane_multipage_project_save()
 
     snprintf(buf, 33, "%s@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@", xsane.multipage_status); /* fill 32 characters status line */
     fprintf(projectfile, "%s\n", buf); /* first line is status of multipage */
-    gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), _(xsane.multipage_status));
-    xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), 0.0);
+    gtk_progress_bar_set_text(xsane.project_progress_bar, _(xsane.multipage_status));
+    xsane_progress_bar_set_fraction(xsane.project_progress_bar, 0.0);
   }
   else
   {
     fprintf(projectfile, "                                \n"); /* no multipage status */
-    gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), "");
-    xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), 0.0);
+    gtk_progress_bar_set_text(xsane.project_progress_bar, "");
+    xsane_progress_bar_set_fraction(xsane.project_progress_bar, 0.0);
   }
 
   if (xsane.multipage_filename)
@@ -889,8 +889,8 @@ static void xsane_multipage_edit_callback(GtkWidget *widget, gpointer data)
     xsane.multipage_status = strdup(TEXT_PROJECT_STATUS_CHANGED);
     xsane_multipage_project_save();
 
-    gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), _(xsane.multipage_status));
-    xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), 0.0);
+    gtk_progress_bar_set_text(xsane.project_progress_bar, _(xsane.multipage_status));
+    xsane_progress_bar_set_fraction(xsane.project_progress_bar, 0.0);
 
     xsane_viewer_new(outfilename, NULL, FALSE, filename, VIEWER_NO_NAME_MODIFICATION, IMAGE_SAVED);
   }
@@ -933,8 +933,8 @@ static void xsane_multipage_save_file()
   }
   xsane.multipage_status = strdup(TEXT_PROJECT_STATUS_FILE_SAVING);
 
-  gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), _(xsane.multipage_status));
-  xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), 0.0);
+  gtk_progress_bar_set_text(xsane.project_progress_bar, _(xsane.multipage_status));
+  xsane_progress_bar_set_fraction(xsane.project_progress_bar, 0.0);
 
 
   snprintf(multipage_filename, sizeof(multipage_filename), "%s%s", preferences.multipage_project, preferences.multipage_filetype);
@@ -987,8 +987,8 @@ static void xsane_multipage_save_file()
         }
         xsane.multipage_status = strdup(TEXT_PROJECT_STATUS_FILE_SAVING_ABORTED);
 
-        gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), _(xsane.multipage_status));
-        xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), 0.0);
+        gtk_progress_bar_set_text(xsane.project_progress_bar, _(xsane.multipage_status));
+        xsane_progress_bar_set_fraction(xsane.project_progress_bar, 0.0);
        return;
       }
     }
@@ -1023,8 +1023,8 @@ static void xsane_multipage_save_file()
       }
       xsane.multipage_status = strdup(TEXT_PROJECT_STATUS_FILE_SAVING_ERROR);
 
-      gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), _(xsane.multipage_status));
-      xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), 0.0);
+      gtk_progress_bar_set_text(xsane.project_progress_bar, _(xsane.multipage_status));
+      xsane_progress_bar_set_fraction(xsane.project_progress_bar, 0.0);
      return;
     }
 
@@ -1054,8 +1054,8 @@ static void xsane_multipage_save_file()
       }
       xsane.multipage_status = strdup(TEXT_PROJECT_STATUS_FILE_SAVING_ERROR);
 
-      gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), _(xsane.multipage_status));
-      xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), 0.0);
+      gtk_progress_bar_set_text(xsane.project_progress_bar, _(xsane.multipage_status));
+      xsane_progress_bar_set_fraction(xsane.project_progress_bar, 0.0);
      return;
     }
   }
@@ -1073,8 +1073,8 @@ static void xsane_multipage_save_file()
     }
     xsane.multipage_status = strdup(TEXT_PROJECT_STATUS_FILE_SAVING_ERROR);
 
-    gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), _(xsane.multipage_status));
-    xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), 0.0);
+    gtk_progress_bar_set_text(xsane.project_progress_bar, _(xsane.multipage_status));
+    xsane_progress_bar_set_fraction(xsane.project_progress_bar, 0.0);
    return;
   }
 
@@ -1120,8 +1120,8 @@ static void xsane_multipage_save_file()
 
       snprintf(buf, sizeof(buf), "%s", PROGRESS_PACKING_DATA);
                                                                                                                          
-      gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), buf);
-      xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), 0.0);
+      gtk_progress_bar_set_text(xsane.project_progress_bar, buf);
+      xsane_progress_bar_set_fraction(xsane.project_progress_bar, 0.0);
                                                                                                                          
       while (gtk_events_pending())
       {
@@ -1151,7 +1151,7 @@ static void xsane_multipage_save_file()
     }
 
     snprintf(buf, sizeof(buf), "%s %s %d/%d", _(xsane.multipage_status), PROGRESS_PAGE, page, pages);
-    gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), buf);
+    gtk_progress_bar_set_text(xsane.project_progress_bar, buf);
 
 
     if (output_format == XSANE_PS)
@@ -1266,8 +1266,8 @@ static void xsane_multipage_save_file()
   }
   xsane_multipage_project_save();
 
-  gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), _(xsane.multipage_status));
-  xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), 0.0);
+  gtk_progress_bar_set_text(xsane.project_progress_bar, _(xsane.multipage_status));
+  xsane_progress_bar_set_fraction(xsane.project_progress_bar, 0.0);
 
   xsane_multipage_project_set_sensitive(TRUE);
   xsane_set_sensitivity(TRUE); /* allow changing xsane mode */
