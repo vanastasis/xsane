@@ -751,8 +751,7 @@ static gboolean xsane_hist_configure_event_cb(GtkWidget *widget, GdkEventConfigu
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-// static gboolean xsane_hist_draw_cb(GtkWidget *widget, cairo_t *cr, gpointer data) // gtk3
-gboolean xsane_hist_draw_cb(GtkWidget *widget, GdkEventExpose *event, gpointer data)
+static gboolean xsane_hist_draw_cb(GtkWidget *widget, cairo_t *cr, gpointer data)
 {
  XsaneHistogram *hist = (XsaneHistogram*) data;
 
@@ -760,16 +759,9 @@ gboolean xsane_hist_draw_cb(GtkWidget *widget, GdkEventExpose *event, gpointer d
 
   if (!hist->surface) return FALSE;
 
-  cairo_t *cr;
-
-//  cr = cairo_create(hist->surface);
-  cr = gdk_cairo_create(gtk_widget_get_window(widget));
-
   cairo_set_operator(cr, CAIRO_OPERATOR_SOURCE);
   cairo_set_source_surface(cr, hist->surface, 0, 0);
   cairo_paint(cr);
-
-  cairo_destroy(cr);
 
   return FALSE;
 }
@@ -787,8 +779,7 @@ void xsane_create_histogram(GtkWidget *parent, const char *title, int width, int
   gtk_widget_set_size_request(hist->widget, width, height);
   gtk_container_add(GTK_CONTAINER(hist->frame), hist->widget);
   hist->surface = NULL;
-  // g_signal_connect(hist->drawing_area, "draw",            G_CALLBACK(xsane_hist_draw_cb), hist); // gtk3!
-  g_signal_connect(hist->widget, "expose_event",    G_CALLBACK(xsane_hist_draw_cb), hist);
+  g_signal_connect(hist->widget, "draw",            G_CALLBACK(xsane_hist_draw_cb), hist);
   g_signal_connect(hist->widget, "configure-event", G_CALLBACK(xsane_hist_configure_event_cb), hist);
 
   gtk_box_pack_start(GTK_BOX(parent), hist->frame, FALSE, FALSE, 2);

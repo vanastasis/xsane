@@ -213,8 +213,8 @@ static void preview_scan_done(Preview *p, int save_image);
 static void preview_scan_start(Preview *p);
 static int preview_make_image_path(Preview *p, size_t filename_size, char *filename, int level);
 static void preview_restore_image(Preview *p);
-static gint preview_expose_event_handler_start(GtkWidget *window, GdkEvent *event, gpointer data);
-static gint preview_expose_event_handler_end(GtkWidget *window, GdkEvent *event, gpointer data);
+static gboolean preview_draw_event_handler_start(GtkWidget *window, cairo_t *cr, gpointer data);
+static gboolean preview_draw_event_handler_end(GtkWidget *window, cairo_t *cr, gpointer data);
 static gboolean preview_hold_event_handler(gpointer data);
 static gint preview_motion_event_handler(GtkWidget *window, GdkEvent *event, gpointer data);
 static gint preview_button_press_event_handler(GtkWidget *window, GdkEvent *event, gpointer data);
@@ -3632,40 +3632,35 @@ static gint preview_button_release_event_handler(GtkWidget *window, GdkEvent *ev
 /* ---------------------------------------------------------------------------------------------------------------------- */
 static int expose_event_selection_active, expose_event_selection_maximum_active;
 
-static gint preview_expose_event_handler_start(GtkWidget *window, GdkEvent *event, gpointer data)
+static gboolean preview_draw_event_handler_start(GtkWidget *window, cairo_t *cr, gpointer data)
 {
  Preview *p = data;
 
-  DBG(DBG_proc, "preview_expose_event_handler_start\n");
+  DBG(DBG_proc, "preview_draw_event_handler_start\n");
 
-  if (event->type == GDK_EXPOSE)
-  {
-    p->drawable = TRUE;
+  p->drawable = TRUE;
 
-    expose_event_selection_active         = p->selection.active;
-    expose_event_selection_maximum_active = p->selection_maximum.active;
-    p->selection_maximum.active = FALSE;
-    p->selection.active = FALSE; /* do not draw new selections */
-    preview_draw_selection(p); /* undraw selections */
-  }
+  expose_event_selection_active         = p->selection.active;
+  expose_event_selection_maximum_active = p->selection_maximum.active;
+  p->selection_maximum.active = FALSE;
+  p->selection.active = FALSE; /* do not draw new selections */
+  p->selection_maximum.active = FALSE;
+  preview_draw_selection(p); /* undraw selections */
 
  return FALSE;
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static gint preview_expose_event_handler_end(GtkWidget *window, GdkEvent *event, gpointer data)
+static gboolean preview_draw_event_handler_end(GtkWidget *window, cairo_t *cr, gpointer data)
 {
  Preview *p = data;
 
   DBG(DBG_proc, "preview_expose_event_handler_end\n");
 
-  if (event->type == GDK_EXPOSE)
-  {
-    p->selection.active         = expose_event_selection_active;
-    p->selection_maximum.active = expose_event_selection_maximum_active;
-    preview_draw_selection(p); /* draw selections again */
-  }
+  p->selection.active         = expose_event_selection_active;
+  p->selection_maximum.active = expose_event_selection_maximum_active;
+  preview_draw_selection(p); /* draw selections again */
 
  return FALSE;
 }
@@ -3934,14 +3929,15 @@ Preview *preview_new(void)
 			GDK_BUTTON_PRESS_MASK | GDK_BUTTON_RELEASE_MASK);
 
   /* the first expose_event is responsible to undraw the selection frame */
-  g_signal_connect(G_OBJECT(p->window), "expose_event",         G_CALLBACK(preview_expose_event_handler_start), p);
+  g_signal_connect(G_OBJECT(p->window), "draw",         	G_CALLBACK(preview_draw_event_handler_start), p);
   g_signal_connect(G_OBJECT(p->window), "button_press_event",   G_CALLBACK(preview_button_press_event_handler), p);
   g_signal_connect(G_OBJECT(p->window), "motion_notify_event",  G_CALLBACK(preview_motion_event_handler), p);
   g_signal_connect(G_OBJECT(p->window), "button_release_event", G_CALLBACK(preview_button_release_event_handler), p);
 
   g_signal_connect_after(G_OBJECT(p->window), "size_allocate", G_CALLBACK(preview_area_resize_handler), p);
   /* the second expose_event is responsible to redraw the selection frame */
-  g_signal_connect_after(G_OBJECT(p->window), "expose_event",  G_CALLBACK(preview_expose_event_handler_end), p);
+  g_signal_connect_after(G_OBJECT(p->window), "draw",  		G_CALLBACK(preview_draw_event_handler_end), p);
+
 #ifdef GTK3_TODO
   /* Connect the motion-notify events of the preview area with the rulers.  Nifty stuff!  */
 

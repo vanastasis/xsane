@@ -3578,7 +3578,10 @@ static void xsane_info_dialog(GtkWidget *widget, gpointer data)
 
 /*  gtk_label_set_text((GtkLabel *)label, "HALLO"); */
 
-  button = gtk_button_new_with_label(dgettext( "gtk30", "_Close"));
+
+  button = gtk_button_new_with_mnemonic(dgettext( "gtk30", "_Close"));
+  GtkWidget *close_icon = gtk_image_new_from_icon_name("window-close",GTK_ICON_SIZE_BUTTON);
+  gtk_button_set_image(GTK_BUTTON(button), close_icon);
   gtk_widget_add_accelerator(button, "clicked", accelerator_group, GDK_KEY_Escape, 0, DEF_GTK_ACCEL_LOCKED);  
   gtk_widget_set_can_default(button, TRUE);
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_close_info_callback), info_dialog);
@@ -3677,7 +3680,9 @@ static void xsane_about_dialog(GtkWidget *widget, gpointer data)
   gtk_widget_show(label);
 
 
-  button = gtk_button_new_with_label(dgettext( "gtk30", "_Close"));
+  button = gtk_button_new_with_mnemonic(dgettext( "gtk30", "_Close"));
+  GtkWidget *close_icon = gtk_image_new_from_icon_name("window-close",GTK_ICON_SIZE_BUTTON);
+  gtk_button_set_image(GTK_BUTTON(button), close_icon);
   gtk_widget_add_accelerator(button, "clicked", accelerator_group, GDK_KEY_Escape, 0, DEF_GTK_ACCEL_LOCKED);  
   gtk_widget_set_can_default(button, TRUE);
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_close_about_dialog_callback), NULL);
@@ -3767,8 +3772,9 @@ static void xsane_about_translation_dialog(GtkWidget *widget, gpointer data)
   gtk_box_pack_start(GTK_BOX(vbox), label, FALSE, FALSE, 0);
   gtk_widget_show(label);
 
-
-  button = gtk_button_new_with_label(dgettext( "gtk30", "_Close"));
+  button = gtk_button_new_with_mnemonic(dgettext( "gtk30", "_Close"));
+  GtkWidget *close_icon = gtk_image_new_from_icon_name("window-close",GTK_ICON_SIZE_BUTTON);
+  gtk_button_set_image(GTK_BUTTON(button), close_icon);
   gtk_widget_add_accelerator(button, "clicked", accelerator_group, GDK_KEY_Escape, 0, DEF_GTK_ACCEL_LOCKED);  
   gtk_widget_set_can_default(button, TRUE);
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_close_about_translation_dialog_callback), NULL);
@@ -5450,7 +5456,7 @@ static void xsane_device_dialog(void)
 
 
   /* The Cancel button */
-  button = gtk_button_new_with_label(dgettext( "gtk30", "_Cancel"));
+  button = gtk_button_new_with_mnemonic(dgettext( "gtk30", "_Cancel"));
   xsane_back_gtk_set_tooltip(button, DESC_SCAN_CANCEL);
   gtk_widget_add_accelerator(button, "clicked", xsane.accelerator_group, GDK_KEY_Escape, 0, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
   gtk_widget_show(button);
@@ -5733,14 +5739,14 @@ static void xsane_choose_device(void)
   gtk_widget_show(button_box);
 
   /* The Cancel button */
-  button = gtk_button_new_with_label(dgettext( "gtk30", "_Cancel"));
+  button = gtk_button_new_with_mnemonic(dgettext( "gtk30", "_Cancel"));
   gtk_widget_add_accelerator(button, "clicked", device_selection_accelerator_group, GDK_KEY_Escape, 0, DEF_GTK_ACCEL_LOCKED);
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_exit), NULL);
   gtk_box_pack_start(GTK_BOX(button_box), button, TRUE, TRUE, 6);
   gtk_widget_show(button);
 
   /* The OK button */
-  button = gtk_button_new_with_label(dgettext( "gtk30", "_OK"));
+  button = gtk_button_new_with_mnemonic(dgettext( "gtk30", "_OK"));
   gtk_widget_set_can_default(button, TRUE);
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_choose_dialog_ok_callback), NULL);
   gtk_box_pack_start(GTK_BOX(button_box), button, TRUE, TRUE, 0);

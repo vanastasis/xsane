@@ -632,12 +632,12 @@ gint xsane_authorization_callback(SANE_String_Const resource,
     gtk_box_set_homogeneous(GTK_BOX(hbox), TRUE);
     gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 10);  /* y-space around buttons */
 
-    button = gtk_button_new_with_label(dgettext( "gtk30", "_Cancel"));
+    button = gtk_button_new_with_mnemonic(dgettext( "gtk30", "_Cancel"));
     g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_authorization_button_callback), GINT_TO_POINTER(-1));
     gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 10); /* x-space around cancel-button */
     gtk_widget_show(button);
 
-    button = gtk_button_new_with_label(dgettext( "gtk30", "_OK"));
+    button = gtk_button_new_with_mnemonic(dgettext( "gtk30", "_OK"));
     gtk_widget_set_can_default(button, TRUE);
     g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_authorization_button_callback), GINT_TO_POINTER(1));
     gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 10); /* x-space around OK-button */
@@ -2014,7 +2014,7 @@ int xsane_display_eula(int ask_for_accept)
     scrolled_window = gtk_scrolled_window_new(NULL, NULL);
     gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scrolled_window),
                                    GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
-    gtk_container_add(GTK_CONTAINER(hbox), scrolled_window);
+    gtk_box_pack_start(GTK_BOX(hbox), scrolled_window, TRUE, TRUE, 0);
     gtk_widget_show(scrolled_window);
  
     /* create the gtk_text_view widget */
@@ -2063,18 +2063,23 @@ int xsane_display_eula(int ask_for_accept)
     gtk_widget_add_accelerator(button, "clicked", accelerator_group, GDK_KEY_Escape, 0, DEF_GTK_ACCEL_LOCKED);
     gtk_widget_set_can_default(button, TRUE);
     g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_eula_button_callback), GINT_TO_POINTER(1) /* not accept */);
-    gtk_container_add(GTK_CONTAINER(hbox), button);
+//    gtk_container_add(GTK_CONTAINER(hbox), button);
+    gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
     gtk_widget_grab_default(button);
     gtk_widget_show(button);
 
     button = gtk_button_new_with_label(BUTTON_ACCEPT);
     g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_eula_button_callback), GINT_TO_POINTER(0) /* accept */);
-    gtk_container_add(GTK_CONTAINER(hbox), button);
+//    gtk_container_add(GTK_CONTAINER(hbox), button);
+    gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 2);
     gtk_widget_show(button);
   }
   else /* show close button */
   {
-    button = gtk_button_new_with_label(dgettext( "gtk30", "_Close"));
+
+    button = gtk_button_new_with_mnemonic(dgettext( "gtk30", "_Close"));
+    GtkWidget *close_icon = gtk_image_new_from_icon_name("window-close",GTK_ICON_SIZE_BUTTON);
+    gtk_button_set_image(GTK_BUTTON(button), close_icon);
     gtk_widget_add_accelerator(button, "clicked", accelerator_group, GDK_KEY_Escape, 0, DEF_GTK_ACCEL_LOCKED);
     gtk_widget_set_can_default(button, TRUE);
     g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_eula_button_callback), GINT_TO_POINTER(0) /* ok = accept */);
@@ -2252,7 +2257,9 @@ void xsane_display_gpl(void)
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 4);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 0); 
 
-  button = gtk_button_new_with_label(dgettext( "gtk30", "_Close"));
+  button = gtk_button_new_with_mnemonic(dgettext( "gtk30", "_Close"));
+  GtkWidget *close_icon = gtk_image_new_from_icon_name("window-close",GTK_ICON_SIZE_BUTTON);
+  gtk_button_set_image(GTK_BUTTON(button), close_icon);
   gtk_widget_add_accelerator(button, "clicked", accelerator_group, GDK_KEY_Escape, 0, DEF_GTK_ACCEL_LOCKED);
   gtk_widget_set_can_default(button, TRUE);
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_close_license_dialog_callback), (void *) 0 /* ok = accept */);
@@ -2385,14 +2392,14 @@ int xsane_front_gtk_getname_dialog(const char *dialog_title, const char *desc_te
                                                                                                                                  
   accelerator_group = gtk_accel_group_new();
   gtk_window_add_accel_group(GTK_WINDOW(getname_dialog), accelerator_group);
-                                                                                                                                 
-  button = gtk_button_new_with_label(dgettext( "gtk30", "_Cancel"));
+
+  button = gtk_button_new_with_mnemonic(dgettext( "gtk30", "_Cancel"));
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_front_gtk_getname_button_callback), GINT_TO_POINTER(-1));
   gtk_widget_add_accelerator(button, "clicked", accelerator_group, GDK_KEY_Escape, 0, DEF_GTK_ACCEL_LOCKED); /* ESC */
   gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
   gtk_widget_show(button);
-                                                                                                                                 
-  button = gtk_button_new_with_label(dgettext( "gtk30", "_OK"));
+
+  button = gtk_button_new_with_mnemonic(dgettext( "gtk30", "_OK"));
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_front_gtk_getname_button_callback), GINT_TO_POINTER(1));
   gtk_widget_set_can_default(button, TRUE);
   gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
