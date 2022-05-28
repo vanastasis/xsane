@@ -164,8 +164,6 @@ typedef struct
   guint16 *image_data_raw;	/* 3 * image_width * image_height bytes * 2 */
   u_char *image_data_enh;	/* 3 * image_width * image_height bytes */
 
-  GdkGC *gc_selection;
-  GdkGC *gc_selection_maximum;
   int selection_drag;
   int selection_drag_edge;
   double selection_pos[2];
@@ -215,7 +213,7 @@ typedef struct
   GtkWidget *full_area;		/* select full scan area */
   GtkWidget *autoraise;		/* autoraise scan area */
   GtkWidget *autoselect;	/* autoselect scan area */
-  GtkWidget *preset_area_option_menu;	/* menu for selection of preview area */
+  GtkWidget *preset_area_combobox;	/* menu for selection of preview area */
   GtkWidget *rotation_combobox;	/* combobox for selection of rotation */
   GtkWidget *ratio_combobox;	/* combobox for selection of ratio */
   GtkWidget *scanning_pixmap;	/* pixmap that shows preview is in scanning progress */
@@ -223,6 +221,9 @@ typedef struct
   GtkWidget *invalid_pixmap;	/* pixmap that shows preview is invalid */
   GtkWidget *incomplete_pixmap;	/* pixmap that shows preview is incomplete */
   GtkWidget *rgb_label;		/* label to show RGB values */
+
+ cairo_surface_t *surface_cairo;
+ gboolean drawable;
 }
 Preview;
 
@@ -260,6 +261,7 @@ extern void preview_select_full_preview_area(Preview *p);
 extern void preview_display_valid(Preview *p);
 extern void preview_create_batch_icon(const Preview *p, const Batch_Scan_Parameters *parameters,
 					GdkPixbuf** pixbuf);
+extern gboolean preview_preset_area_context_menu_callback(GdkEvent *event);
 
 /* ------------------------------------------------------------------------------------------------------ */
 

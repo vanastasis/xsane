@@ -117,6 +117,7 @@ typedef unsigned int cmsUInt32Number;
 #define XSANE_DEFAULT_DEVICE		"SANE_DEFAULT_DEVICE"
 #define XSANE_3PASS_BUFFER_RGB_SIZE	1024
 #define TEXTBUFSIZE			255
+#define BIGTEXTBUFSIZE			5000
 
 #ifndef M_PI_2
 # define M_PI_2 1.57079632679489661923 /* pi/2 */
@@ -277,17 +278,9 @@ typedef unsigned int cmsUInt32Number;
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
 #if GTK_MAJOR_VERSION >= 2
-# define HAVE_GTK2
 # ifndef _WIN32
 #  define USE_GTK2_WINDOW_GET_POSITION
 # endif
-#endif
-
-#ifdef HAVE_GTK2
-# define HAVE_GTK_TEXT_VIEW_H
-# define DEF_GTK_MENU_ACCEL_VISIBLE GTK_ACCEL_VISIBLE
-#else /* we don't have gtk+-2.0 */
-# include "xsane-gtk-1_x-compat.h"
 #endif
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -591,12 +584,12 @@ enum
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-typedef struct XsanePixmap
+typedef struct XsaneHistogram
 {
   GtkWidget *frame;
-  GdkPixmap *pixmap;
-  GtkWidget *pixmapwid;
-} XsanePixmap;
+  cairo_surface_t *surface;
+  GtkWidget *widget;
+} XsaneHistogram;
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
@@ -606,7 +599,8 @@ typedef struct XsaneSlider
   double value[3];
   double min, max;
   int active;
-  GtkWidget *preview;
+  GtkWidget *widget;
+  GtkWidget *event_box;
   int r, g, b;
 } XsaneSlider;
 
@@ -762,8 +756,8 @@ typedef struct Xsane
     int reduce_16bit_to_8bit;
 
     /* histogram window */
-    struct XsanePixmap histogram_raw;
-    struct XsanePixmap histogram_enh;
+    struct XsaneHistogram histogram_raw;
+    struct XsaneHistogram histogram_enh;
 
     struct XsaneSlider slider_gray;
     struct XsaneSlider slider_red;
@@ -802,17 +796,11 @@ typedef struct Xsane
     int contrast_max;
 
     /* colors */
-    GdkGC *gc_red;
-    GdkGC *gc_green;
-    GdkGC *gc_blue;
-    GdkGC *gc_black;
-    GdkGC *gc_cyan;
-    GdkGC *gc_magenta;
-    GdkGC *gc_yellow;
-    GdkGC *gc_white;
-    GdkGC *gc_trans;
-    GdkGC *gc_backg;
-    GdkColor *bg_trans;
+    double gc_black[3];
+    double gc_red[3];
+    double gc_green[3];
+    double gc_blue[3];
+    double gc_backg[3];
 
     int copy_number;
     double zoom;
@@ -1038,7 +1026,6 @@ typedef struct XsaneSetup
   GtkWidget *auto_correct_colors_button;
   GtkWidget *disable_gimp_preview_gamma_button;
   GtkWidget *preview_oversampling_entry;
-  GtkWidget *preview_own_cmap_button;
   GtkWidget *browser_entry;
 
   GtkWidget *fax_command_entry;

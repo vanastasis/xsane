@@ -519,10 +519,6 @@ msgstr ""
 msgid "Disable GIMP preview gamma"
 msgstr ""
 
-#. RADIO_BUTTON_PRIVATE_COLORMAP
-msgid "Use private colormap"
-msgstr ""
-
 #. RADIO_BUTTON_AUTOENHANCE_GAMMA
 msgid "Autoenhance gamma"
 msgstr ""
@@ -2028,10 +2024,6 @@ msgstr ""
 
 #. DESC_DISABLE_GIMP_PREVIEW_GAMMA
 msgid "Disable preview gamma when XSane runs as GIMP plugin"
-msgstr ""
-
-#. DESC_PREVIEW_COLORMAP
-msgid "Use an own colormap for preview if display depth is 8 bpp"
 msgstr ""
 
 #. DESC_SHOW_RANGE_MODE

@@ -1734,14 +1734,6 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
 
     strncpy(filename, gtk_file_selection_get_filename(GTK_FILE_SELECTION(fileselection)), max_len - 1);
 
-#ifndef HAVE_GTK2
-    /* in gtk1 we have to remove the text that is defined in the selection entry to get a proper behaviour */
-    if (select_directory)
-    {
-      *(filename+strlen(filename)-strlen(gtk_entry_get_text(GTK_ENTRY(GTK_FILE_SELECTION(fileselection)->selection_entry)))) = '\0';
-    }
-#endif
-
     filename[max_len - 1] = '\0';
 
     len = strlen(filename);
@@ -2027,12 +2019,6 @@ void xsane_back_gtk_range_new(GtkWidget *parent, const char *name, gdouble val,
   /* spinbutton */
   if (preferences.show_range_mode & 4)
   {
-#ifndef HAVE_GTK2
-    if (digits > 5)
-    {
-      digits = 5;
-    }
-#endif
     gtk_adjustment_set_page_size(GTK_ADJUSTMENT(elem->data), 0);
     spinbutton = gtk_spin_button_new(GTK_ADJUSTMENT(elem->data), 0, (guint) digits);
 
@@ -2130,12 +2116,6 @@ void xsane_back_gtk_value_new(GtkWidget *parent, const char *name, gdouble val,
   elem->data = G_OBJECT(gtk_adjustment_new(val, -1e29, 1e29, 1, 10, 0));
 
   /* spinbutton */
-#ifndef HAVE_GTK2
-  if (digits > 5)
-  {
-    digits = 5;
-  }
-#endif
   gtk_adjustment_set_page_size(GTK_ADJUSTMENT(elem->data), 0);
   spinbutton = gtk_spin_button_new(GTK_ADJUSTMENT(elem->data), 0, (guint) digits);
 

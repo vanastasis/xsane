@@ -521,7 +521,7 @@ void xsane_multipage_project_save()
 
   if (xsane_create_secure_file(filename)) /* remove possibly existing symbolic links for security */
   {
-   char buf[TEXTBUFSIZE];
+   char buf[BIGTEXTBUFSIZE]; // size: make C compiler happy
 
     snprintf(buf, sizeof(buf), "%s %s %s\n", ERR_DURING_SAVE, ERR_CREATE_SECURE_FILE, filename);
     xsane_back_gtk_error(buf, TRUE);
@@ -908,7 +908,7 @@ static void xsane_multipage_save_file()
  Image_info image_info;
  long int source_size = 0;
  double imagewidth, imageheight;
- char buf[TEXTBUFSIZE];
+ char buf[BIGTEXTBUFSIZE]; // size: make C compiler happy
  struct pdf_xref xref;
  int remove_lineart_file = FALSE;
 
@@ -1133,7 +1133,7 @@ static void xsane_multipage_save_file()
       imagefile = fopen(source_filename, "rb"); /* read binary (b for win32) */
       if (imagefile == 0)
       {
-       char buf[TEXTBUFSIZE];
+       char buf[BIGTEXTBUFSIZE]; // size: make C compiler happy
         snprintf(buf, sizeof(buf), "%s `%s': %s", ERR_OPEN_FAILED, source_filename, strerror(errno));
         xsane_back_gtk_error(buf, TRUE);
                                                                                                                           

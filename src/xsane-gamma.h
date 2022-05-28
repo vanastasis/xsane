@@ -26,12 +26,12 @@
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-extern void xsane_clear_histogram(XsanePixmap *hist);    
+extern void xsane_clear_histogram(XsaneHistogram *hist);
 extern void xsane_draw_slider_level(XsaneSlider *slider);
 extern void xsane_update_slider(XsaneSlider *slider);
 extern void xsane_update_sliders(void);
 extern void xsane_create_slider(XsaneSlider *slider);
-extern void xsane_create_histogram(GtkWidget *parent, const char *title, int width, int height, XsanePixmap *hist);
+extern void xsane_create_histogram(GtkWidget *parent, const char *title, int width, int height, XsaneHistogram *hist);
 extern void xsane_get_free_gamma_curve(gdouble *free_color_gamma_data, SANE_Int *gammadata,
                                        int negative, double gamma, double brightness, double contrast,
                                        int len, int maxout);

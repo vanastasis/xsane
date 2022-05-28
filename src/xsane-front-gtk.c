@@ -633,20 +633,12 @@ gint xsane_authorization_callback(SANE_String_Const resource,
     hbox = gtk_hbox_new(TRUE, 10); /* x-space between buttons */
     gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 10);  /* y-space around buttons */
 
-#ifdef HAVE_GTK2
     button = gtk_button_new_from_stock(GTK_STOCK_CANCEL);
-#else
-    button = gtk_button_new_with_label(BUTTON_CANCEL);
-#endif
     g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_authorization_button_callback), GINT_TO_POINTER(-1));
     gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 10); /* x-space around cancel-button */
     gtk_widget_show(button);
 
-#ifdef HAVE_GTK2
     button = gtk_button_new_from_stock(GTK_STOCK_OK);
-#else
-    button = gtk_button_new_with_label(BUTTON_OK);
-#endif
     gtk_widget_set_can_default(button, TRUE);
     g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_authorization_button_callback), GINT_TO_POINTER(1));
     gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 10); /* x-space around OK-button */
@@ -718,7 +710,6 @@ void xsane_progress_bar_set_fraction(GtkProgressBar *progress_bar, gdouble fract
      fraction = 1.0; 
    }
 
-#ifdef HAVE_GTK2
   if ((fraction - gtk_progress_bar_get_fraction(progress_bar) > XSANE_PROGRESS_BAR_MIN_DELTA_PERCENT) || (fraction == 0.0) || (fraction > 0.99))
   {
     gtk_progress_bar_set_fraction(progress_bar, fraction);
@@ -734,17 +725,6 @@ void xsane_progress_bar_set_fraction(GtkProgressBar *progress_bar, gdouble fract
       gtk_main_iteration();
     }
   }
-#else
-  if ((fraction - gtk_progress_get_current_percentage(&progress_bar->progress) > XSANE_PROGRESS_BAR_MIN_DELTA_PERCENT) || (fraction == 0.0) || (fraction > 0.99))
-  {
-    gtk_progress_bar_update(progress_bar, fraction);
-
-    while (gtk_events_pending())
-    {
-      gtk_main_iteration();
-    }
-  }
-#endif
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -2016,7 +1996,6 @@ int xsane_display_eula(int ask_for_accept)
   gtk_box_pack_start(GTK_BOX(vbox), hbox, TRUE, TRUE, 0); 
   gtk_widget_show(hbox);
 
-#ifdef HAVE_GTK_TEXT_VIEW_H
   {
    GtkWidget *scrolled_window, *text_view;
    GtkTextBuffer *text_buffer;
@@ -2061,52 +2040,6 @@ int xsane_display_eula(int ask_for_accept)
     }
 
   }
-#else /* we do not have gtk_text_view, so we use gtk_text */
-  {
-   GtkWidget *text, *vscrollbar;
-
-    /* Create the gtk_text widget */
-    text = gtk_text_new(NULL, NULL);
-    gtk_text_set_editable(GTK_TEXT(text), FALSE); /* text is not editable */
-    gtk_text_set_word_wrap(GTK_TEXT(text), TRUE); /* wrap complete words */
-    gtk_box_pack_start(GTK_BOX(hbox), text, TRUE, TRUE, 0); 
-    gtk_widget_show(text);
- 
-    /* Add a vertical scrollbar to the GtkText widget */
-    vscrollbar = gtk_vscrollbar_new(GTK_TEXT(text)->vadj);
-    gtk_box_pack_start(GTK_BOX(hbox), vscrollbar, FALSE, FALSE, 0); 
-    gtk_widget_show(vscrollbar);
-
-    /* Freeze the text widget, ready for multiple updates */ 
-    gtk_text_freeze(GTK_TEXT(text)); 
-
-    /* Load the file text.c into the text window */
-    xsane_back_gtk_make_path(sizeof(filename), filename, "xsane", 0, "xsane-eula", 0, ".txt", XSANE_PATH_SYSTEM);
-    infile = fopen(filename, "r");
- 
-    if (infile)
-    {
-      char buffer[4096];
-      int nchars;
-   
-      while (!feof(infile))
-      {
-        nchars = fread(buffer, 1, 4096, infile);
-        gtk_text_insert(GTK_TEXT(text), NULL, NULL, NULL, buffer, nchars);
-      }
- 
-      fclose(infile);
-    } 
-    else
-    {
-      DBG(DBG_error0, "ERROR: eula text not found. Looks like xsane is not installed correct.\n");
-     return TRUE;
-    }
-
-    /* Thaw the text widget, allowing the updates to become visible */
-    gtk_text_thaw(GTK_TEXT(text)); 
-  }
-#endif
 
 
 
@@ -2131,11 +2064,7 @@ int xsane_display_eula(int ask_for_accept)
   }
   else /* show close button */
   {
-#ifdef HAVE_GTK2
     button = gtk_button_new_from_stock(GTK_STOCK_CLOSE);
-#else
-    button = gtk_button_new_with_label(BUTTON_CLOSE);
-#endif
     gtk_widget_add_accelerator(button, "clicked", accelerator_group, GDK_KEY_Escape, 0, DEF_GTK_ACCEL_LOCKED);
     gtk_widget_set_can_default(button, TRUE);
     g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_eula_button_callback), GINT_TO_POINTER(0) /* ok = accept */);
@@ -2260,7 +2189,6 @@ void xsane_display_gpl(void)
   gtk_box_pack_start(GTK_BOX(vbox), hbox, TRUE, TRUE, 0); 
   gtk_widget_show(hbox);
 
-#ifdef HAVE_GTK_TEXT_VIEW_H
   {
    GtkWidget *scrolled_window, *text_view;
    GtkTextBuffer *text_buffer;
@@ -2305,52 +2233,6 @@ void xsane_display_gpl(void)
     }
 
   }
-#else /* we do not have gtk_text_view, so we use gtk_text */
-  {
-   GtkWidget *text, *vscrollbar;
-
-    /* Create the gtk_text widget */
-    text = gtk_text_new(NULL, NULL);
-    gtk_text_set_editable(GTK_TEXT(text), FALSE); /* text is not editable */
-    gtk_text_set_word_wrap(GTK_TEXT(text), TRUE); /* wrap complete words */
-    gtk_box_pack_start(GTK_BOX(hbox), text, TRUE, TRUE, 0); 
-    gtk_widget_show(text);
- 
-    /* Add a vertical scrollbar to the GtkText widget */
-    vscrollbar = gtk_vscrollbar_new(GTK_TEXT(text)->vadj);
-    gtk_box_pack_start(GTK_BOX(hbox), vscrollbar, FALSE, FALSE, 0); 
-    gtk_widget_show(vscrollbar);
-
-    /* Freeze the text widget, ready for multiple updates */ 
-    gtk_text_freeze(GTK_TEXT(text)); 
-
-    /* Load the file text.c into the text window */
-    xsane_back_gtk_make_path(sizeof(filename), filename, "xsane", 0, "xsane-gpl", 0, ".txt", XSANE_PATH_SYSTEM);
-    infile = fopen(filename, "r");
- 
-    if (infile)
-    {
-      char buffer[4096];
-      int nchars;
-   
-      while (!feof(infile))
-      {
-        nchars = fread(buffer, 1, 4096, infile);
-        gtk_text_insert(GTK_TEXT(text), NULL, NULL, NULL, buffer, nchars);
-      }
- 
-      fclose(infile);
-    } 
-    else
-    {
-      DBG(DBG_error0, "ERROR: license text not found. Looks like xsane is not installed correct.\n");
-     return;
-    }
-
-    /* Thaw the text widget, allowing the updates to become visible */
-    gtk_text_thaw(GTK_TEXT(text)); 
-  }
-#endif
 
 
 
@@ -2358,11 +2240,7 @@ void xsane_display_gpl(void)
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 4);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 0); 
 
-#ifdef HAVE_GTK2
   button = gtk_button_new_from_stock(GTK_STOCK_CLOSE);
-#else
-  button = gtk_button_new_with_label(BUTTON_CLOSE);
-#endif
   gtk_widget_add_accelerator(button, "clicked", accelerator_group, GDK_KEY_Escape, 0, DEF_GTK_ACCEL_LOCKED);
   gtk_widget_set_can_default(button, TRUE);
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_close_license_dialog_callback), (void *) 0 /* ok = accept */);
@@ -2494,21 +2372,13 @@ int xsane_front_gtk_getname_dialog(const char *dialog_title, const char *desc_te
   accelerator_group = gtk_accel_group_new();
   gtk_window_add_accel_group(GTK_WINDOW(getname_dialog), accelerator_group);
                                                                                                                                  
-#ifdef HAVE_GTK2
   button = gtk_button_new_from_stock(GTK_STOCK_CANCEL);
-#else
-  button = gtk_button_new_with_label(BUTTON_CANCEL);
-#endif
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_front_gtk_getname_button_callback), GINT_TO_POINTER(-1));
   gtk_widget_add_accelerator(button, "clicked", accelerator_group, GDK_KEY_Escape, 0, DEF_GTK_ACCEL_LOCKED); /* ESC */
   gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
   gtk_widget_show(button);
                                                                                                                                  
-#ifdef HAVE_GTK2
   button = gtk_button_new_from_stock(GTK_STOCK_OK);
-#else
-  button = gtk_button_new_with_label(BUTTON_OK);
-#endif
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_front_gtk_getname_button_callback), GINT_TO_POINTER(1));
   gtk_widget_set_can_default(button, TRUE);
   gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);

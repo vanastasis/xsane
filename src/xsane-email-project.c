@@ -238,7 +238,6 @@ void xsane_email_dialog()
   gtk_container_add(GTK_CONTAINER(text_frame), hbox);
   gtk_widget_show(hbox);
 
-#ifdef HAVE_GTK_TEXT_VIEW_H
   {
    GtkWidget *scrolled_window, *text_view, *text_buffer;
  
@@ -260,25 +259,6 @@ void xsane_email_dialog()
 
     xsane.email_text_widget = text_buffer;
   }
-#else 
-  {
-    GtkWidget *vscrollbar;
-
-    /* Create the GtkText widget */
-    text = gtk_text_new(NULL, NULL);
-    gtk_text_set_editable(GTK_TEXT(text), TRUE); /* text is editable */
-    gtk_text_set_word_wrap(GTK_TEXT(text), TRUE); /* wrap complete words */
-    gtk_box_pack_start(GTK_BOX(hbox), text, TRUE, TRUE, 0);
-    gtk_widget_show(text);
-    xsane.email_text_widget = text;
- 
-    /* Add a vertical scrollbar to the GtkText widget */
-    vscrollbar = gtk_vscrollbar_new(GTK_TEXT(text)->vadj);
-    gtk_box_pack_start(GTK_BOX(hbox), vscrollbar, FALSE, FALSE, 0);
-    gtk_widget_show(vscrollbar); 
-  }
-#endif
-
 
   /* html email */
   button = gtk_check_button_new_with_label(RADIO_BUTTON_HTML_EMAIL);
@@ -646,12 +626,7 @@ static void xsane_email_project_load()
   g_signal_handlers_disconnect_by_func(G_OBJECT(xsane.email_subject_entry), G_CALLBACK(xsane_email_subject_changed_callback), 0);
   g_signal_handlers_disconnect_by_func(G_OBJECT(xsane.email_html_mode_widget), G_CALLBACK(xsane_email_html_mode_callback), 0);
 
-#ifdef HAVE_GTK_TEXT_VIEW_H
   gtk_text_buffer_set_text(GTK_TEXT_BUFFER(xsane.email_text_widget), "", 0);
-#else
-  gtk_text_set_point(GTK_TEXT(xsane.email_text_widget), 0);
-  gtk_text_forward_delete(GTK_TEXT(xsane.email_text_widget), gtk_text_get_length(GTK_TEXT(xsane.email_text_widget)));
-#endif
   GtkListStore *store = GTK_LIST_STORE(gtk_tree_view_get_model(GTK_TREE_VIEW(xsane.project_list)));
   gtk_list_store_clear(store);
 
@@ -809,11 +784,7 @@ static void xsane_email_project_load()
     while (!feof(projectfile))
     {
       gint count = (gint) fread(buf, 1, sizeof(buf), projectfile);
-#ifdef HAVE_GTK_TEXT_VIEW_H
       gtk_text_buffer_insert_at_cursor(GTK_TEXT_BUFFER(xsane.email_text_widget), buf, count);
-#else
-      gtk_text_insert(GTK_TEXT(xsane.email_text_widget), NULL, NULL, NULL, buf, count);
-#endif
     }
 
     if (!strcmp(xsane.email_status, TEXT_EMAIL_STATUS_SENDING)) /* email project is locked (sending) */
@@ -929,7 +900,7 @@ void xsane_email_project_save()
 
   if (xsane_create_secure_file(filename)) /* remove possibly existing symbolic links for security */
   {
-   char buf[TEXTBUFSIZE];
+   char buf[BIGTEXTBUFSIZE]; // size: make C compiler happy
 
     snprintf(buf, sizeof(buf), "%s %s %s\n", ERR_DURING_SAVE, ERR_CREATE_SECURE_FILE, filename);
     xsane_back_gtk_error(buf, TRUE);
@@ -1010,7 +981,6 @@ void xsane_email_project_save()
 
   /* save email text */
   fprintf(projectfile, "mailtext:\n");
-#ifdef HAVE_GTK_TEXT_VIEW_H
   {
    GtkTextIter start, end;
 
@@ -1018,9 +988,6 @@ void xsane_email_project_save()
     gtk_text_buffer_get_end_iter(GTK_TEXT_BUFFER(xsane.email_text_widget), &end);
     email_text = gtk_text_buffer_get_text(GTK_TEXT_BUFFER(xsane.email_text_widget), &start, &end, FALSE);
   }
-#else
-  email_text = gtk_editable_get_chars(GTK_EDITABLE(xsane.email_text_widget), 0, -1);
-#endif
   fprintf(projectfile, "%s", email_text);
 
   fclose(projectfile);
@@ -1345,20 +1312,12 @@ static void xsane_email_entry_rename_callback(GtkWidget *widget, gpointer data)
     gtk_widget_show(text);
 
 
-#ifdef HAVE_GTK2
-  button = gtk_button_new_from_stock(GTK_STOCK_CANCEL);
-#else
-  button = gtk_button_new_with_label(BUTTON_CANCEL);
-#endif
+    button = gtk_button_new_from_stock(GTK_STOCK_CANCEL);
     g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_email_entry_rename_button_callback), GINT_TO_POINTER(-1));
     gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
     gtk_widget_show(button);
 
-#ifdef HAVE_GTK2
     button = gtk_button_new_from_stock(GTK_STOCK_OK);
-#else
-    button = gtk_button_new_with_label(BUTTON_OK);
-#endif
     g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_email_entry_rename_button_callback), GINT_TO_POINTER(1));
     gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
     gtk_widget_show(button);
@@ -1557,7 +1516,7 @@ static int xsane_create_email_html(int fd, const char *email_text, guint attachm
                                    const char **attachment_filename, int display_images_inline,
                                    const char *mime_type)
 {
-  char buf[TEXTBUFSIZE];
+  char buf[BIGTEXTBUFSIZE]; // size: make C compiler happy
   guint use_attachment = 0;
   const char *image_filename;
   char content_id[TEXTBUFSIZE];
@@ -1961,7 +1920,7 @@ static void xsane_email_send_process()
 
   for (i=0; i<strlen(password); i++)
   {
-    password[i] ^= 0xa3;
+    password[i] ^= (char) 0xa3;
   } 
 
   /* pop3 authentication */

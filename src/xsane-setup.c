@@ -350,7 +350,7 @@ static void xsane_setup_printer_model_build(GtkWidget *combobox)
   }
 
   gtk_combo_box_set_model(GTK_COMBO_BOX(combobox), GTK_TREE_MODEL(store));
-
+  g_object_unref(store);
 
   gtk_combo_box_set_active(GTK_COMBO_BOX(combobox), preferences.printernr);
 }
@@ -548,7 +548,6 @@ static void xsane_setup_display_apply_changes(GtkWidget *widget, gpointer data)
   DBG(DBG_proc, "xsane_setup_display_apply_changes\n");
 
   xsane_update_bool(xsane_setup.main_window_fixed_button,          &preferences.main_window_fixed);
-  xsane_update_bool(xsane_setup.preview_own_cmap_button,           &preferences.preview_own_cmap);
 
   preferences.show_range_mode = xsane_setup.show_range_mode;
 
@@ -1114,7 +1113,7 @@ static void xsane_setup_browse_printer_icm_profile_callback(GtkWidget *widget, g
 #else
   if (strlen(old_printer_icm_profile)) /* if (old_printer_icm_profile[0]=='/') XXX */
   {
-    strncpy(printer_icm_profile, old_printer_icm_profile, sizeof(printer_icm_profile));
+    strcpy(printer_icm_profile, old_printer_icm_profile); // size is sufficient (PATH_MAX)
   }
   else
   {
@@ -1553,11 +1552,7 @@ static void xsane_printer_notebook(GtkWidget *notebook)
   gtk_box_pack_start(GTK_BOX(button_box), button, TRUE, TRUE, 8);
   gtk_widget_show(button);
 
-#ifdef HAVE_GTK2
   button = gtk_button_new_from_stock(GTK_STOCK_APPLY);
-#else
-  button = gtk_button_new_with_label(BUTTON_APPLY);
-#endif
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_printer_apply_changes), printer_combobox);
   gtk_box_pack_start(GTK_BOX(button_box), button, TRUE, TRUE, 0);
   gtk_widget_show(button);
@@ -1574,7 +1569,7 @@ static void xsane_setup_browse_tmp_path_callback(GtkWidget *widget, gpointer dat
   DBG(DBG_proc, "xsane_setup_browse_tmp_path_callback\n");
 
   old_tmp_path = gtk_entry_get_text(GTK_ENTRY(xsane_setup.tmp_path_entry));
-  strncpy(tmp_path, old_tmp_path, sizeof(tmp_path));
+  strcpy(tmp_path, old_tmp_path); // size is sufficient (PATH_MAX)
 
   snprintf(windowname, sizeof(windowname), "%s %s", xsane.prog_name, WINDOW_TMP_PATH);
   xsane_back_gtk_get_filename(windowname, tmp_path, sizeof(tmp_path), tmp_path, NULL, NULL, XSANE_FILE_CHOOSER_ACTION_SELECT_FOLDER, XSANE_GET_FILENAME_SHOW_NOTHING, 0, 0);
@@ -1594,7 +1589,7 @@ static void xsane_setup_browse_scanner_default_color_icm_profile_callback(GtkWid
   DBG(DBG_proc, "xsane_setup_browse_scanner_default_color_icm_profile_callback\n");
 
   old_scanner_default_color_icm_profile = gtk_entry_get_text(GTK_ENTRY(xsane_setup.scanner_default_color_icm_profile_entry));
-  strncpy(scanner_default_color_icm_profile, old_scanner_default_color_icm_profile, sizeof(scanner_default_color_icm_profile));
+  strcpy(scanner_default_color_icm_profile, old_scanner_default_color_icm_profile); // size is sufficient (PATH_MAX)
 
   snprintf(windowname, sizeof(windowname), "%s %s", xsane.prog_name, WINDOW_SCANNER_DEFAULT_COLOR_ICM_PROFILE);
   xsane_back_gtk_get_filename(windowname, scanner_default_color_icm_profile, sizeof(scanner_default_color_icm_profile), scanner_default_color_icm_profile, NULL, NULL, XSANE_FILE_CHOOSER_ACTION_SELECT_OPEN, XSANE_GET_FILENAME_SHOW_NOTHING, XSANE_FILE_FILTER_ALL | XSANE_FILE_FILTER_ICM, XSANE_FILE_FILTER_ICM);
@@ -1613,7 +1608,7 @@ static void xsane_setup_browse_scanner_default_gray_icm_profile_callback(GtkWidg
   DBG(DBG_proc, "xsane_setup_browse_scanner_default_gray_icm_profile_callback\n");
 
   old_scanner_default_gray_icm_profile = gtk_entry_get_text(GTK_ENTRY(xsane_setup.scanner_default_gray_icm_profile_entry));
-  strncpy(scanner_default_gray_icm_profile, old_scanner_default_gray_icm_profile, sizeof(scanner_default_gray_icm_profile));
+  strcpy(scanner_default_gray_icm_profile, old_scanner_default_gray_icm_profile); // size is sufficient (PATH_MAX)
 
   snprintf(windowname, sizeof(windowname), "%s %s", xsane.prog_name, WINDOW_SCANNER_DEFAULT_GRAY_ICM_PROFILE);
   xsane_back_gtk_get_filename(windowname, scanner_default_gray_icm_profile, sizeof(scanner_default_gray_icm_profile), scanner_default_gray_icm_profile, NULL, NULL, XSANE_FILE_CHOOSER_ACTION_SELECT_OPEN, XSANE_GET_FILENAME_SHOW_NOTHING, XSANE_FILE_FILTER_ALL | XSANE_FILE_FILTER_ICM, XSANE_FILE_FILTER_ICM);
@@ -1632,7 +1627,7 @@ static void xsane_setup_browse_display_icm_profile_callback(GtkWidget *widget, g
   DBG(DBG_proc, "xsane_setup_browse_display_icm_profile_callback\n");
 
   old_display_icm_profile = gtk_entry_get_text(GTK_ENTRY(xsane_setup.display_icm_profile_entry));
-  strncpy(display_icm_profile, old_display_icm_profile, sizeof(display_icm_profile));
+  strcpy(display_icm_profile, old_display_icm_profile); // size is sufficient (PATH_MAX)
 
   snprintf(windowname, sizeof(windowname), "%s %s", xsane.prog_name, WINDOW_DISPLAY_ICM_PROFILE);
   xsane_back_gtk_get_filename(windowname, display_icm_profile, sizeof(display_icm_profile), display_icm_profile, NULL, NULL, XSANE_FILE_CHOOSER_ACTION_SELECT_OPEN, XSANE_GET_FILENAME_SHOW_NOTHING, XSANE_FILE_FILTER_ALL | XSANE_FILE_FILTER_ICM, XSANE_FILE_FILTER_ICM);
@@ -1651,7 +1646,7 @@ static void xsane_setup_browse_custom_proofing_icm_profile_callback(GtkWidget *w
   DBG(DBG_proc, "xsane_setup_browse_custom_proofing_icm_profile_callback\n");
 
   old_custom_proofing_icm_profile = gtk_entry_get_text(GTK_ENTRY(xsane_setup.custom_proofing_icm_profile_entry));
-  strncpy(custom_proofing_icm_profile, old_custom_proofing_icm_profile, sizeof(custom_proofing_icm_profile));
+  strcpy(custom_proofing_icm_profile, old_custom_proofing_icm_profile); // size is sufficient (PATH_MAX)
 
   snprintf(windowname, sizeof(windowname), "%s %s", xsane.prog_name, WINDOW_CUSTOM_PROOFING_ICM_PROFILE);
   xsane_back_gtk_get_filename(windowname, custom_proofing_icm_profile, sizeof(custom_proofing_icm_profile), custom_proofing_icm_profile, NULL, NULL, XSANE_FILE_CHOOSER_ACTION_SELECT_OPEN, XSANE_GET_FILENAME_SHOW_NOTHING, XSANE_FILE_FILTER_ALL | XSANE_FILE_FILTER_ICM, XSANE_FILE_FILTER_ICM);
@@ -1670,7 +1665,7 @@ static void xsane_setup_browse_working_color_space_icm_profile_callback(GtkWidge
   DBG(DBG_proc, "xsane_setup_browse_working_color_space_icm_profile_callback\n");
 
   old_working_color_space_icm_profile = gtk_entry_get_text(GTK_ENTRY(xsane_setup.working_color_space_icm_profile_entry));
-  strncpy(working_color_space_icm_profile, old_working_color_space_icm_profile, sizeof(working_color_space_icm_profile));
+  strcpy(working_color_space_icm_profile, old_working_color_space_icm_profile); // size is sufficient (PATH_MAX)
 
   snprintf(windowname, sizeof(windowname), "%s %s", xsane.prog_name, WINDOW_WORKING_COLOR_SPACE_ICM_PROFILE);
   xsane_back_gtk_get_filename(windowname, working_color_space_icm_profile, sizeof(working_color_space_icm_profile), working_color_space_icm_profile, NULL, NULL, XSANE_FILE_CHOOSER_ACTION_SELECT_OPEN, XSANE_GET_FILENAME_SHOW_NOTHING, XSANE_FILE_FILTER_ALL | XSANE_FILE_FILTER_ICM, XSANE_FILE_FILTER_ICM);
@@ -1830,11 +1825,7 @@ static void xsane_saving_notebook(GtkWidget *notebook)
   hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
   gtk_box_pack_end(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
-#ifdef HAVE_GTK2
   button = gtk_button_new_from_stock(GTK_STOCK_APPLY);
-#else
-  button = gtk_button_new_with_label(BUTTON_APPLY);
-#endif
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_saving_apply_changes), NULL);
   gtk_box_pack_end(GTK_BOX(hbox), button, FALSE, FALSE, 0);
   gtk_widget_show(button);
@@ -2134,11 +2125,7 @@ static void xsane_filetype_notebook(GtkWidget *notebook)
   hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
   gtk_box_pack_end(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
-#ifdef HAVE_GTK2
   button = gtk_button_new_from_stock(GTK_STOCK_APPLY);
-#else
-  button = gtk_button_new_with_label(BUTTON_APPLY);
-#endif
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_image_apply_changes), NULL);
   gtk_box_pack_end(GTK_BOX(hbox), button, FALSE, FALSE, 0);
   gtk_widget_show(button);
@@ -2433,11 +2420,7 @@ static void xsane_fax_notebook(GtkWidget *notebook)
   hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
   gtk_box_pack_end(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
-#ifdef HAVE_GTK2
   button = gtk_button_new_from_stock(GTK_STOCK_APPLY);
-#else
-  button = gtk_button_new_with_label(BUTTON_APPLY);
-#endif
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_fax_apply_changes), NULL);
   gtk_box_pack_end(GTK_BOX(hbox), button, FALSE, FALSE, 0);
   gtk_widget_show(button);
@@ -2706,11 +2689,7 @@ static void xsane_email_notebook(GtkWidget *notebook)
   hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
   gtk_box_pack_end(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
-#ifdef HAVE_GTK2
   button = gtk_button_new_from_stock(GTK_STOCK_APPLY);
-#else
-  button = gtk_button_new_with_label(BUTTON_APPLY);
-#endif
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_email_apply_changes), NULL);
   gtk_box_pack_end(GTK_BOX(hbox), button, FALSE, FALSE, 0);
   gtk_widget_show(button);
@@ -2849,11 +2828,7 @@ static void xsane_ocr_notebook(GtkWidget *notebook)
   hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
   gtk_box_pack_end(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
-#ifdef HAVE_GTK2
   button = gtk_button_new_from_stock(GTK_STOCK_APPLY);
-#else
-  button = gtk_button_new_with_label(BUTTON_APPLY);
-#endif
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_ocr_apply_changes), NULL);
   gtk_box_pack_end(GTK_BOX(hbox), button, FALSE, FALSE, 0);
   gtk_widget_show(button);
@@ -2905,18 +2880,6 @@ static void xsane_display_notebook(GtkWidget *notebook)
   gtk_widget_show(button);
   gtk_widget_show(hbox);
   xsane_setup.main_window_fixed_button = button;
-
-  /* private colormap: */
-
-  hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
-  gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
-  button = gtk_check_button_new_with_label(RADIO_BUTTON_PRIVATE_COLORMAP);
-  xsane_back_gtk_set_tooltip(xsane.tooltips, button, DESC_PREVIEW_COLORMAP);
-  gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(button), preferences.preview_own_cmap);
-  gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 2);
-  gtk_widget_show(button);
-  gtk_widget_show(hbox);
-  xsane_setup.preview_own_cmap_button = button;
 
   xsane_separator_new(vbox, 2);
 
@@ -3116,11 +3079,7 @@ static void xsane_display_notebook(GtkWidget *notebook)
   hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
   gtk_box_pack_end(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
-#ifdef HAVE_GTK2
   button = gtk_button_new_from_stock(GTK_STOCK_APPLY);
-#else
-  button = gtk_button_new_with_label(BUTTON_APPLY);
-#endif
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_display_apply_changes), NULL);
   gtk_box_pack_end(GTK_BOX(hbox), button, FALSE, FALSE, 0);
   gtk_widget_show(button);
@@ -3595,11 +3554,7 @@ static void xsane_enhance_notebook(GtkWidget *notebook)
   hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
   gtk_box_pack_end(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
-#ifdef HAVE_GTK2
   button = gtk_button_new_from_stock(GTK_STOCK_APPLY);
-#else
-  button = gtk_button_new_with_label(BUTTON_APPLY);
-#endif
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_enhance_apply_changes), NULL);
   gtk_box_pack_end(GTK_BOX(hbox), button, FALSE, FALSE, 0);
   gtk_widget_show(button);
@@ -3933,11 +3888,7 @@ static void xsane_color_management_notebook(GtkWidget *notebook)
   hbox = gtk_hbox_new(/* homogeneous */ FALSE, 0);
   gtk_box_pack_end(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
 
-#ifdef HAVE_GTK2
   button = gtk_button_new_from_stock(GTK_STOCK_APPLY);
-#else
-  button = gtk_button_new_with_label(BUTTON_APPLY);
-#endif
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_color_management_apply_changes), NULL);
   gtk_box_pack_end(GTK_BOX(hbox), button, FALSE, FALSE, 0);
   gtk_widget_show(button);
@@ -4005,20 +3956,12 @@ void xsane_setup_dialog(GtkWidget *widget, gpointer data)
   gtk_container_set_border_width(GTK_CONTAINER(button_box), 0);
   gtk_widget_show(button_box);   
 
-#ifdef HAVE_GTK2
   button = gtk_button_new_from_stock(GTK_STOCK_CANCEL);
-#else
-  button = gtk_button_new_with_label(BUTTON_CANCEL);
-#endif
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_close_setup_dialog_callback), setup_dialog);
   gtk_box_pack_start(GTK_BOX(button_box), button, TRUE, TRUE, 8);
   gtk_widget_show(button);
 
-#ifdef HAVE_GTK2
   button = gtk_button_new_from_stock(GTK_STOCK_OK);
-#else
-  button = gtk_button_new_with_label(BUTTON_OK);
-#endif
   gtk_widget_set_can_default(button, TRUE);
   g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_setup_options_ok_callback), setup_dialog);
   gtk_box_pack_start(GTK_BOX(button_box), button, TRUE, TRUE, 0);
