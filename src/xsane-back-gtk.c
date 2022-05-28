@@ -2582,19 +2582,37 @@ void xsane_back_gtk_update_vector(int opt_num, SANE_Int *vector)
 
 /* ----------------------------------------------------------------------------------------------------------------- */
 
+static GtkCssProvider *css_prov = NULL;
+
 void xsane_back_gtk_set_tooltips(int enable)
 {
   DBG(DBG_proc, "xsane_back_gtk_set_tooltips\n");
-#ifdef GTK3_TODO
+
   if (enable)
   {
-    gtk_tooltips_enable(xsane.tooltips);
+    if (css_prov) {
+      gtk_style_context_remove_provider_for_screen(gdk_screen_get_default(), GTK_STYLE_PROVIDER(css_prov));
+      g_object_unref(css_prov);
+    }
+    css_prov = gtk_css_provider_new();
+    const gchar style[] = "tooltip {opacity:1;}";
+    gtk_css_provider_load_from_data(css_prov, style, -1, NULL);
+    gtk_style_context_add_provider_for_screen(gdk_screen_get_default(), GTK_STYLE_PROVIDER(css_prov),
+                                              GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
   }
   else
   {
-    gtk_tooltips_disable(xsane.tooltips);
+    if (css_prov) {
+      gtk_style_context_remove_provider_for_screen(gdk_screen_get_default(), GTK_STYLE_PROVIDER(css_prov));
+      g_object_unref(css_prov);
+    }
+    css_prov = gtk_css_provider_new();
+    const gchar style[] = "tooltip {opacity:0;}";
+    gtk_css_provider_load_from_data(css_prov, style, -1, NULL);
+    gtk_style_context_add_provider_for_screen(gdk_screen_get_default(), GTK_STYLE_PROVIDER(css_prov),
+                                              GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+
   }
-#endif
 }
 
 /* ----------------------------------------------------------------------------------------------------------------- */

@@ -5407,29 +5407,13 @@ static void xsane_device_dialog(void)
        not have the focus when every window is shown */
   }
 
+  GtkCssProvider *css_prov = gtk_css_provider_new();
+  const gchar style[] = "tooltip * {color:#F1E78D;}";
+  gtk_css_provider_load_from_data(css_prov, style, -1, NULL);
+  gtk_style_context_add_provider_for_screen(gdk_screen_get_default(), GTK_STYLE_PROVIDER(css_prov),
+                                            GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+  g_object_unref(css_prov);
 
-#ifdef GTK3_TODO
-  /* define tooltips colors */
-
-  colormap = gdk_drawable_get_colormap(gtk_widget_get_window(xsane.dialog));
-
-  /* use black as foreground: */
-  xsane.tooltips_fg.red   = 0;
-  xsane.tooltips_fg.green = 0;
-  xsane.tooltips_fg.blue  = 0;
-  gdk_color_alloc(colormap, &xsane.tooltips_fg);
-
-  /* postit yellow (khaki) as background: */
-  xsane.tooltips_bg.red   = 61669;
-  xsane.tooltips_bg.green = 59113;
-  xsane.tooltips_bg.blue  = 35979;
-  gdk_color_alloc(colormap, &xsane.tooltips_bg);
-
-  current_style = gtk_style_copy(gtk_widget_get_style(xsane.tooltips->tip_window));
-  current_style->bg[GTK_STATE_NORMAL] = xsane.tooltips_bg;
-  current_style->fg[GTK_STATE_NORMAL] = xsane.tooltips_fg;
-  gtk_widget_set_style(xsane.tooltips->tip_window, current_style);  
-#endif
   xsane_back_gtk_set_tooltips(preferences.tooltips_enabled);
 
 
