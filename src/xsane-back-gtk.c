@@ -690,7 +690,6 @@ gint xsane_back_gtk_decision(const gchar *title, const gchar **xpm_d, const gcha
 
   gtk_widget_show(hbox);
 
-
   hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
   gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 4);
@@ -720,6 +719,7 @@ gint xsane_back_gtk_decision(const gchar *title, const gchar **xpm_d, const gcha
   gtk_widget_show(hbox);
   gtk_widget_show(decision_dialog);
 
+  gtk_window_resize(GTK_WINDOW(decision_dialog), 1, 1);
 
   while (gtk_events_pending())
   {

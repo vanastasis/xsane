@@ -3784,7 +3784,7 @@ void preview_generate_preview_filenames(Preview *p)
 
 Preview *preview_new(void)
 {
- GtkWidget *table, *frame;
+ GtkWidget *grid, *frame;
  GCallback signal_func;
  GtkWidgetClass *class;
  GtkWidget *vbox, *action_box;
@@ -3911,17 +3911,15 @@ Preview *preview_new(void)
 
   /* construct the preview area (table with sliders & preview window) */
 
-  table = gtk_table_new(2, 2, /* homogeneous */ FALSE);
-  gtk_table_set_col_spacing(GTK_TABLE(table), 0, 1);
-  gtk_table_set_row_spacing(GTK_TABLE(table), 0, 1);
-  gtk_container_set_border_width(GTK_CONTAINER(table), 1);
-  gtk_box_pack_start(GTK_BOX(vbox), table, /* expand */ TRUE, /* fill */ TRUE, /* padding */ 0);
-  gtk_widget_show(table);
+  grid = gtk_grid_new();
+  gtk_container_set_border_width(GTK_CONTAINER(grid), 1);
+  gtk_box_pack_start(GTK_BOX(vbox), grid, /* expand */ TRUE, /* fill */ TRUE, /* padding */ 0);
+  gtk_widget_show(grid);
 
   /* the empty box in the top-left corner */
   frame = gtk_frame_new(/* label */ 0);
   gtk_frame_set_shadow_type(GTK_FRAME(frame), GTK_SHADOW_OUT);
-  gtk_table_attach(GTK_TABLE(table), frame, 0, 1, 0, 1, GTK_FILL, GTK_FILL, 0, 0);
+  gtk_grid_attach(GTK_GRID(grid), frame, 0, 0, 1, 1);
   gtk_widget_show(frame);
 
   /* the unit label */
@@ -3930,12 +3928,12 @@ Preview *preview_new(void)
   gtk_widget_show(p->unit_label);
   /* the horizontal ruler */
   p->hruler = gimp_gtk3_ruler_new(GTK_ORIENTATION_HORIZONTAL);
-  gtk_table_attach(GTK_TABLE(table), p->hruler, 1, 2, 0, 1, GTK_FILL, 0, 0, 0);
+  gtk_grid_attach(GTK_GRID(grid), p->hruler, 1, 0, 1, 1);
   gtk_widget_show(p->hruler);
 
   /* the vertical ruler */
   p->vruler = gimp_gtk3_ruler_new(GTK_ORIENTATION_VERTICAL);
-  gtk_table_attach(GTK_TABLE(table), p->vruler, 0, 1, 1, 2, 0, GTK_FILL, 0, 0);
+  gtk_grid_attach(GTK_GRID(grid), p->vruler, 0, 1, 1, 1);
   gtk_widget_show(p->vruler);
 
   /* the preview area */
@@ -3971,10 +3969,11 @@ Preview *preview_new(void)
   p->viewport = gtk_frame_new(/* label */ 0);
   gtk_frame_set_shadow_type(GTK_FRAME(p->viewport), GTK_SHADOW_IN);
   gtk_container_add(GTK_CONTAINER(p->viewport), p->window);
+  gtk_widget_set_hexpand(p->viewport, TRUE);
+  gtk_widget_set_vexpand(p->viewport, TRUE);
   gtk_widget_show(p->viewport);
 
-  gtk_table_attach(GTK_TABLE(table), p->viewport, 1, 2, 1, 2,
-		   GTK_FILL | GTK_EXPAND | GTK_SHRINK, GTK_FILL | GTK_EXPAND | GTK_SHRINK, 0, 0);
+  gtk_grid_attach(GTK_GRID(grid), p->viewport, 1, 1, 1, 1);
   /* the preview area is ready */
 
   /* the outer hbox at the bottom */

@@ -1581,7 +1581,7 @@ void xsane_vseparator_new(GtkWidget *xsane_parent, guint dist)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-GtkWidget *xsane_info_table_text_new(GtkWidget *table, const gchar *text, guint row, guint colomn)
+GtkWidget *xsane_info_table_text_new(GtkWidget *grid, const gchar *text, guint column, guint row)
 {
  GtkWidget *hbox, *label;
 
@@ -1591,7 +1591,7 @@ GtkWidget *xsane_info_table_text_new(GtkWidget *table, const gchar *text, guint 
   gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   if (hbox)
   {
-    gtk_table_attach_defaults(GTK_TABLE(table), hbox, row, row+1, colomn, colomn+1);
+    gtk_grid_attach(GTK_GRID(grid), hbox, (gint) column, (gint) row, 1, 1);
     gtk_widget_show(hbox);
   }
   else

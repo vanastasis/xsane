@@ -70,7 +70,7 @@ extern void xsane_set_filename(gchar *filename);
 extern void xsane_outputfilename_new(GtkWidget *vbox);
 extern void xsane_separator_new(GtkWidget *xsane_parent, guint dist);
 extern void xsane_vseparator_new(GtkWidget *xsane_parent, guint dist);
-extern GtkWidget *xsane_info_table_text_new(GtkWidget *table, const gchar *text, guint row, guint colomn);
+extern GtkWidget *xsane_info_table_text_new(GtkWidget *grid, const gchar *text, guint column, guint row);
 //extern GtkWidget *xsane_info_text_new(GtkWidget *parent, const gchar *text);
 extern void xsane_refresh_dialog(void);
 extern void xsane_update_param(void *arg);
