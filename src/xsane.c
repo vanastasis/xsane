@@ -452,13 +452,11 @@ static void xsane_enhancement_rgb_default_callback(GtkWidget * widget)
 
 static void xsane_enhancement_negative_callback(GtkWidget * widget)
 {
- double v0;
-
   DBG(DBG_proc, "xsane_enhancement_negative_callback\n");
 
   if (xsane.negative != (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(widget))))
   {
-    v0 = xsane.slider_gray.value[0];
+    double v0 = xsane.slider_gray.value[0];
     xsane.slider_gray.value[0] = 100.0 - xsane.slider_gray.value[2];
     xsane.slider_gray.value[1] = 100.0 - xsane.slider_gray.value[1];
     xsane.slider_gray.value[2] = 100.0 - v0;
@@ -851,7 +849,7 @@ static int xsane_resolution_widget_new(GtkWidget *parent, int well_known_option,
               min   = opt->constraint.range->min;
               max   = opt->constraint.range->max;
               quant = opt->constraint.range->quant;
-              val   = (int) value;
+              val   = value;
             break;
 
             case SANE_TYPE_FIXED:
@@ -886,7 +884,7 @@ static int xsane_resolution_widget_new(GtkWidget *parent, int well_known_option,
            int i;
            int j = 0;
            SANE_Word wanted_res;
-           SANE_Word val = (SANE_Word) max;
+           SANE_Word res_val = (SANE_Word) max;
            int res = (int) max;
            double mul;
 
@@ -913,7 +911,7 @@ static int xsane_resolution_widget_new(GtkWidget *parent, int well_known_option,
                 str_list[j++] = strdup(str);
                 if (res >= wanted_res)
                 {
-                  val = res;
+                  res_val = res;
                 }
               }
               i--;
@@ -931,20 +929,20 @@ static int xsane_resolution_widget_new(GtkWidget *parent, int well_known_option,
                 str_list[j++] = strdup(str);
                 if (res >= wanted_res)
                 {
-                  val = res;
+                  res_val = res;
                 }
               }
               i++;
             }
 
             str_list[j] = 0;
-            sprintf(str, "%d", (int) val);
+            sprintf(str, "%d", (int) res_val);
 
             xsane_combobox_new_with_pixbuf(gtk_widget_get_window(xsane.xsane_window), GTK_BOX(parent), image_xpm, desc, str_list, str, opt->constraint_type, &resolution_widget, well_known_option,
                                               xsane_resolution_list_callback, SANE_OPTION_IS_SETTABLE(opt->cap), widget_name);
 
             free(str_list);
-            *resolution = val;
+            *resolution = res_val;
             xsane_set_resolution(well_known_option, *resolution);
           }
         }
@@ -1173,7 +1171,6 @@ static int xsane_zoom_widget_new(GtkWidget *parent)
 static void xsane_scanmode_combobox_callback(GtkWidget *widget, gpointer data)
 {
  int opt_num;
- int printer_resolution;
  GValue value=G_VALUE_INIT;
 
   DBG(DBG_proc, "xsane_scanmode_combobox_callback\n");
@@ -1191,6 +1188,7 @@ static void xsane_scanmode_combobox_callback(GtkWidget *widget, gpointer data)
 
   if (xsane.xsane_mode == XSANE_COPY)
   {
+    int printer_resolution;
     switch (xsane.param.format)
     {
       case SANE_FRAME_GRAY:
@@ -1282,7 +1280,6 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
  GtkWidget *pixmapwidget;
  GdkPixbuf *pixbuf;
  GObject *adjustment;
- const SANE_Option_Descriptor *opt;
  int i;
 
   DBG(DBG_proc, "xsane_update_xsane_callback\n");
@@ -1555,7 +1552,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
 #endif
 
   /* input selection */
-  opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.scansource);
+  const SANE_Option_Descriptor *opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.scansource);
   if (opt)
   {
     if (SANE_OPTION_IS_ACTIVE(opt->cap))
@@ -1787,10 +1784,8 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
   xsane.scanner_gamma_gray  = FALSE;
   if (xsane.well_known.gamma_vector >0)
   {
-   const SANE_Option_Descriptor *opt;
-
-    opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.gamma_vector);
-    if (SANE_OPTION_IS_ACTIVE(opt->cap))
+    const SANE_Option_Descriptor *gamma_opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.gamma_vector);
+    if (SANE_OPTION_IS_ACTIVE(gamma_opt->cap))
     {
       xsane.scanner_gamma_gray  = TRUE;
     }
@@ -1799,10 +1794,8 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
   xsane.scanner_gamma_color  = FALSE;
   if (xsane.well_known.gamma_vector_r >0)
   {
-   const SANE_Option_Descriptor *opt;
-
-    opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.gamma_vector_r);
-    if (SANE_OPTION_IS_ACTIVE(opt->cap))
+    const SANE_Option_Descriptor *gamma_opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.gamma_vector_r);
+    if (SANE_OPTION_IS_ACTIVE(gamma_opt->cap))
     {
       xsane.scanner_gamma_color  = TRUE;
     }
@@ -2089,17 +2082,17 @@ static int xsane_pref_restore(void)
 
   if (!preferences.working_directory || (chdir(preferences.working_directory) != 0))
   {
-   char filename[PATH_MAX];
+    char cwd[PATH_MAX];
 
-    if (getcwd(filename, sizeof(filename)))
+    if (getcwd(cwd, sizeof(cwd)))
     {
-      preferences.working_directory = strdup(filename); /* set current working directory */
+      preferences.working_directory = strdup(cwd); /* set current working directory */
     }
   }
 
   if (!preferences.filename)
   {
-   char filename[PATH_MAX];
+   char cwd[PATH_MAX];
    char buf[BIGTEXTBUFSIZE]; // size: make C compiler happy
 
     if (getenv(STRINGIFY(ENVIRONMENT_HOME_DIR_NAME)) != NULL)
@@ -2107,9 +2100,9 @@ static int xsane_pref_restore(void)
       snprintf(buf, sizeof(buf)-2, "%s%c%s", getenv(STRINGIFY(ENVIRONMENT_HOME_DIR_NAME)), SLASH, OUT_FILENAME);
       preferences.filename = strdup(buf);
     }
-    else if (getcwd(filename, sizeof(filename)))
+    else if (getcwd(cwd, sizeof(cwd)))
     {
-      snprintf(buf, sizeof(buf)-2, "%s%c%s", filename, SLASH, OUT_FILENAME);
+      snprintf(buf, sizeof(buf)-2, "%s%c%s", cwd, SLASH, OUT_FILENAME);
       preferences.filename = strdup(buf);
     }
     else
@@ -2130,7 +2123,7 @@ static int xsane_pref_restore(void)
 
   if (!preferences.fax_project)
   {
-   char filename[PATH_MAX];
+   char cwd[PATH_MAX];
    char buf[BIGTEXTBUFSIZE]; // size: make C compiler happy
 
     if (getenv(STRINGIFY(ENVIRONMENT_HOME_DIR_NAME)) != NULL)
@@ -2138,9 +2131,9 @@ static int xsane_pref_restore(void)
       snprintf(buf, sizeof(buf)-2, "%s%c%s", getenv(STRINGIFY(ENVIRONMENT_HOME_DIR_NAME)), SLASH, FAXPROJECT);
       preferences.fax_project = strdup(buf);
     }
-    else if (getcwd(filename, sizeof(filename)))
+    else if (getcwd(cwd, sizeof(cwd)))
     {
-      snprintf(buf, sizeof(buf)-2, "%s%c%s", filename, SLASH, FAXPROJECT);
+      snprintf(buf, sizeof(buf)-2, "%s%c%s", cwd, SLASH, FAXPROJECT);
       preferences.fax_project = strdup(buf);
     }
     else
@@ -2212,7 +2205,7 @@ static int xsane_pref_restore(void)
 
   if (!preferences.email_project)
   {
-   char filename[PATH_MAX];
+   char cwd[PATH_MAX];
    char buf[BIGTEXTBUFSIZE]; // size: make C compiler happy
 
     if (getenv(STRINGIFY(ENVIRONMENT_HOME_DIR_NAME)) != NULL)
@@ -2220,9 +2213,9 @@ static int xsane_pref_restore(void)
       snprintf(buf, sizeof(buf)-2, "%s%c%s", getenv(STRINGIFY(ENVIRONMENT_HOME_DIR_NAME)), SLASH, EMAILPROJECT);
       preferences.email_project = strdup(buf);
     }
-    else if (getcwd(filename, sizeof(filename)))
+    else if (getcwd(cwd, sizeof(cwd)))
     {
-      snprintf(buf, sizeof(buf)-2, "%s%c%s", filename, SLASH, EMAILPROJECT);
+      snprintf(buf, sizeof(buf)-2, "%s%c%s", cwd, SLASH, EMAILPROJECT);
       preferences.email_project = strdup(buf);
     }
     else
@@ -2239,7 +2232,7 @@ static int xsane_pref_restore(void)
 
   if (!preferences.multipage_project)
   {
-   char filename[PATH_MAX];
+   char cwd[PATH_MAX];
    char buf[BIGTEXTBUFSIZE];
 
     if (getenv(STRINGIFY(ENVIRONMENT_HOME_DIR_NAME)) != NULL)
@@ -2247,9 +2240,9 @@ static int xsane_pref_restore(void)
       snprintf(buf, sizeof(buf)-2, "%s%c%s", getenv(STRINGIFY(ENVIRONMENT_HOME_DIR_NAME)), SLASH, MULTIPAGEPROJECT);
       preferences.multipage_project = strdup(buf);
     }
-    else if (getcwd(filename, sizeof(filename)))
+    else if (getcwd(cwd, sizeof(cwd)))
     {
-      snprintf(buf, sizeof(buf)-2, "%s%c%s", filename, SLASH, MULTIPAGEPROJECT);
+      snprintf(buf, sizeof(buf)-2, "%s%c%s", cwd, SLASH, MULTIPAGEPROJECT);
       preferences.multipage_project = strdup(buf);
     }
     else
@@ -2344,7 +2337,6 @@ static void xsane_pref_restore_media(void)
 {
  char filename[PATH_MAX];
  int fd;
- int i;
 
   DBG(DBG_proc, "xsane_pref_restore_media\n");
 
@@ -2366,7 +2358,7 @@ static void xsane_pref_restore_media(void)
     preferences.medium_definitions = sizeof(pref_default_medium)/sizeof(Preferences_medium_t);
     preferences.medium = calloc((size_t) preferences.medium_definitions, sizeof(void *));
  
-    for (i=0; i<preferences.medium_definitions; i++)
+    for (int i=0; i<preferences.medium_definitions; i++)
     {
       preferences.medium[i] = calloc(sizeof(Preferences_medium_t), 1);
       preferences.medium[i]->name            = strdup(_(pref_default_medium[i].name));
@@ -2787,7 +2779,6 @@ static gint xsane_medium_add_callback(GtkWidget *widget, gpointer user_data)
 {
  char *oldname;
  char *newname;
- int i;
 
   DBG(DBG_proc, "xsane_medium_add_callback\n");
 
@@ -2803,7 +2794,7 @@ static gint xsane_medium_add_callback(GtkWidget *widget, gpointer user_data)
     preferences.medium_definitions++;
     preferences.medium = realloc(preferences.medium, (size_t) preferences.medium_definitions * sizeof(void *));
 
-    for (i = preferences.medium_definitions-1; i > selection; i--)
+    for (int i = preferences.medium_definitions-1; i > selection; i--)
     {
       preferences.medium[i] = preferences.medium[i-1];
     }
@@ -2865,8 +2856,6 @@ static gint xsane_medium_add_callback(GtkWidget *widget, gpointer user_data)
 
 static gint xsane_medium_delete_callback(GtkWidget *widget, gpointer user_data)
 {
- int i;
-
   DBG(DBG_proc, "xsane_medium_delete_callback\n");
 
   int selection = GPOINTER_TO_INT(user_data);
@@ -2880,7 +2869,7 @@ static gint xsane_medium_delete_callback(GtkWidget *widget, gpointer user_data)
 
     preferences.medium_definitions--;
 
-    for (i = selection; i < preferences.medium_definitions; i++)
+    for (int i = selection; i < preferences.medium_definitions; i++)
     {
       preferences.medium[i] = preferences.medium[i+1];
     }
@@ -2927,9 +2916,6 @@ static void xsane_popup_deactivate_callback(void) {
 
 static gint xsane_medium_context_menu_callback(GdkEvent *event)
 {
- GtkWidget *menu;
- GtkWidget *menu_item;
-                                                                                                
   DBG(DBG_proc, "xsane_medium_context_menu_callback\n");
 
   if (event->type == GDK_BUTTON_PRESS)
@@ -2965,8 +2951,8 @@ static gint xsane_medium_context_menu_callback(GdkEvent *event)
 
                 char buf[TEXTBUFSIZE];
 
-                menu = gtk_menu_new();
-
+                GtkWidget *menu = gtk_menu_new();
+                GtkWidget *menu_item;
                 if (xsane.medium_calibration) /* are we running in medium calibration mode? */
                 {
                   /* add medium */
@@ -3413,7 +3399,7 @@ static void xsane_info_dialog(GtkWidget *widget, gpointer data)
 
     snprintf(buf, sizeof(buf), TEXT_GAMMA_OUTPUT_DEPTH);
     (void)xsane_info_table_text_new(table, buf, 0, 2);
-    snprintf(buf, sizeof(buf), "%d bit", (int) (0.5 + log(opt->constraint.range->max+1.0) / log(2.0)));
+    snprintf(buf, sizeof(buf), "%d bit", (int) (0.5 + log1p(opt->constraint.range->max) / log(2.0)));
     (void)xsane_info_table_text_new(table, buf, 1, 2);
   }
   else if ((xsane.xsane_channels == 1) && (xsane.scanner_gamma_gray)) /* gray gamma correction by scanner */
@@ -3434,7 +3420,7 @@ static void xsane_info_dialog(GtkWidget *widget, gpointer data)
 
     snprintf(buf, sizeof(buf), TEXT_GAMMA_OUTPUT_DEPTH);
     (void)xsane_info_table_text_new(table, buf, 0, 2);
-    snprintf(buf, sizeof(buf), "%d bit", (int) (0.5 + log(opt->constraint.range->max+1.0) / log(2.0)));
+    snprintf(buf, sizeof(buf), "%d bit", (int) (0.5 + log1p(opt->constraint.range->max) / log(2.0)));
     (void)xsane_info_table_text_new(table, buf, 1, 2);
   }
   else if (xsane.param.depth != 1) /* gamma correction by xsane */
@@ -3607,7 +3593,6 @@ static void xsane_about_dialog(GtkWidget *widget, gpointer data)
  GtkWidget *vbox, *hbox, *button, *label;
  char buf[1024];
  char filename[PATH_MAX];
- GtkWidget *pixmapwidget;
  GdkPixbuf *pixbuf;
  GtkAccelGroup *accelerator_group;
 
@@ -3645,8 +3630,9 @@ static void xsane_about_dialog(GtkWidget *widget, gpointer data)
 
   xsane_back_gtk_make_path(sizeof(filename), filename, "xsane", 0, "xsane-logo", 0, ".xpm", XSANE_PATH_SYSTEM);
   pixbuf = gdk_pixbuf_new_from_file(filename, NULL);
-  if (pixbuf) {
-    pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
+  if (pixbuf)
+  {
+    GtkWidget *pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
     gtk_box_pack_start(GTK_BOX(vbox), pixmapwidget, FALSE, FALSE, 2);
     gtk_widget_show(pixmapwidget);
     g_object_unref(pixbuf);
@@ -3702,7 +3688,6 @@ static void xsane_about_translation_dialog(GtkWidget *widget, gpointer data)
  GtkWidget *vbox, *hbox, *button, *label;
  char buf[1024];
  char filename[PATH_MAX];
- GtkWidget *pixmapwidget;
  GdkPixbuf *pixbuf;
  GtkAccelGroup *accelerator_group;
 
@@ -3740,8 +3725,9 @@ static void xsane_about_translation_dialog(GtkWidget *widget, gpointer data)
 
   xsane_back_gtk_make_path(sizeof(filename), filename, "xsane", 0, "xsane-logo", 0, ".xpm", XSANE_PATH_SYSTEM);
   pixbuf = gdk_pixbuf_new_from_file(filename, NULL);
-  if (pixbuf) {
-    pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
+  if (pixbuf)
+  {
+    GtkWidget *pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
     gtk_box_pack_start(GTK_BOX(vbox), pixmapwidget, FALSE, FALSE, 2);
     gtk_widget_show(pixmapwidget);
     g_object_unref(pixbuf);
@@ -4025,7 +4011,6 @@ static void xsane_show_doc(GtkWidget *widget, gpointer data)
  const char *name = (const char *) data;
  char path[PATH_MAX];
  pid_t pid;
- char *arg[3];
  struct stat st;
  /* translation of language_dir gives the name of the subdirectory in */
  /* which there may be a translation of a documentation */
@@ -4045,6 +4030,7 @@ static void xsane_show_doc(GtkWidget *widget, gpointer data)
   }
   else
   {
+    char *arg[3];
     arg[0] = preferences.browser;
     arg[1] = path;
     arg[2] = 0;
@@ -5543,20 +5529,16 @@ static int xsane_select_device_by_mouse_callback(GtkWidget * widget, GdkEventBut
 
 static void xsane_choose_device(void)
 {
- GtkWidget *main_vbox, *vbox, *hbox, *button_box, *button, *device_frame, *device_vbox, *pixmapwidget, *label;
+ GtkWidget *main_vbox, *vbox, *hbox, *button_box, *button, *device_frame, *device_vbox, *label;
  GdkPixbuf *pixbuf;
  GSList *owner;
  GtkAccelGroup *device_selection_accelerator_group;
- gint i;
- const SANE_Device *adev;
  char buf[TEXTBUFSIZE];
  char vendor[12];
  char model[17];
  char type[20];
  char filename[PATH_MAX];
- size_t j;
  const char *xsane_default_device = NULL;
- int ndevs;
 
 #define TEXT_NO_VENDOR "no vendor\0"
 #define TEXT_NO_MODEL  "no model\0"
@@ -5567,7 +5549,7 @@ static void xsane_choose_device(void)
   xsane_default_device = getenv(XSANE_DEFAULT_DEVICE);
   if (xsane_default_device)
   {
-    for (ndevs = 0; xsane.devlist[ndevs]; ++ndevs)
+    for (int ndevs = 0; xsane.devlist[ndevs]; ++ndevs)
     {
       if (!strncmp(xsane.devlist[ndevs]->name, xsane_default_device, strlen(xsane_default_device)))
       {
@@ -5602,8 +5584,9 @@ static void xsane_choose_device(void)
 
   xsane_back_gtk_make_path(sizeof(filename), filename, "xsane", 0, "xsane-logo", 0, ".xpm", XSANE_PATH_SYSTEM);
   pixbuf = gdk_pixbuf_new_from_file(filename, NULL);
-  if (pixbuf) {
-    pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
+  if (pixbuf)
+  {
+    GtkWidget *pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
     gtk_box_pack_start(GTK_BOX(vbox), pixmapwidget, FALSE, FALSE, 0);
     gtk_widget_show(pixmapwidget);
     g_object_unref(pixbuf);
@@ -5628,9 +5611,9 @@ static void xsane_choose_device(void)
   gtk_container_add(GTK_CONTAINER(device_frame), device_vbox);
 
   owner = 0;
-  for (i = 0; i < xsane.num_of_devs; i++)
+  for (int i = 0; i < xsane.num_of_devs; i++)
   {
-    adev = xsane.devlist[i];
+    const SANE_Device *adev = xsane.devlist[i];
 
     if (adev->vendor)
     {
@@ -5642,7 +5625,7 @@ static void xsane_choose_device(void)
     }
 
     vendor[sizeof(vendor)-1] = 0;
-    for (j = strlen(vendor); j < sizeof(vendor)-1; j++)
+    for (size_t j = strlen(vendor); j < sizeof(vendor)-1; j++)
     {
       vendor[j] = ' ';
     }
@@ -5657,7 +5640,7 @@ static void xsane_choose_device(void)
     }
 
     model[sizeof(model)-1] = 0;
-    for (j = strlen(model); j < sizeof(model)-1; j++)
+    for (size_t j = strlen(model); j < sizeof(model)-1; j++)
     {
       model[j] = ' ';
     }
@@ -5672,7 +5655,7 @@ static void xsane_choose_device(void)
     }
 
     type[sizeof(type)-1] = 0;
-    for (j = strlen(type); j < sizeof(type)-1; j++)
+    for (size_t j = strlen(type); j < sizeof(type)-1; j++)
     {
       type[j] = ' ';
     }

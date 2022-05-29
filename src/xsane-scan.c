@@ -64,7 +64,6 @@ static int xsane_generate_dummy_filename(int conversion_level)
 /* 1 = rotate */
 /* 2 = pack */
 {
- char filename[PATH_MAX];
  int tempfile = FALSE; /* returns TRUE if file is a temporary file */
 
   DBG(DBG_proc, "xsane_generate_dummy_filename(conversion_level=%d)\n", conversion_level);
@@ -96,6 +95,7 @@ static int xsane_generate_dummy_filename(int conversion_level)
 
   if (tempfile) /* save to temporary file */
   {
+    char filename[PATH_MAX];
     xsane_back_gtk_make_path(sizeof(filename), filename, 0, 0, "xsane-conversion-", xsane.dev_name, ".ppm", XSANE_PATH_TMP);
     xsane.dummy_filename = strdup(filename);
     DBG(DBG_info, "xsane.dummy_filename = %s\n", xsane.dummy_filename);
@@ -139,8 +139,6 @@ static gboolean xsane_read_image_data(GIOChannel* source, GIOCondition cond, gpo
  SANE_Handle dev = xsane.dev;
  SANE_Status status;
  SANE_Int len;
- int i, j;
- char buf[TEXTBUFSIZE];
 
   DBG(DBG_proc, "xsane_read_image_data\n");
 
@@ -187,6 +185,7 @@ static gboolean xsane_read_image_data(GIOChannel* source, GIOCondition cond, gpo
       if (status == SANE_STATUS_CANCELLED)
       {
         xsane_scan_done(status); /* status = return of sane_read */
+        char buf[TEXTBUFSIZE];
         snprintf(buf, sizeof(buf), "%s.", XSANE_STRSTATUS(status));
         xsane_back_gtk_warning(buf, TRUE);
         return TRUE;
@@ -194,6 +193,7 @@ static gboolean xsane_read_image_data(GIOChannel* source, GIOCondition cond, gpo
 
       if (status != SANE_STATUS_GOOD)
       {
+        char buf[TEXTBUFSIZE];
         xsane_scan_done(status); /* status = return of sane_read */
         snprintf(buf, sizeof(buf), "%s %s.", ERR_DURING_READ, XSANE_STRSTATUS(status));
         xsane_back_gtk_error(buf, TRUE);
@@ -235,7 +235,6 @@ static gboolean xsane_read_image_data(GIOChannel* source, GIOCondition cond, gpo
       {
         case SANE_FRAME_GRAY:
           {
-           int i;
            u_char val;
 
             DBG(DBG_info, "grayscale\n");
@@ -244,7 +243,7 @@ static gboolean xsane_read_image_data(GIOChannel* source, GIOCondition cond, gpo
             {
               buf8ptr = buf8;
 
-              for (i=0; i < len; ++i) /* do gamma correction by xsane */
+              for (int off=0; off < len; ++off) /* do gamma correction by xsane */
               {
                 *buf8ptr = (unsigned char) xsane.gamma_data[(int) (*buf8ptr)];
                 buf8ptr++;
@@ -266,6 +265,7 @@ static gboolean xsane_read_image_data(GIOChannel* source, GIOCondition cond, gpo
               if (!expanded_buf8)
               {
                 xsane_scan_done(-1); /* -1 = error */
+                char buf[TEXTBUFSIZE];
                 snprintf(buf, sizeof(buf), "%s", ERR_NO_MEM);
                 xsane_back_gtk_error(buf, TRUE);
                return TRUE;
@@ -274,12 +274,12 @@ static gboolean xsane_read_image_data(GIOChannel* source, GIOCondition cond, gpo
               expanded_buf8ptr = expanded_buf8;
               buf8ptr = buf8;
  
-              for (i = 0; i < len; ++i)
+              for (int off = 0; off < len; ++off)
               {
                 val = *buf8ptr;
-                for (j = 7; j >= 0; --j)
+                for (int bit = 7; bit >= 0; --bit)
                 {
-                  *expanded_buf8ptr = (val & (1 << j)) ? 0x00 : 0xff;
+                  *expanded_buf8ptr = (val & (1 << bit)) ? 0x00 : 0xff;
                   expanded_buf8ptr++;
 
                   xsane.lineart_to_grayscale_x--;
@@ -303,14 +303,12 @@ static gboolean xsane_read_image_data(GIOChannel* source, GIOCondition cond, gpo
 
         case SANE_FRAME_RGB:
           {
-           int i;
-
             DBG(DBG_info, "1 pass color\n");
 
             if (!xsane.scanner_gamma_color) /* do gamma correction by xsane */
             {
               buf8ptr = buf8;
-              for (i=0; i < len; ++i)
+              for (int i=0; i < len; ++i)
               {
                 if (xsane.pixelcolor == 0)
                 {
@@ -366,9 +364,9 @@ static gboolean xsane_read_image_data(GIOChannel* source, GIOCondition cond, gpo
                 gamma = xsane.gamma_data_blue;
               }
 
-              for (i = 0; i < len; ++i)
+              for (int off = 0; off < len; ++off)
               {
-                buf8[i] = (unsigned char) gamma[(int) buf8[i]];
+                buf8[off] = (unsigned char) gamma[(int) buf8[off]];
               }
             }
 
@@ -404,7 +402,7 @@ static gboolean xsane_read_image_data(GIOChannel* source, GIOCondition cond, gpo
               }
 
               /* add just scanned color to block */
-              for(j = 0; j < cnt; j++)
+              for(int j = 0; j < cnt; j++)
               {
                 rgbbuf[3 * j] = buf8ptr[j];
               }
@@ -424,16 +422,13 @@ static gboolean xsane_read_image_data(GIOChannel* source, GIOCondition cond, gpo
 #ifdef SUPPORT_RGBA
         case SANE_FRAME_RGBA: /* Scanning including Infrared channel */
           {
-           int i;
-           char val;
-
             DBG(DBG_info, "1 pass color+alpha (RGBA)\n");
 
             if (!xsane.scanner_gamma_color) /* gamma correction by xsane */
             {
               buf8ptr = buf8;
 
-              for (i=0; i < len; ++i)
+              for (int i=0; i < len; ++i)
               {
                 if (xsane.pixelcolor == 0)
                 {
@@ -753,9 +748,9 @@ static gboolean xsane_read_image_data(GIOChannel* source, GIOCondition cond, gpo
              but I do not think there are 3 pass scanners with more
              than 24 bits/pixel */
           {
-            for (i = 0; i < len/2; ++i)
+            for (int off = 0; off < len/2; ++off)
             {
-              fwrite(buf16 + i, 2, 1, xsane.out);
+              fwrite(buf16 + off, 2, 1, xsane.out);
               fseek(xsane.out, 4, SEEK_CUR);
             }
           }
@@ -764,9 +759,6 @@ static gboolean xsane_read_image_data(GIOChannel* source, GIOCondition cond, gpo
 #ifdef SUPPORT_RGBA
         case SANE_FRAME_RGBA:
           {
-           int i;
-           guint16 val;
-
             if (xsane.reduce_16bit_to_8bit) /* reduce 16 bit image to 8 bit */
             {
               DBG(DBG_info, "reducing 16 bit image to 8 bit\n");
@@ -776,7 +768,7 @@ static gboolean xsane_read_image_data(GIOChannel* source, GIOCondition cond, gpo
                 buf8ptr = buf8;
                 buf16ptr = buf16;
 
-                for (i=0; i < len/2; ++i)
+                for (int off=0; off < len/2; ++off)
                 {
                   if (xsane.pixelcolor == 0)
                   {
@@ -816,7 +808,7 @@ static gboolean xsane_read_image_data(GIOChannel* source, GIOCondition cond, gpo
                 buf8ptr = buf8;
                 buf16ptr = buf16;
 
-                for (i=0; i < len/2; ++i)
+                for (int off=0; off < len/2; ++off)
                 {
                   *buf8ptr = (*buf16ptr) >> 8; /* reduce to 8 bit */
                   buf8ptr++;
@@ -832,7 +824,7 @@ static gboolean xsane_read_image_data(GIOChannel* source, GIOCondition cond, gpo
               {
                 buf16ptr = buf16;
 
-                for (i=0; i < len/2; ++i)
+                for (int off=0; off < len/2; ++off)
                 {
                   if (xsane.pixelcolor == 0)
                   {
@@ -882,6 +874,7 @@ static gboolean xsane_read_image_data(GIOChannel* source, GIOCondition cond, gpo
   else
   {
     xsane_scan_done(-1); /* -1 = error */
+    char buf[TEXTBUFSIZE];
     snprintf(buf, sizeof(buf), "%s %d.", ERR_BAD_DEPTH, xsane.param.depth);
     xsane_back_gtk_error(buf, TRUE);
     return TRUE;
@@ -1131,16 +1124,14 @@ void xsane_scan_done(SANE_Status status)
     /* do we have to rotate the image ? */
     if (xsane.scan_rotation)
     {
-     char *old_dummy_filename;
-     int abort = 0;
-     FILE *outfile;
-     FILE *infile;
+      int abort = 0;
 
-      infile = fopen(xsane.dummy_filename, "rb"); /* read binary (b for win32) */
+      FILE *infile = fopen(xsane.dummy_filename, "rb"); /* read binary (b for win32) */
       if (infile != 0)
       {
         if (xsane_read_pnm_header(infile, &image_info) == 0)
         {
+          char *old_dummy_filename;
 
           /* open progressbar */
           xsane_progress_new(PROGRESS_ROTATING_DATA, PROGRESS_TRANSFERRING_DATA, G_CALLBACK(xsane_cancel_save), &xsane.cancel_save);
@@ -1170,7 +1161,7 @@ void xsane_scan_done(SANE_Status status)
           if (!abort)
           {
             /* rotate image */
-            outfile = fopen(xsane.dummy_filename, "wb"); /* read binary (b for win32) */
+            FILE *outfile = fopen(xsane.dummy_filename, "wb"); /* read binary (b for win32) */
 
             if (outfile)
             {
@@ -1178,6 +1169,7 @@ void xsane_scan_done(SANE_Status status)
               {
                 abort = 1;
               }
+              fclose(outfile);
             }
             else
             {
@@ -1187,8 +1179,6 @@ void xsane_scan_done(SANE_Status status)
               xsane_back_gtk_error(buf, TRUE);
               abort = 1;
             }
-
-            fclose(outfile);
           }
 
           fclose(infile);
@@ -1339,8 +1329,6 @@ void xsane_scan_done(SANE_Status status)
       outfile = popen(buf, "w");
       if ((outfile != 0) && (infile != 0)) /* copy mode, use zoom size */
       {
-       struct SIGACTION act;
-       double imagewidth, imageheight;
 
        /*
         * TODO: This code is pointless so commented out to avoid a compiler
@@ -1374,9 +1362,10 @@ void xsane_scan_done(SANE_Status status)
 
         if (xsane_read_pnm_header(infile, &image_info) == 0)
         {
-          imagewidth  = 72.0 * (double) image_info.image_width /image_info.resolution_x * xsane.zoom; /* desired width in 1/72 inch */
-          imageheight = 72.0 * (double) image_info.image_height/image_info.resolution_y * xsane.zoom; /* desired height in 1/72 inch */
+          double imagewidth  = 72.0 * (double) image_info.image_width /image_info.resolution_x * xsane.zoom; /* desired width in 1/72 inch */
+          double imageheight = 72.0 * (double) image_info.image_height/image_info.resolution_y * xsane.zoom; /* desired height in 1/72 inch */
 
+          struct SIGACTION act;
           memset (&act, 0, sizeof (act)); /* define broken pipe handler */
           act.sa_handler = xsane_sigpipe_handler;
           sigaction (SIGPIPE, &act, 0);
@@ -1403,20 +1392,18 @@ void xsane_scan_done(SANE_Status status)
         }
         else
         {
-          char buf[TEXTBUFSIZE];
-
-           snprintf(buf, sizeof(buf), "%s `%s'", ERR_OPEN_FAILED, xsane.output_filename);
-           xsane_back_gtk_error(buf, TRUE);
+           char err_buf[TEXTBUFSIZE];
+           snprintf(err_buf, sizeof(err_buf), "%s `%s'", ERR_OPEN_FAILED, xsane.output_filename);
+           xsane_back_gtk_error(err_buf, TRUE);
         }
       }
       else
       {
-       char buf[TEXTBUFSIZE];
-
         if (!infile)
         {
-          snprintf(buf, sizeof(buf), "%s `%s': %s", ERR_OPEN_FAILED, xsane.output_filename, strerror(errno));
-          xsane_back_gtk_error(buf, TRUE);
+          char err_buf[TEXTBUFSIZE];
+          snprintf(err_buf, sizeof(err_buf), "%s `%s': %s", ERR_OPEN_FAILED, xsane.output_filename, strerror(errno));
+          xsane_back_gtk_error(err_buf, TRUE);
         }
         else if (!outfile)
         {
@@ -1426,8 +1413,9 @@ void xsane_scan_done(SANE_Status status)
 
       if (xsane.broken_pipe)
       {
-        snprintf(buf, sizeof(buf), "%s \"%s\"", ERR_FAILED_EXEC_PRINTER_CMD, preferences.printer[preferences.printernr]->command);
-        xsane_back_gtk_error(buf, TRUE);
+        char err_buf[TEXTBUFSIZE];
+        snprintf(err_buf, sizeof(err_buf), "%s \"%s\"", ERR_FAILED_EXEC_PRINTER_CMD, preferences.printer[preferences.printernr]->command);
+        xsane_back_gtk_error(err_buf, TRUE);
       }
 
       xsane_progress_clear();
@@ -1673,7 +1661,6 @@ static void xsane_start_scan(void)
  SANE_Handle dev = xsane.dev;
  const char *frame_type = 0;
  char buf[TEXTBUFSIZE];
- int fd;
  Image_info image_info;
 
   DBG(DBG_proc, "xsane_start_scan\n");
@@ -1849,15 +1836,8 @@ static void xsane_start_scan(void)
   
   if (preferences.adf_pages_max > 1)
   {
-   char buf2[TEXTBUFSIZE];
-    if (preferences.adf_pages_max > 1)
-    {
-      snprintf(buf2, sizeof(buf2), "%s (%d/%d)", PROGRESS_SCANNING, xsane.adf_page_counter+1, preferences.adf_pages_max);
-    }
-    else
-    {
-      snprintf(buf2, sizeof(buf2), "%s (%d)", PROGRESS_SCANNING, xsane.adf_page_counter+1);
-    }
+    char buf2[TEXTBUFSIZE];
+    snprintf(buf2, sizeof(buf2), "%s (%d/%d)", PROGRESS_SCANNING, xsane.adf_page_counter+1, preferences.adf_pages_max);
     xsane_progress_new(buf, buf2, G_CALLBACK(xsane_cancel), NULL);
   }
   else
@@ -1874,6 +1854,8 @@ static void xsane_start_scan(void)
 
   xsane.lineart_to_grayscale_x = xsane.param.pixels_per_line;
 #ifndef BUGGY_GDK_INPUT_EXCEPTION
+  int fd;
+
   if ((sane_set_io_mode(dev, SANE_TRUE) == SANE_STATUS_GOOD) && (sane_get_select_fd(dev, &fd) == SANE_STATUS_GOOD))
   {
     DBG(DBG_info, "gdk_input_add\n");
@@ -1897,7 +1879,6 @@ static void xsane_start_scan(void)
 /* and return value 0 is used to tell the timeout handler to stop timer */
 gboolean xsane_scan_dialog(gpointer data)
 {
- char buf[TEXTBUFSIZE];
  const SANE_Option_Descriptor *opt;
 
   DBG(DBG_proc, "xsane_scan_dialog\n");
@@ -1937,12 +1918,11 @@ gboolean xsane_scan_dialog(gpointer data)
       testfile = fopen(xsane.output_filename, "rb"); /* read binary (b for win32) */
       if (testfile) /* filename used: skip */
       {
-       char buf[TEXTBUFSIZE];
-
         fclose(testfile);
 
-        snprintf(buf, sizeof(buf), WARN_FILE_EXISTS, xsane.output_filename);
-        if (xsane_back_gtk_decision(ERR_HEADER_WARNING, warning_xpm, buf, BUTTON_OVERWRITE, BUTTON_CANCEL, TRUE /* wait */) == FALSE)
+        char err_buf[TEXTBUFSIZE];
+        snprintf(err_buf, sizeof(err_buf), WARN_FILE_EXISTS, xsane.output_filename);
+        if (xsane_back_gtk_decision(ERR_HEADER_WARNING, warning_xpm, err_buf, BUTTON_OVERWRITE, BUTTON_CANCEL, TRUE /* wait */) == FALSE)
         {
           xsane_set_sensitivity(TRUE);
           return FALSE;
@@ -1956,15 +1936,16 @@ gboolean xsane_scan_dialog(gpointer data)
     {
       if (xsane.xsane_output_format == XSANE_UNKNOWN)
       {
+        char err_buf[TEXTBUFSIZE];
         if (extension)
         {
-          snprintf(buf, sizeof(buf), ERR_UNSUPPORTED_OUTPUT_FORMAT, xsane.param.depth, extension);
+          snprintf(err_buf, sizeof(err_buf), ERR_UNSUPPORTED_OUTPUT_FORMAT, xsane.param.depth, extension);
         }
         else
         {
-          snprintf(buf, sizeof(buf), "%s", ERR_NO_OUTPUT_FORMAT);
+          snprintf(err_buf, sizeof(err_buf), "%s", ERR_NO_OUTPUT_FORMAT);
         }
-        xsane_back_gtk_error(buf, TRUE);
+        xsane_back_gtk_error(err_buf, TRUE);
         xsane_set_sensitivity(TRUE);
        return FALSE;
       }
@@ -1987,8 +1968,9 @@ gboolean xsane_scan_dialog(gpointer data)
 #ifdef SUPPORT_RGBA
       else if ((xsane.xsane_output_format == XSANE_RGBA) && (xsane.param.format != SANE_FRAME_RGBA))
       {
-        snprintf(buf, sizeof(buf), "No RGBA data format !!!"); /* user selected output format RGBA, scanner uses other format */
-        xsane_back_gtk_error(buf, TRUE);
+        char err_buf[TEXTBUFSIZE];
+        snprintf(err_buf, sizeof(err_buf), "No RGBA data format !!!"); /* user selected output format RGBA, scanner uses other format */
+        xsane_back_gtk_error(err_buf, TRUE);
         xsane_set_sensitivity(TRUE);
        return FALSE;
       }
@@ -1997,8 +1979,9 @@ gboolean xsane_scan_dialog(gpointer data)
 #ifdef SUPPORT_RGBA
     else if (xsane.param.format == SANE_FRAME_RGBA) /* no scanmode but format=rgba */
     {
+      char err_buf[TEXTBUFSIZE];
       snprintf(buf, sizeof(buf), "Special format RGBA only supported in scan mode !!!");
-      xsane_back_gtk_error(buf, TRUE);
+      xsane_back_gtk_error(err_buf, TRUE);
       xsane_set_sensitivity(TRUE);
      return FALSE;
     }
@@ -2009,8 +1992,9 @@ gboolean xsane_scan_dialog(gpointer data)
     {
       if ( (xsane.xsane_output_format != XSANE_RGBA) && (xsane.xsane_output_format != XSANE_PNG) )
       {
+        char buf[TEXTBUFSIZE];
         snprintf(buf, sizeof(buf), "Image data of type SANE_FRAME_RGBA\ncan only be saved in rgba or png format");
-        xsane_back_gtk_error(buf, TRUE);
+        xsane_back_gtk_error(err_buf, TRUE);
         xsane_set_sensitivity(TRUE);
        return FALSE;
       }
