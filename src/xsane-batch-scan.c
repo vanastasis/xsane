@@ -889,14 +889,14 @@ static void xsane_batch_scan_rename_callback(GtkWidget *widget, gpointer data)
       xsane_set_window_icon(rename_dialog, 0);
 
       /* set the main vbox */
-      vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
+      GtkWidget *vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
       gtk_box_set_homogeneous(GTK_BOX(vbox), FALSE);
       gtk_container_set_border_width(GTK_CONTAINER(vbox), 10);
       gtk_container_add(GTK_CONTAINER(rename_dialog), vbox);
       gtk_widget_show(vbox);
 
       /* set the main hbox */
-      hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+      GtkWidget *hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
       gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
       gtk_box_pack_end(GTK_BOX(vbox), hbox, FALSE, FALSE, 0);
       gtk_container_set_border_width(GTK_CONTAINER(hbox), 0);
@@ -910,7 +910,7 @@ static void xsane_batch_scan_rename_callback(GtkWidget *widget, gpointer data)
       g_signal_connect(G_OBJECT(rename_dialog), "delete_event", G_CALLBACK(xsane_batch_scan_rename_button_callback), GINT_TO_POINTER(-1));
       gtk_widget_show(rename_dialog);
 
-      text = gtk_entry_new();
+      GtkWidget *text = gtk_entry_new();
       xsane_back_gtk_set_tooltip(text, DESC_BATCH_RENAME);
       gtk_entry_set_max_length(GTK_ENTRY(text), 64);
       gtk_entry_set_text(GTK_ENTRY(text), parameters->name);
@@ -918,7 +918,7 @@ static void xsane_batch_scan_rename_callback(GtkWidget *widget, gpointer data)
       gtk_box_pack_start(GTK_BOX(vbox), text, TRUE, TRUE, 4);
       gtk_widget_show(text);
 
-      button = gtk_button_new_with_mnemonic(dgettext( "gtk30", "_Cancel"));
+      GtkWidget *button = gtk_button_new_with_mnemonic(dgettext( "gtk30", "_Cancel"));
       g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_batch_scan_rename_button_callback), GINT_TO_POINTER(-1));
       gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
       gtk_widget_show(button);

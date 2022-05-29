@@ -3249,7 +3249,7 @@ static gint preview_button_press_event_handler(GtkWidget *window, GdkEvent *even
 
         p->mode = MODE_NORMAL;
 
-        cursor = gdk_cursor_new_for_display(gdk_display_get_default(), XSANE_CURSOR_PREVIEW);
+        GdkCursor *cursor = gdk_cursor_new_for_display(gdk_display_get_default(), XSANE_CURSOR_PREVIEW);
 
         gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
         g_object_unref(cursor);
@@ -3355,7 +3355,7 @@ static gint preview_button_press_event_handler(GtkWidget *window, GdkEvent *even
 
         p->mode = MODE_NORMAL;
 
-        cursor = gdk_cursor_new_for_display(gdk_display_get_default(), XSANE_CURSOR_PREVIEW);
+        GdkCursor *cursor = gdk_cursor_new_for_display(gdk_display_get_default(), XSANE_CURSOR_PREVIEW);
         gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
         g_object_unref(cursor);
         p->cursornr = XSANE_CURSOR_PREVIEW;
@@ -3446,7 +3446,7 @@ static gint preview_button_press_event_handler(GtkWidget *window, GdkEvent *even
         p->mode = MODE_NORMAL;
 
 
-        cursor = gdk_cursor_new_for_display(gdk_display_get_default(), XSANE_CURSOR_PREVIEW);
+        GdkCursor *cursor = gdk_cursor_new_for_display(gdk_display_get_default(), XSANE_CURSOR_PREVIEW);
         gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
         g_object_unref(cursor);
         p->cursornr = XSANE_CURSOR_PREVIEW;
@@ -3465,7 +3465,7 @@ static gint preview_button_press_event_handler(GtkWidget *window, GdkEvent *even
 
         p->mode = MODE_NORMAL;
 
-        cursor = gdk_cursor_new_for_display(gdk_display_get_default(), XSANE_CURSOR_PREVIEW);
+        GdkCursor *cursor = gdk_cursor_new_for_display(gdk_display_get_default(), XSANE_CURSOR_PREVIEW);
         gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
         g_object_unref(cursor);
         p->cursornr = XSANE_CURSOR_PREVIEW;
@@ -3485,7 +3485,7 @@ static gint preview_button_press_event_handler(GtkWidget *window, GdkEvent *even
         {
           p->mode = MODE_NORMAL;
 
-          cursor = gdk_cursor_new_for_display(gdk_display_get_default(), XSANE_CURSOR_PREVIEW);
+          GdkCursor *cursor = gdk_cursor_new_for_display(gdk_display_get_default(), XSANE_CURSOR_PREVIEW);
           gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
           g_object_unref(cursor);
           p->cursornr = XSANE_CURSOR_PREVIEW;
@@ -3565,8 +3565,8 @@ static gint preview_button_press_event_handler(GtkWidget *window, GdkEvent *even
                 p->selection.coordinate[1] = p->selection.coordinate[3] = mouse_point[1];
                 p->selection_drag = TRUE;
 
-                cursornr = GDK_CROSS;
-                cursor = gdk_cursor_new_for_display(gdk_display_get_default(), cursornr); /* set cursor */
+                int cursornr = GDK_CROSS;
+                GdkCursor *cursor = gdk_cursor_new_for_display(gdk_display_get_default(), cursornr); /* set cursor */
                 gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
                 g_object_unref(cursor);
                 p->cursornr = cursornr;
@@ -3586,8 +3586,8 @@ static gint preview_button_press_event_handler(GtkWidget *window, GdkEvent *even
                 p->selection_drag = TRUE;
                 preview_transform_coordinate_window_to_device(p, event->button.x, event->button.y, p->selection_pos);
 
-                cursornr = GDK_HAND2;
-                cursor = gdk_cursor_new_for_display(gdk_display_get_default(), cursornr); /* set cursor */
+                int cursornr = GDK_HAND2;
+                GdkCursor *cursor = gdk_cursor_new_for_display(gdk_display_get_default(), cursornr); /* set cursor */
                 gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
                 g_object_unref(cursor);
                 p->cursornr = cursornr;
@@ -3625,8 +3625,8 @@ static gint preview_button_release_event_handler(GtkWidget *window, GdkEvent *ev
           if (p->selection_drag)
           {
             DBG(DBG_info, "selection finished\n");
-            cursornr = XSANE_CURSOR_PREVIEW;
-            cursor = gdk_cursor_new_for_display(gdk_display_get_default(), cursornr); /* set cursor */
+            int cursornr = XSANE_CURSOR_PREVIEW;
+            GdkCursor *cursor = gdk_cursor_new_for_display(gdk_display_get_default(), cursornr); /* set cursor */
             gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
             g_object_unref(cursor);
             p->cursornr = cursornr;
@@ -4653,20 +4653,20 @@ void preview_scan(Preview *p)
     const SANE_Option_Descriptor *opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.gamma_vector);
     if (SANE_OPTION_IS_ACTIVE(opt->cap))
     {
-      size_t gamma_gray_size = opt->size / (int) sizeof(opt->type);
+      size_t gamma_gray_size = (size_t) opt->size / sizeof(opt->type);
       int gamma_gray_max  = opt->constraint.range->max;
 
       SANE_Int *gamma_data = malloc((size_t) gamma_gray_size  * sizeof(SANE_Int));
 
       if ((xsane.xsane_channels > 1) || (xsane.no_preview_medium_gamma)) /* color scan or medium preview gamma disabled */
       {
-        xsane_create_gamma_curve(gamma_data, 0, 1.0, 0.0, 0.0, 0.0, 100.0, 1.0, gamma_gray_size, gamma_gray_max);
+        xsane_create_gamma_curve(gamma_data, 0, 1.0, 0.0, 0.0, 0.0, 100.0, 1.0, (int) gamma_gray_size, gamma_gray_max);
       }
       else /* grayscale scan */
       {
         xsane_create_gamma_curve(gamma_data, xsane.medium_negative, 1.0, 0.0, 0.0,
                                  xsane.medium_shadow_gray, xsane.medium_highlight_gray, xsane.medium_gamma_gray,
-                                 gamma_gray_size, gamma_gray_max);
+                                 (int) gamma_gray_size, gamma_gray_max);
       }
       
       xsane_back_gtk_update_vector(xsane.well_known.gamma_vector, gamma_data);

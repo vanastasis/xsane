@@ -822,12 +822,12 @@ GtkWidget *xsane_vendor_pixbuf_new(GdkWindow *window, GtkWidget *parent)
 
   if (pixbuf) /* ok, we have a pixmap, so let's show it */
   {
-    vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+    GtkWidget *vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
     gtk_box_set_homogeneous(GTK_BOX(vbox), FALSE);
     gtk_box_pack_end(GTK_BOX(parent), vbox, FALSE, FALSE, 0);
     gtk_widget_show(vbox);   
 
-    hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
+    GtkWidget *hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
     gtk_box_set_homogeneous(GTK_BOX(hbox), TRUE);
     gtk_container_add(GTK_CONTAINER(vbox), hbox);
     gtk_container_set_border_width(GTK_CONTAINER(hbox), 0);

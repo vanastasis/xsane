@@ -3452,9 +3452,9 @@ static void xsane_info_dialog(GtkWidget *widget, gpointer data)
     (void)xsane_info_table_text_new(grid, buf, 1, 1);
 
     snprintf(buf, sizeof(buf), TEXT_GAMMA_OUTPUT_DEPTH);
-    (void)xsane_info_table_text_new(table, buf, 0, 2);
+    (void)xsane_info_table_text_new(grid, buf, 0, 2);
     snprintf(buf, sizeof(buf), "%d bit", (int) (0.5 + log1p(opt->constraint.range->max) / log(2.0)));
-    (void)xsane_info_table_text_new(table, buf, 1, 2);
+    (void)xsane_info_table_text_new(grid, buf, 1, 2);
   }
   else if ((xsane.xsane_channels == 1) && (xsane.scanner_gamma_gray)) /* gray gamma correction by scanner */
   {
@@ -3473,9 +3473,9 @@ static void xsane_info_dialog(GtkWidget *widget, gpointer data)
     (void)xsane_info_table_text_new(grid, buf, 1, 1);
 
     snprintf(buf, sizeof(buf), TEXT_GAMMA_OUTPUT_DEPTH);
-    (void)xsane_info_table_text_new(table, buf, 0, 2);
+    (void)xsane_info_table_text_new(grid, buf, 0, 2);
     snprintf(buf, sizeof(buf), "%d bit", (int) (0.5 + log1p(opt->constraint.range->max) / log(2.0)));
-    (void)xsane_info_table_text_new(table, buf, 1, 2);
+    (void)xsane_info_table_text_new(grid, buf, 1, 2);
   }
   else if (xsane.param.depth != 1) /* gamma correction by xsane */
   {
