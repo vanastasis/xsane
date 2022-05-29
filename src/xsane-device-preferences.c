@@ -115,7 +115,6 @@ static int xsane_device_preferences_load_values(Wire *w, SANE_Handle device)
  const SANE_Option_Descriptor *opt;
  char *word_array;
  SANE_String_Const name, str;
- u_long *caused_reload;
  SANE_Word num_options;
  SANE_Status status;
  int i, keep_going;
@@ -135,9 +134,9 @@ static int xsane_device_preferences_load_values(Wire *w, SANE_Handle device)
   keep_going = 0;
 
   xsane_control_option(device, 0, SANE_ACTION_GET_VALUE, &num_options, 0);
-  size = ((size_t) num_options + BITS_PER_LONG - 1) / BITS_PER_LONG * sizeof(long);
-  caused_reload = alloca(size);
-  memset(caused_reload, 0, size);
+  size = ((size_t) num_options + BITS_PER_LONG - 1) / BITS_PER_LONG;
+  u_long caused_reload[size];
+  memset(caused_reload, 0, sizeof(caused_reload));
 
   while (1)
   {
@@ -293,21 +292,23 @@ static int xsane_device_preferences_save_values(Wire *w, SANE_Handle device)
           if (opt->size > word_array_size)
           {
              word_array_size = (((size_t) opt->size + 32*sizeof(SANE_Word)) & ~(32*sizeof(SANE_Word) - 1));
-             if (word_array)
-             {
-               word_array = realloc(word_array, word_array_size);
-             }
-             else
-             {
-               word_array = malloc(word_array_size);
-             }
+             char *new_word_array = realloc(word_array, word_array_size);
 
-             if (word_array == 0)
+             if (new_word_array == 0)
              {
                /* Malloc failed, so return an error. */
                w->status = ENOMEM;
+               if (word_array)
+               {
+                 free(word_array);
+               }
+               if (str)
+               {
+                 free(str);
+               }
                return 1;
              }
+             word_array = new_word_array;
           }
 
           if (xsane_control_option(device, i, SANE_ACTION_GET_VALUE, word_array, 0) != SANE_STATUS_GOOD)
@@ -326,21 +327,22 @@ static int xsane_device_preferences_save_values(Wire *w, SANE_Handle device)
         {
           str_size = ((size_t) opt->size + 1024) & (size_t) ~1023;
 
-          if (str)
-          {
-            str = realloc(str, str_size);
-          }
-          else
-          {
-            str = malloc(str_size);
-          }
-
-          if (str == 0)
+          char *new_str = realloc(str, str_size);
+          if (new_str)
           {
             /* Malloc failed, so return an error. */
             w->status = ENOMEM;
+            if (word_array)
+            {
+              free(word_array);
+            }
+            if (str)
+            {
+              free(str);
+            }
             return 1;
           }
+          str = new_str;
         }
 
         if (xsane_control_option(device, i, SANE_ACTION_GET_VALUE, str, 0) != SANE_STATUS_GOOD)
@@ -476,10 +478,10 @@ void xsane_device_preferences_load_file(const char *filename)
 
     if (w.status)
     {
-      char buf[TEXTBUFSIZE];
+      char err_buf[TEXTBUFSIZE];
 
-      snprintf(buf, sizeof(buf), "%s\n%s %s", ERR_LOAD_DEVICE_SETTINGS, filename, ERR_NO_DRC_FILE);
-      xsane_back_gtk_error(buf, TRUE);
+      snprintf(err_buf, sizeof(err_buf), "%s\n%s %s", ERR_LOAD_DEVICE_SETTINGS, filename, ERR_NO_DRC_FILE);
+      xsane_back_gtk_error(err_buf, TRUE);
       close(fd);
       return;
     }

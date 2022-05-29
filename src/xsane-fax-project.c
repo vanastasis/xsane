@@ -271,10 +271,7 @@ void xsane_fax_dialog()
 static void xsane_fax_project_load()
 {
  FILE *projectfile;
- char page[TEXTBUFSIZE];
  char filename[PATH_MAX];
- int i;
- int c;
 
   DBG(DBG_proc, "xsane_fax_project_load\n");
 
@@ -315,8 +312,10 @@ static void xsane_fax_project_load()
   }
   else
   {
-    i=0;
-    c=0;
+    char page[TEXTBUFSIZE];
+
+    int i=0;
+    int c=0;
     while ((i<255) && (c != 10) && (c != EOF)) /* first line is fax status */
     {
       c = fgetc(projectfile);
@@ -761,9 +760,6 @@ static void xsane_fax_entry_rename_callback(GtkWidget *widget, gpointer data)
  GtkTreeView *list = GTK_TREE_VIEW(data);
  char *oldpage;
  char *newpage;
- char *type;
- char oldfile[PATH_MAX];
- char newfile[PATH_MAX];
 
   DBG(DBG_proc, "xsane_fax_entry_rename_callback\n");
 
@@ -784,7 +780,7 @@ static void xsane_fax_entry_rename_callback(GtkWidget *widget, gpointer data)
     gtk_tree_model_get_value(model,  &iter, 0, &val_data);
     gtk_tree_model_get_value(model,  &iter, 1, &val_type);
     oldpage = strdup(g_value_get_string(&val_data));
-    type    = strdup(g_value_get_string(&val_type));
+    char *type    = strdup(g_value_get_string(&val_type));
     g_value_unset(&val_data);
     g_value_unset(&val_type);
 
@@ -851,6 +847,9 @@ static void xsane_fax_entry_rename_callback(GtkWidget *widget, gpointer data)
 
       xsane_convert_text_to_filename(&oldpage);
       xsane_convert_text_to_filename(&newpage);
+
+      char oldfile[PATH_MAX];
+      char newfile[PATH_MAX];
       snprintf(oldfile, sizeof(oldfile), "%s/%s%s", preferences.fax_project, oldpage, type);
       snprintf(newfile, sizeof(newfile), "%s/%s%s", preferences.fax_project, newpage, type);
 
@@ -1010,9 +1009,6 @@ static void xsane_fax_entry_insert_callback(GtkWidget *widget, gpointer data)
 static void xsane_fax_entry_delete_callback(GtkWidget *widget, gpointer data)
 {
  GtkTreeView *list = GTK_TREE_VIEW(data);
- char *page;
- char *type;
- char filename[PATH_MAX];
 
   DBG(DBG_proc, "xsane_fax_entry_delete_callback\n");
 
@@ -1028,12 +1024,14 @@ static void xsane_fax_entry_delete_callback(GtkWidget *widget, gpointer data)
     gtk_tree_model_get_value(model,  &iter, 0, &val_data);
     gtk_tree_model_get_value(model,  &iter, 1, &val_type);
 
-    page = strdup(g_value_get_string(&val_data));
-    type = strdup(g_value_get_string(&val_type));
+    char *page = strdup(g_value_get_string(&val_data));
+    char *type = strdup(g_value_get_string(&val_type));
     g_value_unset(&val_data);
     g_value_unset(&val_type);
 
     xsane_convert_text_to_filename(&page);
+
+    char filename[PATH_MAX];
     snprintf(filename, sizeof(filename), "%s/%s%s", preferences.fax_project, page, type);
     free(page);
     free(type);
@@ -1059,9 +1057,6 @@ static void xsane_fax_entry_delete_callback(GtkWidget *widget, gpointer data)
 static void xsane_fax_show_callback(GtkWidget *widget, gpointer data)
 {
  GtkTreeView *list = GTK_TREE_VIEW(data);
- char *page;
- char *type;
- char filename[PATH_MAX];
 
   DBG(DBG_proc, "xsane_fax_entry_show_callback\n");
 
@@ -1077,12 +1072,14 @@ static void xsane_fax_show_callback(GtkWidget *widget, gpointer data)
     gtk_tree_model_get_value(model,  &iter, 0, &val_data);
     gtk_tree_model_get_value(model,  &iter, 1, &val_type);
 
-    page = strdup(g_value_get_string(&val_data));
-    type = strdup(g_value_get_string(&val_type));
+    char *page = strdup(g_value_get_string(&val_data));
+    char *type = strdup(g_value_get_string(&val_type));
     g_value_unset(&val_data);
     g_value_unset(&val_type);
 
     xsane_convert_text_to_filename(&page);
+
+    char filename[PATH_MAX];
     snprintf(filename, sizeof(filename), "%s/%s%s", preferences.fax_project, page, type);
 
     if (!strncmp(type, ".pnm", 4))
@@ -1153,7 +1150,6 @@ static void xsane_fax_show_callback(GtkWidget *widget, gpointer data)
 
 static int xsane_fax_convert_pnm_to_ps(const char *source_filename, const char *fax_filename)
 {
- FILE *outfile;
  FILE *infile;
  Image_info image_info;
  char buf[BIGTEXTBUFSIZE];		// size: make compiler happy
@@ -1180,7 +1176,7 @@ static int xsane_fax_convert_pnm_to_ps(const char *source_filename, const char *
     }
 
     umask((mode_t) preferences.image_umask); /* define image file permissions */   
-    outfile = fopen(fax_filename, "wb"); /* b = binary mode for win32 */
+    FILE *outfile = fopen(fax_filename, "wb"); /* b = binary mode for win32 */
     umask(XSANE_DEFAULT_UMASK); /* define new file permissions */   
     if (outfile != 0)
     {
@@ -1244,17 +1240,8 @@ static int xsane_fax_convert_pnm_to_ps(const char *source_filename, const char *
 
 static void xsane_fax_send()
 {
- char *page;
- char *type;
- const char *fax_type=".ps";
  GtkTreeView *list = GTK_TREE_VIEW(xsane.project_list);
  pid_t pid;
- char *arg[1000];
- char buf[TEXTBUFSIZE];
- char source_filename[PATH_MAX];
- char fax_filename[PATH_MAX];
- int argnr = 0;
- int i;
 
   DBG(DBG_proc, "xsane_fax_send\n");
 
@@ -1265,8 +1252,11 @@ static void xsane_fax_send()
 
   if (iter_valid)
   {
+    const char *fax_type=".ps";
+
     if (!xsane_front_gtk_option_defined(xsane.fax_receiver))
     {
+      char buf[TEXTBUFSIZE];
       snprintf(buf, sizeof(buf), "%s\n", ERR_SENDFAX_RECEIVER_MISSING);
       xsane_back_gtk_error(buf, TRUE);
       return;
@@ -1275,7 +1265,8 @@ static void xsane_fax_send()
     xsane_set_sensitivity(FALSE);
     /* gtk_widget_set_sensitive(xsane.project_dialog, FALSE); */
 
-    argnr = xsane_parse_options(preferences.fax_command, (const char **)arg);
+    char *arg[1000];
+    int argnr = xsane_parse_options(preferences.fax_command, (const char **)arg);
 
     if (preferences.fax_fine_mode) /* fine mode */
     {
@@ -1309,27 +1300,31 @@ static void xsane_fax_send()
       GValue value_type=G_VALUE_INIT;
       gtk_tree_model_get_value(model, &iter, 0, &value_data);
       gtk_tree_model_get_value(model, &iter, 1, &value_type);
-      page = strdup(g_value_get_string(&value_data));
-      type = strdup(g_value_get_string(&value_type));
+      char *page = strdup(g_value_get_string(&value_data));
+      char *type = strdup(g_value_get_string(&value_type));
       g_value_unset(&value_data);
       g_value_unset(&value_type);
 
       xsane_convert_text_to_filename(&page);
+
+      char source_filename[PATH_MAX];
       snprintf(source_filename, sizeof(source_filename), "%s/%s%s", preferences.fax_project, page, type);
+
+      char fax_filename[PATH_MAX];
       snprintf(fax_filename, sizeof(fax_filename), "%s/%s-fax%s", preferences.fax_project, page, fax_type);
       if (xsane_create_secure_file(fax_filename)) /* remove possibly existing symbolic links for security */
       {
-       char buf[BIGTEXTBUFSIZE]; // size: make c compiler happy
+       char err_buf[BIGTEXTBUFSIZE]; // size: make c compiler happy
 
         free(type);
         free(page);
-        for (i=0; i<argnr; i++)
+        for (int i=0; i<argnr; i++)
         {
           free(arg[i]);
         }
 
-        snprintf(buf, sizeof(buf), "%s %s %s\n", ERR_DURING_SAVE, ERR_CREATE_SECURE_FILE, fax_filename);
-        xsane_back_gtk_error(buf, TRUE);
+        snprintf(err_buf, sizeof(err_buf), "%s %s %s\n", ERR_DURING_SAVE, ERR_CREATE_SECURE_FILE, fax_filename);
+        xsane_back_gtk_error(err_buf, TRUE);
        return; /* error */
       }
 
@@ -1392,7 +1387,7 @@ static void xsane_fax_send()
       xsane_front_gtk_add_process_to_list(pid); /* add pid to child process list */
     }
 
-    for (i=0; i<argnr; i++)
+    for (int i=0; i<argnr; i++)
     {
       free(arg[i]);
     }
@@ -1423,18 +1418,20 @@ static void xsane_fax_send()
     }
 
     /* delete created fax files */
-    gboolean iter_valid = gtk_tree_model_get_iter_first(model, &iter);
+    iter_valid = gtk_tree_model_get_iter_first(model, &iter);
 
     while (iter_valid)
     {
       GValue value_data=G_VALUE_INIT;
       gtk_tree_model_get_value(model, &iter, 1, &value_data);
-      char *page = strdup(g_value_get_string(&value_data));
+      char *rem_page = strdup(g_value_get_string(&value_data));
       g_value_unset(&value_data);
 
-      xsane_convert_text_to_filename(&page);
-      snprintf(fax_filename, sizeof(fax_filename), "%s/%s-fax%s", preferences.fax_project, page, fax_type);
-      free(page);
+      xsane_convert_text_to_filename(&rem_page);
+
+      char fax_filename[PATH_MAX];
+      snprintf(fax_filename, sizeof(fax_filename), "%s/%s-fax%s", preferences.fax_project, rem_page, fax_type);
+      free(rem_page);
 
       DBG(DBG_info, "removing %s\n", fax_filename);
       remove(fax_filename);

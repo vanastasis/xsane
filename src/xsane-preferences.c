@@ -466,7 +466,6 @@ void preferences_restore(int fd)
   }
 
   preferences.printer = NULL;
-  preferences.printer = calloc(1, sizeof(void *));
   n=-1;
   item_identified = 1;
   while (item_identified)
@@ -626,7 +625,6 @@ void preferences_restore_media(int fd)
 {
  SANE_String_Const name;
  Wire w;
- int i, n;
 
   DBG(DBG_proc, "preferences_restore_media\n");
 
@@ -666,11 +664,11 @@ void preferences_restore_media(int fd)
     DBG(DBG_info, "reading %d medium definition\n", preferences.medium_definitions);
     preferences.medium = calloc((size_t) preferences.medium_definitions, sizeof(void *));
 
-    n=0;
+    int n=0;
     while (n < preferences.medium_definitions)
     {
       preferences.medium[n] = calloc(sizeof(Preferences_medium_t), 1);
-      for (i = 0; i < NELEMS(desc_medium); ++i)
+      for (int i = 0; i < NELEMS(desc_medium); ++i)
       {
         xsane_rc_io_w_space(&w, 3);
         if (w.status)

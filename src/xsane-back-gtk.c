@@ -434,7 +434,6 @@ void xsane_back_gtk_set_option(int opt_num, void *val, SANE_Action action)
 {
  SANE_Status status;
  SANE_Int info;
- char buf[TEXTBUFSIZE];
  int old_channels = xsane.xsane_channels;
  int update_gamma = FALSE;
 
@@ -443,6 +442,7 @@ void xsane_back_gtk_set_option(int opt_num, void *val, SANE_Action action)
   status = xsane_control_option(xsane.dev, opt_num, action, val, &info);
   if (status != SANE_STATUS_GOOD)
   {
+    char buf[TEXTBUFSIZE];
     snprintf(buf, sizeof(buf), "%s %s: %s.", ERR_SET_OPTION, xsane_get_option_descriptor(xsane.dev, opt_num)->name,
              XSANE_STRSTATUS(status));
     xsane_back_gtk_error(buf, FALSE);
@@ -630,8 +630,6 @@ gint xsane_back_gtk_decision(const gchar *title, const gchar **xpm_d, const gcha
                              const gchar *oktext, const gchar *rejecttext, int wait)
 {
  GtkWidget *main_vbox, *hbox, *label, *button, *frame;
- GdkPixbuf *pixbuf;
- GtkWidget *pixmapwidget;
  GtkWidget *decision_dialog;
  GtkAccelGroup *accelerator_group;
  gint decision_flag;
@@ -676,8 +674,8 @@ gint xsane_back_gtk_decision(const gchar *title, const gchar **xpm_d, const gcha
   /* the info icon */
   if (xpm_d)
   {
-    pixbuf = gdk_pixbuf_new_from_xpm_data(xpm_d);
-    pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
+    GdkPixbuf *pixbuf = gdk_pixbuf_new_from_xpm_data(xpm_d);
+    GtkWidget *pixmapwidget = gtk_image_new_from_pixbuf(pixbuf);
     gtk_box_pack_start(GTK_BOX(hbox), pixmapwidget, FALSE, FALSE, 10);
     gtk_widget_show(pixmapwidget);
     g_object_unref(pixbuf);
@@ -1061,7 +1059,7 @@ char *filechooser_filetype = NULL;
 
 static void xsane_back_gtk_filetype2_callback(GtkWidget *widget, gpointer data)
 {
-  char *extension, *chooser_filename;
+  char *chooser_filename;
   char filename[PATH_MAX];
   const char *basename;
   int pos;
@@ -1084,7 +1082,7 @@ static void xsane_back_gtk_filetype2_callback(GtkWidget *widget, gpointer data)
 
   if ((new_filetype) && (*new_filetype))
   {
-    extension = strrchr(chooser_filename, '.');
+    char *extension = strrchr(chooser_filename, '.');
 
     if ((extension) && (extension != chooser_filename))
     {
@@ -1387,7 +1385,7 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
   {
    GtkWidget *vbox;
    GtkWidget *hbox;
-   GtkWidget *label;
+   GtkWidget *label_widget;
 
     vbox = gtk_vbox_new(FALSE, 15);
     gtk_widget_show(vbox);
@@ -1414,9 +1412,9 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
       gtk_widget_show(hbox);
       gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 0);
   
-      label = gtk_label_new(TEXT_FILETYPE);
-      gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 0);
-      gtk_widget_show(label);
+      label_widget = gtk_label_new(TEXT_FILETYPE);
+      gtk_box_pack_start(GTK_BOX(hbox), label_widget, FALSE, FALSE, 0);
+      gtk_widget_show(label_widget);
   
       xsane_filetype_combobox = xsane_back_gtk_filetype_combobox_new(filechooser_filetype, G_CALLBACK(xsane_back_gtk_filetype2_callback));
       gtk_box_pack_start(GTK_BOX(hbox), xsane_filetype_combobox, TRUE, TRUE, 2);
@@ -1432,9 +1430,9 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
       gtk_widget_show(hbox);
       gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 0);
   
-      label = gtk_label_new(TEXT_CMS_FUNCTION);
-      gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 0);
-      gtk_widget_show(label);
+      label_widget = gtk_label_new(TEXT_CMS_FUNCTION);
+      gtk_box_pack_start(GTK_BOX(hbox), label_widget, FALSE, FALSE, 0);
+      gtk_widget_show(label_widget);
   
       xsane_cms_function_combobox = xsane_back_gtk_cms_function_combobox_new(*cms_function, NULL);
       gtk_box_pack_start(GTK_BOX(hbox), xsane_cms_function_combobox, TRUE, TRUE, 2);
@@ -1530,8 +1528,7 @@ static void xsane_back_gtk_get_filename_button_clicked(GtkWidget *w, gpointer da
 
 static void xsane_back_gtk_filetype_callback(GtkWidget *widget, gpointer data)
 {
-  char *extension, *filename;
-  char buffer[PATH_MAX];
+  char *filename;
   GValue value=G_VALUE_INIT;
 
   DBG(DBG_proc, "xsane_back_gtk_filetype_callback\n");
@@ -1546,7 +1543,7 @@ static void xsane_back_gtk_filetype_callback(GtkWidget *widget, gpointer data)
 
   if ((new_filetype) && (*new_filetype))
   {
-    extension = strrchr(filename, '.');
+    char *extension = strrchr(filename, '.');
 
     if ((extension) && (extension != filename))
     {
@@ -1561,6 +1558,7 @@ static void xsane_back_gtk_filetype_callback(GtkWidget *widget, gpointer data)
         *extension = 0; /* remove extension */
       }
     }
+    char buffer[PATH_MAX];
     snprintf(buffer, sizeof(buffer), "%s%s", filename, new_filetype);
     free(filename);
     filename = strdup(buffer);
@@ -1592,7 +1590,6 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
 {
  int cancel = 0, ok = 0, destroy = 0;
  GtkAccelGroup *accelerator_group;
- GtkWidget *xsane_filetype_combobox;
  int show_fileopts = 0;
  int select_directory = 0;
 
@@ -1665,7 +1662,7 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
   {
    GtkWidget *hbox;
    GtkWidget *vbox;
-   GtkWidget *label;
+   GtkWidget *label_widget;
 
     DBG(DBG_info, "xsane_back_gtk_get_filename: showing filetype menu\n");
 
@@ -1691,11 +1688,11 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
     gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 0);
     gtk_widget_show(hbox);
 
-    label = gtk_label_new(TEXT_FILETYPE);
-    gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 0);
-    gtk_widget_show(label);
+    label_widget = gtk_label_new(TEXT_FILETYPE);
+    gtk_box_pack_start(GTK_BOX(hbox), label_widget, FALSE, FALSE, 0);
+    gtk_widget_show(label_widget);
 
-    xsane_filetype_combobox = xsane_back_gtk_filetype_combobox_new(fileselection_filetype, G_CALLBACK(xsane_back_gtk_filetype_callback));
+    GtkWidget *xsane_filetype_combobox = xsane_back_gtk_filetype_combobox_new(fileselection_filetype, G_CALLBACK(xsane_back_gtk_filetype_callback));
     gtk_box_pack_start(GTK_BOX(hbox), xsane_filetype_combobox, TRUE, TRUE, 2);
     gtk_widget_show(xsane_filetype_combobox);
   }
@@ -1710,9 +1707,6 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
 
   if (ok)
   {
-   size_t len, cwd_len;
-   char *cwd;
-
     DBG(DBG_info, "ok button pressed\n");
 
     if ((filetype) && (*filetype))
@@ -1733,16 +1727,7 @@ int xsane_back_gtk_get_filename(const char *label, const char *default_name, siz
     }
 
     strncpy(filename, gtk_file_selection_get_filename(GTK_FILE_SELECTION(fileselection)), max_len - 1);
-
     filename[max_len - 1] = '\0';
-
-    len = strlen(filename);
-
-    cwd = alloca(len + 2); /* alloca => memory is freed on return */
-    getcwd(cwd, len + 1);
-    cwd_len = strlen(cwd);
-    cwd[cwd_len++] = '/';
-    cwd[cwd_len] = '\0';
 
     DBG(DBG_info, "xsane_back_gtk_get_filename: full path filename = %s\n", filename);
   }
@@ -1766,7 +1751,6 @@ static gint xsane_back_gtk_autobutton_update(GtkWidget *widget, DialogElement *e
  const SANE_Option_Descriptor *opt;
  SANE_Status status;
  SANE_Word val;
- char buf[TEXTBUFSIZE];
 
   DBG(DBG_proc, "xsane_back_gtk_autobutton_update\n");
 
@@ -1794,6 +1778,7 @@ static gint xsane_back_gtk_autobutton_update(GtkWidget *widget, DialogElement *e
     status = xsane_control_option(xsane.dev, opt_num, SANE_ACTION_GET_VALUE, &val, 0);
     if (status != SANE_STATUS_GOOD)
     {
+      char buf[TEXTBUFSIZE];
       snprintf(buf, sizeof(buf), "%s %s: %s.", ERR_GET_OPTION, opt->name, XSANE_STRSTATUS(status));
       xsane_back_gtk_error(buf, FALSE);
     }
@@ -1974,7 +1959,7 @@ void xsane_back_gtk_range_new(GtkWidget *parent, const char *name, gdouble val,
                               DialogElement *elem, GtkTooltips *tooltips,
                               const char *desc, SANE_Int settable)
 {
- GtkWidget *hbox, *label, *slider = NULL, *spinbutton, *value_label;
+ GtkWidget *hbox, *label, *slider = NULL, *spinbutton;
  int digits;
 
   DBG(DBG_proc, "xsane_back_gtk_range_new(%s)\n", name);
@@ -2005,7 +1990,7 @@ void xsane_back_gtk_range_new(GtkWidget *parent, const char *name, gdouble val,
   /* value label */
   if (preferences.show_range_mode & 8)
   {
-    value_label = gtk_label_new("");
+    GtkWidget *value_label = gtk_label_new("");
     gtk_widget_set_size_request(value_label, 45, -1);
     gtk_box_pack_end(GTK_BOX(hbox), value_label, FALSE, FALSE, 1);
  
@@ -2318,14 +2303,13 @@ static void xsane_back_gtk_text_entry_callback(GtkWidget *w, gpointer data)
  const SANE_Option_Descriptor *opt;
  const gchar *text;
  int opt_num;
- char *buf;
 
   DBG(DBG_proc, "xsane_back_gtk_text_entry_callback\n");
 
   opt_num = (SANE_Int) (elem - xsane.element);
   opt = xsane_get_option_descriptor(xsane.dev, opt_num);
 
-  buf = alloca((size_t) opt->size);
+  char buf[opt->size];
   buf[0] = '\0';
 
   text = gtk_entry_get_text(GTK_ENTRY(elem->widget));
@@ -2554,18 +2538,12 @@ void xsane_back_gtk_update_scan_window(void)
 
 void xsane_back_gtk_update_vector(int opt_num, SANE_Int *vector)
 {
- const SANE_Option_Descriptor *opt;
- gdouble val;
- SANE_Word *optval;
- int j;
- size_t optlen;
-
   DBG(DBG_proc, "xsane_back_gtk_update_vector\n");
 
   if (opt_num < 1)
     return; /* not defined */
 
-  opt = xsane_get_option_descriptor(xsane.dev, opt_num);
+  const SANE_Option_Descriptor *opt = xsane_get_option_descriptor(xsane.dev, opt_num);
   if (!SANE_OPTION_IS_ACTIVE(opt->cap))
   {
     return; /* inactive */
@@ -2583,11 +2561,11 @@ void xsane_back_gtk_update_vector(int opt_num, SANE_Int *vector)
 
   /* ok, we're dealing with an active vector */
 
-  optlen = ((size_t) opt->size) / sizeof(SANE_Word);
-  optval = alloca(optlen * sizeof(optval[0]));
-  for (j = 0; j < optlen; ++j)
+  size_t optlen = ((size_t) opt->size) / sizeof(SANE_Word);
+  SANE_Word optval[optlen ];
+  for (int j = 0; j < optlen; ++j)
   {
-    val = (gdouble) vector[j];
+    gdouble val = (gdouble) vector[j];
     if (opt->type == SANE_TYPE_FIXED)
     {
       optval[j] = SANE_FIX(val);
@@ -2626,14 +2604,11 @@ void xsane_back_gtk_set_tooltips(int enable)
 
 void xsane_back_gtk_set_sensitivity(int sensitive)
 {
- const SANE_Option_Descriptor *opt;
- int i;
-
   DBG(DBG_proc, "xsane_back_gtk_set_sensitivity\n");
 
-  for (i = 0; i < xsane.num_elements; ++i)
+  for (int i = 0; i < xsane.num_elements; ++i)
   {
-    opt = xsane_get_option_descriptor(xsane.dev, i);
+    const SANE_Option_Descriptor *opt = xsane_get_option_descriptor(xsane.dev, i);
 
     if (!SANE_OPTION_IS_ACTIVE(opt->cap) || !SANE_OPTION_IS_SETTABLE(opt->cap) ||
         opt->type == SANE_TYPE_GROUP || !xsane.element[i].widget)

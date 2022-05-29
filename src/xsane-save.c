@@ -281,8 +281,6 @@ size_t xsane_get_filesize(const char *filename)
 void xsane_ensure_counter_in_filename(char **filename, int counter_len)
 {
  const char *position_point = NULL;
- const char *position;
- int counter = 1;
 
   DBG(DBG_proc, "xsane_ensure_counter_in_filename\n");
 
@@ -300,7 +298,7 @@ void xsane_ensure_counter_in_filename(char **filename, int counter_len)
 
   if (position_point)
   {
-    position = position_point-1;
+    const char *position = position_point-1;
     if ( (position < *filename) || (*position < '0') || (*position >'9') ) /* we have no counter */
     {
      char buf[PATH_MAX];
@@ -308,7 +306,8 @@ void xsane_ensure_counter_in_filename(char **filename, int counter_len)
 
       len = (size_t) (position_point - (*filename)); /* length until "." or end of string */
       strncpy(buf, *filename, len);
-      snprintf(buf+len, sizeof(buf)-len, "-%0*d%s", counter_len,  counter, position_point);
+      int counter = 1;
+      snprintf(buf+len, sizeof(buf)-len, "-%0*d%s", counter_len, counter, position_point);
       *filename = strdup(buf);
     }
   }
@@ -508,7 +507,7 @@ int xsane_read_pnm_header(FILE *file, Image_info *image_info)
       }
       else if (!strncmp(buf, "#  cms-intent      =", 20))
       {
-        sscanf(buf+20, "%d", &image_info->cms_intent);
+        sscanf(buf+20, "%u", &image_info->cms_intent);
       }
       else if (!strncmp(buf, "#  cms-bpc         =", 20))
       {
@@ -678,7 +677,7 @@ void xsane_write_pnm_header(FILE *file, const Image_info *image_info, int save_p
                        "#  contrast        = %4.1f\n"
                        "#  color-management= %d\n"
                        "#  cms-function    = %d\n"
-                       "#  cms-intent      = %d\n"
+                       "#  cms-intent      = %u\n"
                        "#  cms-bpc         = %d\n"
                        "#  icm-profile     = %s\n"
                        "# XSANE data follows\n"
@@ -710,7 +709,7 @@ void xsane_write_pnm_header(FILE *file, const Image_info *image_info, int save_p
                      "#  contrast   IRGB = %4.1f %4.1f %4.1f %4.1f\n"
                      "#  color-management= %d\n"
                      "#  cms-function    = %d\n"
-                     "#  cms-intent      = %d\n"
+                     "#  cms-intent      = %u\n"
                      "#  cms-bpc         = %d\n"
                      "#  icm-profile     = %s\n"
                      "# XSANE data follows\n"
@@ -747,7 +746,6 @@ int xsane_copy_file(FILE *outfile, FILE *infile, GtkProgressBar *progress_bar, i
 {
  long size;
  long bytes_sum = 0;
- size_t bytes;
  unsigned char buf[65536];
 
   DBG(DBG_proc, "copying file\n");
@@ -760,7 +758,7 @@ int xsane_copy_file(FILE *outfile, FILE *infile, GtkProgressBar *progress_bar, i
 
   while (!feof(infile))
   {
-    bytes = fread(buf, 1, sizeof(buf), infile);
+    size_t bytes = fread(buf, 1, sizeof(buf), infile);
     if (bytes > 0)
     {
       fwrite(buf, 1, bytes, outfile);
@@ -771,22 +769,22 @@ int xsane_copy_file(FILE *outfile, FILE *infile, GtkProgressBar *progress_bar, i
 
     if (ferror(infile))
     {
-     char buf[TEXTBUFSIZE];
+     char err_buf[TEXTBUFSIZE];
 
-      snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_READ, strerror(errno));
-      DBG(DBG_error, "%s\n", buf);
-      xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+      snprintf(err_buf, sizeof(err_buf), "%s %s", ERR_DURING_READ, strerror(errno));
+      DBG(DBG_error, "%s\n", err_buf);
+      xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, err_buf, BUTTON_OK, NULL, TRUE /* wait */);
       *cancel_save = 1;
      break;
     }
 
     if (ferror(outfile))
     {
-     char buf[TEXTBUFSIZE];
+     char err_buf[TEXTBUFSIZE];
 
-      snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, strerror(errno));
-      DBG(DBG_error, "%s\n", buf);
-      xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+      snprintf(err_buf, sizeof(err_buf), "%s %s", ERR_DURING_SAVE, strerror(errno));
+      DBG(DBG_error, "%s\n", err_buf);
+      xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, err_buf, BUTTON_OK, NULL, TRUE /* wait */);
       *cancel_save = 1;
      break;
     }
@@ -992,23 +990,20 @@ cmsHTRANSFORM xsane_create_cms_transform(Image_info *image_info, guint cms_funct
 
 int xsane_save_grayscale_image_as_lineart(FILE *outfile, FILE *imagefile, Image_info *image_info, GtkProgressBar *progress_bar, int *cancel_save)
 {
- int x, y, bit;
- u_char bitval, packed;
-
   *cancel_save = 0;
 
   image_info->depth = 1;
 
   xsane_write_pnm_header(outfile, image_info, 0);
 
-  for (y = 0; y < image_info->image_height; y++)
+  for (int y = 0; y < image_info->image_height; y++)
   {
-    bit = 128;
-    packed = 0;
+    int bit = 128;
+    u_char packed = 0;
 
-    for (x = 0; x < image_info->image_width; x++)
+    for (int x = 0; x < image_info->image_width; x++)
     {
-      bitval = (u_char) fgetc(imagefile);
+      u_char bitval = (u_char) fgetc(imagefile);
 
       if (!bitval) /* white gets 0 bit, black gets 1 bit */
       {
@@ -1512,12 +1507,11 @@ int xsane_save_despeckle_image(FILE *outfile, FILE *imagefile, Image_info *image
       {
        guint16 val16;
        guint16 *line_cache16 = (guint16 *) line_cache;
-       guint16 *line_cache16_ptr;
        char *bytes16 = (char *) &val16;
 
         for (sy = ymin; sy <= ymax; sy++)
         {
-          line_cache16_ptr = line_cache16 + (sy-ymin) * color_width + xmin;
+            guint16 *line_cache16_ptr = line_cache16 + (sy-ymin) * color_width + xmin;
 
           for (sx = xmin; sx <= xmax; sx+=image_info->channels)
           {
@@ -2587,11 +2581,9 @@ static int xsane_write_flatedecode(FILE *outfile, const unsigned char *line, siz
   static unsigned char *cbuf = NULL;
   static size_t cbuflen = 0;
   static size_t linelen = 0;
-  int outlen;
   static int init = 0;
   static z_stream s;
   int ret;
-  int flush;
 
   DBG(DBG_proc, "xsane_write_flatedecode\n");
 
@@ -2639,7 +2631,7 @@ static int xsane_write_flatedecode(FILE *outfile, const unsigned char *line, siz
     s.avail_out = (uInt) cbuflen;
     s.next_out = cbuf;
 
-    flush = (finish) ? Z_FINISH : Z_NO_FLUSH;
+    int flush = (finish) ? Z_FINISH : Z_NO_FLUSH;
 
     ret = deflate(&s, flush);
 
@@ -2650,7 +2642,7 @@ static int xsane_write_flatedecode(FILE *outfile, const unsigned char *line, siz
      return 1;
     }
 
-    outlen = (int) cbuflen - (int) s.avail_out;
+    int outlen = (int) cbuflen - (int) s.avail_out;
 
     fwrite(cbuf, (size_t) outlen, 1, outfile);
   } while (s.avail_out == 0);
@@ -2680,11 +2672,9 @@ static int xsane_write_compressed_a85_flatedecode(FILE *outfile, const unsigned 
   static size_t cbuflen = 0;
   static size_t linelen = 0;
   int i, j;
-  int outlen;
   static int init = 0;
   static z_stream s;
   int ret;
-  int flush;
   static int a85count = 0;
   static guint32 a85tuple = 0;
   static unsigned char a85block[6] = {0, 0, 0, 0, 0, 0};
@@ -2736,7 +2726,7 @@ static int xsane_write_compressed_a85_flatedecode(FILE *outfile, const unsigned 
     s.avail_out = (uInt) cbuflen;
     s.next_out = cbuf;
 
-    flush = (finish) ? Z_FINISH : Z_NO_FLUSH;
+    int flush = (finish) ? Z_FINISH : Z_NO_FLUSH;
 
     ret = deflate(&s, flush);
 
@@ -2747,7 +2737,7 @@ static int xsane_write_compressed_a85_flatedecode(FILE *outfile, const unsigned 
      return 1;
     }
 
-    outlen = (int) cbuflen - (int) s.avail_out;
+    int outlen = (int) cbuflen - (int) s.avail_out;
 
     /* ASCII85 (base 85) encoding */
     for (i = 0; i < outlen; i++)
@@ -3087,7 +3077,6 @@ static int xsane_save_ps_pdf_bw(FILE *outfile, FILE *imagefile, const Image_info
 {
  int x, y;
  size_t bytes_per_line = (size_t) (image_info->image_width+7)/8;
- int ret = 0;
  unsigned char *line;
 
   DBG(DBG_proc, "xsane_save_ps_pdf_bw\n");
@@ -3116,6 +3105,7 @@ static int xsane_save_ps_pdf_bw(FILE *outfile, FILE *imagefile, const Image_info
       line[x] = (unsigned char) (fgetc(imagefile) ^ 255);
     }
 
+    int ret;
     if (ascii85decode)
     {
 #ifdef HAVE_LIBZ
@@ -3179,7 +3169,6 @@ static int xsane_save_ps_pdf_gray(FILE *outfile, FILE *imagefile, const Image_in
                                   int do_transform, GtkProgressBar *progress_bar, int *cancel_save)
 {
  int x, y;
- int ret = 0;
  unsigned char *line = NULL, *linep = NULL, *line16 = NULL;
  size_t bytes_per_line;
  size_t bytes_per_line16 = 0;
@@ -3232,12 +3221,17 @@ static int xsane_save_ps_pdf_gray(FILE *outfile, FILE *imagefile, const Image_in
 
   if (line == NULL)
   {
-   char buf[TEXTBUFSIZE];
-      
+    char buf[TEXTBUFSIZE];
     snprintf(buf, sizeof(buf), "%s malloc failed", ERR_DURING_SAVE);
     DBG(DBG_error, "%s\n", buf);
     xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
     *cancel_save = 1;
+
+    if (line16)
+    {
+      free(line16);
+    }
+
    return (*cancel_save);
   }
 
@@ -3399,6 +3393,7 @@ static int xsane_save_ps_pdf_gray(FILE *outfile, FILE *imagefile, const Image_in
       return (*cancel_save);
     }
 
+    int ret;
 
     if (ascii85decode)
     {
@@ -3478,7 +3473,6 @@ static int xsane_save_ps_pdf_color(FILE *outfile, FILE *imagefile, const Image_i
                                    GtkProgressBar *progress_bar, int *cancel_save)
 {
  int x, y;
- int ret = 0;
  unsigned char *line = NULL, *linep = NULL, *line16 = NULL;
  size_t bytes_per_line;
  size_t bytes_per_line16 = 0;
@@ -3697,6 +3691,8 @@ static int xsane_save_ps_pdf_color(FILE *outfile, FILE *imagefile, const Image_i
        return (*cancel_save);
       }
     }
+
+    int ret;
 
     if (ascii85decode)
     {
@@ -4024,7 +4020,7 @@ static int xsane_embed_pdf_icm_profile(FILE *outfile, struct pdf_xref *xref, con
     /* Go back and write the length of the stream */
     xref->slen = (unsigned long) ftell(outfile) - xref->slen;
     fseek(outfile, (long int) xref->slenp, SEEK_SET);
-    fprintf(outfile, "%zu", xref->slen);
+    fprintf(outfile, "%lu", xref->slen);
     fseek(outfile, 0L, SEEK_END);
 
     fprintf(outfile, "endstream\n");
@@ -4322,7 +4318,7 @@ void xsane_save_pdf_create_document_trailer(FILE *outfile, struct pdf_xref *xref
     }
     else
     {
-      fprintf(outfile, "%010lu 00000 f \n", 0L);
+      fprintf(outfile, "%010lu 00000 f \n", 0UL);
     }
   }
 
@@ -4333,7 +4329,7 @@ void xsane_save_pdf_create_document_trailer(FILE *outfile, struct pdf_xref *xref
   fprintf(outfile, "       /Info %d 0 R\n", pages * 2 + 7);
   fprintf(outfile, "    >>\n");
   fprintf(outfile, "startxref\n");
-  fprintf(outfile, "%zu\n", xref->xref);
+  fprintf(outfile, "%lu\n", xref->xref);
   fprintf(outfile, "%%%%EOF\n");
 }
 
@@ -4348,7 +4344,7 @@ static void xsane_save_pdf_create_page_trailer(FILE *outfile, struct pdf_xref *x
   /* Go back and write the length of the stream */
   xref->slen = (unsigned long) ftell(outfile) - xref->slen; /* we had a "-1" at the end but I do not understand the reason for -1, without looks better */
   fseek(outfile, (long int) xref->slenp, SEEK_SET);
-  fprintf(outfile, "%zu", xref->slen);
+  fprintf(outfile, "%lu", xref->slen);
   fseek(outfile, 0L, SEEK_END);
 
   fprintf(outfile, "endstream\n");
@@ -4463,7 +4459,6 @@ typedef XSaneJpegErrorMgr *XSaneJpegErrorMgrPtr;
 
 static void xsane_jpeg_error_exit(j_common_ptr cinfo)
 {
- char buf[TEXTBUFSIZE];
 
   /* cinfo->err points to a xsane_jpeg_error_mgr struct */
   XSaneJpegErrorMgrPtr xsane_jpeg_error_mgr_data = (XSaneJpegErrorMgrPtr) cinfo->err;
@@ -4472,6 +4467,7 @@ static void xsane_jpeg_error_exit(j_common_ptr cinfo)
   {
     /* output original error message */
     (*cinfo->err->output_message) (cinfo);
+    char buf[TEXTBUFSIZE];
     snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, ERR_LIBJPEG);
     xsane_back_gtk_error(buf, TRUE);
   }
@@ -4491,7 +4487,6 @@ static void xsane_jpeg_write_icm_profile(j_compress_ptr cinfo_ptr, const JOCTET 
 
   size_t num_markers;     /* total number of markers we'll write */
   int cur_marker = 1;           /* per spec, counting starts at 1 */
-  size_t length;          /* number of bytes to write in this marker */
 
   /* Calculate the number of markers we'll need, rounding up of course */
   num_markers = icm_data_len / MAX_DATA_BYTES_IN_MARKER;
@@ -4502,7 +4497,8 @@ static void xsane_jpeg_write_icm_profile(j_compress_ptr cinfo_ptr, const JOCTET 
 
   while (icm_data_len > 0)
   {
-    length = icm_data_len; /* length of profile to put in this marker */
+    /* number of bytes to write in this marker */
+    size_t length = icm_data_len; /* length of profile to put in this marker */
     if (length > MAX_DATA_BYTES_IN_MARKER)
     {
       length = MAX_DATA_BYTES_IN_MARKER;
@@ -4548,7 +4544,7 @@ static void xsane_jpeg_write_icm_profile(j_compress_ptr cinfo_ptr, const JOCTET 
 static void xsane_jpeg_embed_scanner_icm_profile(j_compress_ptr cinfo_ptr, const char *icm_filename)
 {
  FILE *icm_profile;
- size_t size, embed_len;
+ size_t size;
  cmsUInt8Number *embed_buffer;
 
   DBG(DBG_proc, "xsane_jpeg_embed_scanner_icm_profile(%s)\n", icm_filename);
@@ -4566,7 +4562,7 @@ static void xsane_jpeg_embed_scanner_icm_profile(j_compress_ptr cinfo_ptr, const
   embed_buffer = (cmsUInt8Number *) malloc(size + 1);
   if (embed_buffer)
   {
-    embed_len = fread(embed_buffer, 1, size, icm_profile);
+    size_t embed_len = fread(embed_buffer, 1, size, icm_profile);
     fclose(icm_profile);
     embed_buffer[embed_len] = 0;
 
@@ -4817,17 +4813,15 @@ int xsane_save_jpeg(FILE *outfile, int quality, FILE *imagefile, const Image_inf
 static void xsane_tiff_embed_scanner_icm_profile(TIFF *tiffile, const char *icm_filename)
 {
  FILE *icm_profile;
- size_t size;
- char *icm_profile_buffer;
 
   DBG(DBG_proc, "xsane_tiff_embed_scanner_icm_profile(%s)\n", icm_filename);
   if((icm_profile = fopen(icm_filename, "rb")))
   {
     fseek(icm_profile, 0, SEEK_END);
-    size = (size_t) ftell(icm_profile);
+    size_t size = (size_t) ftell(icm_profile);
     fseek(icm_profile, 0, SEEK_SET);
 
-    icm_profile_buffer = (char *) malloc(size + 1);
+    char *icm_profile_buffer = (char *) malloc(size + 1);
 
     if (icm_profile_buffer)
     {
@@ -5062,11 +5056,11 @@ int xsane_save_tiff_page(TIFF *tiffile, int page, int pages, int quality,
 
     if (TIFFWriteScanline(tiffile, data, (uint32_t) y, 0) != 1)
     {
-     char buf[TEXTBUFSIZE];
+     char err_buf[TEXTBUFSIZE];
 
-      snprintf(buf, sizeof(buf), "%s", ERR_DURING_SAVE);
-      DBG(DBG_error, "%s\n", buf);
-      xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+      snprintf(err_buf, sizeof(err_buf), "%s", ERR_DURING_SAVE);
+      DBG(DBG_error, "%s\n", err_buf);
+      xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, err_buf, BUTTON_OK, NULL, TRUE /* wait */);
       *cancel_save = 1;
      break;
     }
@@ -5101,8 +5095,6 @@ int xsane_save_tiff_page(TIFF *tiffile, int page, int pages, int quality,
 static void xsane_png_embed_scanner_icm_profile(png_structp png_ptr, png_infop png_info_ptr, const char *icm_filename)
 {
  FILE *icm_profile;
- gchar *profile_buffer;
- size_t size;
 
   DBG(DBG_proc, "xsane_png_embed_scanner_icm_profile(%s)\n", icm_filename);
   icm_profile = fopen(icm_filename, "rb");
@@ -5110,10 +5102,10 @@ static void xsane_png_embed_scanner_icm_profile(png_structp png_ptr, png_infop p
   if (icm_profile)
   {
     fseek(icm_profile, 0, SEEK_END);
-    size = (size_t) ftell(icm_profile);
+    size_t size = (size_t) ftell(icm_profile);
     fseek(icm_profile, 0, SEEK_SET);
 
-    profile_buffer = malloc(size);
+    gchar *profile_buffer = malloc(size);
 
     if (profile_buffer)
     {
@@ -6370,7 +6362,6 @@ int xsane_save_image_as_lineart(const char *output_filename, const char *input_f
 {
  FILE *outfile;
  FILE *infile;
- char buf[TEXTBUFSIZE];
  Image_info image_info;
 
   *cancel_save = 0;
@@ -6379,34 +6370,34 @@ int xsane_save_image_as_lineart(const char *output_filename, const char *input_f
 
   if (outfile == 0)
   {
+    char buf[TEXTBUFSIZE];
     snprintf(buf, sizeof(buf), "%s `%s': %s", ERR_OPEN_FAILED, output_filename, strerror(errno));
     xsane_back_gtk_error(buf, TRUE);
-   return -2;
+    return -2;
   }
 
   infile = fopen(input_filename, "rb"); /* read binary (b for win32) */
   if (infile == 0)
   {
-   char buf[TEXTBUFSIZE];
+    char buf[TEXTBUFSIZE];
     snprintf(buf, sizeof(buf), "%s `%s': %s", ERR_OPEN_FAILED, input_filename, strerror(errno));
     xsane_back_gtk_error(buf, TRUE);     
 
     fclose(outfile);
     remove(output_filename); /* remove already created output file */
-   return -1;
+    return -1;
   }
 
   if (xsane_read_pnm_header(infile, &image_info) != 0)
   {
-    char buf[TEXTBUFSIZE];
-
     fclose(infile);
     fclose(outfile);
 
+    char buf[TEXTBUFSIZE];
     snprintf(buf, sizeof(buf), "%s `%s': failed to read pnm header", ERR_OPEN_FAILED, input_filename);
     xsane_back_gtk_error(buf, TRUE);
     DBG(DBG_error, "xsane_save_image_as_lineart: could not read imagefile pnm header %s\n", input_filename);
-   return -1;
+    return -1;
   }
 
   xsane_save_grayscale_image_as_lineart(outfile, infile, &image_info, progress_bar, cancel_save);
@@ -6539,9 +6530,6 @@ int xsane_save_image_as_text(const char *output_filename, const char *input_file
  
     while (!feof(ocr_progress))
     {
-     int progress, subprogress;
-     double fprogress;
- 
       if (!fgets(buf, sizeof(buf), ocr_progress))
       {
         break;
@@ -6549,12 +6537,13 @@ int xsane_save_image_as_text(const char *output_filename, const char *input_file
  
       if (!strncmp(preferences.ocr_progress_keyword, buf, strlen(preferences.ocr_progress_keyword)))
       {
+        int progress, subprogress;
+
         sscanf(buf + strlen(preferences.ocr_progress_keyword), "%d %d", &progress, &subprogress);
- 
         snprintf(buf, sizeof(buf), "%s (%d:%d)", PROGRESS_OCR, progress, subprogress);
         gtk_progress_set_format_string(GTK_PROGRESS(progress_bar), buf);
  
-        fprogress = progress / 100.0; 
+        double fprogress = progress / 100.0;
  
         if (fprogress < 0.0)
         {
@@ -6626,20 +6615,19 @@ int xsane_save_image_as(const char *output_filename, const char *input_filename,
   infile = fopen(input_filename, "rb"); /* read binary (b for win32) */
   if (infile == 0)
   {
-   char buf[TEXTBUFSIZE];
-    snprintf(buf, sizeof(buf), "%s `%s': %s", ERR_OPEN_FAILED, input_filename, strerror(errno));
-    xsane_back_gtk_error(buf, TRUE);     
-
+    char err_buf[TEXTBUFSIZE];
+    snprintf(err_buf, sizeof(err_buf), "%s `%s': %s", ERR_OPEN_FAILED, input_filename, strerror(errno));
+    xsane_back_gtk_error(err_buf, TRUE);     
    return -1;
   }
 
   if (xsane_read_pnm_header(infile, &image_info) != 0)
   {
-    char buf[TEXTBUFSIZE];
+    char err_buf[TEXTBUFSIZE];
 
     fclose(infile);
-    snprintf(buf, sizeof(buf), "%s `%s': failed to read image pnm header", ERR_OPEN_FAILED, input_filename);
-    xsane_back_gtk_error(buf, TRUE);
+    snprintf(err_buf, sizeof(err_buf), "%s `%s': failed to read image pnm header", ERR_OPEN_FAILED, input_filename);
+    xsane_back_gtk_error(err_buf, TRUE);
 
     DBG(DBG_error, "xsane_save_image_as: could not read imagefile pnm header %s\n", input_filename);
    return -1;
@@ -6664,20 +6652,20 @@ int xsane_save_image_as(const char *output_filename, const char *input_filename,
     infile = fopen(input_filename, "rb"); /* read binary (b for win32) */
     if (infile == 0)
     {
-     char buf[BIGTEXTBUFSIZE]; // size: make C compiler happy
-      snprintf(buf, sizeof(buf), "%s `%s': %s", ERR_OPEN_FAILED, input_filename, strerror(errno));
-      xsane_back_gtk_error(buf, TRUE);     
+     char err_buf[BIGTEXTBUFSIZE]; // size: make C compiler happy
+      snprintf(err_buf, sizeof(err_buf), "%s `%s': %s", ERR_OPEN_FAILED, input_filename, strerror(errno));
+      xsane_back_gtk_error(err_buf, TRUE);     
 
      return -1;
     }
 
     if (xsane_read_pnm_header(infile, &image_info) != 0)
     {
-      char buf[BIGTEXTBUFSIZE]; // size: make C compiler happy
+      char err_buf[BIGTEXTBUFSIZE]; // size: make C compiler happy
 
       fclose(infile);
-      snprintf(buf, sizeof(buf), "%s `%s': failed to read image pnm header", ERR_OPEN_FAILED, input_filename);
-      xsane_back_gtk_error(buf, TRUE);
+      snprintf(err_buf, sizeof(err_buf), "%s `%s': failed to read image pnm header", ERR_OPEN_FAILED, input_filename);
+      xsane_back_gtk_error(err_buf, TRUE);
       DBG(DBG_error, "xsane_save_image_as: could not read imagefile pnm header %s\n", input_filename);
      return -1;
     }
@@ -6711,16 +6699,18 @@ int xsane_save_image_as(const char *output_filename, const char *input_filename,
 
     if (xsane_create_secure_file(output_filename)) /* remove possibly existing symbolic links for security */
     {
-      snprintf(buf, sizeof(buf), "%s %s %s\n", ERR_DURING_SAVE, ERR_CREATE_SECURE_FILE, output_filename);
-      xsane_back_gtk_error(buf, TRUE);
+      char err_buf[BIGTEXTBUFSIZE]; // size: make C compiler happy
+      snprintf(err_buf, sizeof(err_buf), "%s %s %s\n", ERR_DURING_SAVE, ERR_CREATE_SECURE_FILE, output_filename);
+      xsane_back_gtk_error(err_buf, TRUE);
      return -1; /* error */
     }
 
     tiffile = TIFFOpen(output_filename, "w");
     if (!tiffile)
     {
-      snprintf(buf, sizeof(buf), "%s %s %s\n", ERR_DURING_SAVE, ERR_OPEN_FAILED, output_filename);
-      xsane_back_gtk_error(buf, TRUE);
+      char err_buf[BIGTEXTBUFSIZE]; // size: make C compiler happy
+      snprintf(err_buf, sizeof(err_buf), "%s %s %s\n", ERR_DURING_SAVE, ERR_OPEN_FAILED, output_filename);
+      xsane_back_gtk_error(err_buf, TRUE);
      return -1; /* error */
     }
 
@@ -6733,8 +6723,9 @@ int xsane_save_image_as(const char *output_filename, const char *input_filename,
   {
     if (xsane_create_secure_file(output_filename)) /* remove possibly existing symbolic links for security */
     {
-      snprintf(buf, sizeof(buf), "%s %s %s\n", ERR_DURING_SAVE, ERR_CREATE_SECURE_FILE, output_filename);
-      xsane_back_gtk_error(buf, TRUE);
+      char err_buf[BIGTEXTBUFSIZE]; // size: make C compiler happy
+      snprintf(err_buf, sizeof(err_buf), "%s %s %s\n", ERR_DURING_SAVE, ERR_CREATE_SECURE_FILE, output_filename);
+      xsane_back_gtk_error(err_buf, TRUE);
      return -1; /* error */
     }
 
@@ -6834,8 +6825,10 @@ int xsane_save_image_as(const char *output_filename, const char *input_filename,
         break; /* switch format == XSANE_TEXT */
 
         default:
-          snprintf(buf, sizeof(buf),"%s", ERR_UNKNOWN_SAVING_FORMAT);
-          xsane_back_gtk_error(buf, TRUE);
+        {
+          char err_buf[BIGTEXTBUFSIZE]; // size: make C compiler happy
+          snprintf(err_buf, sizeof(err_buf),"%s", ERR_UNKNOWN_SAVING_FORMAT);
+          xsane_back_gtk_error(err_buf, TRUE);
 
           fclose(outfile);
           fclose(infile);
@@ -6850,15 +6843,16 @@ int xsane_save_image_as(const char *output_filename, const char *input_filename,
           gtk_progress_set_format_string(GTK_PROGRESS(progress_bar), "");
           xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(progress_bar), 0.0);
 
-         return -2;
-         break; /* switch format == default */
+          return -2;
+        }
       }
       fclose(outfile);
     }
     else
     {
-      snprintf(buf, sizeof(buf), "%s `%s': %s", ERR_OPEN_FAILED, output_filename, strerror(errno));
-      xsane_back_gtk_error(buf, TRUE);
+      char err_buf[BIGTEXTBUFSIZE]; // size: make C compiler happy
+      snprintf(err_buf, sizeof(err_buf), "%s `%s': %s", ERR_OPEN_FAILED, output_filename, strerror(errno));
+      xsane_back_gtk_error(err_buf, TRUE);
 
       fclose(infile);
 
@@ -6909,7 +6903,7 @@ static int xsane_decode_devname(const char *encoded_devname, int n, char *buf)
 {
  char *dst, *limit;
  const char *src;
- char ch, val;
+ char val;
 
   DBG(DBG_proc, "xsane_decode_devname\n");
 
@@ -6921,7 +6915,7 @@ static int xsane_decode_devname(const char *encoded_devname, int n, char *buf)
       return -1;
     }
 
-    ch = *src++;
+    char ch = *src++;
     /* don't use the ctype.h macros here since we don't want to allow anything non-ASCII here... */
     if (ch != '-')
     {
@@ -6977,21 +6971,19 @@ static int xsane_decode_devname(const char *encoded_devname, int n, char *buf)
 static int xsane_encode_devname(const char *devname, int n, char *buf)
 {
  static const char hexdigit[] = "0123456789abcdef";
- char *dst, *limit;
- const char *src;
- char ch;
+ char *dst = buf;
 
   DBG(DBG_proc, "xsane_encode_devname\n");
 
-  limit = buf + n;
-  for (src = devname, dst = buf; *src; ++src)
+  char *limit = buf + n;
+  for (const char *src = devname; *src; ++src)
   {
     if (dst >= limit)
     {
       return -1;
     }
 
-    ch = *src;
+    char ch = *src;
     /* don't use the ctype.h macros here since we don't want to allow anything non-ASCII here... */
     if ((ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z'))
     {
@@ -7286,27 +7278,22 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, gu
 #ifdef HAVE_LIBLCMS
   if ((cms_function != XSANE_CMS_FUNCTION_CONVERT_TO_SRGB) && apply_ICM_profile) /* embed profile */
   {
-   GimpParasite *parasite;
-   FILE *icm_profile;
-   guchar *profile_buffer;
-   gint32 size;
-
     DBG(DBG_error, "Opening ICM profile %s\n", image_info.icm_profile);
-    icm_profile = fopen(image_info.icm_profile, "rb");
+    FILE *icm_profile = fopen(image_info.icm_profile, "rb");
 
     if (icm_profile)
     {
       fseek(icm_profile, 0, SEEK_END);
-      size = (gint32) ftell(icm_profile);
+      long int size = ftell(icm_profile);
       fseek(icm_profile, 0, SEEK_SET);
 
-      profile_buffer = malloc((size_t) size);
+      guchar *profile_buffer = malloc((size_t) size);
 
       if (profile_buffer)
       {
         if (fread(profile_buffer, 1, (size_t) size, icm_profile) == size)
         {
-          parasite = gimp_parasite_new("icc-profile", 0, (guint32) size, profile_buffer);
+          GimpParasite *parasite = gimp_parasite_new("icc-profile", 0, (guint32) size, profile_buffer);
           gimp_image_attach_parasite(image_ID, parasite);
           gimp_parasite_free(parasite);
         }
@@ -7626,13 +7613,11 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, gu
 #ifdef SUPPORT_RGBA
   else if (image_info.channels == 4) /* RGBA */
   {
-   int i;
-
     switch (image_info.depth)
     {
       case 8: /* 8 bit RGBA */
       case 16: /* 16 bit RGBA already has been reduced to 8 bit */
-        for (i = 0; i < image_info.image_width * image_info.image_height * 4; ++i)
+        for (int p = 0; p < image_info.image_width * image_info.image_height * 4; ++p)
         {
           tile[tile_offset++] = fgetc(imagefile);
           if (tile_offset % 4 == 0)
@@ -7757,17 +7742,13 @@ static int write_3chars_as_base64(unsigned char c1, unsigned char c2, unsigned c
 
 int write_string_base64(int fd_socket, const char *string, int len)
 {
- int i;
- int pad;
- unsigned char c1, c2, c3;
-
-  for (i = 0; i < len; i+=3)
+  for (int i = 0; i < len; i+=3)
   {
-    c1 = (unsigned char) string[i];
-    c2 = (unsigned char) string[i+1];
-    c3 = (unsigned char) string[i+2];
+    unsigned char c1 = (unsigned char) string[i];
+    unsigned char c2 = (unsigned char) string[i+1];
+    unsigned char c3 = (unsigned char) string[i+2];
 
-    pad = i - len + 3;
+    int pad = i - len + 3;
 
     if (pad < 0)
     {

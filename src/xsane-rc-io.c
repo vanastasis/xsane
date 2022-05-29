@@ -38,10 +38,6 @@
 
 void xsane_rc_io_w_space(Wire *w, size_t howmuch)
 {
-  size_t nbytes, left_over;
-  int fd = w->io.fd;
-  ssize_t nread, nwritten;
-
   DBG(DBG_wire, "xsane_rc_io_w_space\n");
 
   if (w->status != 0)
@@ -51,14 +47,17 @@ void xsane_rc_io_w_space(Wire *w, size_t howmuch)
 
   if (w->buffer.curr + howmuch > w->buffer.end)
   {
+    int fd = w->io.fd;
+
     switch (w->direction)
     {
       case WIRE_ENCODE:
-        nbytes = (size_t) (w->buffer.curr - w->buffer.start);
+      {
+        size_t nbytes = (size_t) (w->buffer.curr - w->buffer.start);
         w->buffer.curr = w->buffer.start;
         while (nbytes > 0)
         {
-          nwritten = (*w->io.write) (fd, w->buffer.curr, nbytes);
+          ssize_t nwritten = (*w->io.write) (fd, w->buffer.curr, nbytes);
           if (nwritten < 0)
           {
             w->status = errno;
@@ -71,9 +70,11 @@ void xsane_rc_io_w_space(Wire *w, size_t howmuch)
         w->buffer.curr = w->buffer.start;
         w->buffer.end  = w->buffer.start + w->buffer.size;
         break;
+      }
 
       case WIRE_DECODE:
-        left_over = (size_t) (w->buffer.end - w->buffer.curr);
+      {
+        size_t left_over = (size_t) (w->buffer.end - w->buffer.curr);
 
         if ((signed)left_over < 0)
         {
@@ -89,7 +90,7 @@ void xsane_rc_io_w_space(Wire *w, size_t howmuch)
 
         do
         {
-          nread = (*w->io.read) (fd, w->buffer.end, w->buffer.size - left_over);
+          ssize_t nread = (*w->io.read) (fd, w->buffer.end, w->buffer.size - left_over);
           if (nread <= 0)
           {
             if (nread == 0)
@@ -104,6 +105,7 @@ void xsane_rc_io_w_space(Wire *w, size_t howmuch)
           w->buffer.end += nread;
         } while (left_over < howmuch);
         break;
+      }
 
       case WIRE_FREE:
         break;
@@ -512,6 +514,10 @@ void xsane_rc_io_w_init(Wire *w)
   if (w->buffer.start == 0) /* Malloc failed, so return an error. */
   {
     w->status = ENOMEM;
+    w->buffer.size = 0;
+    w->buffer.end = 0;
+    w->buffer.curr = 0;
+    return;
   }
 
   w->buffer.curr = w->buffer.start;
@@ -752,7 +758,7 @@ void xsane_rc_io_w_string(Wire *w, SANE_String_Const *s)
       ch = *w->buffer.curr++;
       if (ch == '"')
       {
-        SANE_String new_buf = NULL;
+        SANE_String buf = NULL;
         alloced_len = len = 0;
         done = 0;
 
@@ -762,6 +768,7 @@ void xsane_rc_io_w_string(Wire *w, SANE_String_Const *s)
 
           if (w->status != 0)
           {
+            free(buf);
             return;
           }
 
@@ -780,31 +787,26 @@ void xsane_rc_io_w_string(Wire *w, SANE_String_Const *s)
           if (len >= alloced_len)
           {
             alloced_len += 1024;
-            if (!new_buf)
-            {
-              new_buf = malloc(alloced_len);
-            }
-            else
-            {
-              new_buf = realloc(new_buf, alloced_len);
-            }
+            SANE_String new_buf = realloc(buf, alloced_len);
 
             if (new_buf == 0)
             {
               /* Malloc failed, so return an error. */
               w->status = ENOMEM;
+              free(buf);
               return;
             }
+            buf = new_buf;
           }
-          new_buf[len++] = ch;
+          buf[len++] = ch;
         }
         while(!done);
 
-        new_buf[len - 1] = '\0';
+        buf[len - 1] = '\0';
 
-        DBG(DBG_wire, "xsane_rc_io_w_string: decoding %s\n", new_buf);
+        DBG(DBG_wire, "xsane_rc_io_w_string: decoding %s\n", buf);
 
-        *s = new_buf;
+        *s = buf;
       }
       else /* string does not begin with a " */
       {

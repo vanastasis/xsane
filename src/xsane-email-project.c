@@ -123,6 +123,7 @@ void xsane_email_dialog()
  GtkWidget *attachment_frame, *text_frame;
  GtkWidget *label;
  GtkWidget *filetype_combobox;
+ GtkWidget *text_view, *text_buffer;
  GdkPixbuf *pixbuf;
  char buf[64];
  int filetype_nr;
@@ -238,27 +239,23 @@ void xsane_email_dialog()
   gtk_container_add(GTK_CONTAINER(text_frame), hbox);
   gtk_widget_show(hbox);
 
-  {
-   GtkWidget *scrolled_window, *text_view, *text_buffer;
- 
-    /* create a scrolled window to get a vertical scrollbar */
-    scrolled_window = gtk_scrolled_window_new(NULL, NULL);
-    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scrolled_window), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
-    gtk_container_add(GTK_CONTAINER(hbox), scrolled_window);
-    gtk_widget_show(scrolled_window);
- 
-    /* create the gtk_text_view widget */
-    text_view = gtk_text_view_new();
-    gtk_text_view_set_editable(GTK_TEXT_VIEW(text_view), TRUE);
-    gtk_text_view_set_wrap_mode(GTK_TEXT_VIEW(text_view), GTK_WRAP_WORD);
-    gtk_container_add(GTK_CONTAINER(scrolled_window), text_view);
-    gtk_widget_show(text_view);
- 
-    /* get the text_buffer widget and insert the text from file */
-    text_buffer = (GtkWidget *) gtk_text_view_get_buffer(GTK_TEXT_VIEW(text_view));
+  /* create a scrolled window to get a vertical scrollbar */
+  scrolled_window = gtk_scrolled_window_new(NULL, NULL);
+  gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scrolled_window), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+  gtk_container_add(GTK_CONTAINER(hbox), scrolled_window);
+  gtk_widget_show(scrolled_window);
 
-    xsane.email_text_widget = text_buffer;
-  }
+  /* create the gtk_text_view widget */
+  text_view = gtk_text_view_new();
+  gtk_text_view_set_editable(GTK_TEXT_VIEW(text_view), TRUE);
+  gtk_text_view_set_wrap_mode(GTK_TEXT_VIEW(text_view), GTK_WRAP_WORD);
+  gtk_container_add(GTK_CONTAINER(scrolled_window), text_view);
+  gtk_widget_show(text_view);
+
+  /* get the text_buffer widget and insert the text from file */
+  text_buffer = (GtkWidget *) gtk_text_view_get_buffer(GTK_TEXT_VIEW(text_view));
+
+  xsane.email_text_widget = text_buffer;
 
   /* html email */
   button = gtk_check_button_new_with_label(RADIO_BUTTON_HTML_EMAIL);
@@ -467,10 +464,8 @@ static void xsane_email_project_set_sensitive(int sensitive)
 static void xsane_email_project_display_status()
 {
  FILE *lockfile;
- char buf[TEXTBUFSIZE];
  char filename[PATH_MAX];
  int val = 0;
- int i, c;
 
   DBG(DBG_proc, "xsane_email_project_display_status\n");
 
@@ -479,8 +474,9 @@ static void xsane_email_project_display_status()
 
   if (lockfile)
   {
-    i=0;
-    c=0;
+    int i=0;
+    int c=0;
+    char buf[TEXTBUFSIZE];
     while ((i<255) && (c != 10) && (c != EOF)) /* first line is email status */
     {
       c = fgetc(lockfile);
@@ -588,13 +584,7 @@ static gboolean xsane_email_send_timer_callback(gpointer data)
 static void xsane_email_project_load()
 {
  FILE *projectfile;
- char page[TEXTBUFSIZE];
- char *type;
- char *extension;
- char buf[TEXTBUFSIZE];
  char filename[PATH_MAX];
- guint i;
- int c;
 
   DBG(DBG_proc, "xsane_email_project_load\n");
 
@@ -660,8 +650,9 @@ static void xsane_email_project_load()
   }
   else
   {
-    i=0;
-    c=0;
+    guint i=0;
+    int c=0;
+    char page[TEXTBUFSIZE];
     while ((i<255) && (c != 10) && (c != EOF)) /* first line is email status */
     {
       c = fgetc(projectfile);
@@ -760,15 +751,16 @@ static void xsane_email_project_load()
         break; /* emailtext follows */
       }
 
-      extension = strrchr(page, '.');
+      char *extension = strrchr(page, '.');
+      const char *type;
       if (extension)
       {
-        type = strdup(extension);
+        type = extension + 1;
         *extension = 0;
       }
       else
       {
-        type = strdup("");
+        type = "";
       }
 
       if (c > 1)
@@ -783,6 +775,7 @@ static void xsane_email_project_load()
 
     while (!feof(projectfile))
     {
+      char buf[TEXTBUFSIZE];
       gint count = (gint) fread(buf, 1, sizeof(buf), projectfile);
       gtk_text_buffer_insert_at_cursor(GTK_TEXT_BUFFER(xsane.email_text_widget), buf, count);
     }
@@ -1252,9 +1245,6 @@ static void xsane_email_entry_rename_callback(GtkWidget *widget, gpointer data)
  GtkTreeView *list = GTK_TREE_VIEW(data);
  char *oldpage;
  char *newpage;
- char *type;
- char oldfile[PATH_MAX];
- char newfile[PATH_MAX];
 
   DBG(DBG_proc, "xsane_email_entry_rename_callback\n");
 
@@ -1275,7 +1265,7 @@ static void xsane_email_entry_rename_callback(GtkWidget *widget, gpointer data)
     gtk_tree_model_get_value(model,  &iter, 0, &val_data);
     gtk_tree_model_get_value(model,  &iter, 1, &val_type);
     oldpage = strdup(g_value_get_string(&val_data));
-    type    = strdup(g_value_get_string(&val_type));
+    char *type = strdup(g_value_get_string(&val_type));
     g_value_unset(&val_data);
     g_value_unset(&val_type);
 
@@ -1341,6 +1331,9 @@ static void xsane_email_entry_rename_callback(GtkWidget *widget, gpointer data)
 
       xsane_convert_text_to_filename(&oldpage);
       xsane_convert_text_to_filename(&newpage);
+
+      char oldfile[PATH_MAX];
+      char newfile[PATH_MAX];
       snprintf(oldfile, sizeof(oldfile), "%s/%s%s", preferences.email_project, oldpage, type);
       snprintf(newfile, sizeof(newfile), "%s/%s%s", preferences.email_project, newpage, type);
 
@@ -1369,9 +1362,6 @@ static void xsane_email_entry_rename_callback(GtkWidget *widget, gpointer data)
 static void xsane_email_entry_delete_callback(GtkWidget *widget, gpointer data)
 {
  GtkTreeView *list = GTK_TREE_VIEW(data);
- char *page;
- char *type;
- char filename[PATH_MAX];
 
   DBG(DBG_proc, "xsane_email_entry_delete_callback\n");
 
@@ -1387,12 +1377,14 @@ static void xsane_email_entry_delete_callback(GtkWidget *widget, gpointer data)
     gtk_tree_model_get_value(model,  &iter, 0, &val_data);
     gtk_tree_model_get_value(model,  &iter, 1, &val_type);
 
-    page = strdup(g_value_get_string(&val_data));
-    type = strdup(g_value_get_string(&val_type));
+    char *page = strdup(g_value_get_string(&val_data));
+    char *type = strdup(g_value_get_string(&val_type));
     g_value_unset(&val_data);
     g_value_unset(&val_type);
 
     xsane_convert_text_to_filename(&page);
+
+    char filename[PATH_MAX];
     snprintf(filename, sizeof(filename), "%s/%s%s", preferences.email_project, page, type);
     free(page);
     free(type);
@@ -1423,9 +1415,6 @@ static void xsane_email_entry_delete_callback(GtkWidget *widget, gpointer data)
 static void xsane_email_show_callback(GtkWidget *widget, gpointer data)
 {
  GtkTreeView *list = GTK_TREE_VIEW(data);
- char *page;
- char *type;
- char filename[PATH_MAX];
 
   DBG(DBG_proc, "xsane_email_entry_show_callback\n");
 
@@ -1441,12 +1430,14 @@ static void xsane_email_show_callback(GtkWidget *widget, gpointer data)
     gtk_tree_model_get_value(model,  &iter, 0, &val_data);
     gtk_tree_model_get_value(model,  &iter, 1, &val_type);
 
-    page = strdup(g_value_get_string(&val_data));
-    type = strdup(g_value_get_string(&val_type));
+    char *page = strdup(g_value_get_string(&val_data));
+    char *type = strdup(g_value_get_string(&val_type));
     g_value_unset(&val_data);
     g_value_unset(&val_type);
 
     xsane_convert_text_to_filename(&page);
+
+    char filename[PATH_MAX];
     snprintf(filename, sizeof(filename), "%s/%s%s", preferences.email_project, page, type);
     free(page);
     free(type);
@@ -1520,7 +1511,6 @@ static int xsane_create_email_html(int fd, const char *email_text, guint attachm
   guint use_attachment = 0;
   const char *image_filename;
   char content_id[TEXTBUFSIZE];
-  FILE *attachment_file;
   const char *boundary = "-----partseparator";
   size_t i;
   char filename[PATH_MAX];
@@ -1619,7 +1609,7 @@ static int xsane_create_email_html(int fd, const char *email_text, guint attachm
     image_filename = attachment_filename[i];
     snprintf(content_id, sizeof(content_id), "%s", image_filename); /* content_id */
     snprintf(filename, sizeof(filename), "%s/mail-%s", preferences.email_project, image_filename);
-    attachment_file = fopen(filename, "rb"); /* read, b=binary for win32 */
+    FILE *attachment_file = fopen(filename, "rb"); /* read, b=binary for win32 */
 
     if (attachment_file)
     {
@@ -1659,8 +1649,6 @@ static int xsane_create_email_ascii(int fd, const char *email_text, guint attach
                                     const char **attachment_filename, const char *mime_type)
 {
   char filename[PATH_MAX];
-  char *image_filename;
-  FILE *attachment_file;
   int i;
   char content_id[TEXTBUFSIZE];
   const char *boundary = "-----partseparator";
@@ -1690,10 +1678,10 @@ static int xsane_create_email_ascii(int fd, const char *email_text, guint attach
 
   for (i=0; i<attachments; i++)
   {
-    image_filename = strdup(attachment_filename[i]);  // TODO: is this strdup() really necessary? [RL]
+    char *image_filename = strdup(attachment_filename[i]);  // TODO: is this strdup() really necessary? [RL]
     snprintf(content_id, sizeof(content_id), "%s", image_filename); /* content_id */
     snprintf(filename, sizeof(filename), "%s/mail-%s", preferences.email_project, image_filename);
-    attachment_file = fopen(filename, "rb"); /* read, b=binary for win32 */
+    FILE *attachment_file = fopen(filename, "rb"); /* read, b=binary for win32 */
 
     if (attachment_file)
     {
@@ -1741,7 +1729,7 @@ static void xsane_create_email(int fd)
  char *mime_type = NULL;
  char filename[PATH_MAX];
  char image[TEXTBUFSIZE];
- int i, j;
+ int i;
  int c;
  guint attachments = 0;
  size_t email_text_size = 0;
@@ -1770,7 +1758,7 @@ static void xsane_create_email(int fd)
 
   for (i=0; i<5; i++) /* skip 5 lines */
   {
-    j=0;
+    int j=0;
     c=0;
     while ((j<255) && (c != 10) && (c != EOF)) /* first line is email status */
     {
@@ -1827,7 +1815,7 @@ static void xsane_create_email(int fd)
     if (strcmp("mailtext:", image) && (c > 1))
     {
      char imagename[PATH_MAX];
-     char *filename;
+     char *conv_filename;
      char *extension;
 
       DBG(DBG_info, " - %s\n", image);
@@ -1839,11 +1827,11 @@ static void xsane_create_email(int fd)
       }
 
       snprintf(imagename, sizeof(imagename), "%s%s", image, preferences.email_filetype);
-      filename=strdup(imagename);
-      xsane_convert_text_to_filename(&filename);
+      conv_filename=strdup(imagename);
+      xsane_convert_text_to_filename(&conv_filename);
       attachment_filename = realloc(attachment_filename, (attachments+1)*sizeof(void *));
-      attachment_filename[attachments++] = strdup(filename);
-      free(filename);
+      attachment_filename[attachments++] = strdup(conv_filename);
+      free(conv_filename);
     }
     else
     {
@@ -1899,10 +1887,7 @@ static void xsane_create_email(int fd)
     free(attachment_filename);
   }
 
-  if (projectfile)
-  {
-    fclose(projectfile);
-  }
+  fclose(projectfile);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */

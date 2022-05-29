@@ -327,10 +327,7 @@ static void xsane_multipage_project_set_sensitive(int sensitive)
 static void xsane_multipage_project_load()
 {
  FILE *projectfile;
- char page[TEXTBUFSIZE];
  char filename[PATH_MAX];
- int i;
- int c;
 
   DBG(DBG_proc, "xsane_multipage_project_load\n");
 
@@ -370,8 +367,10 @@ static void xsane_multipage_project_load()
   }
   else
   {
-    i=0;
-    c=0;
+    char page[TEXTBUFSIZE];
+    int i=0;
+    int c=0;
+
     while ((i<255) && (c != 10) && (c != EOF)) /* first line is multipage status */
     {
       c = fgetc(projectfile);
@@ -759,9 +758,6 @@ static void xsane_multipage_entry_move_down_callback(GtkWidget *widget, gpointer
 static void xsane_multipage_entry_delete_callback(GtkWidget *widget, gpointer data)
 {
  GtkTreeView *list = GTK_TREE_VIEW(data);
- char *page;
- char *type;
- char filename[PATH_MAX];
 
   DBG(DBG_proc, "xsane_multipage_entry_delete_callback\n");
 
@@ -777,12 +773,14 @@ static void xsane_multipage_entry_delete_callback(GtkWidget *widget, gpointer da
     gtk_tree_model_get_value(model,  &iter, 0, &val_data);
     gtk_tree_model_get_value(model,  &iter, 1, &val_type);
 
-    page = strdup(g_value_get_string(&val_data));
-    type = strdup(g_value_get_string(&val_type));
+    char *page = strdup(g_value_get_string(&val_data));
+    char *type = strdup(g_value_get_string(&val_type));
     g_value_unset(&val_data);
     g_value_unset(&val_type);
 
     xsane_convert_text_to_filename(&page);
+
+    char filename[PATH_MAX];
     snprintf(filename, sizeof(filename), "%s/%s%s", preferences.multipage_project, page, type);
     free(page);
     free(type);
@@ -813,9 +811,6 @@ static void xsane_multipage_entry_delete_callback(GtkWidget *widget, gpointer da
 static void xsane_multipage_show_callback(GtkWidget *widget, gpointer data)
 {
  GtkTreeView *list = GTK_TREE_VIEW(data);
- char *page;
- char *type;
- char filename[PATH_MAX];
 
   DBG(DBG_proc, "xsane_multipage_entry_show_callback\n");
 
@@ -831,12 +826,14 @@ static void xsane_multipage_show_callback(GtkWidget *widget, gpointer data)
     gtk_tree_model_get_value(model,  &iter, 0, &val_data);
     gtk_tree_model_get_value(model,  &iter, 1, &val_type);
 
-    page = strdup(g_value_get_string(&val_data));
-    type = strdup(g_value_get_string(&val_type));
+    char *page = strdup(g_value_get_string(&val_data));
+    char *type = strdup(g_value_get_string(&val_type));
     g_value_unset(&val_data);
     g_value_unset(&val_type);
 
     xsane_convert_text_to_filename(&page);
+
+    char filename[PATH_MAX];
     snprintf(filename, sizeof(filename), "%s/%s%s", preferences.multipage_project, page, type);
     free(page);
     free(type);
@@ -850,10 +847,6 @@ static void xsane_multipage_show_callback(GtkWidget *widget, gpointer data)
 static void xsane_multipage_edit_callback(GtkWidget *widget, gpointer data)
 {
  GtkTreeView *list = GTK_TREE_VIEW(data);
- char *page;
- char *type;
- char filename[PATH_MAX];
- char outfilename[PATH_MAX];
  int cancel_save = 0;
 
   DBG(DBG_proc, "xsane_multipage_entry_show_callback\n");
@@ -868,16 +861,21 @@ static void xsane_multipage_edit_callback(GtkWidget *widget, gpointer data)
     GValue  val_data = G_VALUE_INIT, val_type = G_VALUE_INIT;
     gtk_tree_model_get_value(model,  &iter, 0, &val_data);
     gtk_tree_model_get_value(model,  &iter, 1, &val_type);
-    page = strdup(g_value_get_string(&val_data));
-    type = strdup(g_value_get_string(&val_type));
+
+    char *page = strdup(g_value_get_string(&val_data));
+    char *type = strdup(g_value_get_string(&val_type));
+
     g_value_unset(&val_data);
     g_value_unset(&val_type);
 
     xsane_convert_text_to_filename(&page);
+
+    char filename[PATH_MAX];
     snprintf(filename, sizeof(filename), "%s/%s%s", preferences.multipage_project, page, type);
     free(page);
     free(type);
 
+    char outfilename[PATH_MAX];
     xsane_back_gtk_make_path(sizeof(outfilename), outfilename, 0, 0, "xsane-viewer-", xsane.dev_name, ".pnm", XSANE_PATH_TMP);
     xsane_copy_file_by_name(outfilename, filename, xsane.project_progress_bar, &cancel_save);
 
@@ -906,7 +904,6 @@ static void xsane_multipage_save_file()
  TIFF *tiffile = NULL;
 #endif
  Image_info image_info;
- long int source_size = 0;
  double imagewidth, imageheight;
  char buf[BIGTEXTBUFSIZE]; // size: make C compiler happy
  struct pdf_xref xref;
@@ -958,7 +955,6 @@ static void xsane_multipage_save_file()
     iter_valid = gtk_tree_model_iter_next(model, &iter);
 
     pages++;
-    source_size += (long int) xsane_get_filesize(source_filename); // TODO: source_size is not used anywhere The complete loop is not doing anything
   }
 
 
@@ -969,12 +965,12 @@ static void xsane_multipage_save_file()
     testfile = fopen(multipage_filename, "rb"); /* read binary (b for win32) */
     if (testfile) /* filename used: skip */
     {
-     char buf[TEXTBUFSIZE];
                                                                                                                              
       fclose(testfile);
 
-      snprintf(buf, sizeof(buf), WARN_FILE_EXISTS, multipage_filename);
-      if (xsane_back_gtk_decision(ERR_HEADER_WARNING, warning_xpm, buf, BUTTON_OVERWRITE, BUTTON_CANCEL, TRUE /* wait */) == FALSE)
+      char err_buf[TEXTBUFSIZE];
+      snprintf(err_buf, sizeof(err_buf), WARN_FILE_EXISTS, multipage_filename);
+      if (xsane_back_gtk_decision(ERR_HEADER_WARNING, warning_xpm, err_buf, BUTTON_OVERWRITE, BUTTON_CANCEL, TRUE /* wait */) == FALSE)
       {
         xsane_set_sensitivity(TRUE);
         xsane_multipage_project_set_sensitive(TRUE);
@@ -1133,9 +1129,9 @@ static void xsane_multipage_save_file()
       imagefile = fopen(source_filename, "rb"); /* read binary (b for win32) */
       if (imagefile == 0)
       {
-       char buf[BIGTEXTBUFSIZE]; // size: make C compiler happy
-        snprintf(buf, sizeof(buf), "%s `%s': %s", ERR_OPEN_FAILED, source_filename, strerror(errno));
-        xsane_back_gtk_error(buf, TRUE);
+        char err_buf[BIGTEXTBUFSIZE]; // size: make C compiler happy
+        snprintf(err_buf, sizeof(err_buf), "%s `%s': %s", ERR_OPEN_FAILED, source_filename, strerror(errno));
+        xsane_back_gtk_error(err_buf, TRUE);
                                                                                                                           
        return;
       }
@@ -1214,11 +1210,11 @@ static void xsane_multipage_save_file()
                                                                                                                                 
     if (ferror(outfile))
     {
-     char buf[TEXTBUFSIZE];
+      char err_buf[TEXTBUFSIZE];
                                                                                                                                 
-      snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, strerror(errno));
-      DBG(DBG_error, "%s\n", buf);
-      xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+      snprintf(err_buf, sizeof(err_buf), "%s %s", ERR_DURING_SAVE, strerror(errno));
+      DBG(DBG_error, "%s\n", err_buf);
+      xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, err_buf, BUTTON_OK, NULL, TRUE /* wait */);
       cancel_save = 1;
     } 
 
@@ -1230,11 +1226,11 @@ static void xsane_multipage_save_file()
                                                                                                                                 
     if (ferror(outfile))
     {
-     char buf[TEXTBUFSIZE];
+      char err_buf[TEXTBUFSIZE];
                                                                                                                                 
-      snprintf(buf, sizeof(buf), "%s %s", ERR_DURING_SAVE, strerror(errno));
-      DBG(DBG_error, "%s\n", buf);
-      xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, buf, BUTTON_OK, NULL, TRUE /* wait */);
+      snprintf(err_buf, sizeof(err_buf), "%s %s", ERR_DURING_SAVE, strerror(errno));
+      DBG(DBG_error, "%s\n", err_buf);
+      xsane_back_gtk_decision(ERR_HEADER_ERROR, error_xpm, err_buf, BUTTON_OK, NULL, TRUE /* wait */);
       cancel_save = 1;
     }
 

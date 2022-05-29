@@ -780,22 +780,18 @@ static void preview_draw_selection(Preview *p)
 static void preview_update_selection(Preview *p)
 /* draw selection box as defined in backend */
 {
- const SANE_Option_Descriptor *opt;
- SANE_Status status;
- SANE_Word val;
- int i, optnum;
-
   DBG(DBG_proc, "preview_update_selection\n");
 
   p->previous_selection = p->selection;
 
-  for (i = 0; i < 4; ++i)
+  for (int i = 0; i < 4; ++i)
   {
-    optnum = xsane.well_known.coord[i];
+    int optnum = xsane.well_known.coord[i];
     if (optnum > 0)
     {
-      opt = xsane_get_option_descriptor(xsane.dev, optnum);
-      status = xsane_control_option(xsane.dev, optnum, SANE_ACTION_GET_VALUE, &val, 0);
+      const SANE_Option_Descriptor *opt = xsane_get_option_descriptor(xsane.dev, optnum);
+      SANE_Word val;
+      SANE_Status status = xsane_control_option(xsane.dev, optnum, SANE_ACTION_GET_VALUE, &val, 0);
       if (status != SANE_STATUS_GOOD)
       {
         continue;
@@ -1070,7 +1066,7 @@ static void preview_save_option(Preview *p, int option, void *save_loc, int *val
 
 static void preview_restore_option(Preview *p, int option, void *saved_value, int valid)
 {
- const SANE_Option_Descriptor *opt;
+
  SANE_Status status;
  SANE_Handle dev;
 
@@ -1087,7 +1083,7 @@ static void preview_restore_option(Preview *p, int option, void *saved_value, in
   if (status != SANE_STATUS_GOOD)
   {
     char buf[TEXTBUFSIZE];
-    opt = xsane_get_option_descriptor(dev, option);
+    const SANE_Option_Descriptor *opt = xsane_get_option_descriptor(dev, option);
     if (opt && opt->name)
     {
       snprintf(buf, sizeof(buf), "%s %s: %s.", ERR_SET_OPTION, opt->name, XSANE_STRSTATUS(status));
@@ -1185,9 +1181,6 @@ static int preview_test_image_y(Preview *p)
 
 static int preview_increment_image_y(Preview *p)
 {
- size_t extra_size, offset;
- char buf[TEXTBUFSIZE];
-
   DBG(DBG_proc, "preview_increment_image_y\n");
 
   p->image_x = 0;
@@ -1195,8 +1188,8 @@ static int preview_increment_image_y(Preview *p)
 
   if (p->params.lines <= 0 && p->image_y >= p->image_height) /* backend said it does not know image height */
   {
-    offset = (size_t) (3 * p->image_width*p->image_height);
-    extra_size = (size_t) (3 * 32 * p->image_width);
+    size_t offset = (size_t) (3 * p->image_width*p->image_height);
+    size_t extra_size = (size_t) (3 * 32 * p->image_width);
     p->image_height += 32;
 
     p->image_data_raw = realloc(p->image_data_raw, (offset + extra_size) * 2);
@@ -1204,6 +1197,7 @@ static int preview_increment_image_y(Preview *p)
 
     if ( (!p->image_data_enh) || (!p->image_data_raw) )
     {
+      char buf[TEXTBUFSIZE];
       snprintf(buf, sizeof(buf), "%s %s.", ERR_FAILED_ALLOCATE_IMAGE, strerror(errno));
       preview_scan_done(p, 0);
       xsane_back_gtk_error(buf, TRUE);
@@ -1663,7 +1657,6 @@ static void preview_scan_done(Preview *p, int save_image)
 
 static int preview_get_memory(Preview *p)
 {
- char buf[TEXTBUFSIZE];
 
   DBG(DBG_proc, "preview_get_memory\n");
 
@@ -1710,6 +1703,7 @@ static int preview_get_memory(Preview *p)
     }
 
     DBG(DBG_error, "failed to allocate image buffer: %s", strerror(errno));
+    char buf[TEXTBUFSIZE];
     snprintf(buf, sizeof(buf), "%s %s.", ERR_FAILED_ALLOCATE_IMAGE, strerror(errno));
     xsane_back_gtk_error(buf, TRUE);
 
@@ -1729,8 +1723,6 @@ static void preview_scan_start(Preview *p)
 {
  SANE_Handle dev = xsane.dev;
  SANE_Status status;
- char buf[TEXTBUFSIZE];
- int fd, y;
 
   DBG(DBG_proc, "preview_scan_start\n");
 
@@ -1755,11 +1747,11 @@ static void preview_scan_start(Preview *p)
 
   guchar *imgbuf = malloc(3 * (size_t) win_image_width * (size_t) win_image_height);
 
-  memset(imgbuf, 0xff, 3 * (size_t) win_image_width * (size_t) win_image_height);
-
   g_assert(imgbuf != NULL);
 
-  for (y = (gint) win_image_yoff; y < win_image_ymax; ++y)
+  memset(imgbuf, 0xff, 3 * (size_t) win_image_width * (size_t) win_image_height);
+
+  for (int y = (gint) win_image_yoff; y < win_image_ymax; ++y)
   {
     memcpy(imgbuf + 3 * (size_t) ((guint) y - win_image_yoff) * (size_t) win_image_width, p->preview_row, 3 * win_image_width);
   }
@@ -1793,6 +1785,7 @@ static void preview_scan_start(Preview *p)
   if (status != SANE_STATUS_GOOD)
   {
     preview_scan_done(p, 0);
+    char buf[TEXTBUFSIZE];
     snprintf(buf, sizeof(buf), "%s %s.", ERR_FAILED_START_SCANNER, XSANE_STRSTATUS(status));
     xsane_back_gtk_error(buf, TRUE);
    return;
@@ -1802,6 +1795,7 @@ static void preview_scan_start(Preview *p)
   if (status != SANE_STATUS_GOOD)
   {
     preview_scan_done(p, 0);
+    char buf[TEXTBUFSIZE];
     snprintf(buf, sizeof(buf), "%s %s.", ERR_FAILED_GET_PARAMS, XSANE_STRSTATUS(status));
     xsane_back_gtk_error(buf, TRUE);
    return;
@@ -1828,6 +1822,7 @@ static void preview_scan_start(Preview *p)
     if (preview_get_memory(p))
     {
       preview_scan_done(p, 0); /* error */
+      char buf[TEXTBUFSIZE];
       snprintf(buf, sizeof(buf), "%s", ERR_NO_MEM);
       xsane_back_gtk_error(buf, TRUE);
      return;
@@ -1844,6 +1839,7 @@ static void preview_scan_start(Preview *p)
   p->previous_selection_maximum.active = FALSE;
 
 #ifndef BUGGY_GDK_INPUT_EXCEPTION
+  int fd;
   if ((sane_set_io_mode(dev, SANE_TRUE) == SANE_STATUS_GOOD) && (sane_get_select_fd(dev, &fd) == SANE_STATUS_GOOD))
   {
     GIOChannel *channel  = g_io_channel_unix_new(fd);
@@ -2386,15 +2382,13 @@ static int preview_restore_image_from_file(Preview *p, FILE *in, int min_quality
   }
 
   /* Get the part of image. */
-  guint16 *imagep;
-  int x, y;
   if (p->params.depth == 16)
   {
     fseek(in, yoffset * image_width * 6, SEEK_CUR); /* skip unused lines */
 
-    imagep = p->image_data_raw;
+    guint16 *imagep = p->image_data_raw;
 
-    for (y = yoffset; y < yoffset + height; y++)
+    for (int y = yoffset; y < yoffset + height; y++)
     {
       fseek(in, xoffset * 6, SEEK_CUR); /* skip unused pixel left of area */
 
@@ -2413,14 +2407,14 @@ static int preview_restore_image_from_file(Preview *p, FILE *in, int min_quality
   {
     fseek(in, yoffset * image_width * 3, SEEK_CUR); /* skip unused lines */
 
-    imagep = p->image_data_raw;
+    guint16 *imagep = p->image_data_raw;
 
-    for (y = yoffset; y < yoffset + height; y++)
+    for (int y = yoffset; y < yoffset + height; y++)
     {
       fseek(in, xoffset * 3, SEEK_CUR); /* skip unused pixel left of area */
 
       guint16 *imagepx = imagep;
-      for (x = 0; x < width; x++)
+      for (int x = 0; x < width; x++)
       {
         *imagepx++ = ((guint16) fgetc(in)) * 256; /* transfrom to 16 bit image with correct byte order */
         *imagepx++ = ((guint16) fgetc(in)) * 256;
@@ -2445,9 +2439,7 @@ static int preview_restore_image_from_file(Preview *p, FILE *in, int min_quality
 static void preview_restore_image(Preview *p)
 {
  FILE *in;
- int quality = 0;
  int time = 0;
- int level;
 
   DBG(DBG_proc, "preview_restore_image\n");
 
@@ -2472,8 +2464,9 @@ static void preview_restore_image(Preview *p)
   }
   else
   {
+    int quality = 0;
     /* See whether there is a saved preview and load it if present: */
-    for(level = 2; level >= 0; level--)
+    for(int level = 2; level >= 0; level--)
     {
       if (p->filename[level])
       {
@@ -2504,8 +2497,6 @@ static void preview_restore_image(Preview *p)
       }
       else
       {
-       guint16 *imagep;
-
         DBG(DBG_error0, "ERROR: xsane-startimage not found. Looks like xsane is not installed correct.\n");
 
         p->image_width  = 1;
@@ -2514,7 +2505,7 @@ static void preview_restore_image(Preview *p)
 
         if (preview_get_memory(p) == 0)
         {
-          imagep = p->image_data_raw;
+          guint16 *imagep = p->image_data_raw;
           *imagep++ = 65535;
           *imagep++ = 00000;
           *imagep++ = 00000;
@@ -2537,7 +2528,6 @@ static void preview_restore_image(Preview *p)
 static int preview_get_pixel_color(const Preview *p, int x, int y, int *raw_red, int *raw_green, int *raw_blue,
                                    int *enh_red, int *enh_green, int *enh_blue)
 {
- int offset;
  guint rotate = 16 - preview_gamma_input_bits;
 
   DBG(DBG_proc, "preview_get_pixel_color\n");
@@ -2554,7 +2544,7 @@ static int preview_get_pixel_color(const Preview *p, int x, int y, int *raw_red,
 
     if ( (image_x >= 0) && (image_x < p->image_width) && (image_y >=0) && (image_y < p->image_height) )
     {
-      offset = 3 * (image_y * p->image_width + image_x);
+      int offset = 3 * (image_y * p->image_width + image_x);
 
       if (!xsane.negative) /* positive */
       {
@@ -3061,7 +3051,7 @@ static gint preview_motion_event_handler(GtkWidget *window, GdkEvent *event, gpo
       {
         double preview_selection[4];
         preview_transform_surface_device_to_window(p, p->selection.coordinate, preview_selection);
-         int cursornr = p->cursornr;
+         int cursornr;
          if ( ( (preview_selection[0] - SELECTION_RANGE_OUT < event->button.x) &&
                  (event->button.x < preview_selection[0] + SELECTION_RANGE_IN) ) && /* left  */
                ( (preview_selection[1] - SELECTION_RANGE_OUT < event->button.y) &&
@@ -3138,9 +3128,7 @@ static gint preview_motion_event_handler(GtkWidget *window, GdkEvent *event, gpo
 static gint preview_button_press_event_handler(GtkWidget *window, GdkEvent *event, gpointer data)
 {
  Preview *p = data;
- GdkCursor *cursor;
  double preview_selection[4];
- int cursornr;
 
   DBG(DBG_proc, "preview_button_press_event_handler\n");
 
@@ -3236,7 +3224,7 @@ static gint preview_button_press_event_handler(GtkWidget *window, GdkEvent *even
 
         p->mode = MODE_NORMAL;
 
-        cursor = gdk_cursor_new(XSANE_CURSOR_PREVIEW);
+        GdkCursor *cursor = gdk_cursor_new(XSANE_CURSOR_PREVIEW);
         gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
         gdk_cursor_unref(cursor);
         p->cursornr = XSANE_CURSOR_PREVIEW;
@@ -3341,7 +3329,7 @@ static gint preview_button_press_event_handler(GtkWidget *window, GdkEvent *even
 
         p->mode = MODE_NORMAL;
 
-        cursor = gdk_cursor_new(XSANE_CURSOR_PREVIEW);
+        GdkCursor *cursor = gdk_cursor_new(XSANE_CURSOR_PREVIEW);
         gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
         gdk_cursor_unref(cursor);
         p->cursornr = XSANE_CURSOR_PREVIEW;
@@ -3431,7 +3419,7 @@ static gint preview_button_press_event_handler(GtkWidget *window, GdkEvent *even
 
         p->mode = MODE_NORMAL;
 
-        cursor = gdk_cursor_new(XSANE_CURSOR_PREVIEW);
+        GdkCursor *cursor = gdk_cursor_new(XSANE_CURSOR_PREVIEW);
         gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
         gdk_cursor_unref(cursor);
         p->cursornr = XSANE_CURSOR_PREVIEW;
@@ -3450,7 +3438,7 @@ static gint preview_button_press_event_handler(GtkWidget *window, GdkEvent *even
 
         p->mode = MODE_NORMAL;
 
-        cursor = gdk_cursor_new(XSANE_CURSOR_PREVIEW);
+        GdkCursor *cursor = gdk_cursor_new(XSANE_CURSOR_PREVIEW);
         gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
         gdk_cursor_unref(cursor);
         p->cursornr = XSANE_CURSOR_PREVIEW;
@@ -3470,7 +3458,7 @@ static gint preview_button_press_event_handler(GtkWidget *window, GdkEvent *even
         {
           p->mode = MODE_NORMAL;
 
-          cursor = gdk_cursor_new(XSANE_CURSOR_PREVIEW);
+          GdkCursor *cursor = gdk_cursor_new(XSANE_CURSOR_PREVIEW);
           gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
           gdk_cursor_unref(cursor);
           p->cursornr = XSANE_CURSOR_PREVIEW;
@@ -3550,8 +3538,8 @@ static gint preview_button_press_event_handler(GtkWidget *window, GdkEvent *even
                 p->selection.coordinate[1] = p->selection.coordinate[3] = mouse_point[1];
                 p->selection_drag = TRUE;
 
-                cursornr = GDK_CROSS;
-                cursor = gdk_cursor_new(cursornr);	/* set cursor */
+                int cursornr = GDK_CROSS;
+                GdkCursor *cursor = gdk_cursor_new(cursornr);	/* set cursor */
                 gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
                 gdk_cursor_unref(cursor);
                 p->cursornr = cursornr;
@@ -3571,8 +3559,8 @@ static gint preview_button_press_event_handler(GtkWidget *window, GdkEvent *even
                 p->selection_drag = TRUE;
                 preview_transform_coordinate_window_to_device(p, event->button.x, event->button.y, p->selection_pos);
 
-                cursornr = GDK_HAND2;
-                cursor = gdk_cursor_new(cursornr);	/* set curosr */
+                int cursornr = GDK_HAND2;
+                GdkCursor *cursor = gdk_cursor_new(cursornr);	/* set curosr */
                 gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
                 gdk_cursor_unref(cursor);
                 p->cursornr = cursornr;
@@ -3595,8 +3583,6 @@ static gint preview_button_press_event_handler(GtkWidget *window, GdkEvent *even
 static gint preview_button_release_event_handler(GtkWidget *window, GdkEvent *event, gpointer data)
 {
  Preview *p = data;
- GdkCursor *cursor;
- int cursornr;
 
   DBG(DBG_proc, "preview_button_release_event_handler\n");
 
@@ -3612,8 +3598,8 @@ static gint preview_button_release_event_handler(GtkWidget *window, GdkEvent *ev
           if (p->selection_drag)
           {
             DBG(DBG_info, "selection finished\n");
-            cursornr = XSANE_CURSOR_PREVIEW;
-            cursor = gdk_cursor_new(cursornr);	/* set curosr */
+            int cursornr = XSANE_CURSOR_PREVIEW;
+            GdkCursor *cursor = gdk_cursor_new(cursornr);	/* set curosr */
             gdk_window_set_cursor(gtk_widget_get_window(p->window), cursor);
             gdk_cursor_unref(cursor);
             p->cursornr = cursornr;
@@ -3652,7 +3638,6 @@ static gint preview_expose_event_handler_start(GtkWidget *window, GdkEvent *even
     expose_event_selection_maximum_active = p->selection_maximum.active;
     p->selection_maximum.active = FALSE;
     p->selection.active = FALSE; /* do not draw new selections */
-    p->selection_maximum.active = FALSE;
     preview_draw_selection(p); /* undraw selections */
   }
 
@@ -4573,18 +4558,6 @@ void preview_update_surface(Preview *p, int surface_changed)
 /* preview_scan is called once when the "Preview scan" button is pressed */
 void preview_scan(Preview *p)
 {
- double min, max, dpi = 0;
- const SANE_Option_Descriptor *opt;
- int i;
- int gamma_gray_size  = 256; /* set this values to image depth for more than 8bpp input support!!! */
- int gamma_red_size   = 256;
- int gamma_green_size = 256;
- int gamma_blue_size  = 256;
- int gamma_gray_max   = 255; /* set this to to image depth for more than 8bpp output support */
- int gamma_red_max    = 255;
- int gamma_green_max  = 255;
- int gamma_blue_max   = 255;
-
   DBG(DBG_proc, "preview_scan\n");
 
   /* we are overpainting the image, so we do not have any visible selections */
@@ -4598,7 +4571,7 @@ void preview_scan(Preview *p)
   preview_save_option(p, xsane.well_known.dpi_y,    &p->saved_dpi_y,    &p->saved_dpi_y_valid);
   preview_save_option(p, xsane.well_known.scanmode, &p->saved_scanmode, &p->saved_scanmode_valid);
 
-  for (i = 0; i < 4; ++i)
+  for (int i = 0; i < 4; ++i)
   {
     preview_save_option(p, xsane.well_known.coord[i], &p->saved_coord[i], p->saved_coord_valid + i);
   }
@@ -4609,9 +4582,9 @@ void preview_scan(Preview *p)
 
   if (xsane.well_known.dpi > 0)
   {
-    opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.dpi);
-
-    dpi = MM_PER_INCH * p->current_zoom.zoom_factor * preferences.preview_oversampling;
+    const SANE_Option_Descriptor *opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.dpi);
+    double dpi = MM_PER_INCH * p->current_zoom.zoom_factor * preferences.preview_oversampling;
+    double min, max;
 
     xsane_get_bounds_double(opt, &min, &max);
 
@@ -4630,7 +4603,7 @@ void preview_scan(Preview *p)
     xsane_set_resolution(xsane.well_known.dpi_y, dpi); /* set resolution to dpi or next higher value that is available */
   }
 
-  for (i = 0; i < 4; ++i)
+  for (int i = 0; i < 4; ++i)
   {
     preview_set_option_double(p, xsane.well_known.coord[i], p->image_surface[i]);
   }
@@ -4652,18 +4625,13 @@ void preview_scan(Preview *p)
 
   if (xsane.well_known.gamma_vector >0)
   {
-   const SANE_Option_Descriptor *opt;
- 
-    opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.gamma_vector);
+    const SANE_Option_Descriptor *opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.gamma_vector);
     if (SANE_OPTION_IS_ACTIVE(opt->cap))
     {
-     SANE_Int *gamma_data;
+      size_t gamma_gray_size = opt->size / (int) sizeof(opt->type);
+      int gamma_gray_max  = opt->constraint.range->max;
 
-      opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.gamma_vector);
-      gamma_gray_size = opt->size / (int) sizeof(opt->type);
-      gamma_gray_max  = opt->constraint.range->max;
-
-      gamma_data = malloc((size_t) gamma_gray_size  * sizeof(SANE_Int));
+      SANE_Int *gamma_data = malloc((size_t) gamma_gray_size  * sizeof(SANE_Int));
 
       if ((xsane.xsane_channels > 1) || (xsane.no_preview_medium_gamma)) /* color scan or medium preview gamma disabled */
       {
@@ -4681,30 +4649,25 @@ void preview_scan(Preview *p)
     }
   }
 
-  if (xsane.well_known.gamma_vector_r >0)
+  if (xsane.well_known.gamma_vector_r > 0)
   {
-   const SANE_Option_Descriptor *opt;
-
-    opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.gamma_vector_r);
+    const SANE_Option_Descriptor *opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.gamma_vector_r);
     if (SANE_OPTION_IS_ACTIVE(opt->cap))
     {
-     SANE_Int *gamma_data_red, *gamma_data_green, *gamma_data_blue;
-
-      opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.gamma_vector_r);
-      gamma_red_size = opt->size / (int) sizeof(opt->type);
-      gamma_red_max  = opt->constraint.range->max;
+      int gamma_red_size = opt->size / (int) sizeof(opt->type);
+      int gamma_red_max  = opt->constraint.range->max;
 
       opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.gamma_vector_g);
-      gamma_green_size = opt->size / (int) sizeof(opt->type);
-      gamma_green_max  = opt->constraint.range->max;
+      int gamma_green_size = opt->size / (int) sizeof(opt->type);
+      int gamma_green_max  = opt->constraint.range->max;
 
       opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.gamma_vector_b);
-      gamma_blue_size = opt->size / (int) sizeof(opt->type);
-      gamma_blue_max  = opt->constraint.range->max;
+      int gamma_blue_size = opt->size / (int) sizeof(opt->type);
+      int gamma_blue_max  = opt->constraint.range->max;
 
-      gamma_data_red   = malloc((size_t) gamma_red_size   * sizeof(SANE_Int));
-      gamma_data_green = malloc((size_t) gamma_green_size * sizeof(SANE_Int));
-      gamma_data_blue  = malloc((size_t) gamma_blue_size  * sizeof(SANE_Int));
+      SANE_Int *gamma_data_red   = malloc((size_t) gamma_red_size   * sizeof(SANE_Int));
+      SANE_Int *gamma_data_green = malloc((size_t) gamma_green_size * sizeof(SANE_Int));
+      SANE_Int *gamma_data_blue  = malloc((size_t) gamma_blue_size  * sizeof(SANE_Int));
 
       if (xsane.no_preview_medium_gamma) /* do not use medium gamma for preview */
       {
@@ -4784,7 +4747,6 @@ static void preview_save_image_file(const Preview *p, FILE *out)
 
 static void preview_save_image(const Preview *p)
 {
- FILE *out;
  int level=0;
 
   DBG(DBG_proc, "preview_save_image\n");
@@ -4816,7 +4778,7 @@ static void preview_save_image(const Preview *p)
   if (p->filename[level])
   {
     /* save preview image */
-    out = fopen(p->filename[level], "wb"); /* b = binary mode for win32*/
+    FILE *out = fopen(p->filename[level], "wb"); /* b = binary mode for win32*/
 
     preview_save_image_file(p, out);
   }
@@ -4826,16 +4788,15 @@ static void preview_save_image(const Preview *p)
 
 static void preview_delete_images(Preview *p)
 {
- FILE *out;
  int level=0;
 
   DBG(DBG_proc, "preview_delete_images_file\n");
 
   for (level = 0; level<3; level++)
   {
-    out = fopen(p->filename[level], "wb"); /* b = binary mode for win32*/
+    FILE *out = fopen(p->filename[level], "wb"); /* b = binary mode for win32*/
     if (out)
-    fclose(out);
+      fclose(out);
   }
   preview_update_surface(p, 1);
 
@@ -5024,12 +4985,6 @@ static void preview_update_zoom_buttons(Preview *p) {
 
 static void preview_get_color(const Preview *p, int x, int y, int range, int *red, int *green, int *blue)
 {
- int image_x, image_y;
- int image_x_min, image_y_min;
- int image_x_max, image_y_max;
- int offset;
- int count = 0;
-
   DBG(DBG_proc, "preview_get_color\n");
 
   if (p->image_data_raw)
@@ -5040,15 +4995,15 @@ static void preview_get_color(const Preview *p, int x, int y, int range, int *re
 
     double image_coord[2];
     preview_transform_coordinate_window_to_image(p, point_coord, image_coord);
-    image_x = (int) image_coord[0];
-    image_y = (int) image_coord[1];
+    int image_x = (int) image_coord[0];
+    int image_y = (int) image_coord[1];
 
     if ( (image_x >= 0) && (image_x < p->image_width) && (image_y >=0) && (image_y < p->image_height) )
     {
-      image_x_min = image_x - range/2;
-      image_y_min = image_y - range/2;
-      image_x_max = image_x + range/2;
-      image_y_max = image_y + range/2;
+      int image_x_min = image_x - range/2;
+      int image_y_min = image_y - range/2;
+      int image_x_max = image_x + range/2;
+      int image_y_max = image_y + range/2;
 
       xsane_bound_int(&image_x_min, 0, p->image_width - 1);
       xsane_bound_int(&image_x_max, 0, p->image_width - 1);
@@ -5059,13 +5014,14 @@ static void preview_get_color(const Preview *p, int x, int y, int range, int *re
       *green = 0;
       *blue  = 0;
 
+      int count = 0;
       for (image_x = image_x_min; image_x <= image_x_max; image_x++)
       {
         for (image_y = image_y_min; image_y <= image_y_max; image_y++)
         {
           count++;
 
-          offset = 3 * (image_y * p->image_width + image_x);
+          int offset = 3 * (image_y * p->image_width + image_x);
  
           if (!xsane.negative) /* positive */
           {
@@ -5393,7 +5349,6 @@ static gint preview_preset_area_rename_callback(GtkWidget *widget, gpointer user
 
 static gint preview_preset_area_add_callback(GtkWidget *widget, gpointer user_data)
 {
- int i;
  double coord[4];
  char suggested_name[PATH_MAX];
  char *newname;
@@ -5422,7 +5377,7 @@ static gint preview_preset_area_add_callback(GtkWidget *widget, gpointer user_da
     preferences.preset_area = realloc(preferences.preset_area, (size_t) (preferences.preset_area_definitions+1) * sizeof(void *));
 
     /* shift all items after selection */
-    for (i = preferences.preset_area_definitions-1; i > selection; i--)
+    for (int i = preferences.preset_area_definitions-1; i > selection; i--)
     {
       preferences.preset_area[i+1] = preferences.preset_area[i];
     }
@@ -5597,9 +5552,6 @@ static void xsane_popup_deactivate_callback(void) {
 
 gboolean preview_preset_area_context_menu_callback(GdkEvent *event)
 {
- GtkWidget *menu;
- GtkWidget *menu_item;
-
   DBG(DBG_proc, "preview_preset_area_context_menu_callback\n");
 
   if (event->type == GDK_BUTTON_PRESS)
@@ -5635,10 +5587,10 @@ gboolean preview_preset_area_context_menu_callback(GdkEvent *event)
 
                 char buf[TEXTBUFSIZE];
 
-                menu = gtk_menu_new();
+                GtkWidget *menu = gtk_menu_new();
 
                 /** add selection */
-                menu_item = gtk_menu_item_new_with_label(MENU_ITEM_PRESET_AREA_ADD_SEL);
+                GtkWidget *menu_item = gtk_menu_item_new_with_label(MENU_ITEM_PRESET_AREA_ADD_SEL);
                 gtk_widget_show(menu_item);
                 gtk_container_add(GTK_CONTAINER(menu), menu_item);
                 g_signal_connect(G_OBJECT(menu_item), "activate", G_CALLBACK(preview_preset_area_add_callback), GINT_TO_POINTER(selection));
@@ -5890,8 +5842,6 @@ void preview_display_with_correction(Preview *p)
 
 void preview_do_gamma_correction(Preview *p)
 {
- int x,y;
- int offset;
  u_char *image_data_enhp = NULL;
  const guint16 *image_data_rawp = NULL;
  guint rotate = 16 - preview_gamma_input_bits;
@@ -5905,14 +5855,14 @@ void preview_do_gamma_correction(Preview *p)
          (xsane.param.format == SANE_FRAME_GREEN) ||
          (xsane.param.format == SANE_FRAME_BLUE) )
     {
-      for (y=0; y < p->image_height; y++)
+      for (int y=0; y < p->image_height; y++)
       {
-        offset = 3 * (y * p->image_width);
+        int offset = 3 * (y * p->image_width);
 
         image_data_rawp = p->image_data_raw + offset;
         image_data_enhp = p->image_data_enh + offset;
 
-        for (x=0; x < p->image_width; x++)
+        for (int x=0; x < p->image_width; x++)
         {
           *image_data_enhp++ = preview_gamma_data_red  [(*image_data_rawp++) >> rotate];
           *image_data_enhp++ = preview_gamma_data_green[(*image_data_rawp++) >> rotate];
@@ -5933,14 +5883,14 @@ void preview_do_gamma_correction(Preview *p)
     {
      int level;
 
-      for (y=0; y < p->image_height; y++)
+      for (int y=0; y < p->image_height; y++)
       {
-        offset = 3 * (y * p->image_width);
+        int offset = 3 * (y * p->image_width);
 
         image_data_rawp = p->image_data_raw + offset;
         image_data_enhp = p->image_data_enh + offset;
 
-        for (x=0; x < p->image_width; x++)
+        for (int x=0; x < p->image_width; x++)
         {
           level = (*image_data_rawp++); /* red */
           level += (*image_data_rawp++); /* green */
@@ -6138,10 +6088,7 @@ int preview_do_color_correction(Preview *p)
 void preview_calculate_raw_histogram(const Preview *p, SANE_Int *count_raw, SANE_Int *count_raw_red,
                                      SANE_Int *count_raw_green, SANE_Int *count_raw_blue)
 {
- int x, y;
- int offset;
  SANE_Int red_raw, green_raw, blue_raw;
- const guint16 *image_data_rawp;
  
   DBG(DBG_proc, "preview_calculate_raw_histogram\n");
 
@@ -6157,14 +6104,14 @@ void preview_calculate_raw_histogram(const Preview *p, SANE_Int *count_raw, SANE
 
   if ((p->image_data_raw) && (p->params.depth > 1) && (preview_gamma_data_red))
   {
-    for (y = image_rectangle[1]; y < image_rectangle[3]; y++)
+    for (int y = image_rectangle[1]; y < image_rectangle[3]; y++)
     {
-      offset = 3 * (y * p->image_width + image_rectangle[0]);
-      image_data_rawp = p->image_data_raw + offset;
+      int offset = 3 * (y * p->image_width + image_rectangle[0]);
+      const guint16 *image_data_rawp = p->image_data_raw + offset;
 
       if (!histogram_medium_gamma_data_red) /* no medium gamma table for histogran */
       {
-        for (x = image_rectangle[0]; x < image_rectangle[2]; x++)
+        for (int x = image_rectangle[0]; x < image_rectangle[2]; x++)
         {
           red_raw   = (*image_data_rawp++) >> 8; /* reduce from 16 to 8 bits */
           green_raw = (*image_data_rawp++) >> 8;
@@ -6180,7 +6127,7 @@ void preview_calculate_raw_histogram(const Preview *p, SANE_Int *count_raw, SANE
       {
        guint rotate = 16 - preview_gamma_input_bits;
 
-        for (x = image_rectangle[0]; x < image_rectangle[2]; x++)
+        for (int x = image_rectangle[0]; x < image_rectangle[2]; x++)
         {
           red_raw   = histogram_medium_gamma_data_red  [(*image_data_rawp++) >> rotate];
           green_raw = histogram_medium_gamma_data_green[(*image_data_rawp++) >> rotate];
@@ -6205,9 +6152,7 @@ void preview_calculate_raw_histogram(const Preview *p, SANE_Int *count_raw, SANE
   }
   else /* no preview image => all colors = 1 */
   {
-   int i;
-
-    for (i = 1; i <= 254; i++)
+    for (int i = 1; i <= 254; i++)
     {
       count_raw      [i] = 0;
       count_raw_red  [i] = 0;
@@ -6231,12 +6176,6 @@ void preview_calculate_raw_histogram(const Preview *p, SANE_Int *count_raw, SANE
 
 void preview_calculate_enh_histogram(const Preview *p, SANE_Int *count, SANE_Int *count_red, SANE_Int *count_green, SANE_Int *count_blue)
 {
- int x, y;
- int offset;
- u_char red, green, blue;
- const guint16 *image_data_rawp;
- guint rotate = 16 - preview_gamma_input_bits;
- 
   DBG(DBG_proc, "preview_calculate_enh_histogram\n");
 
   double image_rectangle_f[4];
@@ -6251,16 +6190,18 @@ void preview_calculate_enh_histogram(const Preview *p, SANE_Int *count, SANE_Int
    
   if ((p->image_data_raw) && (p->params.depth > 1) && (preview_gamma_data_red))
   {
-    for (y = image_rectangle[1]; y < image_rectangle[3]; y++)
-    {
-      offset = 3 * (y * p->image_width + image_rectangle[0]);
-      image_data_rawp = p->image_data_raw + offset;
+    guint rotate = 16 - preview_gamma_input_bits;
 
-      for (x = image_rectangle[0]; x < image_rectangle[2]; x++)
+    for (int y = image_rectangle[1]; y < image_rectangle[3]; y++)
+    {
+      int offset = 3 * (y * p->image_width + image_rectangle[0]);
+      const guint16 *image_data_rawp = p->image_data_raw + offset;
+
+      for (int x = image_rectangle[0]; x < image_rectangle[2]; x++)
       {
-        red   = histogram_gamma_data_red  [(*image_data_rawp++) >> rotate];
-        green = histogram_gamma_data_green[(*image_data_rawp++) >> rotate];
-        blue  = histogram_gamma_data_blue [(*image_data_rawp++) >> rotate];
+        u_char red   = histogram_gamma_data_red  [(*image_data_rawp++) >> rotate];
+        u_char green = histogram_gamma_data_green[(*image_data_rawp++) >> rotate];
+        u_char blue  = histogram_gamma_data_blue [(*image_data_rawp++) >> rotate];
 
         count      [(u_char) ((red + green + blue)/3)]++;
         count_red  [red]++;
@@ -6280,9 +6221,7 @@ void preview_calculate_enh_histogram(const Preview *p, SANE_Int *count, SANE_Int
   }
   else /* no preview image => all colors = 1 */
   {
-   int i;
-
-    for (i = 1; i <= 254; i++)
+    for (int i = 1; i <= 254; i++)
     {
       count      [i] = 0;
       count_red  [i] = 0;
@@ -6372,11 +6311,6 @@ gint preview_area_resize_handler(GtkWidget *widget, GdkEvent *event, gpointer da
 
 void preview_update_maximum_output_size(Preview *p)
 {
- double xxx = 0.0;
- double yyy = 0.0;
-
- int paper_orientation = 0;
-
   if (p->block_update_maximum_output_size_clipping)
   {
     DBG(DBG_info, "preview_update_maximum_output_size: blocked\n");
@@ -6398,6 +6332,8 @@ void preview_update_maximum_output_size(Preview *p)
   {
     p->previous_selection_maximum = p->selection_maximum;
     p->selection_maximum.active = TRUE;
+
+    int paper_orientation = 0;
 
     if (p->paper_orientation & 4) /* center? */
     {
@@ -6441,6 +6377,9 @@ void preview_update_maximum_output_size(Preview *p)
          break;
       }
     }
+
+    double xxx = 0.0;
+    double yyy = 0.0;
 
     switch (paper_orientation)
     {
