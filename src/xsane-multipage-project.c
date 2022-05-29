@@ -242,7 +242,7 @@ void xsane_multipage_dialog()
 
 /*  gtk_list_set_selection_mode(list, GTK_SELECTION_BROWSE); */
 
-  gtk_scrolled_window_add_with_viewport(GTK_SCROLLED_WINDOW(scrolled_window), list);
+  gtk_container_add(GTK_CONTAINER(scrolled_window), list);
   gtk_widget_show(list);
   xsane.project_list = list;
 

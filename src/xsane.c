@@ -1602,6 +1602,7 @@ GtkWidget *xsane_update_xsane_callback() /* creates the XSane option window */
     if (SANE_OPTION_IS_ACTIVE(opt->cap))
     {
       hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 5);
+      gtk_widget_set_hexpand(hbox, TRUE);
       gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
       gtk_box_pack_start(GTK_BOX(xsane_vbox_xsane_modus), hbox, FALSE, FALSE, 2);
 
@@ -3047,7 +3048,7 @@ static gint xsane_medium_context_menu_callback(GdkEvent *event)
                   g_signal_connect(G_OBJECT(menu_item), "activate", G_CALLBACK(xsane_medium_move_down_callback), GINT_TO_POINTER(selection));
                 }
                 g_signal_connect(G_OBJECT(menu), "deactivate", G_CALLBACK(xsane_popup_deactivate_callback), NULL);
-                gtk_menu_popup(GTK_MENU(menu), NULL, NULL, NULL, NULL, event_button->button, event_button->time);
+                gtk_menu_popup_at_pointer(GTK_MENU(menu), event);
                 xsane_popup_open = TRUE;
                 return TRUE; /* event is handled */
               }
@@ -5087,7 +5088,6 @@ static void xsane_device_dialog(void)
 {
  GtkWidget *hbox, *button, *frame, *infobox, *grid;
  GtkWidget *menubar, *menubar_item;
- GtkStyle *current_style;
  const gchar *devname;
  char buf[TEXTBUFSIZE];
  char windowname[TEXTBUFSIZE];
@@ -5309,7 +5309,11 @@ static void xsane_device_dialog(void)
     xsane_vbox_main = gtk_box_new(GTK_ORIENTATION_VERTICAL, 5);
     gtk_box_set_homogeneous(GTK_BOX(xsane_vbox_main), TRUE);
     gtk_container_set_border_width(GTK_CONTAINER(xsane_vbox_main), 5);
-    gtk_scrolled_window_add_with_viewport(GTK_SCROLLED_WINDOW(xsane.main_dialog_scrolled), xsane_vbox_main);
+    gtk_container_add(GTK_CONTAINER(xsane.main_dialog_scrolled), xsane_vbox_main);
+
+    gtk_widget_set_hexpand(xsane.main_dialog_scrolled, TRUE);
+    gtk_widget_set_vexpand(xsane.main_dialog_scrolled, TRUE);
+    gtk_window_resize(GTK_WINDOW(xsane.dialog), 1, 1);
   }
 
   /* create  a subwindow so the main dialog keeps its position on rebuilds: */
@@ -5436,6 +5440,7 @@ static void xsane_device_dialog(void)
   gtk_widget_show(hbox);
 
   grid = gtk_grid_new();
+  gtk_widget_set_vexpand(grid, FALSE);
   gtk_grid_set_column_spacing(GTK_GRID(grid), 5);
   gtk_grid_set_row_spacing(GTK_GRID(grid), 5);
 
@@ -5462,8 +5467,7 @@ static void xsane_device_dialog(void)
   gtk_progress_bar_set_text(xsane.progress_bar, "");
   gtk_widget_show(GTK_WIDGET(xsane.progress_bar));
   gtk_grid_attach(GTK_GRID(grid), GTK_WIDGET(xsane.progress_bar), 0, 1, 1, 1);
-  gtk_widget_set_hexpand(xsane.progress_bar, TRUE);
-  gtk_widget_set_vexpand(xsane.progress_bar, TRUE);
+  gtk_widget_set_hexpand(GTK_WIDGET(xsane.progress_bar), TRUE);
 
   /* The Scan button */
   button = gtk_button_new_with_label(BUTTON_SCAN);

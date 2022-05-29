@@ -5662,7 +5662,7 @@ gboolean preview_preset_area_context_menu_callback(GdkEvent *event)
                   g_signal_connect(G_OBJECT(menu_item), "activate", G_CALLBACK(preview_preset_area_move_down_callback), GINT_TO_POINTER(selection));
                 }
                 g_signal_connect(G_OBJECT(menu), "deactivate", G_CALLBACK(xsane_popup_deactivate_callback), NULL);
-                gtk_menu_popup(GTK_MENU(menu), NULL, NULL, NULL, NULL, event_button->button, event_button->time);
+                gtk_menu_popup_at_pointer(GTK_MENU(menu), event);
                 xsane_popup_open = TRUE;
                 return TRUE; /* event is handled */
               }
@@ -5816,17 +5816,19 @@ static void preview_init_window_size(Preview* p)
 
   int i;
   gint min_width, min_height;
-  GdkScreen *screen;
   GdkRectangle geometry;
 
   /* ensure preview window fits on displays, account for multi-head */
-  min_width = gdk_screen_width();
-  min_height = gdk_screen_height();
+  GdkRectangle workarea;
+  gdk_monitor_get_workarea(gdk_display_get_primary_monitor(gdk_display_get_default()), &workarea);
+  min_width = workarea.width;
+  min_height = workarea.height;
 
-  screen = gdk_screen_get_default();
-  for (i = 0; i < gdk_screen_get_n_monitors(screen); i++)
+  GdkDisplay *display = gdk_display_get_default();
+  for (i = 0; i < gdk_display_get_n_monitors(display); i++)
   {
-    gdk_screen_get_monitor_geometry(screen, i, &geometry);
+    GdkMonitor *monitor = gdk_display_get_monitor(display, i);
+    gdk_monitor_get_geometry(monitor, &geometry);
     min_width = MIN(min_width, geometry.width);
     min_height = MIN(min_height, geometry.height);
   }
@@ -6317,7 +6319,7 @@ void preview_redraw_rulers(Preview *p)
   bottom_value *= factor;
 
 
-  if (!strcmp(p->unit_label,"in")) {
+  if (!strcmp(xsane_back_gtk_unit_string(p->surface_unit),"in")) {
     gimp_gtk3_ruler_set_unit_is_decimal(GIMP_GTK3_RULER(p->hruler), FALSE);
     gimp_gtk3_ruler_set_unit_is_decimal(GIMP_GTK3_RULER(p->vruler), FALSE);
   } else {

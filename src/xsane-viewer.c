@@ -2658,14 +2658,17 @@ static int xsane_viewer_read_image(Viewer *v)
   width = (int) ((double) image_info.image_width * v->zoom) + 26;
   height = (int) ((double) image_info.image_height * v->zoom) + 136;
 
-  if (width >= gdk_screen_width())
+  GdkRectangle workarea;
+  gdk_monitor_get_workarea(gdk_display_get_primary_monitor(gdk_display_get_default()), &workarea);
+
+  if (width >= workarea.width)
   {
-    width = gdk_screen_width()-1;
+    width = workarea.width - 1; // why the -1 ?
   }
 
-  if (height >= gdk_screen_height())
+  if (height >= workarea.height)
   {
-    height = gdk_screen_height()-1;
+    height = workarea.height - 1; // why the -1?
   }
 
   if (gtk_widget_get_realized(v->top))
@@ -2883,14 +2886,17 @@ static int xsane_viewer_read_image(Viewer *v)
   width = image_info.image_width * v->zoom + 26;
   height = image_info.image_height * v->zoom + 136;
 
-  if (width >= gdk_screen_width())
+  GdkRectangle workarea;
+  gdk_monitor_get_workarea(gdk_display_get_primary_monitor(gdk_display_get_default()), &workarea);
+
+  if (width >= workarea.width)
   {
-    width = gdk_screen_width()-1;
+    width = workarea.width - 1; // why the -1 ?
   }
 
-  if (height >= gdk_screen_height())
+  if (height >= workarea.height)
   {
-    height = gdk_screen_height()-1;
+    height = workarea.height - 1; // why the -1 ?
   }
 
   if (GTK_WIDGET_REALIZED(v->top))
@@ -3175,7 +3181,7 @@ Viewer *xsane_viewer_new(const char *filename, const char *selection_filetype, i
   /* the viewport */
   v->viewport = gtk_frame_new(/* label */ 0);
   gtk_frame_set_shadow_type(GTK_FRAME(v->viewport), GTK_SHADOW_IN);
-  gtk_scrolled_window_add_with_viewport(GTK_SCROLLED_WINDOW(scrolled_window), v->viewport); 
+  gtk_container_add(GTK_CONTAINER(scrolled_window), v->viewport);
   gtk_widget_show(v->viewport);
 
 

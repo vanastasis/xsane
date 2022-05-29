@@ -187,7 +187,7 @@ void xsane_fax_dialog()
 
   list = xsane_get_simple_list_treeview();
 
-  gtk_scrolled_window_add_with_viewport(GTK_SCROLLED_WINDOW(scrolled_window), list);
+  gtk_container_add(GTK_CONTAINER(scrolled_window), list);
 
   gtk_widget_show(list);
 

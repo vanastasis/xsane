@@ -335,7 +335,6 @@ int xsane_batch_scan_load_list_from_file(char *filename)
 
     /* scroll list to beginning */
     gtk_adjustment_set_value(xsane.batch_scan_vadjustment, gtk_adjustment_get_lower(xsane.batch_scan_vadjustment));
-    gtk_adjustment_value_changed(xsane.batch_scan_vadjustment);
 
    return 0;
   }
@@ -755,7 +754,6 @@ void xsane_batch_scan_add()
 
   /* scroll list to end */
   gtk_adjustment_set_value(xsane.batch_scan_vadjustment, gtk_adjustment_get_upper(xsane.batch_scan_vadjustment));
-  gtk_adjustment_value_changed(xsane.batch_scan_vadjustment);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -1062,7 +1060,7 @@ void xsane_create_batch_scan_dialog(const char *devicetext)
   g_signal_connect(G_OBJECT(xsane.batch_scan_list), "cursor-changed", G_CALLBACK(xsane_batch_scan_list_item_activated_callback), NULL);
 
 
-  gtk_scrolled_window_add_with_viewport(GTK_SCROLLED_WINDOW(scrolled_window), xsane.batch_scan_list);
+  gtk_container_add(GTK_CONTAINER(scrolled_window), xsane.batch_scan_list);
  
   xsane.batch_scan_vadjustment = gtk_scrolled_window_get_vadjustment(GTK_SCROLLED_WINDOW(scrolled_window));
   gtk_container_set_focus_vadjustment(GTK_CONTAINER(xsane.batch_scan_list), xsane.batch_scan_vadjustment);
