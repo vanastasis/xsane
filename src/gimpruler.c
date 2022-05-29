@@ -16,7 +16,11 @@
  * <https://www.gnu.org/licenses/>.
  */
 
-#include "xsane.h"
+#include <math.h>
+#include <gtk/gtk.h>
+#include "gimpruler.h"
+
+#define ROUND(x) ((int) ((x) + 0.5))
 
 /**
  * SECTION: gimpruler
@@ -30,6 +34,7 @@
 #define MINIMUM_INCR                5
 #define IMMEDIATE_REDRAW_THRESHOLD  20
 
+#define GIMP_PARAM_READWRITE	(G_PARAM_READWRITE | G_PARAM_STATIC_NAME |  G_PARAM_STATIC_NICK | G_PARAM_STATIC_BLURB)
 
 enum
 {
