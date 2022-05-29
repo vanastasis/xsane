@@ -1268,6 +1268,7 @@ static void xsane_printer_notebook(GtkWidget *notebook)
   gtk_widget_set_size_request(text, 80, -1);
   snprintf(buf, sizeof(buf), "%d", preferences.printer[preferences.printernr]->lineart_resolution);
   gtk_entry_set_text(GTK_ENTRY(text), (char *) buf);
+  gtk_widget_set_halign(text, GTK_ALIGN_CENTER);
   gtk_grid_attach(GTK_GRID(grid), text, 1, 1, 1, 1);
   gtk_widget_show(text);
   xsane_setup.printer_lineart_resolution_entry = text;
@@ -1283,6 +1284,7 @@ static void xsane_printer_notebook(GtkWidget *notebook)
   gtk_widget_set_size_request(text, 80, -1);
   snprintf(buf, sizeof(buf), "%d", preferences.printer[preferences.printernr]->grayscale_resolution);
   gtk_entry_set_text(GTK_ENTRY(text), (char *) buf);
+  gtk_widget_set_halign(text, GTK_ALIGN_CENTER);
   gtk_grid_attach(GTK_GRID(grid), text, 2, 1, 1, 1);
   gtk_widget_show(text);
   xsane_setup.printer_grayscale_resolution_entry = text;
@@ -1298,6 +1300,7 @@ static void xsane_printer_notebook(GtkWidget *notebook)
   gtk_widget_set_size_request(text, 80, -1);
   snprintf(buf, sizeof(buf), "%d", preferences.printer[preferences.printernr]->color_resolution);
   gtk_entry_set_text(GTK_ENTRY(text), (char *) buf);
+  gtk_widget_set_halign(text, GTK_ALIGN_CENTER);
   gtk_grid_attach(GTK_GRID(grid), text, 3, 1, 1, 1);
   gtk_widget_show(text);
   xsane_setup.printer_color_resolution_entry = text;
@@ -1329,6 +1332,7 @@ static void xsane_printer_notebook(GtkWidget *notebook)
   gtk_widget_set_size_request(text, 80, -1);
   snprintf(buf, sizeof(buf), "%4.3f", preferences.printer[preferences.printernr]->width / preferences.length_unit);
   gtk_entry_set_text(GTK_ENTRY(text), (char *) buf);
+  gtk_widget_set_halign(text, GTK_ALIGN_CENTER);
   gtk_grid_attach(GTK_GRID(grid), text, 1, 4, 1, 1);
   gtk_widget_show(text);
   xsane_setup.printer_width_entry = text;
@@ -1347,6 +1351,7 @@ static void xsane_printer_notebook(GtkWidget *notebook)
   gtk_widget_set_size_request(text, 80, -1);
   snprintf(buf, sizeof(buf), "%4.3f", preferences.printer[preferences.printernr]->height / preferences.length_unit);
   gtk_entry_set_text(GTK_ENTRY(text), (char *) buf);
+  gtk_widget_set_halign(text, GTK_ALIGN_CENTER);
   gtk_grid_attach(GTK_GRID(grid), text, 2, 4, 1, 1);
   gtk_widget_show(text);
   xsane_setup.printer_height_entry = text;
@@ -1365,6 +1370,7 @@ static void xsane_printer_notebook(GtkWidget *notebook)
   gtk_widget_set_size_request(text, 80, -1);
   snprintf(buf, sizeof(buf), "%4.3f", preferences.printer[preferences.printernr]->leftoffset / preferences.length_unit);
   gtk_entry_set_text(GTK_ENTRY(text), (char *) buf);
+  gtk_widget_set_halign(text, GTK_ALIGN_CENTER);
   gtk_grid_attach(GTK_GRID(grid), text, 3, 4, 1, 1);
   gtk_widget_show(text);
   xsane_setup.printer_leftoffset_entry = text;
@@ -1383,6 +1389,7 @@ static void xsane_printer_notebook(GtkWidget *notebook)
   gtk_widget_set_size_request(text, 80, -1);
   snprintf(buf, sizeof(buf), "%4.3f", preferences.printer[preferences.printernr]->bottomoffset / preferences.length_unit);
   gtk_entry_set_text(GTK_ENTRY(text), (char *) buf);
+  gtk_widget_set_halign(text, GTK_ALIGN_CENTER);
   gtk_grid_attach(GTK_GRID(grid), text, 4, 4, 1, 1);
   gtk_widget_show(text);
   xsane_setup.printer_bottomoffset_entry = text;
@@ -1396,6 +1403,7 @@ static void xsane_printer_notebook(GtkWidget *notebook)
   gtk_box_set_homogeneous(GTK_BOX(title_hbox), FALSE);
   label = gtk_label_new(TEXT_SETUP_PRINTER_GAMMA_CORRECTION);
   gtk_box_pack_start(GTK_BOX(title_hbox), label, FALSE, FALSE, 2);
+  gtk_widget_set_halign(text, GTK_ALIGN_CENTER);
   gtk_grid_attach(GTK_GRID(grid), title_hbox, 0, 6, 1, 1);
   gtk_widget_show(label);
   gtk_widget_show(title_hbox);
@@ -1411,6 +1419,7 @@ static void xsane_printer_notebook(GtkWidget *notebook)
   gtk_widget_set_size_request(text, 80, -1);
   snprintf(buf, sizeof(buf), "%1.2f", preferences.printer[preferences.printernr]->gamma);
   gtk_entry_set_text(GTK_ENTRY(text), (char *) buf);
+  gtk_widget_set_halign(text, GTK_ALIGN_CENTER);
   gtk_grid_attach(GTK_GRID(grid), text, 1, 7, 1, 1);
   gtk_widget_show(text);
   xsane_setup.printer_gamma_entry = text;
@@ -1426,6 +1435,7 @@ static void xsane_printer_notebook(GtkWidget *notebook)
   gtk_widget_set_size_request(text, 80, -1);
   snprintf(buf, sizeof(buf), "%1.2f", preferences.printer[preferences.printernr]->gamma_red);
   gtk_entry_set_text(GTK_ENTRY(text), (char *) buf);
+  gtk_widget_set_halign(text, GTK_ALIGN_CENTER);
   gtk_grid_attach(GTK_GRID(grid), text, 2, 7, 1, 1);
   gtk_widget_show(text);
   xsane_setup.printer_gamma_red_entry = text;
@@ -1441,6 +1451,7 @@ static void xsane_printer_notebook(GtkWidget *notebook)
   gtk_widget_set_size_request(text, 80, -1);
   snprintf(buf, sizeof(buf), "%1.2f", preferences.printer[preferences.printernr]->gamma_green);
   gtk_entry_set_text(GTK_ENTRY(text), (char *) buf);
+  gtk_widget_set_halign(text, GTK_ALIGN_CENTER);
   gtk_grid_attach(GTK_GRID(grid), text, 3, 7, 1, 1);
   gtk_widget_show(text);
   xsane_setup.printer_gamma_green_entry = text;
@@ -1456,6 +1467,7 @@ static void xsane_printer_notebook(GtkWidget *notebook)
   gtk_widget_set_size_request(text, 80, -1);
   snprintf(buf, sizeof(buf), "%1.2f", preferences.printer[preferences.printernr]->gamma_blue);
   gtk_entry_set_text(GTK_ENTRY(text), (char *) buf);
+  gtk_widget_set_halign(text, GTK_ALIGN_CENTER);
   gtk_grid_attach(GTK_GRID(grid), text, 4, 7, 1, 1);
   gtk_widget_show(text);
   xsane_setup.printer_gamma_blue_entry = text;
