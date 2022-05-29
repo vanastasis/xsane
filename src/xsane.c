@@ -4520,8 +4520,6 @@ void xsane_panel_build()
  SANE_Int num_words;
  char **str_list;
  int i, j;
- int num_vector_opts = 0;
- int *vector_opts;
 
   DBG(DBG_proc, "xsane_panel_build\n");
 
@@ -4581,8 +4579,6 @@ void xsane_panel_build()
 /*   gtk_box_pack_start(GTK_BOX(xsane.gamma_hbox), gamma_vbox, FALSE, FALSE, 0); */ /* make frame fixed */
   gtk_box_pack_start(GTK_BOX(xsane.gamma_hbox), gamma_vbox, TRUE, TRUE, 0); /* make frame sizeable */
 #endif
-
-  vector_opts = alloca(xsane.num_elements * sizeof (int));
 
   standard_parent = standard_vbox;
   advanced_parent = advanced_vbox;
@@ -4742,7 +4738,6 @@ void xsane_panel_build()
 
         if (opt->size != sizeof(SANE_Word))
         {
-          vector_opts[num_vector_opts++] = i;
           break;
         }
 
@@ -4818,7 +4813,6 @@ void xsane_panel_build()
 
         if (opt->size != sizeof (SANE_Word))
         {
-          vector_opts[num_vector_opts++] = i;
           break;
         }
         status = xsane_control_option(xsane.dev, i, SANE_ACTION_GET_VALUE, &val, 0);

@@ -29,14 +29,6 @@
 
 /* needed for most of the xsane sources: */
 
-#ifdef _AIX
-# include <lalloca.h>
-#endif
-
-#if defined(__hpux) || defined(__sgi)
-# include <alloca.h>
-#endif
-
 #include <assert.h>
 #include <errno.h>
 #include <memory.h>
