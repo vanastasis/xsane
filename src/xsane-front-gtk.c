@@ -462,7 +462,6 @@ gint xsane_authorization_callback(SANE_String_Const resource,
  GtkWidget *username_widget, *password_widget;
  char buf[SANE_MAX_PASSWORD_LEN+SANE_MAX_USERNAME_LEN+128];
  const gchar *input;
- char *resource_string;
  size_t len;
  size_t resource_len;
  int secure_password_transmission = 0;
@@ -485,8 +484,8 @@ gint xsane_authorization_callback(SANE_String_Const resource,
     DBG(DBG_info, "xsane_authorization_callback: insecure password transmission requested\n");
     resource_len = strlen(resource);
   }
-  resource_string = alloca(resource_len+1);
-  snprintf(resource_string, resource_len+1, "%s", resource);
+  char resource_string[resource_len + 1];
+  snprintf(resource_string, sizeof(resource_string), "%s", resource);
 
   xsane_back_gtk_make_path(sizeof(password_filename), password_filename, NULL, NULL, "pass", NULL, NULL, XSANE_PATH_LOCAL_SANE);
 
@@ -509,9 +508,6 @@ gint xsane_authorization_callback(SANE_String_Const resource,
         /* file format: "username:password:resource" */
         while (fgets(buf, sizeof(buf), password_file))
         {
-         char *stored_username;
-         char *stored_password;
-         char *stored_resource;
          char *marker;
 
           marker = strrchr(buf, '\n');
@@ -529,17 +525,16 @@ gint xsane_authorization_callback(SANE_String_Const resource,
           marker = strchr(buf, ':');
           if (marker)
           {
-            stored_username = buf;
+            const char *stored_username = buf;
             *marker = 0; /* set \0 to end of stored_username */
-            stored_password = marker + 1;
+            const char *stored_password = marker + 1;
 
             marker = strchr(stored_password, ':');
             if (marker)
             {
               *marker = 0; /* set \0 to end of stored_password */
-              stored_resource = marker + 1;
 
-              if (strcmp(stored_resource, resource_string) == 0) /* password file resource equals requested resource */
+              if (strcmp(marker + 1, resource_string) == 0) /* password file resource equals requested resource */
               {
                 strcpy(username, stored_username);
                 strcpy(password, stored_password);
@@ -800,7 +795,6 @@ void xsane_progress_update(gdouble newval)
 GtkWidget *xsane_vendor_pixbuf_new(GdkWindow *window, GtkWidget *parent)
 {
  char filename[PATH_MAX];
- GtkWidget *hbox, *vbox;
  GtkWidget *pixmapwidget = NULL;
  GdkPixbuf *pixbuf = NULL;
 
@@ -824,11 +818,11 @@ GtkWidget *xsane_vendor_pixbuf_new(GdkWindow *window, GtkWidget *parent)
 
   if (pixbuf) /* ok, we have a pixmap, so let's show it */
   {
-    vbox = gtk_vbox_new(FALSE, 0);
+    GtkWidget *vbox = gtk_vbox_new(FALSE, 0);
     gtk_box_pack_end(GTK_BOX(parent), vbox, FALSE, FALSE, 0);
     gtk_widget_show(vbox);   
 
-    hbox = gtk_hbox_new(TRUE /* homogeneous */ , 2);
+    GtkWidget *hbox = gtk_hbox_new(TRUE /* homogeneous */ , 2);
     gtk_container_add(GTK_CONTAINER(vbox), hbox);
     gtk_container_set_border_width(GTK_CONTAINER(hbox), 0);
     gtk_widget_show(hbox);
@@ -1097,8 +1091,6 @@ void xsane_range_new(GtkBox *parent, const char *labeltext, const char *desc,
  GtkWidget *hbox;
  GtkWidget *label;
  GtkWidget *slider = NULL;
- GtkWidget *spinbutton;
- GtkWidget *value_label;
 
   DBG(DBG_proc, "xsane_range_new\n");
 
@@ -1113,7 +1105,7 @@ void xsane_range_new(GtkBox *parent, const char *labeltext, const char *desc,
   /* value label */
   if (preferences.show_range_mode & 8)
   {
-    value_label = gtk_label_new("");
+    GtkWidget *value_label = gtk_label_new("");
     gtk_widget_set_size_request(value_label, 35, -1);
     gtk_box_pack_end(GTK_BOX(hbox), value_label, FALSE, FALSE, 1);
     
@@ -1128,7 +1120,7 @@ void xsane_range_new(GtkBox *parent, const char *labeltext, const char *desc,
   if (preferences.show_range_mode & 4)
   {
     gtk_adjustment_set_page_size(GTK_ADJUSTMENT(*data), 0);
-    spinbutton = gtk_spin_button_new(GTK_ADJUSTMENT(*data), 0, (guint) digits);
+    GtkWidget *spinbutton = gtk_spin_button_new(GTK_ADJUSTMENT(*data), 0, (guint) digits);
     if (preferences.show_range_mode & 3) /* slider also visible */
     {
       gtk_widget_set_size_request(spinbutton, 60, -1);
@@ -1184,10 +1176,8 @@ void xsane_range_new_with_pixbuf(GdkWindow *window, GtkBox *parent, const char *
 {
  GtkWidget *hbox;
  GtkWidget *slider = NULL;
- GtkWidget *spinbutton;
  GtkWidget *pixmapwidget;
  GdkPixbuf *pixbuf;
- GtkWidget *value_label;
 
   DBG(DBG_proc, "xsane_range_new_with_pixbuf\n");
 
@@ -1205,7 +1195,7 @@ void xsane_range_new_with_pixbuf(GdkWindow *window, GtkBox *parent, const char *
   /* value label */
   if (preferences.show_range_mode & 8)
   {
-    value_label = gtk_label_new("");
+    GtkWidget *value_label = gtk_label_new("");
     gtk_widget_set_size_request(value_label, 35, -1);
     gtk_box_pack_end(GTK_BOX(hbox), value_label, FALSE, FALSE, 1);
     
@@ -1220,7 +1210,7 @@ void xsane_range_new_with_pixbuf(GdkWindow *window, GtkBox *parent, const char *
   if (preferences.show_range_mode & 4)
   {
     gtk_adjustment_set_page_size(GTK_ADJUSTMENT(*data), 0);
-    spinbutton = gtk_spin_button_new(GTK_ADJUSTMENT(*data), 0, (guint) digits);
+    GtkWidget *spinbutton = gtk_spin_button_new(GTK_ADJUSTMENT(*data), 0, (guint) digits);
     gtk_widget_set_size_request(spinbutton, 60, -1);
     xsane_back_gtk_set_tooltip(xsane.tooltips, spinbutton, desc);
     gtk_spin_button_set_wrap(GTK_SPIN_BUTTON(spinbutton), FALSE);
@@ -1371,7 +1361,6 @@ static void xsane_filename_counter_step_callback(GtkWidget *widget, gpointer dat
 
 static void xsane_filetype_callback(GtkWidget *widget, gpointer data)
 {
-  char buffer[PATH_MAX];
   char *filename;
   GValue value=G_VALUE_INIT;
 
@@ -1404,6 +1393,8 @@ static void xsane_filetype_callback(GtkWidget *widget, gpointer data)
         *extension = 0; /* remove extension */
       }
     }
+
+    char buffer[PATH_MAX];
     snprintf(buffer, sizeof(buffer), "%s%s", filename, new_filetype);
     free(filename);
     preferences.filename = strdup(buffer);
@@ -2023,11 +2014,10 @@ int xsane_display_eula(int ask_for_accept)
     if (infile)
     {
       char buffer[4096];
-      int nchars;
    
       while (!feof(infile))
       {
-        nchars = (int) fread(buffer, 1, 4096, infile);
+        int nchars = (int) fread(buffer, 1, 4096, infile);
         gtk_text_buffer_insert_at_cursor(text_buffer, buffer, nchars);
       }
  
@@ -2216,11 +2206,10 @@ void xsane_display_gpl(void)
     if (infile)
     {
       char buffer[4096];
-      int nchars;
    
       while (!feof(infile))
       {
-        nchars = (int) fread(buffer, 1, 4096, infile);
+        int nchars = (int) fread(buffer, 1, 4096, infile);
         gtk_text_buffer_insert_at_cursor(text_buffer, buffer, nchars);
       }
  
@@ -2456,9 +2445,8 @@ void xsane_front_gtk_email_project_update_lockfile_status()
   {
     fprintf(lockfile, "%s\n", xsane.email_status); /* first line is status of mail */
     fprintf(lockfile, "%3d\n", (int) (xsane.email_progress_val * 100));
+    fclose(lockfile);
   }
-
-  fclose(lockfile);
 }
 #endif
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -2472,11 +2460,8 @@ void xsane_project_dialog_close()
     return;
   }
 
-  if (xsane.project_dialog)
-  {
-    xsane_window_get_position(xsane.project_dialog, &xsane.project_dialog_posx, &xsane.project_dialog_posy);
-    gtk_window_move(GTK_WINDOW(xsane.project_dialog), xsane.project_dialog_posx, xsane.project_dialog_posy);
-  }
+  xsane_window_get_position(xsane.project_dialog, &xsane.project_dialog_posx, &xsane.project_dialog_posy);
+  gtk_window_move(GTK_WINDOW(xsane.project_dialog), xsane.project_dialog_posx, xsane.project_dialog_posy);
                                                                                 
   gtk_widget_destroy(xsane.project_dialog);
                                                                                 
@@ -2617,10 +2602,10 @@ void xsane_combobox_realize_callback(GtkWidget *widget, gpointer data)
   gtk_cell_renderer_set_fixed_size(renderer, ModusWantedSize.width, -1);
 
   {
-    GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
-    gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(widget), renderer, TRUE); // Accels will not be aligned if set to false
-    gtk_cell_layout_set_cell_data_func(GTK_CELL_LAYOUT(widget), renderer, xsane_col_renderer, GINT_TO_POINTER(1), NULL);
-    g_object_set(renderer, "xalign", 1.0, NULL); // right-aligned
+    GtkCellRenderer *new_renderer = gtk_cell_renderer_text_new();
+    gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(widget), new_renderer, TRUE); // Accels will not be aligned if set to false
+    gtk_cell_layout_set_cell_data_func(GTK_CELL_LAYOUT(widget), new_renderer, xsane_col_renderer, GINT_TO_POINTER(1), NULL);
+    g_object_set(new_renderer, "xalign", 1.0, NULL); // right-aligned
   }
 
   gtk_widget_set_size_request(widget, ModusWantedSize.width,ModusWantedSize.height);

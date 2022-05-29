@@ -255,7 +255,6 @@ static void xsane_viewer_save_callback(GtkWidget *window, gpointer data)
  char *inputfilename;
  char windowname[TEXTBUFSIZE];
  int output_format;
- int abort = 0;
  int show_extra_widgets;
  char buf[TEXTBUFSIZE];
 
@@ -290,7 +289,7 @@ static void xsane_viewer_save_callback(GtkWidget *window, gpointer data)
     }
  
     umask((mode_t) preferences.directory_umask); /* define new file permissions */
-    abort = xsane_back_gtk_get_filename(windowname, outputfilename, sizeof(outputfilename), outputfilename, &v->selection_filetype, &v->cms_function, XSANE_FILE_CHOOSER_ACTION_SAVE, show_extra_widgets, XSANE_FILE_FILTER_ALL | XSANE_FILE_FILTER_IMAGES, XSANE_FILE_FILTER_IMAGES);
+    int abort = xsane_back_gtk_get_filename(windowname, outputfilename, sizeof(outputfilename), outputfilename, &v->selection_filetype, &v->cms_function, XSANE_FILE_CHOOSER_ACTION_SAVE, show_extra_widgets, XSANE_FILE_FILTER_ALL | XSANE_FILE_FILTER_IMAGES, XSANE_FILE_FILTER_IMAGES);
     umask(XSANE_DEFAULT_UMASK); /* define new file permissions */ 
 
     if (abort)
@@ -320,11 +319,11 @@ static void xsane_viewer_save_callback(GtkWidget *window, gpointer data)
     testfile = fopen(v->output_filename, "rb"); /* read binary (b for win32) */
     if (testfile) /* filename used: skip */
     {
-     char buf[TEXTBUFSIZE];
+     char err_buf[TEXTBUFSIZE];
  
       fclose(testfile);
-      snprintf(buf, sizeof(buf), WARN_FILE_EXISTS, v->output_filename);
-      if (xsane_back_gtk_decision(ERR_HEADER_WARNING, warning_xpm, buf, BUTTON_OVERWRITE, BUTTON_CANCEL, TRUE /* wait */) == FALSE)
+      snprintf(err_buf, sizeof(err_buf), WARN_FILE_EXISTS, v->output_filename);
+      if (xsane_back_gtk_decision(ERR_HEADER_WARNING, warning_xpm, err_buf, BUTTON_OVERWRITE, BUTTON_CANCEL, TRUE /* wait */) == FALSE)
       {
         xsane_viewer_set_sensitivity(v, TRUE);
        return;
@@ -341,11 +340,11 @@ static void xsane_viewer_save_callback(GtkWidget *window, gpointer data)
   {
     if (xsane_create_secure_file(v->output_filename)) /* remove possibly existing symbolic links for security */
     {
-     char buf[TEXTBUFSIZE];
+     char err_buf[TEXTBUFSIZE];
 
       free(inputfilename);
-      snprintf(buf, sizeof(buf), "%s %s %s\n", ERR_DURING_SAVE, ERR_CREATE_SECURE_FILE, v->output_filename);
-      xsane_back_gtk_error(buf, TRUE);
+      snprintf(err_buf, sizeof(err_buf), "%s %s %s\n", ERR_DURING_SAVE, ERR_CREATE_SECURE_FILE, v->output_filename);
+      xsane_back_gtk_error(err_buf, TRUE);
       xsane_viewer_set_sensitivity(v, TRUE);
      return; /* error */
     }
@@ -2347,25 +2346,25 @@ static int xsane_viewer_read_image(Viewer *v)
     hInProfile  = cmsOpenProfileFromFile(image_info.icm_profile, "r");
     if (!hInProfile)
     {
-     char buf[TEXTBUFSIZE];
+     char err_buf[TEXTBUFSIZE];
 
       /* Length restriction of icm_profile to silence copiler warning. */
-      snprintf(buf, sizeof(buf), "%s\n%s %s: %.*s\n", ERR_CMS_CONVERSION,
-               ERR_CMS_OPEN_ICM_FILE, CMS_SCANNER_ICM, (int)(sizeof(buf) - 6),
+      snprintf(err_buf, sizeof(err_buf), "%s\n%s %s: %.*s\n", ERR_CMS_CONVERSION,
+               ERR_CMS_OPEN_ICM_FILE, CMS_SCANNER_ICM, (int)(sizeof(err_buf) - 6),
                image_info.icm_profile);
-      xsane_back_gtk_error(buf, TRUE);
+      xsane_back_gtk_error(err_buf, TRUE);
      return -1;
     }
 
     hOutProfile = cmsOpenProfileFromFile(preferences.display_icm_profile, "r");
     if (!hOutProfile)
     {
-     char buf[TEXTBUFSIZE];
+     char err_buf[TEXTBUFSIZE];
 
       cmsCloseProfile(hInProfile);
 
-      snprintf(buf, sizeof(buf), "%s\n%s %s: %s\n", ERR_CMS_CONVERSION, ERR_CMS_OPEN_ICM_FILE, CMS_DISPLAY_ICM, preferences.display_icm_profile);
-      xsane_back_gtk_error(buf, TRUE);
+      snprintf(err_buf, sizeof(err_buf), "%s\n%s %s: %s\n", ERR_CMS_CONVERSION, ERR_CMS_OPEN_ICM_FILE, CMS_DISPLAY_ICM, preferences.display_icm_profile);
+      xsane_back_gtk_error(err_buf, TRUE);
      return -1;
     }
       
@@ -2388,13 +2387,13 @@ static int xsane_viewer_read_image(Viewer *v)
       hProofProfile = cmsOpenProfileFromFile(cms_proof_icm_profile, "r");
       if (!hProofProfile)
       {
-       char buf[TEXTBUFSIZE];
+       char err_buf[TEXTBUFSIZE];
 
         cmsCloseProfile(hInProfile);
         cmsCloseProfile(hOutProfile);
 
-        snprintf(buf, sizeof(buf), "%s\n%s %s: %s\n", ERR_CMS_CONVERSION, ERR_CMS_OPEN_ICM_FILE, CMS_PROOF_ICM, cms_proof_icm_profile);
-        xsane_back_gtk_error(buf, TRUE);
+        snprintf(err_buf, sizeof(err_buf), "%s\n%s %s: %s\n", ERR_CMS_CONVERSION, ERR_CMS_OPEN_ICM_FILE, CMS_PROOF_ICM, cms_proof_icm_profile);
+        xsane_back_gtk_error(err_buf, TRUE);
        return -1;
       }
 
@@ -2413,10 +2412,10 @@ static int xsane_viewer_read_image(Viewer *v)
 
     if (!hTransform)
     {
-     char buf[TEXTBUFSIZE];
+     char err_buf[TEXTBUFSIZE];
 
-      snprintf(buf, sizeof(buf), "%s\n%s\n", ERR_CMS_CONVERSION, ERR_CMS_CREATE_TRANSFORM);
-      xsane_back_gtk_error(buf, TRUE);
+      snprintf(err_buf, sizeof(err_buf), "%s\n%s\n", ERR_CMS_CONVERSION, ERR_CMS_CREATE_TRANSFORM);
+      xsane_back_gtk_error(err_buf, TRUE);
      return -1;
     }
   }

@@ -120,8 +120,8 @@ static void xsane_draw_histogram_with_points(XsaneHistogram *hist,
                                              int show_red, int show_green, int show_blue, int show_inten, double scale)
 {
  int i;
- int inten, red, green, blue;
- int inten1, red1, green1, blue1;
+ int red, green, blue;
+ int red1, green1, blue1;
 
   DBG(DBG_proc, "xsane_draw_histogram_with_points\n");
 
@@ -153,8 +153,8 @@ static void xsane_draw_histogram_with_points(XsaneHistogram *hist,
   {
     // inten is the height of ith column and inten1 is the haight of the
     // column right next to it
-    inten  = (int) (show_inten * count[i]     * scale);
-    inten1 = (int) (show_inten * count[i + 1] * scale);
+    int inten  = (int) (show_inten * count[i]     * scale);
+    int inten1 = (int) (show_inten * count[i + 1] * scale);
 
     if (xsane.xsane_channels > 1)
     {
@@ -797,47 +797,38 @@ void xsane_create_histogram(GtkWidget *parent, const char *title, int width, int
 static void xsane_calculate_auto_enhancement(SANE_Int *count_raw,
             SANE_Int *count_raw_red, SANE_Int *count_raw_green, SANE_Int *count_raw_blue)
 {	 /* calculate white, medium and black values for auto enhancement */
- int limit, limit_mid;
- int points, points_mix, points_red, points_green, points_blue;
- int min, mid, max;
- int min_red, mid_red, max_red;
- int min_green, mid_green, max_green;
- int min_blue, mid_blue, max_blue;
- int val;
- int i;
-
   DBG(DBG_proc, "xsane_calculate_auto_enhancement\n");
 
   if (xsane.preview)
   {
-    points       = 0;
-    points_mix   = 0;
-    points_red   = 0;
-    points_green = 0;
-    points_blue  = 0;
+    int points       = 0;
+    int points_mix   = 0;
+    int points_red   = 0;
+    int points_green = 0;
+    int points_blue  = 0;
 
-    for (i=0; i<256; i++)
+    for (int i=0; i<256; i++)
     {
       points       += count_raw[i];
-      points_mix   += (int) (10 * log(1 + count_raw[i] + count_raw_red[i] + count_raw_green[i] + count_raw_blue[i]));
-      points_red   += (int) (10 * log(1 + count_raw_red[i]));
-      points_green += (int) (10 * log(1 + count_raw_green[i]));
-      points_blue  += (int) (10 * log(1 + count_raw_blue[i]));
+      points_mix   += (int) (10 * log1p(count_raw[i] + count_raw_red[i] + count_raw_green[i] + count_raw_blue[i]));
+      points_red   += (int) (10 * log1p(count_raw_red[i]));
+      points_green += (int) (10 * log1p(count_raw_green[i]));
+      points_blue  += (int) (10 * log1p(count_raw_blue[i]));
     }
 
-    limit = 1 + points / 5000;
+    int limit = 1 + points / 5000;
 
     /* ----- gray ----- */
 
-    min = -1;
-    val = 0;
+    int min = -1;
+    int val = 0;
     while ( (val/4 < limit) && (min < 253) )
     {
       min++;
       val += count_raw[min] + count_raw_red[min] + count_raw_green[min] + count_raw_blue[min];
     }
 
-    max = HIST_WIDTH;
+    int max = HIST_WIDTH;
     val = 0;
     while ( (val/4 < limit) && (max > min + 1) )
     {
@@ -845,9 +836,9 @@ static void xsane_calculate_auto_enhancement(SANE_Int *count_raw,
       val += count_raw[max] + count_raw_red[max] + count_raw_green[max] + count_raw_blue[max];
     }
 
-    limit_mid = (int) (points_mix / 2.0);
+    int limit_mid = (int) (points_mix / 2.0);
 
-    mid = 0;
+    int mid = 0;
     val = 0;
     while ( (val < limit_mid) && (mid < max - 1) )
     {
@@ -859,7 +850,7 @@ static void xsane_calculate_auto_enhancement(SANE_Int *count_raw,
 
     /* ----- red ----- */
 
-    min_red = -1;
+    int min_red = -1;
     val     = 0;
     while ( (val < limit) && (min_red < 253) )
     {
@@ -867,7 +858,7 @@ static void xsane_calculate_auto_enhancement(SANE_Int *count_raw,
       val += count_raw_red[min_red];
     }
 
-    max_red = HIST_WIDTH;
+    int max_red = HIST_WIDTH;
     val     = 0;
     while ( (val < limit) && (max_red > min_red + 1) )
     {
@@ -877,19 +868,19 @@ static void xsane_calculate_auto_enhancement(SANE_Int *count_raw,
 
     limit_mid = (int) (points_red / 2.0);
 
-    mid_red = 0;
+    int mid_red = 0;
     val     = 0;
     while ( (val < limit_mid) && (mid_red < max_red - 1) )
     {
       mid_red++;
-      val += (int) (10 * log(1 + count_raw_red[mid_red]));
+      val += (int) (10 * log1p(count_raw_red[mid_red]));
     }
 
     xsane_bound_int(&mid_red, min_red, max_red);
 
     /* ----- green ----- */
 
-    min_green = -1;
+    int min_green = -1;
     val       = 0;
     while ( (val < limit) && (min_green < 253) )
     {
@@ -897,7 +888,7 @@ static void xsane_calculate_auto_enhancement(SANE_Int *count_raw,
       val += count_raw_green[min_green];
     }
 
-    max_green = HIST_WIDTH;
+    int max_green = HIST_WIDTH;
     val       = 0;
     while ( (val < limit) && (max_green > min_green + 1) )
     {
@@ -907,19 +898,19 @@ static void xsane_calculate_auto_enhancement(SANE_Int *count_raw,
 
     limit_mid = (int) (points_green / 2.0);
 
-    mid_green = 0;
+    int mid_green = 0;
     val     = 0;
     while ( (val < limit_mid) && (mid_green < max_green - 1) )
     {
       mid_green++;
-      val += (int) (10 * log(1 + count_raw_green[mid_green]));
+      val += (int) (10 * log1p(count_raw_green[mid_green]));
     }
 
     xsane_bound_int(&mid_green, min_green, max_green);
 
     /* ----- blue ----- */
 
-    min_blue = -1;
+    int min_blue = -1;
     val      = 0;
     while ( (val < limit) && (min_blue < 253) )
     {
@@ -927,7 +918,7 @@ static void xsane_calculate_auto_enhancement(SANE_Int *count_raw,
       val += count_raw_blue[min_blue];
     }
 
-    max_blue = HIST_WIDTH;
+    int max_blue = HIST_WIDTH;
     val       = 0;
     while ( (val < limit) && (max_blue > min_blue + 1) )
     {
@@ -937,12 +928,12 @@ static void xsane_calculate_auto_enhancement(SANE_Int *count_raw,
 
     limit_mid = (int) (points_blue / 2.0);
 
-    mid_blue = 0;
+    int mid_blue = 0;
     val      = 0;
     while ( (val < limit_mid) && (mid_blue < max_blue - 1) )
     {
       mid_blue++;
-      val += (int) (10 * log(1 + count_raw_blue[mid_blue]));
+      val += (int) (10 * log1p(count_raw_blue[mid_blue]));
     }
 
     xsane_bound_int(&mid_blue, min_blue, max_blue);
@@ -982,14 +973,6 @@ static void xsane_calculate_auto_enhancement(SANE_Int *count_raw,
 
 void xsane_calculate_raw_histogram(void)
 {
- SANE_Int *count_raw;
- SANE_Int *count_raw_red;
- SANE_Int *count_raw_green;
- SANE_Int *count_raw_blue;
- int i;
- int maxval_raw;
- double scale_raw;
-
   DBG(DBG_proc, "xsane_calculate_raw_histogram\n");
 
   /* at first reset auto enhancement values */
@@ -1012,10 +995,10 @@ void xsane_calculate_raw_histogram(void)
 
   if (xsane.preview) /* preview window exists? */
   {
-    count_raw       = calloc(256, sizeof(SANE_Int));
-    count_raw_red   = calloc(256, sizeof(SANE_Int));
-    count_raw_green = calloc(256, sizeof(SANE_Int));
-    count_raw_blue  = calloc(256, sizeof(SANE_Int));
+    SANE_Int *count_raw       = calloc(256, sizeof(SANE_Int));
+    SANE_Int *count_raw_red   = calloc(256, sizeof(SANE_Int));
+    SANE_Int *count_raw_green = calloc(256, sizeof(SANE_Int));
+    SANE_Int *count_raw_blue  = calloc(256, sizeof(SANE_Int));
 
     preview_calculate_raw_histogram(xsane.preview, count_raw, count_raw_red, count_raw_green, count_raw_blue);
 
@@ -1026,26 +1009,26 @@ void xsane_calculate_raw_histogram(void)
 
     if (xsane.histogram_log) /* logarithmical display */
     {
-      for (i=0; i<=255; i++)
+      for (int i=0; i<=255; i++)
       {
-        count_raw[i]       = (int) (50*log(1.0 + count_raw[i]));
-        count_raw_red[i]   = (int) (50*log(1.0 + count_raw_red[i]));
-        count_raw_green[i] = (int) (50*log(1.0 + count_raw_green[i]));
-        count_raw_blue[i]  = (int) (50*log(1.0 + count_raw_blue[i]));
+        count_raw[i]       = (int) (50*log1p(count_raw[i]));
+        count_raw_red[i]   = (int) (50*log1p(count_raw_red[i]));
+        count_raw_green[i] = (int) (50*log1p(count_raw_green[i]));
+        count_raw_blue[i]  = (int) (50*log1p(count_raw_blue[i]));
       }
     }
 
-    maxval_raw = 1; /* we do not use 0 here because we divide through this varaible later */
+    int maxval_raw = 1; /* we do not use 0 here because we divide through this varaible later */
 
     /* first and last 10 values are not used for calculating maximum value */
-    for (i = 10 ; i < HIST_WIDTH - 10; i++)
+    for (int i = 10 ; i < HIST_WIDTH - 10; i++)
     {
       if (count_raw[i]       > maxval_raw) { maxval_raw = count_raw[i]; }
       if (count_raw_red[i]   > maxval_raw) { maxval_raw = count_raw_red[i]; }
       if (count_raw_green[i] > maxval_raw) { maxval_raw = count_raw_green[i]; }
       if (count_raw_blue[i]  > maxval_raw) { maxval_raw = count_raw_blue[i]; }
     }
-    scale_raw = 100.0/maxval_raw;
+    double scale_raw = 100.0/maxval_raw;
 
     if (xsane.histogram_lines)
     {
@@ -1081,9 +1064,6 @@ void xsane_calculate_enh_histogram(void)
  SANE_Int *count_enh_red;
  SANE_Int *count_enh_green;
  SANE_Int *count_enh_blue;
- int i;
- int maxval_enh;
- double scale_enh;
 
   DBG(DBG_proc, "xsane_calculate_enh_histogram\n");
 
@@ -1098,26 +1078,26 @@ void xsane_calculate_enh_histogram(void)
 
     if (xsane.histogram_log) /* logarithmical display */
     {
-      for (i=0; i<=255; i++)
+      for (int i=0; i<=255; i++)
       {
-        count_enh[i]       = (int) (50*log(1.0 + count_enh[i]));
-        count_enh_red[i]   = (int) (50*log(1.0 + count_enh_red[i]));
-        count_enh_green[i] = (int) (50*log(1.0 + count_enh_green[i]));
-        count_enh_blue[i]  = (int) (50*log(1.0 + count_enh_blue[i]));
+        count_enh[i]       = (int) (50*log1p(count_enh[i]));
+        count_enh_red[i]   = (int) (50*log1p(count_enh_red[i]));
+        count_enh_green[i] = (int) (50*log1p(count_enh_green[i]));
+        count_enh_blue[i]  = (int) (50*log1p(count_enh_blue[i]));
       }
     }
 
-    maxval_enh = 1;
+    int maxval_enh = 1;
 
     /* first and last 10 values are not used for calculating maximum value */
-    for (i = 10 ; i < HIST_WIDTH - 10; i++)
+    for (int i = 10 ; i < HIST_WIDTH - 10; i++)
     {
       if (count_enh[i]       > maxval_enh) { maxval_enh = count_enh[i]; }
       if (count_enh_red[i]   > maxval_enh) { maxval_enh = count_enh_red[i]; }
       if (count_enh_green[i] > maxval_enh) { maxval_enh = count_enh_green[i]; }
       if (count_enh_blue[i]  > maxval_enh) { maxval_enh = count_enh_blue[i]; }
     }
-    scale_enh = 100.0/maxval_enh;
+    double scale_enh = 100.0/maxval_enh;
 
     if (xsane.histogram_lines)
     {
@@ -2515,7 +2495,7 @@ static gint xsane_gamma_win_delete(GtkWidget *widget, gpointer data)
 
 GtkWidget* xsane_gamma_curve_notebook_page_new(GtkWidget *notebook, char *title)
 {
- gdouble fmin, fmax, *vector;
+ gdouble fmin, fmax;
  GtkWidget *curve, *gamma, *vbox, *label;
  int  optlen;
 
@@ -2535,7 +2515,7 @@ GtkWidget* xsane_gamma_curve_notebook_page_new(GtkWidget *notebook, char *title)
   gtk_widget_set_size_request(gamma, -1, 256);
   curve = GTK_GAMMA_CURVE(gamma)->curve;
 
-  vector = alloca(optlen * sizeof(vector[0]));
+  gdouble vector[optlen];
 
   gtk_curve_set_range(GTK_CURVE(curve), 0, optlen - 1, fmin, fmax);
 #if 0
@@ -2684,9 +2664,10 @@ void xsane_apply_medium_definition_as_enhancement(Preferences_medium_t *medium)
 /* set medium values */
 void xsane_set_medium(Preferences_medium_t *medium)
 {
- const SANE_Option_Descriptor *opt;
- int shadow_gray, shadow_red, shadow_green, shadow_blue;
- int highlight_gray, highlight_red, highlight_green, highlight_blue;
+// See below for reason why commented out. [RL]
+// const SANE_Option_Descriptor *opt;
+// int shadow_gray, shadow_red, shadow_green, shadow_blue;
+// int highlight_gray, highlight_red, highlight_green, highlight_blue;
 
 
   if (!medium)
@@ -2732,101 +2713,108 @@ void xsane_set_medium(Preferences_medium_t *medium)
   xsane.medium_highlight_gray  = medium->highlight_gray;
  
   xsane.medium_negative = medium->negative;
- 
+
 #if 1
 return;
 #endif
- 
-  opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.shadow);
-  if (!opt)
-  {
-    opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.shadow_r);
-  }
-  else if (!opt)
-  {
-    opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.highlight);
-  }
-  else if (!opt)
-  {
-    opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.highlight_r);
-  }
-  else if (!opt)
-  {
-    DBG(DBG_info, "xsane_set_medium_callback: no shadow/highlight values available\n");
-   return;
-  }
 
-  if (opt->type == SANE_TYPE_FIXED)
-  {
-    shadow_gray     = SANE_FIX(medium->shadow_gray);
-    shadow_red      = SANE_FIX(medium->shadow_red);
-    shadow_green    = SANE_FIX(medium->shadow_green);
-    shadow_blue     = SANE_FIX(medium->shadow_blue);
-    highlight_gray  = SANE_FIX(medium->highlight_gray);
-    highlight_red   = SANE_FIX(medium->highlight_red);
-    highlight_green = SANE_FIX(medium->highlight_green);
-    highlight_blue  = SANE_FIX(medium->highlight_blue);
-  }
-  else if (opt->type == SANE_TYPE_INT)
-  {
-    shadow_gray     = (int) medium->shadow_gray;
-    shadow_red      = (int) medium->shadow_red;
-    shadow_green    = (int) medium->shadow_green;
-    shadow_blue     = (int) medium->shadow_blue;
-    highlight_gray  = (int) medium->highlight_gray;
-    highlight_red   = (int) medium->highlight_red;
-    highlight_green = (int) medium->highlight_green;
-    highlight_blue  = (int) medium->highlight_blue;
-  }
-  else
-  {
-    DBG(DBG_info, "xsane_set_medium_callback: unknown type of shadow/highlight: %d\n", opt->type);
-   return;
-  }
-
-  /* shadow values */ 
-  if (!xsane_control_option(xsane.dev, xsane.well_known.shadow,      SANE_ACTION_SET_VALUE, &shadow_gray, 0))
-  {
-    xsane.medium_shadow_gray = 0.0; /* we are using hardware shadow */
-  }
+/*
+ * TODO: This looks like it might be unfinished code.
+ * Someone has added a return above for some undefined reason. >:(
+ * Commenting out for the moment to remove cppcheck warnings. [RL]
+ *
+ */
  
-  if (!xsane_control_option(xsane.dev, xsane.well_known.shadow_r,    SANE_ACTION_SET_VALUE, &shadow_red, 0))
-  {
-    xsane.medium_shadow_red = 0.0; /* we are using hardware shadow */
-  }
- 
-  if (!xsane_control_option(xsane.dev, xsane.well_known.shadow_g,    SANE_ACTION_SET_VALUE, &shadow_green, 0))
-  {
-    xsane.medium_shadow_green = 0.0; /* we are using hardware shadow */
-  }
- 
-  if (!xsane_control_option(xsane.dev, xsane.well_known.shadow_b,    SANE_ACTION_SET_VALUE, &shadow_blue, 0))
-  {
-    xsane.medium_shadow_blue = 0.0; /* we are using hardware shadow */
-  }                                                                                                         
-
-  /* highlight values */
-  if (!xsane_control_option(xsane.dev, xsane.well_known.highlight,   SANE_ACTION_SET_VALUE, &highlight_gray, 0))
-  {
-    xsane.medium_highlight_gray = 100.0; /* we are using hardware highlight */
-  }
- 
-  if (!xsane_control_option(xsane.dev, xsane.well_known.highlight_r, SANE_ACTION_SET_VALUE, &highlight_red, 0))
-  {
-    xsane.medium_highlight_red = 100.0; /* we are using hardware highlight */
-  }
- 
-  if (!xsane_control_option(xsane.dev, xsane.well_known.highlight_g, SANE_ACTION_SET_VALUE, &highlight_green, 0))
-  {
-    xsane.medium_highlight_green = 100.0; /* we are using hardware highlight */
-  }
- 
-  if (!xsane_control_option(xsane.dev, xsane.well_known.highlight_b, SANE_ACTION_SET_VALUE, &highlight_blue, 0))
-  {
-    xsane.medium_highlight_blue = 100.0; /* we are using hardware highlight */
-  }
- 
-  xsane_back_gtk_refresh_dialog();
+//  opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.shadow);
+//  if (!opt)
+//  {
+//    opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.shadow_r);
+//  }
+//  else if (!opt)
+//  {
+//    opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.highlight);
+//  }
+//  else if (!opt)
+//  {
+//    opt = xsane_get_option_descriptor(xsane.dev, xsane.well_known.highlight_r);
+//  }
+//  else if (!opt)
+//  {
+//    DBG(DBG_info, "xsane_set_medium_callback: no shadow/highlight values available\n");
+//   return;
+//  }
+//
+//  if (opt->type == SANE_TYPE_FIXED)
+//  {
+//    shadow_gray     = SANE_FIX(medium->shadow_gray);
+//    shadow_red      = SANE_FIX(medium->shadow_red);
+//    shadow_green    = SANE_FIX(medium->shadow_green);
+//    shadow_blue     = SANE_FIX(medium->shadow_blue);
+//    highlight_gray  = SANE_FIX(medium->highlight_gray);
+//    highlight_red   = SANE_FIX(medium->highlight_red);
+//    highlight_green = SANE_FIX(medium->highlight_green);
+//    highlight_blue  = SANE_FIX(medium->highlight_blue);
+//  }
+//  else if (opt->type == SANE_TYPE_INT)
+//  {
+//    shadow_gray     = (int) medium->shadow_gray;
+//    shadow_red      = (int) medium->shadow_red;
+//    shadow_green    = (int) medium->shadow_green;
+//    shadow_blue     = (int) medium->shadow_blue;
+//    highlight_gray  = (int) medium->highlight_gray;
+//    highlight_red   = (int) medium->highlight_red;
+//    highlight_green = (int) medium->highlight_green;
+//    highlight_blue  = (int) medium->highlight_blue;
+//  }
+//  else
+//  {
+//    DBG(DBG_info, "xsane_set_medium_callback: unknown type of shadow/highlight: %d\n", opt->type);
+//   return;
+//  }
+//
+//  /* shadow values */
+//  if (!xsane_control_option(xsane.dev, xsane.well_known.shadow,      SANE_ACTION_SET_VALUE, &shadow_gray, 0))
+//  {
+//    xsane.medium_shadow_gray = 0.0; /* we are using hardware shadow */
+//  }
+//
+//  if (!xsane_control_option(xsane.dev, xsane.well_known.shadow_r,    SANE_ACTION_SET_VALUE, &shadow_red, 0))
+//  {
+//    xsane.medium_shadow_red = 0.0; /* we are using hardware shadow */
+//  }
+//
+//  if (!xsane_control_option(xsane.dev, xsane.well_known.shadow_g,    SANE_ACTION_SET_VALUE, &shadow_green, 0))
+//  {
+//    xsane.medium_shadow_green = 0.0; /* we are using hardware shadow */
+//  }
+//
+//  if (!xsane_control_option(xsane.dev, xsane.well_known.shadow_b,    SANE_ACTION_SET_VALUE, &shadow_blue, 0))
+//  {
+//    xsane.medium_shadow_blue = 0.0; /* we are using hardware shadow */
+//  }
+//
+//  /* highlight values */
+//  if (!xsane_control_option(xsane.dev, xsane.well_known.highlight,   SANE_ACTION_SET_VALUE, &highlight_gray, 0))
+//  {
+//    xsane.medium_highlight_gray = 100.0; /* we are using hardware highlight */
+//  }
+//
+//  if (!xsane_control_option(xsane.dev, xsane.well_known.highlight_r, SANE_ACTION_SET_VALUE, &highlight_red, 0))
+//  {
+//    xsane.medium_highlight_red = 100.0; /* we are using hardware highlight */
+//  }
+//
+//  if (!xsane_control_option(xsane.dev, xsane.well_known.highlight_g, SANE_ACTION_SET_VALUE, &highlight_green, 0))
+//  {
+//    xsane.medium_highlight_green = 100.0; /* we are using hardware highlight */
+//  }
+//
+//  if (!xsane_control_option(xsane.dev, xsane.well_known.highlight_b, SANE_ACTION_SET_VALUE, &highlight_blue, 0))
+//  {
+//    xsane.medium_highlight_blue = 100.0; /* we are using hardware highlight */
+//  }
+//
+//  xsane_back_gtk_refresh_dialog();
 }                                                                                                             
 
 /* ---------------------------------------------------------------------------------------------------------------------- */

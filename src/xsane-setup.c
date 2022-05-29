@@ -673,15 +673,13 @@ static void xsane_setup_color_management_apply_changes(GtkWidget *widget, gpoint
 
 static void xsane_setup_saving_apply_changes(GtkWidget *widget, gpointer data)
 {
- int level;
-
   DBG(DBG_proc, "xsane_setup_saving_apply_changes\n");
 
   preferences.filename_counter_len  = xsane_setup.filename_counter_len;
 
   if (strcmp(preferences.tmp_path, gtk_entry_get_text(GTK_ENTRY(xsane_setup.tmp_path_entry))))
   {
-    for(level = 0; level <= 2; level++)
+    for(int level = 0; level <= 2; level++)
     {
       if (xsane.preview->filename[level])
       {
@@ -1081,17 +1079,17 @@ static void xsane_permission_box(GtkWidget *parent, const gchar *name, const gch
 #ifdef HAVE_LIBLCMSx
 static void xsane_setup_display_icm_profile_info_callback(GtkWidget *widget, gpointer data)
 {
-  DBG(DBG_proc, "xsane_setup_display_icm_profile_info_callback\n");
-
-        const char* cmsTakeProductName(cmsHPROFILE hProfile);
-        const char* cmsTakeProductDesc(cmsHPROFILE hProfile);
-
-        int   cmsTakeRenderingIntent(cmsHPROFILE hProfile);
-
-        #define LCMS_USED_AS_INPUT      0
-        #define LCMS_USED_AS_OUTPUT     1
-        #define LCMS_USED_AS_PROOF      2
-        BOOL cmsIsIntentSupported(cmsHPROFILE hProfile, int Intent, int UsedDirection);
+//  DBG(DBG_proc, "xsane_setup_display_icm_profile_info_callback\n");
+//
+//        const char* cmsTakeProductName(cmsHPROFILE hProfile);
+//        const char* cmsTakeProductDesc(cmsHPROFILE hProfile);
+//
+//        int   cmsTakeRenderingIntent(cmsHPROFILE hProfile);
+//
+//        #define LCMS_USED_AS_INPUT      0
+//        #define LCMS_USED_AS_OUTPUT     1
+//        #define LCMS_USED_AS_PROOF      2
+//        BOOL cmsIsIntentSupported(cmsHPROFILE hProfile, int Intent, int UsedDirection);
 
 }
 #endif

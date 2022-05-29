@@ -294,7 +294,6 @@ int xsane_batch_scan_load_list_from_file(char *filename)
 {
  Batch_Scan_Parameters *parameters = NULL;
  int fd;
- int eof = 0;
  Wire w;
 
   DBG(DBG_proc, "xsane_batch_scan_load_list_from_file(%s)\n", filename);
@@ -311,6 +310,7 @@ int xsane_batch_scan_load_list_from_file(char *filename)
     xsane_rc_io_w_init(&w);
     xsane_rc_io_w_set_dir(&w, WIRE_DECODE);
 
+    int eof = 0;
     while (!eof)
     {
       eof = 1;
@@ -393,7 +393,6 @@ static void xsane_batch_scan_write_parameters(Wire *w, Batch_Scan_Parameters *pa
 
 static void xsane_batch_scan_save_list(void)
 {
- int fd;
  Wire w;
  char filename[PATH_MAX];
  char windowname[TEXTBUFSIZE];
@@ -407,7 +406,7 @@ static void xsane_batch_scan_save_list(void)
 
   if (!xsane_back_gtk_get_filename(windowname, filename, sizeof(filename), filename, NULL, NULL, XSANE_FILE_CHOOSER_ACTION_SAVE, XSANE_GET_FILENAME_SHOW_NOTHING, XSANE_FILE_FILTER_ALL | XSANE_FILE_FILTER_BATCHLIST, XSANE_FILE_FILTER_BATCHLIST))
   {
-    fd = open(filename, O_WRONLY | O_CREAT | O_TRUNC, 0600);
+    int fd = open(filename, O_WRONLY | O_CREAT | O_TRUNC, 0600);
 
     if (fd > 0)
     {
@@ -478,10 +477,6 @@ static void xsane_batch_scan_scan_list(void)
   while (iter_valid)
   {
     GValue value = G_VALUE_INIT;
-    gtk_tree_model_get_value(model, &iter, 2, &value);
-    Batch_Scan_Parameters *parameters = g_value_get_pointer(&value);
-    g_value_unset(&value);
-
     GtkTreeIter niter = iter;
     gboolean next_item = gtk_tree_model_iter_next(model, &niter);
 
@@ -542,7 +537,7 @@ static void xsane_batch_scan_scan_list(void)
 
     if ( (xsane.status_of_last_scan != SANE_STATUS_GOOD) && (xsane.status_of_last_scan != SANE_STATUS_EOF) )
     {
-      break; /* cancel or error occured */
+      break; /* cancel or error occurred */
     }
     iter_valid = gtk_tree_model_iter_next(model, &iter);
   }
@@ -754,9 +749,9 @@ void xsane_batch_scan_add()
       DBG(DBG_error, "xsane_batch_scan_add: failed to allocate name.\n");
       return;
     }
-  }
 
-  xsane_batch_scan_create_list_entry(parameters);
+    xsane_batch_scan_create_list_entry(parameters);
+  }
 
   /* scroll list to end */
   gtk_adjustment_set_value(xsane.batch_scan_vadjustment, gtk_adjustment_get_upper(xsane.batch_scan_vadjustment));
@@ -874,12 +869,6 @@ static void xsane_batch_scan_rename_button_callback(GtkWidget *widget, gpointer 
 
 static void xsane_batch_scan_rename_callback(GtkWidget *widget, gpointer data)
 {
- GtkWidget *rename_dialog;
- GtkWidget *text;
- GtkWidget *button;
- GtkWidget *vbox, *hbox;
- char buf[TEXTBUFSIZE];
-
   DBG(DBG_proc, "xsane_batch_scan_rename\n");
 
   GtkTreeSelection *selection = gtk_tree_view_get_selection(GTK_TREE_VIEW(xsane.batch_scan_list));
@@ -898,21 +887,22 @@ static void xsane_batch_scan_rename_callback(GtkWidget *widget, gpointer data)
     {
       xsane_set_sensitivity(FALSE);
 
-      rename_dialog = gtk_window_new(GTK_WINDOW_TOPLEVEL);
+      GtkWidget *rename_dialog = gtk_window_new(GTK_WINDOW_TOPLEVEL);
       xsane_set_window_icon(rename_dialog, 0);
 
       /* set the main vbox */
-      vbox = gtk_vbox_new(FALSE, 10);
+      GtkWidget *vbox = gtk_vbox_new(FALSE, 10);
       gtk_container_set_border_width(GTK_CONTAINER(vbox), 10);
       gtk_container_add(GTK_CONTAINER(rename_dialog), vbox);
       gtk_widget_show(vbox);
 
       /* set the main hbox */
-      hbox = gtk_hbox_new(FALSE, 0);
+      GtkWidget *hbox = gtk_hbox_new(FALSE, 0);
       gtk_box_pack_end(GTK_BOX(vbox), hbox, FALSE, FALSE, 0);
       gtk_container_set_border_width(GTK_CONTAINER(hbox), 0);
       gtk_widget_show(hbox);
 
+      char buf[TEXTBUFSIZE];
       gtk_window_set_position(GTK_WINDOW(rename_dialog), GTK_WIN_POS_CENTER);
       gtk_window_set_resizable(GTK_WINDOW(rename_dialog), FALSE);
       snprintf(buf, sizeof(buf), "%s %s", xsane.prog_name, WINDOW_BATCH_RENAME);
@@ -920,7 +910,7 @@ static void xsane_batch_scan_rename_callback(GtkWidget *widget, gpointer data)
       g_signal_connect(G_OBJECT(rename_dialog), "delete_event", G_CALLBACK(xsane_batch_scan_rename_button_callback), GINT_TO_POINTER(-1));
       gtk_widget_show(rename_dialog);
 
-      text = gtk_entry_new();
+      GtkWidget *text = gtk_entry_new();
       xsane_back_gtk_set_tooltip(xsane.tooltips, text, DESC_BATCH_RENAME);
       gtk_entry_set_max_length(GTK_ENTRY(text), 64);
       gtk_entry_set_text(GTK_ENTRY(text), parameters->name);
@@ -929,7 +919,7 @@ static void xsane_batch_scan_rename_callback(GtkWidget *widget, gpointer data)
       gtk_widget_show(text);
 
 
-      button = gtk_button_new_from_stock(GTK_STOCK_CANCEL);
+      GtkWidget *button = gtk_button_new_from_stock(GTK_STOCK_CANCEL);
       g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_batch_scan_rename_button_callback), GINT_TO_POINTER(-1));
       gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
       gtk_widget_show(button);
@@ -957,10 +947,10 @@ static void xsane_batch_scan_rename_callback(GtkWidget *widget, gpointer data)
       {
         free(parameters->name);
         parameters->name = strdup(gtk_entry_get_text(GTK_ENTRY(text)));
-        char buf[TEXTBUFSIZE*6];
 
-        xsane_batch_scan_update_label(parameters, buf, sizeof(buf));
-        gtk_list_store_set(GTK_LIST_STORE(model), &iter, 1, buf, -1);
+        char label_buf[TEXTBUFSIZE*6];
+        xsane_batch_scan_update_label(parameters, label_buf, sizeof(label_buf));
+        gtk_list_store_set(GTK_LIST_STORE(model), &iter, 1, label_buf, -1);
       }
       gtk_widget_destroy(rename_dialog);
 
