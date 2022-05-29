@@ -60,6 +60,7 @@
 #include <gdk/gdkkeysyms.h>
 #include <gdk/gdk.h>
 #include <gtk/gtk.h>
+#include "gimpruler.h"
 
 #ifdef HAVE_LIBLCMS
 # ifdef HAVE_LIBLCMS2

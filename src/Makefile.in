@@ -49,7 +49,7 @@ BINPROGS = @BINPROGS@
 PROGRAMS = $(BINPROGS)
 LIBLIB = ../lib/liblib.a
 
-XSANE_OBJS = xsane-back-gtk.o xsane-front-gtk.o xsane-gamma.o \
+XSANE_OBJS = gimpruler.o xsane-back-gtk.o xsane-front-gtk.o xsane-gamma.o \
              xsane-preview.o xsane-viewer.o \
              xsane-fax-project.o \
              xsane-email-project.o \
@@ -133,6 +133,10 @@ depend:
 
 .PHONY: all install depend clean distclean
 
+gimpruler.o: xsane.h
+gimpruler.o: gimpruler.h
+gimpruler.o: gimpruler.c
+
 xsane.o: xsane.h
 xsane.o: xsane-back-gtk.h
 xsane.o: xsane-front-gtk.h
@@ -178,6 +182,7 @@ xsane-batch-scan.o: xsane-gamma.h
 xsane-batch-scan.o: xsane-text.h
 
 xsane-preview.o: xsane.h
+xsane-preview.o: gimpruler.h
 xsane-preview.o: xsane-back-gtk.h
 xsane-preview.o: xsane-front-gtk.h
 xsane-preview.o: xsane-batch-scan.h

@@ -3928,17 +3928,16 @@ Preview *preview_new(void)
   p->unit_label = gtk_label_new("cm");
   gtk_container_add(GTK_CONTAINER(frame), p->unit_label);
   gtk_widget_show(p->unit_label);
-#ifdef GTK3_TODO
   /* the horizontal ruler */
-  p->hruler = gtk_hruler_new();
+  p->hruler = gimp_gtk3_ruler_new(GTK_ORIENTATION_HORIZONTAL);
   gtk_table_attach(GTK_TABLE(table), p->hruler, 1, 2, 0, 1, GTK_FILL, 0, 0, 0);
   gtk_widget_show(p->hruler);
 
   /* the vertical ruler */
-  p->vruler = gtk_vruler_new();
+  p->vruler = gimp_gtk3_ruler_new(GTK_ORIENTATION_VERTICAL);
   gtk_table_attach(GTK_TABLE(table), p->vruler, 0, 1, 1, 2, 0, GTK_FILL, 0, 0);
   gtk_widget_show(p->vruler);
-#endif
+
   /* the preview area */
   p->window = gtk_drawing_area_new();
   p->surface_cairo = NULL;
@@ -3957,19 +3956,17 @@ Preview *preview_new(void)
   /* the second expose_event is responsible to redraw the selection frame */
   g_signal_connect_after(G_OBJECT(p->window), "draw",  		G_CALLBACK(preview_draw_event_handler_end), p);
 
-#ifdef GTK3_TODO
   /* Connect the motion-notify events of the preview area with the rulers.  Nifty stuff!  */
 
-  class = (GtkWidgetClass *) GTK_HSCROLLBAR_GET_CLASS(p->hruler);
+  class = (GtkWidgetClass *) GIMP_GTK3_RULER_GET_CLASS(p->hruler);
 
   signal_func = G_CALLBACK(class->motion_notify_event);
   g_signal_connect_swapped(G_OBJECT(p->window), "motion_notify_event", G_CALLBACK(signal_func), G_OBJECT(p->hruler));
 
-  class = (GtkWidgetClass *) GTK_VSCROLLBAR_GET_CLASS(p->vruler);
+  class = (GtkWidgetClass *) GIMP_GTK3_RULER_GET_CLASS(p->vruler);
 
   signal_func = G_CALLBACK(class->motion_notify_event);
   g_signal_connect_swapped(G_OBJECT(p->window), "motion_notify_event", G_CALLBACK(signal_func), G_OBJECT(p->vruler));
-#endif
 
   p->viewport = gtk_frame_new(/* label */ 0);
   gtk_frame_set_shadow_type(GTK_FRAME(p->viewport), GTK_SHADOW_IN);
@@ -6306,18 +6303,33 @@ void preview_redraw_rulers(Preview *p)
   DBG(DBG_proc, "preview_redraw_rulers\n");
 
   /* Values for the top left corner of window. */
-  const double left_value = p->surface[0] - p->win_image_surface[0] / p->current_zoom.zoom_factor;
-  const double top_value = p->surface[1] - p->win_image_surface[1] / p->current_zoom.zoom_factor;
+  double left_value = p->surface[0] - p->win_image_surface[0] / p->current_zoom.zoom_factor;
+  double top_value = p->surface[1] - p->win_image_surface[1] / p->current_zoom.zoom_factor;
 
   /* Values for the bottom right corner of window. */
-  const double right_value = left_value + (double) p->preview_window_width / p->current_zoom.zoom_factor;
-  const double bottom_value = top_value + (double) p->preview_window_height / p->current_zoom.zoom_factor;
-#ifdef GTK3_TODO
-  gtk_ruler_set_range(GTK_RULER(p->hruler), left_value, right_value, p->win_image_surface[0], 20);
-  gtk_ruler_set_range(GTK_RULER(p->vruler), top_value, bottom_value, p->win_image_surface[1], 20);
+  double right_value = left_value + (double) p->preview_window_width / p->current_zoom.zoom_factor;
+  double bottom_value = top_value + (double) p->preview_window_height / p->current_zoom.zoom_factor;
+
+  double factor = 1.0/preferences.length_unit;
+
+  left_value *= factor;
+  right_value *= factor;
+  top_value *= factor;
+  bottom_value *= factor;
+
+
+  if (!strcmp(p->unit_label,"in")) {
+    gimp_gtk3_ruler_set_unit_is_decimal(GIMP_GTK3_RULER(p->hruler), FALSE);
+    gimp_gtk3_ruler_set_unit_is_decimal(GIMP_GTK3_RULER(p->vruler), FALSE);
+  } else {
+    gimp_gtk3_ruler_set_unit_is_decimal(GIMP_GTK3_RULER(p->hruler), TRUE);
+    gimp_gtk3_ruler_set_unit_is_decimal(GIMP_GTK3_RULER(p->vruler), TRUE);
+  }
+
+  gimp_gtk3_ruler_set_range(GIMP_GTK3_RULER(p->hruler), left_value, right_value, 20);
+  gimp_gtk3_ruler_set_range(GIMP_GTK3_RULER(p->vruler), top_value, bottom_value, 20);
 
   gtk_label_set_text(GTK_LABEL(p->unit_label), xsane_back_gtk_unit_string(p->surface_unit));
-#endif
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
