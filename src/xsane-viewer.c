@@ -2513,7 +2513,7 @@ static int xsane_viewer_read_image(Viewer *v)
 
       if (image_info.depth == 8) /* 8 bits/pixel */
       {
-        if ((fseek(infile, pos0 + (((int) ((double) y / v->zoom)) * image_info.image_width) * image_info.channels, SEEK_SET) != 0) ||
+        if ((fseek(infile, pos0 + (((ssize_t) ((double) y / v->zoom)) * image_info.image_width) * image_info.channels, SEEK_SET) != 0) ||
             (fread(src_row, (size_t) image_info.channels, (size_t) image_info.image_width, infile) != image_info.image_width))
         {
           DBG(DBG_warning, "preview image truncated. partially displayed");
@@ -2543,7 +2543,7 @@ static int xsane_viewer_read_image(Viewer *v)
       {
        guint16 *src_row16 = (guint16 *) src_row;
 
-        if ((fseek(infile, pos0 + (((int) ((double) y / v->zoom)) * image_info.image_width) * image_info.channels * 2, SEEK_SET) != 0) ||
+        if ((fseek(infile, pos0 + (((ssize_t) ((double) y / v->zoom)) * image_info.image_width) * image_info.channels * 2, SEEK_SET) != 0) ||
             (fread(src_row, (size_t) (2 * image_info.channels), (size_t) image_info.image_width, infile) != image_info.image_width))
         {
           DBG(DBG_warning, "preview image truncated. partially displayed");
@@ -2574,7 +2574,7 @@ static int xsane_viewer_read_image(Viewer *v)
        guint16 *src_row16 = (guint16 *) src_row;
        guint16 *dst_row16 = (guint16 *) row;
 
-        if ((fseek(infile, pos0 + (((int) ((double) y / v->zoom)) * image_info.image_width) * image_info.channels * 2, SEEK_SET) != 0) ||
+        if ((fseek(infile, pos0 + (((ssize_t) ((double) y / v->zoom)) * image_info.image_width) * image_info.channels * 2, SEEK_SET) != 0) ||
             (fread(src_row, (size_t) (2 * image_info.channels), (size_t) image_info.image_width, infile) != image_info.image_width))
         {
           DBG(DBG_warning, "preview image truncated. partially displayed");
@@ -2619,7 +2619,7 @@ static int xsane_viewer_read_image(Viewer *v)
   gtk_image_set_from_pixbuf(GTK_IMAGE(v->window), pixbuf);
   g_object_unref(pixbuf);
 
-  size = (double) (image_info.image_width * image_info.image_height * image_info.channels);
+  size = (double) image_info.image_width * image_info.image_height * image_info.channels;
   if (image_info.depth == 16)
   {
     size *= 2.0f;
