@@ -5883,7 +5883,7 @@ static int xsane_save_pnm_16_binary_gray(FILE *outfile, FILE *imagefile, const I
     }
 
     /* check for short read. */
-    if (bytes_read == image_info->image_width)
+    if (bytes_read != image_info->image_width)
     {
       char buf[TEXTBUFSIZE];
 
@@ -5901,8 +5901,8 @@ static int xsane_save_pnm_16_binary_gray(FILE *outfile, FILE *imagefile, const I
 
     for (x = 0; x < image_info->image_width; x++)
     {
-      fputc(data[3*x+0] / 256, outfile);
-      fputc(data[3*x+0] & 255, outfile);
+      fputc(data[x] / 256, outfile);
+      fputc(data[x] & 255, outfile);
     }
 
     xsane_progress_bar_set_fraction(progress_bar, (double) y / (double) image_info->image_height);
