@@ -146,7 +146,9 @@ Preferences preferences =
        1,		/* autoenhance_gamma: change gamma value with autoenhance button */
        1,		/* preselect_scan_area after preview scan */
        1,		/* auto_correct_colors after preview scan */
+#if 0 // not available in gtk3
  GTK_UPDATE_DISCONTINUOUS, /* update policy for gtk frontend sliders */
+#endif
        0,		/* medium_nr */
        0,		/* paper_orientation */
        0,		/* preset_area_definitions */
@@ -264,7 +266,9 @@ desc[] =
     {"auto-enhance-gamma",		xsane_rc_pref_int,	POFFSET(auto_enhance_gamma)},
     {"preselect-scan-area",		xsane_rc_pref_int,	POFFSET(preselect_scan_area)},
     {"auto-correct-colors",		xsane_rc_pref_int,	POFFSET(auto_correct_colors)},
+#if 0 // not available in gtk3
     {"gtk-update-policy",		xsane_rc_pref_int,	POFFSET(gtk_update_policy)},
+#endif
     {"medium-nr",			xsane_rc_pref_int,	POFFSET(medium_nr)},
     {"paper-orientation",		xsane_rc_pref_int,	POFFSET(paper_orientation)},
     {"preset-area-definitions",		xsane_rc_pref_int,	POFFSET(preset_area_definitions)},
@@ -466,7 +470,6 @@ void preferences_restore(int fd)
   }
 
   preferences.printer = NULL;
-  preferences.printer = calloc(1, sizeof(void *));
   n=-1;
   item_identified = 1;
   while (item_identified)
@@ -626,7 +629,6 @@ void preferences_restore_media(int fd)
 {
  SANE_String_Const name;
  Wire w;
- int i, n;
 
   DBG(DBG_proc, "preferences_restore_media\n");
 
@@ -666,11 +668,11 @@ void preferences_restore_media(int fd)
     DBG(DBG_info, "reading %d medium definition\n", preferences.medium_definitions);
     preferences.medium = calloc((size_t) preferences.medium_definitions, sizeof(void *));
 
-    n=0;
+    int n=0;
     while (n < preferences.medium_definitions)
     {
       preferences.medium[n] = calloc(sizeof(Preferences_medium_t), 1);
-      for (i = 0; i < NELEMS(desc_medium); ++i)
+      for (int i = 0; i < NELEMS(desc_medium); ++i)
       {
         xsane_rc_io_w_space(&w, 3);
         if (w.status)

@@ -106,14 +106,16 @@ void xsane_fax_dialog()
   xsane_add_main_accel(fax_dialog);
 
   /* set the main vbox */
-  fax_scan_vbox = gtk_vbox_new(FALSE, 0);
+  fax_scan_vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(fax_scan_vbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(fax_scan_vbox), 0);
   gtk_container_add(GTK_CONTAINER(fax_dialog), fax_scan_vbox);
   gtk_widget_show(fax_scan_vbox);
 
   /* fax project */
 
-  hbox = gtk_hbox_new(FALSE, 2);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 2);
   gtk_box_pack_start(GTK_BOX(fax_scan_vbox), hbox, FALSE, FALSE, 1);
 
@@ -121,7 +123,7 @@ void xsane_fax_dialog()
                               G_CALLBACK(xsane_fax_project_browse_filename_callback), NULL);
 
   text = gtk_entry_new();
-  xsane_back_gtk_set_tooltip(xsane.tooltips, text, DESC_FAXPROJECT);
+  xsane_back_gtk_set_tooltip(text, DESC_FAXPROJECT);
   gtk_entry_set_max_length(GTK_ENTRY(text), 128);
   gtk_entry_set_text(GTK_ENTRY(text), (char *) preferences.fax_project);
   gtk_box_pack_start(GTK_BOX(hbox), text, TRUE, TRUE, 4);
@@ -133,13 +135,15 @@ void xsane_fax_dialog()
   gtk_widget_show(text);
   gtk_widget_show(hbox);
 
-  fax_project_vbox = gtk_vbox_new(/* homogeneous */ FALSE, 0);
+  fax_project_vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(fax_project_vbox), FALSE);
   gtk_box_pack_start(GTK_BOX(fax_scan_vbox), fax_project_vbox, TRUE, TRUE, 0);
   gtk_widget_show(fax_project_vbox);
 
   /* fax receiver */
 
-  hbox = gtk_hbox_new(FALSE, 2);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 2);
   gtk_box_pack_start(GTK_BOX(fax_project_vbox), hbox, FALSE, FALSE, 1);
 
@@ -151,7 +155,7 @@ void xsane_fax_dialog()
   g_object_unref(pixbuf);
 
   text = gtk_entry_new();
-  xsane_back_gtk_set_tooltip(xsane.tooltips, text, DESC_FAXRECEIVER);
+  xsane_back_gtk_set_tooltip(text, DESC_FAXRECEIVER);
   gtk_entry_set_max_length(GTK_ENTRY(text), 128);
   gtk_box_pack_start(GTK_BOX(hbox), text, TRUE, TRUE, 4);
   g_signal_connect(G_OBJECT(text), "changed", G_CALLBACK(xsane_fax_receiver_changed_callback), NULL);
@@ -164,7 +168,7 @@ void xsane_fax_dialog()
 
   /* fine mode */
   button = gtk_check_button_new_with_label(RADIO_BUTTON_FINE_MODE);
-  xsane_back_gtk_set_tooltip(xsane.tooltips, button, DESC_FAX_FINE_MODE);
+  xsane_back_gtk_set_tooltip(button, DESC_FAX_FINE_MODE);
   gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(button), preferences.fax_fine_mode);
   gtk_box_pack_start(GTK_BOX(fax_project_vbox), button, FALSE, FALSE, 2);
   gtk_widget_show(button);
@@ -183,14 +187,15 @@ void xsane_fax_dialog()
 
   list = xsane_get_simple_list_treeview();
 
-  gtk_scrolled_window_add_with_viewport(GTK_SCROLLED_WINDOW(scrolled_window), list);
+  gtk_container_add(GTK_CONTAINER(scrolled_window), list);
 
   gtk_widget_show(list);
 
   xsane.project_list = list;
 
 
-  hbox = gtk_hbox_new(FALSE, 2);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 2);
   gtk_box_pack_start(GTK_BOX(fax_project_vbox), hbox, FALSE, FALSE, 1);
 
@@ -222,14 +227,16 @@ void xsane_fax_dialog()
   xsane.project_box = fax_project_vbox;
 
   /* set the main hbox */
-  hbox = gtk_hbox_new(FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   xsane_separator_new(fax_project_vbox, 2);
   gtk_box_pack_end(GTK_BOX(fax_scan_vbox), hbox, FALSE, FALSE, 5);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 5);
   gtk_widget_show(hbox);     
 
 
-  fax_project_exists_hbox = gtk_hbox_new(FALSE, 2);
+  fax_project_exists_hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
+  gtk_box_set_homogeneous(GTK_BOX(fax_project_exists_hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(hbox), fax_project_exists_hbox, TRUE, TRUE, 0);
 
   button = gtk_button_new_with_label(BUTTON_SEND_PROJECT);
@@ -253,8 +260,8 @@ void xsane_fax_dialog()
   /* progress bar */
   xsane.project_progress_bar = (GtkProgressBar *) gtk_progress_bar_new();
   gtk_box_pack_start(GTK_BOX(fax_scan_vbox), (GtkWidget *) xsane.project_progress_bar, FALSE, FALSE, 0);
-  gtk_progress_set_show_text(GTK_PROGRESS(xsane.project_progress_bar), TRUE);
-  gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), "");
+  gtk_progress_bar_set_show_text(xsane.project_progress_bar, TRUE);
+  gtk_progress_bar_set_text(xsane.project_progress_bar, "");
   gtk_widget_show(GTK_WIDGET(xsane.project_progress_bar));
 
 
@@ -271,10 +278,7 @@ void xsane_fax_dialog()
 static void xsane_fax_project_load()
 {
  FILE *projectfile;
- char page[TEXTBUFSIZE];
  char filename[PATH_MAX];
- int i;
- int c;
 
   DBG(DBG_proc, "xsane_fax_project_load\n");
 
@@ -315,8 +319,10 @@ static void xsane_fax_project_load()
   }
   else
   {
-    i=0;
-    c=0;
+    char page[TEXTBUFSIZE];
+
+    int i=0;
+    int c=0;
     while ((i<255) && (c != 10) && (c != EOF)) /* first line is fax status */
     {
       c = fgetc(projectfile);
@@ -404,8 +410,8 @@ static void xsane_fax_project_load()
 
   g_signal_connect(G_OBJECT(xsane.fax_receiver_entry), "changed", G_CALLBACK(xsane_fax_receiver_changed_callback), NULL);
 
-  gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), _(xsane.fax_status));
-  xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), 0.0);
+  gtk_progress_bar_set_text(xsane.project_progress_bar, _(xsane.fax_status));
+  xsane_progress_bar_set_fraction(xsane.project_progress_bar, 0.0);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -501,14 +507,14 @@ void xsane_fax_project_save()
 
     snprintf(buf, 33, "%s@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@", xsane.fax_status); /* fill 32 characters status line */
     fprintf(projectfile, "%s\n", buf); /* first line is status of mail */
-    gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), _(xsane.fax_status));
-    xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), 0.0);
+    gtk_progress_bar_set_text(xsane.project_progress_bar, _(xsane.fax_status));
+    xsane_progress_bar_set_fraction(xsane.project_progress_bar, 0.0);
   }
   else
   {
     fprintf(projectfile, "                                \n"); /* no mail status */
-    gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), "");
-    xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), 0.0);
+    gtk_progress_bar_set_text(xsane.project_progress_bar, "");
+    xsane_progress_bar_set_fraction(xsane.project_progress_bar, 0.0);
   }
 
   if (xsane.fax_receiver)
@@ -587,8 +593,8 @@ static void xsane_fax_receiver_changed_callback(GtkWidget *widget, gpointer data
 
   xsane_fax_project_save();
 
-  gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), _(xsane.fax_status));
-  xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), 0.0);
+  gtk_progress_bar_set_text(xsane.project_progress_bar, _(xsane.fax_status));
+  xsane_progress_bar_set_fraction(xsane.project_progress_bar, 0.0);
 }
 
 /* ----------------------------------------------------------------------------------------------------------------- */
@@ -761,9 +767,6 @@ static void xsane_fax_entry_rename_callback(GtkWidget *widget, gpointer data)
  GtkTreeView *list = GTK_TREE_VIEW(data);
  char *oldpage;
  char *newpage;
- char *type;
- char oldfile[PATH_MAX];
- char newfile[PATH_MAX];
 
   DBG(DBG_proc, "xsane_fax_entry_rename_callback\n");
 
@@ -784,7 +787,7 @@ static void xsane_fax_entry_rename_callback(GtkWidget *widget, gpointer data)
     gtk_tree_model_get_value(model,  &iter, 0, &val_data);
     gtk_tree_model_get_value(model,  &iter, 1, &val_type);
     oldpage = strdup(g_value_get_string(&val_data));
-    type    = strdup(g_value_get_string(&val_type));
+    char *type    = strdup(g_value_get_string(&val_type));
     g_value_unset(&val_data);
     g_value_unset(&val_type);
 
@@ -794,13 +797,15 @@ static void xsane_fax_entry_rename_callback(GtkWidget *widget, gpointer data)
     xsane_set_window_icon(rename_dialog, 0);
 
     /* set the main vbox */
-    vbox = gtk_vbox_new(FALSE, 10);
+    vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
+    gtk_box_set_homogeneous(GTK_BOX(vbox), FALSE);
     gtk_container_set_border_width(GTK_CONTAINER(vbox), 10);
     gtk_container_add(GTK_CONTAINER(rename_dialog), vbox);
     gtk_widget_show(vbox);
 
     /* set the main hbox */
-    hbox = gtk_hbox_new(FALSE, 0);
+    hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
     gtk_box_pack_end(GTK_BOX(vbox), hbox, FALSE, FALSE, 0);
     gtk_container_set_border_width(GTK_CONTAINER(hbox), 0);
     gtk_widget_show(hbox); 
@@ -813,7 +818,7 @@ static void xsane_fax_entry_rename_callback(GtkWidget *widget, gpointer data)
     gtk_widget_show(rename_dialog);
 
     text = gtk_entry_new();
-    xsane_back_gtk_set_tooltip(xsane.tooltips, text, DESC_FAXPAGENAME);
+    xsane_back_gtk_set_tooltip(text, DESC_FAXPAGENAME);
     gtk_entry_set_max_length(GTK_ENTRY(text), 64);
     gtk_entry_set_text(GTK_ENTRY(text), oldpage);
     gtk_widget_set_size_request(text, 300, -1);
@@ -821,13 +826,13 @@ static void xsane_fax_entry_rename_callback(GtkWidget *widget, gpointer data)
     gtk_widget_show(text);
 
 
-    button = gtk_button_new_from_stock(GTK_STOCK_CANCEL);
+    button = gtk_button_new_with_mnemonic(dgettext( "gtk30", "_Cancel"));
     g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_fax_entry_rename_button_callback), GINT_TO_POINTER(-1));
     gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
     gtk_widget_show(button);
 
 
-    button = gtk_button_new_from_stock(GTK_STOCK_OK);
+    button = gtk_button_new_with_mnemonic(dgettext( "gtk30", "_OK"));
     g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_fax_entry_rename_button_callback), GINT_TO_POINTER(1));
     gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
     gtk_widget_show(button);
@@ -851,6 +856,9 @@ static void xsane_fax_entry_rename_callback(GtkWidget *widget, gpointer data)
 
       xsane_convert_text_to_filename(&oldpage);
       xsane_convert_text_to_filename(&newpage);
+
+      char oldfile[PATH_MAX];
+      char newfile[PATH_MAX];
       snprintf(oldfile, sizeof(oldfile), "%s/%s%s", preferences.fax_project, oldpage, type);
       snprintf(newfile, sizeof(newfile), "%s/%s%s", preferences.fax_project, newpage, type);
 
@@ -1010,9 +1018,6 @@ static void xsane_fax_entry_insert_callback(GtkWidget *widget, gpointer data)
 static void xsane_fax_entry_delete_callback(GtkWidget *widget, gpointer data)
 {
  GtkTreeView *list = GTK_TREE_VIEW(data);
- char *page;
- char *type;
- char filename[PATH_MAX];
 
   DBG(DBG_proc, "xsane_fax_entry_delete_callback\n");
 
@@ -1028,12 +1033,14 @@ static void xsane_fax_entry_delete_callback(GtkWidget *widget, gpointer data)
     gtk_tree_model_get_value(model,  &iter, 0, &val_data);
     gtk_tree_model_get_value(model,  &iter, 1, &val_type);
 
-    page = strdup(g_value_get_string(&val_data));
-    type = strdup(g_value_get_string(&val_type));
+    char *page = strdup(g_value_get_string(&val_data));
+    char *type = strdup(g_value_get_string(&val_type));
     g_value_unset(&val_data);
     g_value_unset(&val_type);
 
     xsane_convert_text_to_filename(&page);
+
+    char filename[PATH_MAX];
     snprintf(filename, sizeof(filename), "%s/%s%s", preferences.fax_project, page, type);
     free(page);
     free(type);
@@ -1059,9 +1066,6 @@ static void xsane_fax_entry_delete_callback(GtkWidget *widget, gpointer data)
 static void xsane_fax_show_callback(GtkWidget *widget, gpointer data)
 {
  GtkTreeView *list = GTK_TREE_VIEW(data);
- char *page;
- char *type;
- char filename[PATH_MAX];
 
   DBG(DBG_proc, "xsane_fax_entry_show_callback\n");
 
@@ -1077,12 +1081,14 @@ static void xsane_fax_show_callback(GtkWidget *widget, gpointer data)
     gtk_tree_model_get_value(model,  &iter, 0, &val_data);
     gtk_tree_model_get_value(model,  &iter, 1, &val_type);
 
-    page = strdup(g_value_get_string(&val_data));
-    type = strdup(g_value_get_string(&val_type));
+    char *page = strdup(g_value_get_string(&val_data));
+    char *type = strdup(g_value_get_string(&val_type));
     g_value_unset(&val_data);
     g_value_unset(&val_type);
 
     xsane_convert_text_to_filename(&page);
+
+    char filename[PATH_MAX];
     snprintf(filename, sizeof(filename), "%s/%s%s", preferences.fax_project, page, type);
 
     if (!strncmp(type, ".pnm", 4))
@@ -1153,7 +1159,6 @@ static void xsane_fax_show_callback(GtkWidget *widget, gpointer data)
 
 static int xsane_fax_convert_pnm_to_ps(const char *source_filename, const char *fax_filename)
 {
- FILE *outfile;
  FILE *infile;
  Image_info image_info;
  char buf[BIGTEXTBUFSIZE];		// size: make compiler happy
@@ -1161,8 +1166,8 @@ static int xsane_fax_convert_pnm_to_ps(const char *source_filename, const char *
 
   /* open progressbar */
   snprintf(buf, sizeof(buf), "%s - %s", PROGRESS_CONVERTING_DATA, source_filename);
-  gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), buf);
-  xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), 0.0);
+  gtk_progress_bar_set_text(xsane.project_progress_bar, buf);
+  xsane_progress_bar_set_fraction(xsane.project_progress_bar, 0.0);
 
   while (gtk_events_pending())
   {
@@ -1180,7 +1185,7 @@ static int xsane_fax_convert_pnm_to_ps(const char *source_filename, const char *
     }
 
     umask((mode_t) preferences.image_umask); /* define image file permissions */   
-    outfile = fopen(fax_filename, "wb"); /* b = binary mode for win32 */
+    FILE *outfile = fopen(fax_filename, "wb"); /* b = binary mode for win32 */
     umask(XSANE_DEFAULT_UMASK); /* define new file permissions */   
     if (outfile != 0)
     {
@@ -1228,8 +1233,8 @@ static int xsane_fax_convert_pnm_to_ps(const char *source_filename, const char *
     xsane_back_gtk_error(buf, TRUE);
   }
 
-  gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), "");
-  xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), 0.0);
+  gtk_progress_bar_set_text(xsane.project_progress_bar, "");
+  xsane_progress_bar_set_fraction(xsane.project_progress_bar, 0.0);
 
   while (gtk_events_pending())
   {
@@ -1244,17 +1249,8 @@ static int xsane_fax_convert_pnm_to_ps(const char *source_filename, const char *
 
 static void xsane_fax_send()
 {
- char *page;
- char *type;
- const char *fax_type=".ps";
  GtkTreeView *list = GTK_TREE_VIEW(xsane.project_list);
  pid_t pid;
- char *arg[1000];
- char buf[TEXTBUFSIZE];
- char source_filename[PATH_MAX];
- char fax_filename[PATH_MAX];
- int argnr = 0;
- int i;
 
   DBG(DBG_proc, "xsane_fax_send\n");
 
@@ -1265,8 +1261,11 @@ static void xsane_fax_send()
 
   if (iter_valid)
   {
+    const char *fax_type=".ps";
+
     if (!xsane_front_gtk_option_defined(xsane.fax_receiver))
     {
+      char buf[TEXTBUFSIZE];
       snprintf(buf, sizeof(buf), "%s\n", ERR_SENDFAX_RECEIVER_MISSING);
       xsane_back_gtk_error(buf, TRUE);
       return;
@@ -1275,7 +1274,8 @@ static void xsane_fax_send()
     xsane_set_sensitivity(FALSE);
     /* gtk_widget_set_sensitive(xsane.project_dialog, FALSE); */
 
-    argnr = xsane_parse_options(preferences.fax_command, (const char **)arg);
+    char *arg[1000];
+    int argnr = xsane_parse_options(preferences.fax_command, (const char **)arg);
 
     if (preferences.fax_fine_mode) /* fine mode */
     {
@@ -1309,27 +1309,31 @@ static void xsane_fax_send()
       GValue value_type=G_VALUE_INIT;
       gtk_tree_model_get_value(model, &iter, 0, &value_data);
       gtk_tree_model_get_value(model, &iter, 1, &value_type);
-      page = strdup(g_value_get_string(&value_data));
-      type = strdup(g_value_get_string(&value_type));
+      char *page = strdup(g_value_get_string(&value_data));
+      char *type = strdup(g_value_get_string(&value_type));
       g_value_unset(&value_data);
       g_value_unset(&value_type);
 
       xsane_convert_text_to_filename(&page);
+
+      char source_filename[PATH_MAX];
       snprintf(source_filename, sizeof(source_filename), "%s/%s%s", preferences.fax_project, page, type);
+
+      char fax_filename[PATH_MAX];
       snprintf(fax_filename, sizeof(fax_filename), "%s/%s-fax%s", preferences.fax_project, page, fax_type);
       if (xsane_create_secure_file(fax_filename)) /* remove possibly existing symbolic links for security */
       {
-       char buf[BIGTEXTBUFSIZE]; // size: make c compiler happy
+       char err_buf[BIGTEXTBUFSIZE]; // size: make c compiler happy
 
         free(type);
         free(page);
-        for (i=0; i<argnr; i++)
+        for (int i=0; i<argnr; i++)
         {
           free(arg[i]);
         }
 
-        snprintf(buf, sizeof(buf), "%s %s %s\n", ERR_DURING_SAVE, ERR_CREATE_SECURE_FILE, fax_filename);
-        xsane_back_gtk_error(buf, TRUE);
+        snprintf(err_buf, sizeof(err_buf), "%s %s %s\n", ERR_DURING_SAVE, ERR_CREATE_SECURE_FILE, fax_filename);
+        xsane_back_gtk_error(err_buf, TRUE);
        return; /* error */
       }
 
@@ -1392,7 +1396,7 @@ static void xsane_fax_send()
       xsane_front_gtk_add_process_to_list(pid); /* add pid to child process list */
     }
 
-    for (i=0; i<argnr; i++)
+    for (int i=0; i<argnr; i++)
     {
       free(arg[i]);
     }
@@ -1403,8 +1407,8 @@ static void xsane_fax_send()
     }
     xsane.fax_status = strdup(TEXT_FAX_STATUS_QUEUEING_FAX);
     xsane_fax_project_update_project_status();
-    gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), _(xsane.fax_status));
-    xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), 0.0);
+    gtk_progress_bar_set_text(xsane.project_progress_bar, _(xsane.fax_status));
+    xsane_progress_bar_set_fraction(xsane.project_progress_bar, 0.0);
 
     while (pid)
     {
@@ -1423,18 +1427,20 @@ static void xsane_fax_send()
     }
 
     /* delete created fax files */
-    gboolean iter_valid = gtk_tree_model_get_iter_first(model, &iter);
+    iter_valid = gtk_tree_model_get_iter_first(model, &iter);
 
     while (iter_valid)
     {
       GValue value_data=G_VALUE_INIT;
       gtk_tree_model_get_value(model, &iter, 1, &value_data);
-      char *page = strdup(g_value_get_string(&value_data));
+      char *rem_page = strdup(g_value_get_string(&value_data));
       g_value_unset(&value_data);
 
-      xsane_convert_text_to_filename(&page);
-      snprintf(fax_filename, sizeof(fax_filename), "%s/%s-fax%s", preferences.fax_project, page, fax_type);
-      free(page);
+      xsane_convert_text_to_filename(&rem_page);
+
+      char fax_filename[PATH_MAX];
+      snprintf(fax_filename, sizeof(fax_filename), "%s/%s-fax%s", preferences.fax_project, rem_page, fax_type);
+      free(rem_page);
 
       DBG(DBG_info, "removing %s\n", fax_filename);
       remove(fax_filename);
@@ -1444,8 +1450,8 @@ static void xsane_fax_send()
 
     xsane.fax_status = strdup(TEXT_FAX_STATUS_FAX_QUEUED);
     xsane_fax_project_update_project_status();
-    gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), _(xsane.fax_status));
-    xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), 0.0);
+    gtk_progress_bar_set_text(xsane.project_progress_bar, _(xsane.fax_status));
+    xsane_progress_bar_set_fraction(xsane.project_progress_bar, 0.0);
 
     xsane_set_sensitivity(TRUE);
 

@@ -29,14 +29,6 @@
 
 /* needed for most of the xsane sources: */
 
-#ifdef _AIX
-# include <lalloca.h>
-#endif
-
-#if defined(__hpux) || defined(__sgi)
-# include <alloca.h>
-#endif
-
 #include <assert.h>
 #include <errno.h>
 #include <memory.h>
@@ -68,6 +60,7 @@
 #include <gdk/gdkkeysyms.h>
 #include <gdk/gdk.h>
 #include <gtk/gtk.h>
+#include "gimpruler.h"
 
 #ifdef HAVE_LIBLCMS
 # ifdef HAVE_LIBLCMS2
@@ -614,6 +607,10 @@ typedef struct XsaneChildprocess
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
+typedef void (*XsaneCancelCallback)(int *cancel_data_pointer);
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
 typedef struct Xsane
 {
     SANE_Int sane_backend_versioncode;
@@ -637,9 +634,6 @@ typedef struct Xsane
     GtkWidget *xsaneprinter_widget;
 
     GtkAccelGroup *accelerator_group;
-    GtkTooltips *tooltips;
-    GdkColor tooltips_fg;
-    GdkColor tooltips_bg;
 
     SANE_Handle *dev;
     const char *dev_name;
@@ -713,7 +707,7 @@ typedef struct Xsane
     GtkWidget *info_label;
     GObject *start_button;
     GObject *cancel_button;
-    GCallback cancel_callback;
+    XsaneCancelCallback cancel_callback;
     Viewer    *viewer_list;
     Preview   *preview;
     guint preview_gamma_size;
