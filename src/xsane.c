@@ -5232,6 +5232,7 @@ static void xsane_device_dialog(void)
 
   /* set the main vbox */
   xsane_window = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  xsane.main_dialog_window = xsane_window;
   gtk_box_set_homogeneous(GTK_BOX(xsane_window), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(xsane_window), 0);
   gtk_container_add(GTK_CONTAINER(xsane.dialog), xsane_window);
@@ -5289,6 +5290,7 @@ static void xsane_device_dialog(void)
     gtk_window_set_resizable(GTK_WINDOW(xsane.dialog), FALSE);
 
     xsane_vbox_main = gtk_box_new(GTK_ORIENTATION_VERTICAL, 5); /* we need this to set the wanted borders */
+    xsane.main_dialog_vbox = xsane_vbox_main;
     gtk_box_set_homogeneous(GTK_BOX(xsane_vbox_main), TRUE);
     gtk_container_set_border_width(GTK_CONTAINER(xsane_vbox_main), 5);
     gtk_container_add(GTK_CONTAINER(xsane_window), xsane_vbox_main);          
@@ -5296,7 +5298,6 @@ static void xsane_device_dialog(void)
   else /* scrolled window: create a scrolled window and put it into the xsane dialog box */
   {
     gtk_window_set_default_size(GTK_WINDOW(xsane.dialog), XSANE_DIALOG_WIDTH, XSANE_DIALOG_HEIGHT); /* set default size */
-
                                               /* shrink grow auto_shrink */
     gtk_window_set_resizable(GTK_WINDOW(xsane.dialog), TRUE); /* allow resizing */
 
@@ -5307,13 +5308,13 @@ static void xsane_device_dialog(void)
     gtk_widget_show(xsane.main_dialog_scrolled);
 
     xsane_vbox_main = gtk_box_new(GTK_ORIENTATION_VERTICAL, 5);
+    xsane.main_dialog_vbox = xsane_vbox_main;
     gtk_box_set_homogeneous(GTK_BOX(xsane_vbox_main), TRUE);
     gtk_container_set_border_width(GTK_CONTAINER(xsane_vbox_main), 5);
     gtk_container_add(GTK_CONTAINER(xsane.main_dialog_scrolled), xsane_vbox_main);
 
     gtk_widget_set_hexpand(xsane.main_dialog_scrolled, TRUE);
     gtk_widget_set_vexpand(xsane.main_dialog_scrolled, TRUE);
-    gtk_window_resize(GTK_WINDOW(xsane.dialog), 1, 1);
   }
 
   /* create  a subwindow so the main dialog keeps its position on rebuilds: */

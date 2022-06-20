@@ -675,6 +675,8 @@ typedef struct Xsane
     GtkWidget *standard_options_dialog;
     GtkWidget *advanced_options_dialog;
     GtkWidget *main_dialog_scrolled;
+    GtkWidget *main_dialog_vbox;
+    GtkWidget *main_dialog_window;
     GtkWidget *histogram_dialog;
     GtkWidget *gamma_dialog;
 
