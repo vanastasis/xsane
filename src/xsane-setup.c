@@ -549,6 +549,43 @@ static void xsane_setup_display_apply_changes(GtkWidget *widget, gpointer data)
 
   xsane_update_bool(xsane_setup.main_window_fixed_button,          &preferences.main_window_fixed);
 
+  if (xsane.main_window_fixed != preferences.main_window_fixed)
+  {
+    xsane.main_window_fixed = preferences.main_window_fixed;
+    if (xsane.main_window_fixed)
+    {
+      gtk_window_set_resizable(GTK_WINDOW(xsane.dialog), FALSE);
+
+      g_object_ref(xsane.main_dialog_vbox);
+      gtk_container_remove(GTK_CONTAINER(xsane.main_dialog_scrolled), xsane.main_dialog_vbox);
+      gtk_container_remove(GTK_CONTAINER(xsane.main_dialog_window), xsane.main_dialog_scrolled);
+      gtk_container_add(GTK_CONTAINER(xsane.main_dialog_window), xsane.main_dialog_vbox);
+      g_object_unref(xsane.main_dialog_vbox);
+
+      gtk_window_resize(GTK_WINDOW(xsane.dialog), 1, 1);
+      gtk_widget_show(xsane.dialog);
+    }
+    else
+    {
+      gtk_window_set_resizable(GTK_WINDOW(xsane.dialog), TRUE); /* allow resizing */
+
+      xsane.main_dialog_scrolled = gtk_scrolled_window_new(0, 0);
+      gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(xsane.main_dialog_scrolled), GTK_POLICY_AUTOMATIC, GTK_POLICY_AUTOMATIC);
+      gtk_container_add(GTK_CONTAINER(xsane.main_dialog_window), xsane.main_dialog_scrolled);
+      gtk_widget_show(xsane.main_dialog_scrolled);
+
+      g_object_ref(xsane.main_dialog_vbox);
+      gtk_container_remove(GTK_CONTAINER(xsane.main_dialog_window), xsane.main_dialog_vbox);
+      gtk_container_add(GTK_CONTAINER(xsane.main_dialog_scrolled), xsane.main_dialog_vbox);
+      g_object_unref(xsane.main_dialog_vbox);
+
+      gtk_widget_set_hexpand(xsane.main_dialog_scrolled, TRUE);
+      gtk_widget_set_vexpand(xsane.main_dialog_scrolled, TRUE);
+      gtk_window_resize(GTK_WINDOW(xsane.dialog), XSANE_DIALOG_WIDTH, XSANE_DIALOG_HEIGHT);
+      gtk_widget_show(xsane.dialog);
+    }
+  }
+
   preferences.show_range_mode = xsane_setup.show_range_mode;
 
   xsane_update_double(xsane_setup.preview_gamma_entry,             &preferences.preview_gamma);
