@@ -48,7 +48,7 @@
 
 static int xsane_generate_dummy_filename(int conversion_level);
 static gboolean xsane_read_image_data(GIOChannel* source, GIOCondition cond, gpointer data);
-static RETSIGTYPE xsane_sigpipe_handler(int signal);
+static void xsane_sigpipe_handler(int signal);
 static int xsane_test_multi_scan(void);
 void xsane_scan_done(SANE_Status status);
 void xsane_cancel(void);
@@ -894,7 +894,7 @@ static gboolean xsane_read_image_data(GIOChannel* source, GIOCondition cond, gpo
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static RETSIGTYPE xsane_sigpipe_handler(int signal)
+static void xsane_sigpipe_handler(int signal)
 /* this is to catch a broken pipe while writing to printercommand */
 {
   DBG(DBG_proc, "xsane_sigpipe_handler\n");

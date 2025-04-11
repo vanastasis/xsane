@@ -168,8 +168,8 @@ void xsane_pref_save(void);
 static int xsane_pref_restore(void);
 static void xsane_pref_save_media(void);
 static void xsane_pref_restore_media(void);
-static RETSIGTYPE xsane_quit_handler(int signal);
-static RETSIGTYPE xsane_sigchld_handler(int signal);
+static void xsane_quit_handler(int signal);
+static void xsane_sigchld_handler(int signal);
 static void xsane_quit(void);
 static void xsane_exit(void);
 static gint xsane_standard_option_win_delete(GtkWidget *widget, gpointer data);
@@ -190,7 +190,6 @@ static void xsane_info_dialog(GtkWidget *widget, gpointer data);
 static void xsane_about_dialog(GtkWidget *widget, gpointer data);
 static void xsane_about_translation_dialog(GtkWidget *widget, gpointer data);
 static void xsane_pref_toggle_tooltips(GtkWidget *widget, gpointer data);
-static void xsane_show_eula(GtkWidget *widget, gpointer data);
 static void xsane_show_gpl(GtkWidget *widget, gpointer data);
 static void xsane_show_doc(GtkWidget *widget, gpointer data);
 static GtkWidget *xsane_view_build_menu(void);
@@ -2054,7 +2053,7 @@ static int xsane_pref_restore(void)
 {
  char filename[PATH_MAX];
  int fd;
- int result = TRUE;
+ int result = FALSE;
  int i;
 
   DBG(DBG_proc, "xsane_pref_restore\n");
@@ -2068,6 +2067,7 @@ static int xsane_pref_restore(void)
     preferences_restore(fd);
     close(fd);
 
+#if 0
     /* the version test only is done for the local xsane.rc file because each user */
     /* shall accept (or not) the license for xsane */
     if (preferences.xsane_version_str)
@@ -2077,6 +2077,7 @@ static int xsane_pref_restore(void)
         result = FALSE; /* this version already has been started */
       }
     }
+#endif
   }
   else /* no local sane file, look for system file */
   {
@@ -2430,7 +2431,7 @@ static void xsane_pref_restore_media(void)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static RETSIGTYPE xsane_quit_handler(int signal)
+static void xsane_quit_handler(int signal)
 {
   DBG(DBG_proc, "xsane_quit_handler\n");
 
@@ -2439,7 +2440,7 @@ static RETSIGTYPE xsane_quit_handler(int signal)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static RETSIGTYPE xsane_sigchld_handler(int signal)
+static void xsane_sigchld_handler(int signal)
 {
  int status;
  XsaneChildprocess **childprocess_listptr = &xsane.childprocess_list;
@@ -3835,13 +3836,6 @@ static void xsane_pref_toggle_tooltips(GtkWidget *widget, gpointer data)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void xsane_show_eula(GtkWidget *widget, gpointer data)
-{
-  xsane_display_eula(0);
-}
-
-/* ---------------------------------------------------------------------------------------------------------------------- */
-
 static void xsane_show_gpl(GtkWidget *widget, gpointer data)
 {
   xsane_display_gpl();
@@ -4532,14 +4526,6 @@ static GtkWidget *xsane_help_build_menu(void)
   gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
   gtk_widget_show(item);
 
-
-  /* XSane eula */
-
-  item = gtk_menu_item_new_with_label(MENU_ITEM_XSANE_EULA);
-  gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
-  g_signal_connect(G_OBJECT(item), "activate", G_CALLBACK(xsane_show_eula), NULL);
-  gtk_widget_add_accelerator(item, "activate", xsane.accelerator_group, GDK_KEY_F8, 0, GTK_ACCEL_VISIBLE | DEF_GTK_ACCEL_LOCKED);
-  gtk_widget_show(item);
 
   /* gpl */
 
@@ -5982,7 +5968,10 @@ static int xsane_init(int argc, char **argv)
     xsane.xsane_rc_set_filename = strdup("xsane"); /* ".rc" is appended later */
   }
 
+  xsane_pref_restore();
+  xsane_pref_save();
 
+#if 0
   if (xsane_pref_restore()) /* restore preferences, returns TRUE if license is not accpted yet */
   {
     if (xsane_display_eula(1)) /* show license and ask for accept/not accept */
@@ -5995,7 +5984,7 @@ static int xsane_init(int argc, char **argv)
       xsane_pref_save();
     }
   }
-
+#endif
   xsane_pref_restore_media();
 
 #ifndef HAVE_OS2_H
@@ -6010,22 +5999,6 @@ static int xsane_init(int argc, char **argv)
 #endif
 
   sane_init(&xsane.sane_backend_versioncode, (void *) xsane_authorization_callback);
-
-  if (SANE_VERSION_MAJOR(xsane.sane_backend_versioncode) != SANE_V_MAJOR)
-  {
-    DBG(DBG_error0, "\n\n"
-                    "%s %s:\n"
-                    "  %s\n"
-                    "  %s %d\n"
-                    "  %s %d\n"
-                    "%s\n\n",
-                    xsane.prog_name, ERR_ERROR,
-                    ERR_MAJOR_VERSION_NR_CONFLICT,
-                    ERR_XSANE_MAJOR_VERSION, SANE_V_MAJOR,
-                    ERR_BACKEND_MAJOR_VERSION, SANE_VERSION_MAJOR(xsane.sane_backend_versioncode),
-                    ERR_PROGRAM_ABORTED);
-    return 3;
-  }
 
   device_scanning_dialog = gtk_window_new(GTK_WINDOW_TOPLEVEL);
   gtk_window_set_position(GTK_WINDOW(device_scanning_dialog), GTK_WIN_POS_CENTER);
