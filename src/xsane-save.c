@@ -4193,7 +4193,7 @@ static void xsane_save_pdf_create_page_header(FILE *outfile, struct pdf_xref *xr
   fprintf(outfile, "       /Parent 3 0 R\n");
   fprintf(outfile, "       /MediaBox [%d %d %d %d]\n", box_left, box_bottom, box_right, box_top);
   fprintf(outfile, "       /Contents %d 0 R\n", page * 2 + 5);
-  fprintf(outfile, "       /Resources << /ProcSet %d 0 R >>\n", page * 2 + 6);
+  fprintf(outfile, "       /Resources << >>\n");
   fprintf(outfile, "    >>\n");
   fprintf(outfile, "endobj\n");
   fprintf(outfile, "\n");
@@ -4277,11 +4277,6 @@ void xsane_save_pdf_create_document_trailer(FILE *outfile, struct pdf_xref *xref
 
   /* Offset of object 6, for xref */
   xref->obj[pages * 2 + 6] = (unsigned long) ftell(outfile);
-
-  fprintf(outfile, "%d 0 obj\n", pages * 2 + 6);
-  fprintf(outfile, "    [/PDF]\n");
-  fprintf(outfile, "endobj\n");
-  fprintf(outfile, "\n");
 
   /* Offset of object 7, for xref */
   xref->obj[pages * 2 + 7] = (unsigned long) ftell(outfile);
