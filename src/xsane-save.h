@@ -50,7 +50,7 @@ struct pdf_xref
 
 
 extern int xsane_create_secure_file(const char *filename);
-extern void xsane_cancel_save();
+extern void xsane_cancel_save(int *cancel_save);
 extern void xsane_convert_text_to_filename(char **filename);
 extern size_t xsane_get_filesize(const char *filename);
 extern void xsane_ensure_counter_in_filename(char **filename, int counter_len);
