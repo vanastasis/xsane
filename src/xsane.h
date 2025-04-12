@@ -60,6 +60,7 @@
 #include <gdk/gdkkeysyms.h>
 #include <gdk/gdk.h>
 #include <gtk/gtk.h>
+#include "gimpruler.h"
 
 #ifdef HAVE_LIBLCMS
 # ifdef HAVE_LIBLCMS2
@@ -606,6 +607,10 @@ typedef struct XsaneChildprocess
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
+typedef void (*XsaneCancelCallback)(int *cancel_data_pointer);
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
 typedef struct Xsane
 {
     SANE_Int sane_backend_versioncode;
@@ -629,9 +634,6 @@ typedef struct Xsane
     GtkWidget *xsaneprinter_widget;
 
     GtkAccelGroup *accelerator_group;
-    GtkTooltips *tooltips;
-    GdkColor tooltips_fg;
-    GdkColor tooltips_bg;
 
     SANE_Handle *dev;
     const char *dev_name;
@@ -673,6 +675,8 @@ typedef struct Xsane
     GtkWidget *standard_options_dialog;
     GtkWidget *advanced_options_dialog;
     GtkWidget *main_dialog_scrolled;
+    GtkWidget *main_dialog_vbox;
+    GtkWidget *main_dialog_window;
     GtkWidget *histogram_dialog;
     GtkWidget *gamma_dialog;
 
@@ -705,7 +709,7 @@ typedef struct Xsane
     GtkWidget *info_label;
     GObject *start_button;
     GObject *cancel_button;
-    GCallback cancel_callback;
+    XsaneCancelCallback cancel_callback;
     Viewer    *viewer_list;
     Preview   *preview;
     guint preview_gamma_size;

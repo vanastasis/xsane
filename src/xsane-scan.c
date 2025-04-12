@@ -48,7 +48,7 @@
 
 static int xsane_generate_dummy_filename(int conversion_level);
 static gboolean xsane_read_image_data(GIOChannel* source, GIOCondition cond, gpointer data);
-static RETSIGTYPE xsane_sigpipe_handler(int signal);
+static void xsane_sigpipe_handler(int signal);
 static int xsane_test_multi_scan(void);
 void xsane_scan_done(SANE_Status status);
 void xsane_cancel(void);
@@ -894,7 +894,7 @@ static gboolean xsane_read_image_data(GIOChannel* source, GIOCondition cond, gpo
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static RETSIGTYPE xsane_sigpipe_handler(int signal)
+static void xsane_sigpipe_handler(int signal)
 /* this is to catch a broken pipe while writing to printercommand */
 {
   DBG(DBG_proc, "xsane_sigpipe_handler\n");
@@ -948,7 +948,7 @@ static int xsane_reduce_to_lineart()
  int abort = 0;
 
   /* open progressbar */
-  xsane_progress_new(PROGRESS_PACKING_DATA, PROGRESS_TRANSFERRING_DATA, G_CALLBACK(xsane_cancel_save), &xsane.cancel_save);
+  xsane_progress_new(PROGRESS_PACKING_DATA, PROGRESS_TRANSFERRING_DATA, xsane_cancel_save, &xsane.cancel_save);
   while (gtk_events_pending())
   {
     gtk_main_iteration();
@@ -1134,7 +1134,7 @@ void xsane_scan_done(SANE_Status status)
           char *old_dummy_filename;
 
           /* open progressbar */
-          xsane_progress_new(PROGRESS_ROTATING_DATA, PROGRESS_TRANSFERRING_DATA, G_CALLBACK(xsane_cancel_save), &xsane.cancel_save);
+          xsane_progress_new(PROGRESS_ROTATING_DATA, PROGRESS_TRANSFERRING_DATA, xsane_cancel_save, &xsane.cancel_save);
           while (gtk_events_pending())
           {
             gtk_main_iteration();
@@ -1254,7 +1254,7 @@ void xsane_scan_done(SANE_Status status)
       { /* ok, we have to do a transformation */
 
         /* open progressbar */
-        xsane_progress_new(PROGRESS_CONVERTING_DATA, PROGRESS_TRANSFERRING_DATA, G_CALLBACK(xsane_cancel_save), &xsane.cancel_save);
+        xsane_progress_new(PROGRESS_CONVERTING_DATA, PROGRESS_TRANSFERRING_DATA, xsane_cancel_save, &xsane.cancel_save);
         while (gtk_events_pending())
         {
           gtk_main_iteration();
@@ -1313,7 +1313,7 @@ void xsane_scan_done(SANE_Status status)
       }
 
       /* open progressbar */
-      xsane_progress_new(PROGRESS_CONVERTING_DATA, PROGRESS_TRANSFERRING_DATA, G_CALLBACK(xsane_cancel_save), &xsane.cancel_save);
+      xsane_progress_new(PROGRESS_CONVERTING_DATA, PROGRESS_TRANSFERRING_DATA, xsane_cancel_save, &xsane.cancel_save);
 
       while (gtk_events_pending())
       {
@@ -1489,8 +1489,8 @@ void xsane_scan_done(SANE_Status status)
 
       xsane_multipage_project_save();
 
-      gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), _(xsane.multipage_status));
-      xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), 0.0);
+      gtk_progress_bar_set_text(xsane.project_progress_bar, _(xsane.multipage_status));
+      xsane_progress_bar_set_fraction(xsane.project_progress_bar, 0.0);
     }
     else if (xsane.xsane_mode == XSANE_FAX)
     {
@@ -1528,8 +1528,8 @@ void xsane_scan_done(SANE_Status status)
 
       xsane_fax_project_save();
 
-      gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), _(xsane.fax_status));
-      xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), 0.0);
+      gtk_progress_bar_set_text(xsane.project_progress_bar, _(xsane.fax_status));
+      xsane_progress_bar_set_fraction(xsane.project_progress_bar, 0.0);
     }
 #ifdef XSANE_ACTIVATE_EMAIL
     else if (xsane.xsane_mode == XSANE_EMAIL)
@@ -1568,8 +1568,8 @@ void xsane_scan_done(SANE_Status status)
 
       xsane_email_project_save();
 
-      gtk_progress_set_format_string(GTK_PROGRESS(xsane.project_progress_bar), _(xsane.email_status));
-      xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(xsane.project_progress_bar), 0.0);
+      gtk_progress_bar_set_text(xsane.project_progress_bar, _(xsane.email_status));
+      xsane_progress_bar_set_fraction(xsane.project_progress_bar, 0.0);
     }
 #endif
   }
@@ -1836,13 +1836,20 @@ static void xsane_start_scan(void)
   
   if (preferences.adf_pages_max > 1)
   {
-    char buf2[TEXTBUFSIZE];
-    snprintf(buf2, sizeof(buf2), "%s (%d/%d)", PROGRESS_SCANNING, xsane.adf_page_counter+1, preferences.adf_pages_max);
-    xsane_progress_new(buf, buf2, G_CALLBACK(xsane_cancel), NULL);
+   char buf2[TEXTBUFSIZE];
+    if (preferences.adf_pages_max > 1)
+    {
+      snprintf(buf2, sizeof(buf2), "%s (%d/%d)", PROGRESS_SCANNING, xsane.adf_page_counter+1, preferences.adf_pages_max);
+    }
+    else
+    {
+      snprintf(buf2, sizeof(buf2), "%s (%d)", PROGRESS_SCANNING, xsane.adf_page_counter+1);
+    }
+    xsane_progress_new(buf, buf2, (XsaneCancelCallback) xsane_cancel, NULL);
   }
   else
   {
-    xsane_progress_new(buf, PROGRESS_SCANNING, G_CALLBACK(xsane_cancel), NULL);
+    xsane_progress_new(buf, PROGRESS_SCANNING, (XsaneCancelCallback) xsane_cancel, NULL);
   }
 
   while (gtk_events_pending())

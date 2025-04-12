@@ -157,7 +157,7 @@ static gint xsane_viewer_close_callback(GtkWidget *widget, gpointer data)
 
   if (v->block_actions) /* actions blocked: return */
   {
-    gdk_beep();
+    gdk_display_beep(gdk_display_get_default());
     DBG(DBG_info, "xsane_viewer_close_callback: actions are blocked\n");
    return TRUE;
   }
@@ -260,7 +260,7 @@ static void xsane_viewer_save_callback(GtkWidget *window, gpointer data)
 
   if (v->block_actions) /* actions blocked: return */
   {
-    gdk_beep();
+    gdk_display_beep(gdk_display_get_default());
     DBG(DBG_info, "xsane_viewer_save_callback: actions are blocked\n");
    return;
   }
@@ -350,7 +350,7 @@ static void xsane_viewer_save_callback(GtkWidget *window, gpointer data)
     }
 
     snprintf(buf, sizeof(buf), "%s: %s", PROGRESS_SAVING_DATA, v->output_filename);
-    gtk_progress_set_format_string(GTK_PROGRESS(v->progress_bar), buf);
+    gtk_progress_bar_set_text(v->progress_bar, buf);
 
     xsane_copy_file_by_name(v->output_filename, v->filename, v->progress_bar, &v->cancel_save);
   }
@@ -400,7 +400,7 @@ static void xsane_viewer_ocr_callback(GtkWidget *window, gpointer data)
 
   if (v->block_actions) /* actions blocked: return */
   {
-    gdk_beep();
+    gdk_display_beep(gdk_display_get_default());
     DBG(DBG_info, "xsane_viewer_ocr_callback: actions are blocked\n");
    return;
   }
@@ -449,7 +449,7 @@ static void xsane_viewer_clone_callback(GtkWidget *window, gpointer data)
 
   if (v->block_actions) /* actions blocked: return */
   {
-    gdk_beep();
+    gdk_display_beep(gdk_display_get_default());
     DBG(DBG_info, "xsane_viewer_clone_callback: actions are blocked\n");
    return;
   }
@@ -459,7 +459,7 @@ static void xsane_viewer_clone_callback(GtkWidget *window, gpointer data)
   xsane_viewer_set_sensitivity(v, FALSE);
 
   xsane_back_gtk_make_path(sizeof(outfilename), outfilename, 0, 0, "xsane-viewer-", xsane.dev_name, ".ppm", XSANE_PATH_TMP);
-  gtk_progress_set_format_string(GTK_PROGRESS(v->progress_bar), PROGRESS_CLONING_DATA);
+  gtk_progress_bar_set_text(v->progress_bar, PROGRESS_CLONING_DATA);
   xsane_copy_file_by_name(outfilename, v->filename, v->progress_bar, &v->cancel_save);
 
   xsane_viewer_set_sensitivity(v, TRUE);
@@ -589,7 +589,7 @@ static void xsane_viewer_scale_callback(GtkWidget *window, gpointer data)
 
   if (v->block_actions == TRUE) /* actions blocked: return */
   {
-    gdk_beep();
+    gdk_display_beep(gdk_display_get_default());
     DBG(DBG_info, "xsane_viewer_scale_callback: actions are blocked\n");
    return;
   }
@@ -658,7 +658,8 @@ static void xsane_viewer_scale_callback(GtkWidget *window, gpointer data)
   gtk_container_add(GTK_CONTAINER(selection_dialog), frame);
   gtk_widget_show(frame);
 
-  vbox = gtk_vbox_new(FALSE, 5);
+  vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 5);
+  gtk_box_set_homogeneous(GTK_BOX(vbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(vbox), 4); 
   gtk_container_add(GTK_CONTAINER(frame), vbox);
   gtk_widget_show(vbox);
@@ -673,7 +674,8 @@ static void xsane_viewer_scale_callback(GtkWidget *window, gpointer data)
 
   if (v->bind_scale)
   {
-    hbox = gtk_hbox_new(FALSE, 0);
+    hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
     gtk_container_set_border_width(GTK_CONTAINER(hbox), 4); 
     gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
     gtk_widget_show(hbox);
@@ -699,7 +701,7 @@ static void xsane_viewer_scale_callback(GtkWidget *window, gpointer data)
     gtk_widget_set_size_request(spinbutton, 80, -1);
     gtk_box_pack_start(GTK_BOX(hbox), spinbutton, FALSE, FALSE, 0);
     gtk_widget_show(spinbutton);
-    xsane_back_gtk_set_tooltip(xsane.tooltips, spinbutton, DESC_SCALE_WIDTH); 
+    xsane_back_gtk_set_tooltip(spinbutton, DESC_SCALE_WIDTH); 
 
     /* y-size */
     pixbuf = gdk_pixbuf_new_from_xpm_data(size_y_xpm);
@@ -715,7 +717,7 @@ static void xsane_viewer_scale_callback(GtkWidget *window, gpointer data)
     gtk_widget_set_size_request(spinbutton, 80, -1);
     gtk_box_pack_start(GTK_BOX(hbox), spinbutton, FALSE, FALSE, 0);
     gtk_widget_show(spinbutton);
-    xsane_back_gtk_set_tooltip(xsane.tooltips, spinbutton, DESC_SCALE_HEIGHT); 
+    xsane_back_gtk_set_tooltip(spinbutton, DESC_SCALE_HEIGHT); 
 
     g_object_set_data(G_OBJECT(scale_widget), "size-x-adjustment", (void *) adjustment_size_x);
     g_object_set_data(G_OBJECT(scale_widget), "size-y-adjustment", (void *) adjustment_size_y);
@@ -735,7 +737,8 @@ static void xsane_viewer_scale_callback(GtkWidget *window, gpointer data)
   else
   {
     /* X */
-    hbox = gtk_hbox_new(FALSE, 0);
+    hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
     gtk_container_set_border_width(GTK_CONTAINER(hbox), 4); 
     gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
     gtk_widget_show(hbox);
@@ -761,7 +764,7 @@ static void xsane_viewer_scale_callback(GtkWidget *window, gpointer data)
     gtk_widget_set_size_request(spinbutton, 80, -1);
     gtk_box_pack_start(GTK_BOX(hbox), spinbutton, FALSE, FALSE, 0);
     gtk_widget_show(spinbutton);
-    xsane_back_gtk_set_tooltip(xsane.tooltips, spinbutton, DESC_SCALE_WIDTH); 
+    xsane_back_gtk_set_tooltip(spinbutton, DESC_SCALE_WIDTH); 
 
     g_object_set_data(G_OBJECT(scalex_widget), "size-x-adjustment",  (void *) adjustment_size_x);
     g_object_set_data(G_OBJECT(scalex_widget), "image_width",        GINT_TO_POINTER(image_info.image_width));
@@ -773,7 +776,8 @@ static void xsane_viewer_scale_callback(GtkWidget *window, gpointer data)
 
 
     /* Y */
-    hbox = gtk_hbox_new(FALSE, 0);
+    hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
     gtk_container_set_border_width(GTK_CONTAINER(hbox), 4); 
     gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
     gtk_widget_show(hbox);
@@ -799,7 +803,7 @@ static void xsane_viewer_scale_callback(GtkWidget *window, gpointer data)
     gtk_widget_set_size_request(spinbutton, 80, -1);
     gtk_box_pack_start(GTK_BOX(hbox), spinbutton, FALSE, FALSE, 0);
     gtk_widget_show(spinbutton);
-    xsane_back_gtk_set_tooltip(xsane.tooltips, spinbutton, DESC_SCALE_HEIGHT); 
+    xsane_back_gtk_set_tooltip(spinbutton, DESC_SCALE_HEIGHT); 
 
     g_object_set_data(G_OBJECT(scaley_widget), "size-y-adjustment", (void *) adjustment_size_y);
     g_object_set_data(G_OBJECT(scaley_widget), "image_width",       GINT_TO_POINTER(image_info.image_width));
@@ -812,7 +816,8 @@ static void xsane_viewer_scale_callback(GtkWidget *window, gpointer data)
 
   /* Apply Cancel */
 
-  hbox = gtk_hbox_new(FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 4); 
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
   gtk_widget_show(hbox);
@@ -849,7 +854,7 @@ static void xsane_viewer_despeckle_callback(GtkWidget *window, gpointer data)
 
   if (v->block_actions) /* actions blocked: return */
   {
-    gdk_beep();
+    gdk_display_beep(gdk_display_get_default());
     DBG(DBG_info, "xsane_viewer_despeckle_callback: actions are blocked\n");
    return;
   }
@@ -881,7 +886,8 @@ static void xsane_viewer_despeckle_callback(GtkWidget *window, gpointer data)
   gtk_container_add(GTK_CONTAINER(selection_dialog), frame);
   gtk_widget_show(frame);
 
-  vbox = gtk_vbox_new(FALSE, 5);
+  vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 5);
+  gtk_box_set_homogeneous(GTK_BOX(vbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(vbox), 4); 
   gtk_container_add(GTK_CONTAINER(frame), vbox);
   gtk_widget_show(vbox);
@@ -890,7 +896,8 @@ static void xsane_viewer_despeckle_callback(GtkWidget *window, gpointer data)
 
   v->despeckle_radius = 2;
 
-  hbox = gtk_hbox_new(FALSE, 2);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 5);
   gtk_widget_show(hbox);
 
@@ -907,7 +914,8 @@ static void xsane_viewer_despeckle_callback(GtkWidget *window, gpointer data)
 
   /* Apply Cancel */
 
-  hbox = gtk_hbox_new(FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 4); 
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
   gtk_widget_show(hbox);
@@ -943,7 +951,7 @@ static void xsane_viewer_blur_callback(GtkWidget *window, gpointer data)
 
   if (v->block_actions) /* actions blocked: return */
   {
-    gdk_beep();
+    gdk_display_beep(gdk_display_get_default());
     DBG(DBG_info, "xsane_viewer_blur_callback: actions are blocked\n");
    return;
   }
@@ -975,7 +983,8 @@ static void xsane_viewer_blur_callback(GtkWidget *window, gpointer data)
   gtk_container_add(GTK_CONTAINER(selection_dialog), frame);
   gtk_widget_show(frame);
 
-  vbox = gtk_vbox_new(FALSE, 5);
+  vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 5);
+  gtk_box_set_homogeneous(GTK_BOX(vbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(vbox), 4); 
   gtk_container_add(GTK_CONTAINER(frame), vbox);
   gtk_widget_show(vbox);
@@ -985,7 +994,8 @@ static void xsane_viewer_blur_callback(GtkWidget *window, gpointer data)
 
   v->blur_radius = 1.0;
 
-  hbox = gtk_hbox_new(FALSE, 2);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 5);
   gtk_widget_show(hbox);
 
@@ -1002,7 +1012,8 @@ static void xsane_viewer_blur_callback(GtkWidget *window, gpointer data)
 
   /* Apply Cancel */
 
-  hbox = gtk_hbox_new(FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 4); 
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 2);
   gtk_widget_show(hbox);
@@ -1104,9 +1115,9 @@ static void xsane_viewer_scale_image(GtkWidget *window, gpointer data)
    return;
   }
 
-  gtk_progress_set_format_string(GTK_PROGRESS(v->progress_bar), PROGRESS_SCALING_DATA);
+  gtk_progress_bar_set_text(v->progress_bar, PROGRESS_SCALING_DATA);
 
-  xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(v->progress_bar), 0.0);
+  xsane_progress_bar_set_fraction(v->progress_bar, 0.0);
 
   if (v->bind_scale)
   {
@@ -1118,8 +1129,8 @@ static void xsane_viewer_scale_image(GtkWidget *window, gpointer data)
   fclose(infile);
   fclose(outfile);
 
-  gtk_progress_set_format_string(GTK_PROGRESS(v->progress_bar), "");
-  xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(v->progress_bar), 0.0);
+  gtk_progress_bar_set_text(v->progress_bar, "");
+  xsane_progress_bar_set_fraction(v->progress_bar, 0.0);
 
   if (v->undo_filename)
   {
@@ -1191,17 +1202,17 @@ static void xsane_viewer_despeckle_image(GtkWidget *window, gpointer data)
    return;
   }
 
-  gtk_progress_set_format_string(GTK_PROGRESS(v->progress_bar), PROGRESS_DESPECKLING_DATA);
+  gtk_progress_bar_set_text(v->progress_bar, PROGRESS_DESPECKLING_DATA);
 
-  xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(v->progress_bar), 0.0);
+  xsane_progress_bar_set_fraction(v->progress_bar, 0.0);
 
   xsane_save_despeckle_image(outfile, infile, &image_info, v->despeckle_radius, v->progress_bar, &v->cancel_save);
 
   fclose(infile);
   fclose(outfile);
 
-  gtk_progress_set_format_string(GTK_PROGRESS(v->progress_bar), "");
-  xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(v->progress_bar), 0.0);
+  gtk_progress_bar_set_text(v->progress_bar, "");
+  xsane_progress_bar_set_fraction(v->progress_bar, 0.0);
 
   if (v->undo_filename)
   {
@@ -1273,17 +1284,17 @@ static void xsane_viewer_blur_image(GtkWidget *window, gpointer data)
    return;
   }
 
-  gtk_progress_set_format_string(GTK_PROGRESS(v->progress_bar), PROGRESS_BLURING_DATA);
+  gtk_progress_bar_set_text(v->progress_bar, PROGRESS_BLURING_DATA);
 
-  xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(v->progress_bar), 0.0);
+  xsane_progress_bar_set_fraction(v->progress_bar, 0.0);
 
   xsane_save_blur_image(outfile, infile, &image_info, v->blur_radius, v->progress_bar, &v->cancel_save);
 
   fclose(infile);
   fclose(outfile);
 
-  gtk_progress_set_format_string(GTK_PROGRESS(v->progress_bar), "");
-  xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(v->progress_bar), 0.0);
+  gtk_progress_bar_set_text(v->progress_bar, "");
+  xsane_progress_bar_set_fraction(v->progress_bar, 0.0);
 
   if (v->undo_filename)
   {
@@ -1323,7 +1334,7 @@ static void xsane_viewer_rotate(Viewer *v, guint rotation)
 
   if (v->block_actions) /* actions blocked: return */
   {
-    gdk_beep();
+    gdk_display_beep(gdk_display_get_default());
     DBG(DBG_info, "xsane_viewer_rotate: actions are blocked\n");
    return;
   }
@@ -1363,22 +1374,22 @@ static void xsane_viewer_rotate(Viewer *v, guint rotation)
 
   if (rotation <4)
   {
-    gtk_progress_set_format_string(GTK_PROGRESS(v->progress_bar), PROGRESS_ROTATING_DATA);
+    gtk_progress_bar_set_text(v->progress_bar, PROGRESS_ROTATING_DATA);
   }
   else
   {
-    gtk_progress_set_format_string(GTK_PROGRESS(v->progress_bar), PROGRESS_MIRRORING_DATA);
+    gtk_progress_bar_set_text(v->progress_bar, PROGRESS_MIRRORING_DATA);
   }
 
-  xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(v->progress_bar), 0.0);
+  xsane_progress_bar_set_fraction(v->progress_bar, 0.0);
 
   xsane_save_rotate_image(outfile, infile, &image_info, rotation, v->progress_bar, &v->cancel_save);
 
   fclose(infile);
   fclose(outfile);
 
-  gtk_progress_set_format_string(GTK_PROGRESS(v->progress_bar), "");
-  xsane_progress_bar_set_fraction(GTK_PROGRESS_BAR(v->progress_bar), 0.0);
+  gtk_progress_bar_set_text(v->progress_bar, "");
+  xsane_progress_bar_set_fraction(v->progress_bar, 0.0);
 
   if (v->undo_filename)
   {
@@ -2502,7 +2513,7 @@ static int xsane_viewer_read_image(Viewer *v)
 
       if (image_info.depth == 8) /* 8 bits/pixel */
       {
-        if ((fseek(infile, pos0 + (((int) ((double) y / v->zoom)) * image_info.image_width) * image_info.channels, SEEK_SET) != 0) ||
+        if ((fseek(infile, pos0 + (((ssize_t) ((double) y / v->zoom)) * image_info.image_width) * image_info.channels, SEEK_SET) != 0) ||
             (fread(src_row, (size_t) image_info.channels, (size_t) image_info.image_width, infile) != image_info.image_width))
         {
           DBG(DBG_warning, "preview image truncated. partially displayed");
@@ -2532,7 +2543,7 @@ static int xsane_viewer_read_image(Viewer *v)
       {
        guint16 *src_row16 = (guint16 *) src_row;
 
-        if ((fseek(infile, pos0 + (((int) ((double) y / v->zoom)) * image_info.image_width) * image_info.channels * 2, SEEK_SET) != 0) ||
+        if ((fseek(infile, pos0 + (((ssize_t) ((double) y / v->zoom)) * image_info.image_width) * image_info.channels * 2, SEEK_SET) != 0) ||
             (fread(src_row, (size_t) (2 * image_info.channels), (size_t) image_info.image_width, infile) != image_info.image_width))
         {
           DBG(DBG_warning, "preview image truncated. partially displayed");
@@ -2563,7 +2574,7 @@ static int xsane_viewer_read_image(Viewer *v)
        guint16 *src_row16 = (guint16 *) src_row;
        guint16 *dst_row16 = (guint16 *) row;
 
-        if ((fseek(infile, pos0 + (((int) ((double) y / v->zoom)) * image_info.image_width) * image_info.channels * 2, SEEK_SET) != 0) ||
+        if ((fseek(infile, pos0 + (((ssize_t) ((double) y / v->zoom)) * image_info.image_width) * image_info.channels * 2, SEEK_SET) != 0) ||
             (fread(src_row, (size_t) (2 * image_info.channels), (size_t) image_info.image_width, infile) != image_info.image_width))
         {
           DBG(DBG_warning, "preview image truncated. partially displayed");
@@ -2608,7 +2619,7 @@ static int xsane_viewer_read_image(Viewer *v)
   gtk_image_set_from_pixbuf(GTK_IMAGE(v->window), pixbuf);
   g_object_unref(pixbuf);
 
-  size = (double) (image_info.image_width * image_info.image_height * image_info.channels);
+  size = (double) image_info.image_width * image_info.image_height * image_info.channels;
   if (image_info.depth == 16)
   {
     size *= 2.0f;
@@ -2647,14 +2658,17 @@ static int xsane_viewer_read_image(Viewer *v)
   width = (int) ((double) image_info.image_width * v->zoom) + 26;
   height = (int) ((double) image_info.image_height * v->zoom) + 136;
 
-  if (width >= gdk_screen_width())
+  GdkRectangle workarea;
+  gdk_monitor_get_workarea(gdk_display_get_primary_monitor(gdk_display_get_default()), &workarea);
+
+  if (width >= workarea.width)
   {
-    width = gdk_screen_width()-1;
+    width = workarea.width - 1; // why the -1 ?
   }
 
-  if (height >= gdk_screen_height())
+  if (height >= workarea.height)
   {
-    height = gdk_screen_height()-1;
+    height = workarea.height - 1; // why the -1?
   }
 
   if (gtk_widget_get_realized(v->top))
@@ -2872,14 +2886,17 @@ static int xsane_viewer_read_image(Viewer *v)
   width = image_info.image_width * v->zoom + 26;
   height = image_info.image_height * v->zoom + 136;
 
-  if (width >= gdk_screen_width())
+  GdkRectangle workarea;
+  gdk_monitor_get_workarea(gdk_display_get_primary_monitor(gdk_display_get_default()), &workarea);
+
+  if (width >= workarea.width)
   {
-    width = gdk_screen_width()-1;
+    width = workarea.width - 1; // why the -1 ?
   }
 
-  if (height >= gdk_screen_height())
+  if (height >= workarea.height)
   {
-    height = gdk_screen_height()-1;
+    height = workarea.height - 1; // why the -1 ?
   }
 
   if (GTK_WIDGET_REALIZED(v->top))
@@ -2998,7 +3015,8 @@ Viewer *xsane_viewer_new(const char *filename, const char *selection_filetype, i
   g_signal_connect(G_OBJECT(v->top), "delete_event", G_CALLBACK(xsane_viewer_close_callback), NULL);
 
   /* set the main vbox */
-  vbox = gtk_vbox_new(FALSE, 0);
+  vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(vbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(vbox), 0);
   gtk_container_add(GTK_CONTAINER(v->top), vbox);
   gtk_widget_show(vbox);
@@ -3055,21 +3073,24 @@ Viewer *xsane_viewer_new(const char *filename, const char *selection_filetype, i
 
  
   /* set the main hbox */
-  hbox = gtk_hbox_new(FALSE, 0);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_box_pack_end(GTK_BOX(vbox), hbox, FALSE, FALSE, 5);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 5);
   gtk_widget_show(hbox);
  
  
   /* top hbox for icons */
-  v->button_box = gtk_hbox_new(FALSE, 1);
+  v->button_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 1);
+  gtk_box_set_homogeneous(GTK_BOX(v->button_box), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(v->button_box), 1);
   gtk_box_pack_start(GTK_BOX(vbox), v->button_box, FALSE, FALSE, 0);
   gtk_widget_show(v->button_box);
 
 
   /* top hbox for file icons */
-  v->file_button_box = gtk_hbox_new(FALSE, 0);
+  v->file_button_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(v->file_button_box), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(v->file_button_box), 0);
   gtk_box_pack_start(GTK_BOX(v->button_box), v->file_button_box, FALSE, FALSE, 0);
   gtk_widget_show(v->file_button_box);
@@ -3080,7 +3101,8 @@ Viewer *xsane_viewer_new(const char *filename, const char *selection_filetype, i
 
 
   /* top hbox for edit icons */
-  v->edit_button_box = gtk_hbox_new(FALSE, 0);
+  v->edit_button_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(v->edit_button_box), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(v->edit_button_box), 0);
   gtk_box_pack_start(GTK_BOX(v->button_box), v->edit_button_box, FALSE, FALSE, 0);
   gtk_widget_show(v->edit_button_box);
@@ -3089,7 +3111,8 @@ Viewer *xsane_viewer_new(const char *filename, const char *selection_filetype, i
 
 
   /* top hbox for filter icons */
-  v->filters_button_box = gtk_hbox_new(FALSE, 0);
+  v->filters_button_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(v->filters_button_box), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(v->filters_button_box), 0);
   gtk_box_pack_start(GTK_BOX(v->button_box), v->filters_button_box, FALSE, FALSE, 0);
   gtk_widget_show(v->filters_button_box);
@@ -3099,7 +3122,8 @@ Viewer *xsane_viewer_new(const char *filename, const char *selection_filetype, i
 
 
   /* top hbox for geometry icons */
-  v->geometry_button_box = gtk_hbox_new(FALSE, 0);
+  v->geometry_button_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(v->geometry_button_box), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(v->geometry_button_box), 0);
   gtk_box_pack_start(GTK_BOX(v->button_box), v->geometry_button_box, FALSE, FALSE, 0);
   gtk_widget_show(v->geometry_button_box);
@@ -3132,7 +3156,7 @@ Viewer *xsane_viewer_new(const char *filename, const char *selection_filetype, i
   zoom_combobox = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
   g_object_unref(store);
 
-  xsane_back_gtk_set_tooltip(xsane.tooltips, zoom_combobox, DESC_VIEWER_ZOOM); 
+  xsane_back_gtk_set_tooltip(zoom_combobox, DESC_VIEWER_ZOOM); 
 
   {
     GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
@@ -3157,12 +3181,13 @@ Viewer *xsane_viewer_new(const char *filename, const char *selection_filetype, i
   /* the viewport */
   v->viewport = gtk_frame_new(/* label */ 0);
   gtk_frame_set_shadow_type(GTK_FRAME(v->viewport), GTK_SHADOW_IN);
-  gtk_scrolled_window_add_with_viewport(GTK_SCROLLED_WINDOW(scrolled_window), v->viewport); 
+  gtk_container_add(GTK_CONTAINER(scrolled_window), v->viewport);
   gtk_widget_show(v->viewport);
 
 
   /* image info label */
-  hbox = gtk_hbox_new(FALSE, 1);
+  hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 1);
+  gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(hbox), 1);
   gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 0);
   gtk_widget_show(hbox);
@@ -3182,8 +3207,8 @@ Viewer *xsane_viewer_new(const char *filename, const char *selection_filetype, i
   gtk_widget_set_size_request(v->progress_bar, 0, 25);
 #endif
   gtk_box_pack_start(GTK_BOX(vbox), (GtkWidget *) v->progress_bar, FALSE, FALSE, 0);
-  gtk_progress_set_show_text(GTK_PROGRESS(v->progress_bar), TRUE);
-  gtk_progress_set_format_string(GTK_PROGRESS(v->progress_bar), "");
+  gtk_progress_bar_set_show_text(v->progress_bar, TRUE);
+  gtk_progress_bar_set_text(v->progress_bar, "");
   gtk_widget_show(GTK_WIDGET(v->progress_bar));
 
   xsane_viewer_set_sensitivity(v, TRUE);

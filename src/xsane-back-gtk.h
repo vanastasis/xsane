@@ -97,7 +97,7 @@ extern void xsane_back_gtk_refresh_dialog(void);
 extern void xsane_back_gtk_update_scan_window(void);
 extern void xsane_back_gtk_set_advanced(int advanced);
 extern void xsane_back_gtk_set_tooltips(int enable);
-extern void xsane_back_gtk_set_tooltip(GtkTooltips *tooltips, GtkWidget *widget, const char *desc);
+extern void xsane_back_gtk_set_tooltip(GtkWidget *widget, const char *desc);
 extern void xsane_back_gtk_set_sensitivity(int sensitive);
 extern void xsane_set_sensitivity(SANE_Int sensitivity);
 extern void xsane_back_gtk_destroy_dialog(void);
@@ -109,17 +109,17 @@ extern void xsane_back_gtk_get_batch_parameters(Batch_Scan_Parameters *parameter
 extern void xsane_back_gtk_establish_batch_parameters(Batch_Scan_Parameters *parameters, int panel_rebuild, int set_scanmode, int set_resolution);
 extern GtkWidget *xsane_back_gtk_group_new (GtkWidget *parent, const char *title);
 extern void xsane_back_gtk_button_new(GtkWidget *parent, const char *name, SANE_Word val,
-            DialogElement *elem, GtkTooltips *tooltips, const char *desc, SANE_Int settable);
+            DialogElement *elem, const char *desc, SANE_Int settable);
 extern void xsane_back_gtk_range_new(GtkWidget *parent, const char *name, gdouble val,
            gdouble min, gdouble max, gdouble quant, int automatic,
-	   DialogElement *elem, GtkTooltips *tooltips, const char *desc, SANE_Int settable);
+	   DialogElement *elem, const char *desc, SANE_Int settable);
 extern void xsane_back_gtk_value_new(GtkWidget *parent, const char *name, gdouble val,
 	   gdouble quant, int automatic,
-	   DialogElement *elem, GtkTooltips *tooltips, const char *desc, SANE_Int settable);
+	   DialogElement *elem, const char *desc, SANE_Int settable);
 extern void xsane_back_gtk_combobox_new(GtkWidget *parent, const char *name, char *str_list[],
-           const char *val, SANE_Constraint_Type constraint_type, DialogElement *elem, GtkTooltips *tooltips, const char *desc, SANE_Int settable);
+           const char *val, SANE_Constraint_Type constraint_type, DialogElement *elem, const char *desc, SANE_Int settable);
 extern void xsane_back_gtk_text_entry_new(GtkWidget *parent, const char *name, const char *val,
-                DialogElement *elem, GtkTooltips *tooltips, const char *desc, SANE_Int settable);
+                DialogElement *elem, const char *desc, SANE_Int settable);
 extern void xsane_back_gtk_push_button_callback(GtkWidget *widget, gpointer data);
 extern const char *xsane_back_gtk_unit_string(SANE_Unit unit);
 extern void xsane_set_window_icon(GtkWidget *gtk_window, const gchar **xpm_d);

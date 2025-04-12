@@ -228,10 +228,12 @@ static void xsane_draw_histogram_with_points(XsaneHistogram *hist,
 
   gtk_widget_queue_draw(hist->widget);
 
+#if 0 // needed?
   if (gtk_widget_get_window(hist->widget))
   {
     gdk_window_process_updates(gtk_widget_get_window(hist->widget), FALSE);
   }
+#endif
 }
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
@@ -316,11 +318,12 @@ static void xsane_draw_histogram_with_lines(XsaneHistogram *hist,
   cairo_destroy(cr);
 
   gtk_widget_queue_draw(hist->widget);
-
+#if 0 // needed?
   if (gtk_widget_get_window(hist->widget))
   {
     gdk_window_process_updates(gtk_widget_get_window(hist->widget), FALSE);
   }
+#endif
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -438,11 +441,12 @@ void xsane_establish_slider(XsaneSlider *slider)
   g_object_unref(pixbuf);
 
   gtk_widget_queue_draw(slider->widget);
-
+#if 0 // needed ?
   if (gtk_widget_get_window(slider->widget))
   {
     gdk_window_process_updates(gtk_widget_get_window(slider->widget), FALSE);
   }
+#endif
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -485,10 +489,12 @@ void xsane_draw_slider_level(XsaneSlider *slider)
 
   gtk_widget_queue_draw(slider->widget);
 
+#if 0 // needed?
   if (gtk_widget_get_window(slider->widget))
   {
     gdk_window_process_updates(gtk_widget_get_window(slider->widget), FALSE);
   }
+#endif
 }
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
@@ -680,8 +686,10 @@ static gint xsane_slider_callback(GtkWidget *widget, GdkEvent *event, XsaneSlide
     }
     xsane_set_slider(slider, slider->value[0], slider->value[1], slider->value[2]);
 
+#if 0 // not available in gtk3
     if (preferences.gtk_update_policy == GTK_UPDATE_CONTINUOUS)
     {
+#endif
       /* call xsane_enhancement_by_histogram by event handler */
       if (!xsane.slider_timer)
       {
@@ -691,6 +699,7 @@ static gint xsane_slider_callback(GtkWidget *widget, GdkEvent *event, XsaneSlide
       {
         xsane.slider_timer_restart = TRUE;
       }
+#if 0 // not available in gtk3
     }
     else if (preferences.gtk_update_policy == GTK_UPDATE_DELAYED)
     {
@@ -701,6 +710,7 @@ static gint xsane_slider_callback(GtkWidget *widget, GdkEvent *event, XsaneSlide
       /* call xsane_slider_hold_event if mouse is not moved for ??? ms */
       xsane.slider_timer = g_timeout_add(XSANE_HOLD_TIME, xsane_slider_hold_event, 0);
     }
+#endif
   }
 
  return 0;
@@ -731,7 +741,7 @@ static gboolean xsane_hist_configure_event_cb(GtkWidget *widget, GdkEventConfigu
     cairo_surface_destroy(hist->surface);
 
   GtkRequisition wanted_size;
-  gtk_widget_size_request(widget, &wanted_size);
+  gtk_widget_get_preferred_size(widget, NULL, &wanted_size);
 
   hist->surface = gdk_window_create_similar_surface(gtk_widget_get_window(widget),
                                                      CAIRO_CONTENT_COLOR,
@@ -747,8 +757,7 @@ static gboolean xsane_hist_configure_event_cb(GtkWidget *widget, GdkEventConfigu
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-// static gboolean xsane_hist_draw_cb(GtkWidget *widget, cairo_t *cr, gpointer data) // gtk3
-gboolean xsane_hist_draw_cb(GtkWidget *widget, GdkEventExpose *event, gpointer data)
+static gboolean xsane_hist_draw_cb(GtkWidget *widget, cairo_t *cr, gpointer data)
 {
  XsaneHistogram *hist = (XsaneHistogram*) data;
 
@@ -756,16 +765,9 @@ gboolean xsane_hist_draw_cb(GtkWidget *widget, GdkEventExpose *event, gpointer d
 
   if (!hist->surface) return FALSE;
 
-  cairo_t *cr;
-
-//  cr = cairo_create(hist->surface);
-  cr = gdk_cairo_create(gtk_widget_get_window(widget));
-
   cairo_set_operator(cr, CAIRO_OPERATOR_SOURCE);
   cairo_set_source_surface(cr, hist->surface, 0, 0);
   cairo_paint(cr);
-
-  cairo_destroy(cr);
 
   return FALSE;
 }
@@ -783,8 +785,7 @@ void xsane_create_histogram(GtkWidget *parent, const char *title, int width, int
   gtk_widget_set_size_request(hist->widget, width, height);
   gtk_container_add(GTK_CONTAINER(hist->frame), hist->widget);
   hist->surface = NULL;
-  // g_signal_connect(hist->drawing_area, "draw",            G_CALLBACK(xsane_hist_draw_cb), hist); // gtk3!
-  g_signal_connect(hist->widget, "expose_event",    G_CALLBACK(xsane_hist_draw_cb), hist);
+  g_signal_connect(hist->widget, "draw",            G_CALLBACK(xsane_hist_draw_cb), hist);
   g_signal_connect(hist->widget, "configure-event", G_CALLBACK(xsane_hist_configure_event_cb), hist);
 
   gtk_box_pack_start(GTK_BOX(parent), hist->frame, FALSE, FALSE, 2);
@@ -2238,7 +2239,8 @@ void xsane_create_histogram_dialog(const char *devicetext)
   xsane_set_window_icon(xsane.histogram_dialog, 0);
   xsane_add_main_accel(xsane.histogram_dialog);
 
-  xsane_histogram_vbox = gtk_vbox_new(FALSE, 0);
+  xsane_histogram_vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(xsane_histogram_vbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(xsane_histogram_vbox), 5);
   gtk_container_add(GTK_CONTAINER(xsane.histogram_dialog), xsane_histogram_vbox);
   gtk_widget_show(xsane_histogram_vbox);
@@ -2344,7 +2346,8 @@ void xsane_create_histogram_dialog(const char *devicetext)
 
   xsane_create_histogram(xsane_histogram_vbox, FRAME_ENHANCED_IMAGE, 256, 100, &(xsane.histogram_enh));
 
-  xsane_color_hbox = gtk_hbox_new(TRUE, 5);
+  xsane_color_hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 5);
+  gtk_box_set_homogeneous(GTK_BOX(xsane_color_hbox), TRUE);
   gtk_container_set_border_width(GTK_CONTAINER(xsane_color_hbox), 5);
   gtk_container_add(GTK_CONTAINER(xsane_histogram_vbox), xsane_color_hbox);
   gtk_widget_show(xsane_color_hbox);
@@ -2506,7 +2509,8 @@ GtkWidget* xsane_gamma_curve_notebook_page_new(GtkWidget *notebook, char *title)
   fmax = 1.0;
 
   label = gtk_label_new((char *) title);
-  vbox = gtk_vbox_new(/* homogeneous */ FALSE, 0);
+  vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(vbox), FALSE);
   gtk_notebook_append_page(GTK_NOTEBOOK(notebook), vbox, label);
   gtk_widget_show(vbox);
   gtk_widget_show(label);
@@ -2552,7 +2556,8 @@ void xsane_create_gamma_dialog(const char *devicetext)
   xsane_set_window_icon(xsane.gamma_dialog, 0);
   xsane_add_main_accel(xsane.gamma_dialog);
 
-  xsane_vbox_gamma = gtk_vbox_new(TRUE, 5);
+  xsane_vbox_gamma = gtk_box_new(GTK_ORIENTATION_VERTICAL, 5);
+  gtk_box_set_homogeneous(GTK_BOX(xsane_vbox_gamma), TRUE);
   gtk_container_set_border_width(GTK_CONTAINER(xsane_vbox_gamma), 5);
   gtk_container_add(GTK_CONTAINER(xsane.gamma_dialog), xsane_vbox_gamma);
   gtk_widget_show(xsane_vbox_gamma);

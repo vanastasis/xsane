@@ -1,0 +1,4 @@
+AUTOMAKE_OPTIONS=foreign
+SUBDIRS=lib src po doc
+
+ACLOCAL_AMFLAGS = -I m4

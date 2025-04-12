@@ -195,7 +195,9 @@ typedef struct
     int    auto_enhance_gamma;		/* change gamma value with automatic color correction */
     int    preselect_scan_area;		/* automatic selection of scan area after preview scan */
     int    auto_correct_colors;		/* automatic color correction after preview scan */
+#if 0 // not available in gtk3
     int    gtk_update_policy;
+#endif
     int    medium_nr;
 
     char   *display_icm_profile;

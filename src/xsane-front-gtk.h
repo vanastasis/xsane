@@ -46,7 +46,7 @@ extern gint xsane_authorization_callback(SANE_String_Const resource,
                                          SANE_Char password[SANE_MAX_PASSWORD_LEN]);
 extern void xsane_progress_bar_set_fraction(GtkProgressBar *progress_bar, gdouble fraction);
 extern void xsane_progress_cancel(GtkWidget *widget, gpointer data);
-extern void xsane_progress_new(const char *bar_text, const char *info, GCallback callback, int *cancel_data_pointer);
+extern void xsane_progress_new(const char *bar_text, const char *info, XsaneCancelCallback callback, int *cancel_data_pointer);
 extern void xsane_progress_update(gdouble newval);
 extern void xsane_progress_clear();
 extern GtkWidget *xsane_vendor_pixbuf_new(GdkWindow *window, GtkWidget *parent); 
@@ -70,7 +70,7 @@ extern void xsane_set_filename(gchar *filename);
 extern void xsane_outputfilename_new(GtkWidget *vbox);
 extern void xsane_separator_new(GtkWidget *xsane_parent, guint dist);
 extern void xsane_vseparator_new(GtkWidget *xsane_parent, guint dist);
-extern GtkWidget *xsane_info_table_text_new(GtkWidget *table, const gchar *text, guint row, guint colomn);
+extern GtkWidget *xsane_info_table_text_new(GtkWidget *grid, const gchar *text, guint column, guint row);
 //extern GtkWidget *xsane_info_text_new(GtkWidget *parent, const gchar *text);
 extern void xsane_refresh_dialog(void);
 extern void xsane_update_param(void *arg);

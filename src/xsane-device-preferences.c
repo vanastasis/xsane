@@ -757,7 +757,7 @@ void xsane_device_preferences_save_file(const char *filename)
 
     /* make geometry and position values up to date */
     xsane_window_get_position(xsane.dialog, &xsane.dialog_posx, &xsane.dialog_posy);
-    gdk_drawable_get_size(gtk_widget_get_window(xsane.dialog), &xsane.dialog_width, &xsane.dialog_height);
+    gtk_window_get_size(GTK_WINDOW(xsane.dialog), &xsane.dialog_width, &xsane.dialog_height);
 #if 0 /* TO BE REMOVED */
     gtk_window_move(GTK_WINDOW(xsane.dialog), xsane.dialog_posx, xsane.dialog_posy); /* geometry used when window closed and opened again */
     gtk_window_set_default_size(GTK_WINDOW(xsane.dialog), xsane.dialog_width, xsane.dialog_height);
@@ -811,7 +811,7 @@ void xsane_device_preferences_save_file(const char *filename)
     if (xsane.preview)
     {
       xsane_window_get_position(xsane.preview->top, &xsane.preview_dialog_posx, &xsane.preview_dialog_posy);
-      gdk_drawable_get_size(gtk_widget_get_window(xsane.preview->top), &xsane.preview_dialog_width, &xsane.preview_dialog_height);
+      gtk_window_get_size(GTK_WINDOW(xsane.preview->top), &xsane.preview_dialog_width, &xsane.preview_dialog_height);
 #if 0
       gtk_window_move(GTK_WINDOW(xsane.preview->top), xsane.preview_dialog_posx, xsane.preview_dialog_posy);
       gtk_window_set_default_size(GTK_WINDOW(xsane.preview->top), xsane.preview_dialog_width, xsane.preview_dialog_height);

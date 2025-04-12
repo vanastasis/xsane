@@ -335,7 +335,6 @@ int xsane_batch_scan_load_list_from_file(char *filename)
 
     /* scroll list to beginning */
     gtk_adjustment_set_value(xsane.batch_scan_vadjustment, gtk_adjustment_get_lower(xsane.batch_scan_vadjustment));
-    gtk_adjustment_value_changed(xsane.batch_scan_vadjustment);
 
    return 0;
   }
@@ -755,7 +754,6 @@ void xsane_batch_scan_add()
 
   /* scroll list to end */
   gtk_adjustment_set_value(xsane.batch_scan_vadjustment, gtk_adjustment_get_upper(xsane.batch_scan_vadjustment));
-  gtk_adjustment_value_changed(xsane.batch_scan_vadjustment);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
@@ -891,13 +889,15 @@ static void xsane_batch_scan_rename_callback(GtkWidget *widget, gpointer data)
       xsane_set_window_icon(rename_dialog, 0);
 
       /* set the main vbox */
-      GtkWidget *vbox = gtk_vbox_new(FALSE, 10);
+      GtkWidget *vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
+      gtk_box_set_homogeneous(GTK_BOX(vbox), FALSE);
       gtk_container_set_border_width(GTK_CONTAINER(vbox), 10);
       gtk_container_add(GTK_CONTAINER(rename_dialog), vbox);
       gtk_widget_show(vbox);
 
       /* set the main hbox */
-      GtkWidget *hbox = gtk_hbox_new(FALSE, 0);
+      GtkWidget *hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+      gtk_box_set_homogeneous(GTK_BOX(hbox), FALSE);
       gtk_box_pack_end(GTK_BOX(vbox), hbox, FALSE, FALSE, 0);
       gtk_container_set_border_width(GTK_CONTAINER(hbox), 0);
       gtk_widget_show(hbox);
@@ -911,21 +911,20 @@ static void xsane_batch_scan_rename_callback(GtkWidget *widget, gpointer data)
       gtk_widget_show(rename_dialog);
 
       GtkWidget *text = gtk_entry_new();
-      xsane_back_gtk_set_tooltip(xsane.tooltips, text, DESC_BATCH_RENAME);
+      xsane_back_gtk_set_tooltip(text, DESC_BATCH_RENAME);
       gtk_entry_set_max_length(GTK_ENTRY(text), 64);
       gtk_entry_set_text(GTK_ENTRY(text), parameters->name);
       gtk_widget_set_size_request(text, 300, -1);
       gtk_box_pack_start(GTK_BOX(vbox), text, TRUE, TRUE, 4);
       gtk_widget_show(text);
 
-
-      GtkWidget *button = gtk_button_new_from_stock(GTK_STOCK_CANCEL);
+      GtkWidget *button = gtk_button_new_with_mnemonic(dgettext( "gtk30", "_Cancel"));
       g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_batch_scan_rename_button_callback), GINT_TO_POINTER(-1));
       gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
       gtk_widget_show(button);
 
 
-      button = gtk_button_new_from_stock(GTK_STOCK_OK);
+      button = gtk_button_new_with_mnemonic(dgettext( "gtk30", "_OK"));
       gtk_widget_set_can_default(button, TRUE);
       g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(xsane_batch_scan_rename_button_callback), GINT_TO_POINTER(1));
       gtk_box_pack_start(GTK_BOX(hbox), button, TRUE, TRUE, 0);
@@ -997,13 +996,15 @@ void xsane_create_batch_scan_dialog(const char *devicetext)
   g_signal_connect(G_OBJECT(xsane.batch_scan_dialog), "delete_event", G_CALLBACK(xsane_batch_scan_win_delete), NULL);
 
   /* set the main vbox */
-  batch_scan_vbox = gtk_vbox_new(FALSE, 0);
+  batch_scan_vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(batch_scan_vbox), FALSE);
   gtk_container_set_border_width(GTK_CONTAINER(batch_scan_vbox), 5);
   gtk_container_add(GTK_CONTAINER(xsane.batch_scan_dialog), batch_scan_vbox);
   gtk_widget_show(batch_scan_vbox);
 
   /* set the hbox for load/save */
-  xsane.batch_scan_button_box = gtk_hbox_new(FALSE, 0);
+  xsane.batch_scan_button_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(xsane.batch_scan_button_box), FALSE);
   gtk_box_pack_start(GTK_BOX(batch_scan_vbox), xsane.batch_scan_button_box, FALSE, FALSE, 0);
   gtk_container_set_border_width(GTK_CONTAINER(xsane.batch_scan_button_box), 0);
   gtk_widget_show(xsane.batch_scan_button_box); 
@@ -1059,7 +1060,7 @@ void xsane_create_batch_scan_dialog(const char *devicetext)
   g_signal_connect(G_OBJECT(xsane.batch_scan_list), "cursor-changed", G_CALLBACK(xsane_batch_scan_list_item_activated_callback), NULL);
 
 
-  gtk_scrolled_window_add_with_viewport(GTK_SCROLLED_WINDOW(scrolled_window), xsane.batch_scan_list);
+  gtk_container_add(GTK_CONTAINER(scrolled_window), xsane.batch_scan_list);
  
   xsane.batch_scan_vadjustment = gtk_scrolled_window_get_vadjustment(GTK_SCROLLED_WINDOW(scrolled_window));
   gtk_container_set_focus_vadjustment(GTK_CONTAINER(xsane.batch_scan_list), xsane.batch_scan_vadjustment);
@@ -1070,7 +1071,8 @@ void xsane_create_batch_scan_dialog(const char *devicetext)
 
 
   /* set the hbox for scan all / scan selected */
-  xsane.batch_scan_action_box = gtk_hbox_new(TRUE, 0);
+  xsane.batch_scan_action_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_box_set_homogeneous(GTK_BOX(xsane.batch_scan_action_box), TRUE);
   gtk_box_pack_start(GTK_BOX(batch_scan_vbox), xsane.batch_scan_action_box, FALSE, FALSE, 0);
   gtk_container_set_border_width(GTK_CONTAINER(xsane.batch_scan_action_box), 0);
   gtk_widget_show(xsane.batch_scan_action_box); 
