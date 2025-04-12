@@ -1,22 +1,24 @@
 # Russian translation of XSANE.
+# Copyright (C) 2001-2005, The Free Software Foundation
 # John Profic <profic@lrn.ru>, 2001, 2002.
 # Vitaly Lipatov <lav@altlinux.ru>, 2002, 2003, 2004.
 # Vitaly Lipatov <lav@etersoft.ru>, 2005.
-# Copyright (C) 2001-2005, The Free Software Foundation
+# Dmitry Astankov <translation-team@basealt.ru>, 2020.
 msgid ""
 msgstr ""
 "Project-Id-Version: XSANE 0.99\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2007-08-13 09:22+0200\n"
-"PO-Revision-Date: 2005-12-31 15:46+0300\n"
-"Last-Translator: Vitaly Lipatov <lav@etersoft.ru>\n"
-"Language-Team: Russian <ru@li.org>\n"
+"PO-Revision-Date: 2020-08-21 18:06+0300\n"
+"Last-Translator: Dmitry Astankov <translation-team@basealt.ru>\n"
+"Language-Team: Basealt Translation Team\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: KBabel 1.11\n"
+"X-Generator: Lokalize 19.12.3\n"
 "Plural-Forms:  nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n"
 "%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"Language: ru\n"
 
 #. Please translate this to the correct directory name (eg. german=>de)
 #. XSANE_LANGUAGE_DIR
@@ -51,7 +53,7 @@ msgstr "Лицензия GPL"
 
 #. WINDOW_EULA
 msgid "End User License Agreement"
-msgstr "Соглашение с конечным пользователем"
+msgstr "Лицензионное соглашение"
 
 #. WINDOW_INFO
 msgid "info"
@@ -59,91 +61,87 @@ msgstr "информация"
 
 #. WINDOW_LOAD_BATCH_LIST
 msgid "load batch list"
-msgstr "открыть пакет"
+msgstr "загрузка списка пакетов"
 
 #. WINDOW_SAVE_BATCH_LIST
 msgid "save batch list"
-msgstr "сохранить пакет"
+msgstr "сохранение списка пакетов"
 
 #. WINDOW_BATCH_SCAN
 msgid "batch scan"
-msgstr "пакетное сканирование"
+msgstr "Пакетное сканирование"
 
 #. WINDOW_BATCH_RENAME
 msgid "rename batch area"
-msgstr "переименовать область"
+msgstr "переименование области пакета"
 
 #. WINDOW_FAX_PROJECT
 msgid "fax project"
-msgstr "подготовка факса"
+msgstr "проект факсимильного сообщения"
 
 #. WINDOW_FAX_PROJECT_BROWSE
-#, fuzzy
 msgid "browse for fax project"
-msgstr "Название факсимильного послания"
+msgstr "выбор проекта факсимильного сообщения"
 
 #. WINDOW_FAX_RENAME
 msgid "rename fax page"
 msgstr "переименование факсимильной страницы"
 
 #. WINDOW_FAX_INSERT
-#, fuzzy
 msgid "insert PS-file into fax"
-msgstr "добавление PS-файла в факсимильное послание"
+msgstr "вставка файла PS в факсимильное сообщение"
 
 #. WINDOW_EMAIL_PROJECT
 msgid "E-mail project"
-msgstr "Электронное письмо"
+msgstr "проект электронного письма"
 
 #. WINDOW_EMAIL_PROJECT_BROWSE
-#, fuzzy
 msgid "browse for email project"
-msgstr "Название почтового сообщения"
+msgstr "выбор проекта электронного письма"
 
 #. WINDOW_EMAIL_RENAME
 msgid "rename e-mail image"
-msgstr "переименовать изображение в письме"
+msgstr "переименование изображения в письме"
 
 #. WINDOW_EMAIL_INSERT
 msgid "insert file into e-mail"
-msgstr "добавить файл в письмо"
+msgstr "вставка файла в письмо"
 
 #. WINDOW_MULTIPAGE_PROJECT
 msgid "multipage project"
 msgstr "многостраничный проект"
 
 #. WINDOW_MULTIPAGE_PROJECT_BROWSE
-#, fuzzy
 msgid "browse for multipage project"
-msgstr "многостраничный проект"
+msgstr "выбор многостраничного проекта"
 
 #. WINDOW_PRESET_AREA_RENAME
 msgid "rename preset area"
-msgstr "переименование области"
+msgstr "переименование области предварительной настройки"
 
 #. WINDOW_PRESET_AREA_ADD
 msgid "add preset area"
-msgstr "добавить область предварительной настройки"
+msgstr "добавление области предварительной настройки"
 
 #. WINDOW_MEDIUM_RENAME
 msgid "rename medium"
-msgstr "переименовать носитель"
+msgstr "переименование носителя"
 
 #. WINDOW_MEDIUM_ADD
 msgid "add new medium"
-msgstr "добавить новый носитель"
+msgstr "добавление нового носителя"
 
 #. WINDOW_SETUP
 msgid "setup"
-msgstr "установки"
+msgstr "настройка"
 
 #. WINDOW_HISTOGRAM
 msgid "Histogram"
-msgstr "Уровни"
+msgstr "Гистограмма"
 
 #. WINDOW_GAMMA
 msgid "Gamma curve"
-msgstr "Гамма-коррекция"
+msgstr "Кривая гаммы"
 
 #. WINDOW_STANDARD_OPTIONS
 msgid "Standard options"
@@ -159,40 +157,40 @@ msgstr "выбор устройства"
 
 #. WINDOW_PREVIEW
 msgid "Preview"
-msgstr "Предварительное сканирование"
+msgstr "Предварительный просмотр"
 
 #. WINDOW_VIEWER
 #. MENU_ITEM_VIEWER
 msgid "Viewer"
-msgstr "Просмотр"
+msgstr "Средство просмотра"
 
 #. WINDOW_VIEWER_OUTPUT_FILENAME
 msgid "Viewer: select output filename"
-msgstr "Просмотр: выберите название выходного файла"
+msgstr "средство просмотра: выбор имени выходного файла"
 
 #. WINDOW_OCR_OUTPUT_FILENAME
 msgid "Select output filename for OCR text file"
-msgstr "Выберите название выходного файла для распознанного текста"
+msgstr "выбор имени выходного файла для распознанного текста"
 
 #. WINDOW_OUTPUT_FILENAME
 msgid "select output filename"
-msgstr "выберите название выходного файла"
+msgstr "выбор имени выходного файла"
 
 #. WINDOW_SAVE_SETTINGS
 msgid "save device settings"
-msgstr "сохранить параметры устройства"
+msgstr "сохранение параметров устройства"
 
 #. WINDOW_LOAD_SETTINGS
 msgid "load device settings"
-msgstr "загрузить параметры устройства"
+msgstr "загрузка параметров устройства"
 
 #. WINDOW_CHANGE_WORKING_DIR
 msgid "change working directory"
-msgstr "изменить рабочий каталог"
+msgstr "изменение рабочего каталога"
 
 #. WINDOW_TMP_PATH
 msgid "select temporary directory"
-msgstr "изменить каталог для временных файлов"
+msgstr "выбор временного каталога"
 
 #. WINDOW_SCALE
 #. DESC_VIEWER_SCALE
@@ -202,49 +200,44 @@ msgstr "Масштабирование изображения"
 #. WINDOW_DESPECKLE
 #. DESC_VIEWER_DESPECKLE
 msgid "Despeckle image"
-msgstr "Убрать растр с изображения"
+msgstr "Удаление зернистости на изображении"
 
 #. WINDOW_BLUR
 #. DESC_VIEWER_BLUR
 msgid "Blur image"
-msgstr "Размыть изображение"
+msgstr "Размытие изображения"
 
 #. WINDOW_STORE_MEDIUM
 msgid "Store medium definition"
-msgstr "Записать определение носителя"
+msgstr "Сохранение определения носителя"
 
 #. WINDOW_NO_DEVICES
 msgid "No devices available"
-msgstr "Доступные устройства отсутствуют"
+msgstr "Нет доступных устройств"
 
 #. WINDOW_SCANNER_DEFAULT_COLOR_ICM_PROFILE
-#, fuzzy
 msgid "select scanner default color ICM-profile"
-msgstr "Удалить описание принтера"
+msgstr "выбор цветового профиля ICM сканера по умолчанию"
 
 #. WINDOW_SCANNER_DEFAULT_GRAY_ICM_PROFILE
-#, fuzzy
 msgid "select scanner default gray ICM-profile"
-msgstr "Удалить описание принтера"
+msgstr "выбор чёрно-белого профиля ICM сканера по умолчанию"
 
 #. WINDOW_DISPLAY_ICM_PROFILE
 msgid "select display ICM-profile"
-msgstr ""
+msgstr "выбор профиля ICM экрана"
 
 #. WINDOW_CUSTOM_PROOFING_ICM_PROFILE
-#, fuzzy
 msgid "select custom proofing ICM-profile"
-msgstr "выберите название выходного файла"
+msgstr "выбор пользовательского проверочного профиля ICM"
 
 #. WINDOW_WORKING_COLOR_SPACE_ICM_PROFILE
-#, fuzzy
 msgid "select working color space ICM-profile"
-msgstr "Удалить описание принтера"
+msgstr "выбор профиля ICM рабочего цветового пространства"
 
 #. WINDOW_PRINTER_ICM_PROFILE
-#, fuzzy
 msgid "select printer ICM-profile"
-msgstr "Удалить описание принтера"
+msgstr "выбор профиля ICM принтера"
 
 #. MENU_FILE
 msgid "File"
@@ -260,7 +253,7 @@ msgstr "Вид"
 
 #. MENU_WINDOW
 msgid "Window"
-msgstr "Окна"
+msgstr "Окно"
 
 #. MENU_HELP
 #. BUTTON_HELP
@@ -269,7 +262,7 @@ msgstr "Справка"
 
 #. MENU_EDIT
 msgid "Edit"
-msgstr "Редактировать"
+msgstr "Правка"
 
 #. MENU_FILTERS
 msgid "Filters"
@@ -277,12 +270,12 @@ msgstr "Фильтры"
 
 #. MENU_GEOMETRY
 msgid "Geometry"
-msgstr "Изображение"
+msgstr "Размеры"
 
 #. MENU_COLOR_MANAGEMENT
 #. NOTEBOOK_COLOR_MANAGEMENT_OPTIONS
 msgid "Color management"
-msgstr ""
+msgstr "Управление цветом"
 
 #. MENU_ITEM_ABOUT_XSANE
 msgid "About XSane"
@@ -307,11 +300,11 @@ msgstr "Распознать и сохранить как текст"
 
 #. MENU_ITEM_CLONE
 msgid "Clone"
-msgstr "Сделать копию"
+msgstr "Копировать"
 
 #. MENU_ITEM_SCALE
 msgid "Scale"
-msgstr "Изменить размер"
+msgstr "Масштабировать"
 
 #. MENU_ITEM_CLOSE
 #. BUTTON_CLOSE
@@ -324,7 +317,7 @@ msgstr "Отменить"
 
 #. MENU_ITEM_DESPECKLE
 msgid "Despeckle"
-msgstr "Убрать растр"
+msgstr "Удалить зернистость"
 
 #. MENU_ITEM_BLUR
 msgid "Blur"
@@ -364,7 +357,7 @@ msgstr "Сканировать"
 
 #. BUTTON_OK
 msgid "Ok"
-msgstr "Да"
+msgstr "OK"
 
 #. BUTTON_ACCEPT
 msgid "Accept"
@@ -380,7 +373,7 @@ msgstr "Применить"
 
 #. BUTTON_CANCEL
 msgid "Cancel"
-msgstr "Отменить"
+msgstr "Отмена"
 
 #. BUTTON_REDUCE
 msgid "Reduce"
@@ -388,7 +381,7 @@ msgstr "Уменьшить"
 
 #. BUTTON_CONT_AT_OWN_RISK
 msgid "Continue at your own risk"
-msgstr "Продолжить (опасно)"
+msgstr "Продолжить на свой страх и риск"
 
 #. BUTTON_BROWSE
 msgid "Browse"
@@ -396,15 +389,15 @@ msgstr "Обзор"
 
 #. BUTTON_OVERWRITE
 msgid "Overwrite"
-msgstr "Перезаписать"
+msgstr "Заменить"
 
 #. BUTTON_BATCH_LIST_SCAN
 msgid "Scan batch list"
-msgstr "Сканировать отобранное"
+msgstr "Сканировать список пакетов"
 
 #. BUTTON_BATCH_AREA_SCAN
 msgid "Scan selected area"
-msgstr "Сканировать выбранную область"
+msgstr "Сканировать выделенную область"
 
 #. BUTTON_PAGE_DELETE
 msgid "Delete page"
@@ -428,7 +421,7 @@ msgstr "Показать изображение"
 
 #. BUTTON_IMAGE_EDIT
 msgid "Edit image"
-msgstr "Редактировать изображение"
+msgstr "Изменить изображение"
 
 #. BUTTON_IMAGE_RENAME
 msgid "Rename image"
@@ -440,11 +433,11 @@ msgstr "Вставить файл"
 
 #. BUTTON_CREATE_PROJECT
 msgid "Create project"
-msgstr "Создать послание"
+msgstr "Создать проект"
 
 #. BUTTON_SEND_PROJECT
 msgid "Send project"
-msgstr "Отправить послание"
+msgstr "Отправить проект"
 
 #. BUTTON_SAVE_MULTIPAGE
 msgid "Save multipage file"
@@ -452,15 +445,15 @@ msgstr "Сохранить многостраничный файл"
 
 #. BUTTON_DELETE_PROJECT
 msgid "Delete project"
-msgstr "Удалить послание"
+msgstr "Удалить проект"
 
 #. BUTTON_ADD_PRINTER
 msgid "Add printer"
-msgstr "Добавить описание принтера"
+msgstr "Добавить принтер"
 
 #. BUTTON_DELETE_PRINTER
 msgid "Delete printer"
-msgstr "Удалить описание принтера"
+msgstr "Удалить принтер"
 
 #. BUTTON_PREVIEW_ACQUIRE
 msgid "Acquire preview"
@@ -472,11 +465,11 @@ msgstr "Отменить предварительное сканирование
 
 #. BUTTON_DISCARD_IMAGE
 msgid "Discard image"
-msgstr "Отказаться от изображения"
+msgstr "Удалить изображение"
 
 #. BUTTON_DISCARD_ALL_IMAGES
 msgid "Discard all images"
-msgstr "Отказаться от всех изображений"
+msgstr "Удалить все изображения"
 
 #. BUTTON_DO_NOT_CLOSE
 msgid "Do not close"
@@ -484,7 +477,7 @@ msgstr "Не закрывать"
 
 #. BUTTON_SCALE_BIND
 msgid "Bind scale"
-msgstr "Зафиксировать масштаб"
+msgstr "Привязать масштаб"
 
 #. RADIO_BUTTON_FINE_MODE
 msgid "Fine mode"
@@ -504,47 +497,43 @@ msgstr "Предупреждать при перезаписи"
 
 #. RADIO_BUTTON_SKIP_EXISTING_NRS
 msgid "Skip existing filenames"
-msgstr "Пропускать существующие"
+msgstr "Пропускать существующие имена файлов"
 
 #. RADIO_BUTTON_SAVE_PS_FLATEDECODED
-#, fuzzy
 msgid "Save postscript zlib compressed (PS level 3)"
-msgstr "Сохранять Postscript (level 3) сжатым с помощью zlib"
+msgstr "Сжимать PostScript (level 3) с помощью zlib при сохранении"
 
 #. RADIO_BUTTON_SAVE_PDF_FLATEDECODED
 msgid "Save PDF zlib compressed"
-msgstr "Сохранять PDF сжатым с помощью zlib"
+msgstr "Сжимать PDF с помощью zlib при сохранении"
 
 #. RADIO_BUTTON_SAVE_PNM16_AS_ASCII
-#, fuzzy
 msgid "Save 16bit PNM in ASCII format"
-msgstr "Сохранять 16-битные pnm в формате ASCII"
+msgstr "Сохранять 16-битные файлы PNM в формате ASCII"
 
 #. RADIO_BUTTON_REDUCE_16BIT_TO_8BIT
 msgid "Reduce 16 bit image to 8 bit"
-msgstr "Уменьшать цветность 16-битных изображений до 8 бит"
+msgstr "Уменьшать глубину цвета изображений с 16 до 8 бит"
 
 #. RADIO_BUTTON_WINDOW_FIXED
 msgid "Main window size fixed"
-msgstr "Не позволять менять размер главного окна"
+msgstr "Фиксировать размеры главного окна"
 
 #. RADIO_BUTTON_DISABLE_GIMP_PREVIEW_GAMMA
-#, fuzzy
 msgid "Disable GIMP preview gamma"
-msgstr "Отключить гамма-коррекцию в предварительном сканировании для GIMP"
+msgstr "Отключить гамма-коррекцию при предварительном просмотре в GIMP"
 
 #. RADIO_BUTTON_PRIVATE_COLORMAP
 msgid "Use private colormap"
-msgstr "Использовать собственную цветовую таблицу"
+msgstr "Использовать собственную карту цветов"
 
 #. RADIO_BUTTON_AUTOENHANCE_GAMMA
 msgid "Autoenhance gamma"
-msgstr "Автоподбор гаммы"
+msgstr "Автоулучшение гаммы"
 
 #. RADIO_BUTTON_PRESELECT_SCAN_AREA
-#, fuzzy
 msgid "Preselect scan area"
-msgstr "Автовыбор области сканирования"
+msgstr "Предварительный выбор области сканирования"
 
 #. RADIO_BUTTON_AUTOCORRECT_COLORS
 msgid "Autocorrect colors"
@@ -557,11 +546,11 @@ msgstr "Использовать канал GUI"
 #. RADIO_BUTTON_CMS_BPC
 #. MENU_ITEM_CMS_BLACK_POINT_COMPENSATION
 msgid "Black point compensation"
-msgstr ""
+msgstr "Компенсация точек чёрного"
 
 #. TEXT_SCANNING_DEVICES
 msgid "scanning for devices"
-msgstr "Поиск устройств"
+msgstr "поиск устройств"
 
 #. TEXT_AVAILABLE_DEVICES
 msgid "Available devices:"
@@ -569,17 +558,16 @@ msgstr "Доступные устройства:"
 
 #. TEXT_FILETYPE
 msgid "Type"
-msgstr "Формат"
+msgstr "Тип"
 
 #. TEXT_CMS_FUNCTION
 #. DESC_CMS_FUNCTION
-#, fuzzy
 msgid "Color management function"
-msgstr "Полная палитра цветов"
+msgstr "Функция управления цветом"
 
 #. TEXT_SCANNER_BACKEND
 msgid "Scanner and backend:"
-msgstr "Устройство и драйвер:"
+msgstr "Сканер и драйвер:"
 
 #. TEXT_VENDOR
 msgid "Vendor:"
@@ -615,7 +603,7 @@ msgstr "Коррекция гаммы осуществляется:"
 
 #. TEXT_SCANNER
 msgid "scanner"
-msgstr "сканер"
+msgstr "сканером"
 
 #. TEXT_SOFTWARE_XSANE
 msgid "software (XSane)"
@@ -623,23 +611,23 @@ msgstr "программно (XSane)"
 
 #. TEXT_NONE
 msgid "none"
-msgstr "нет"
+msgstr "отсутствует"
 
 #. TEXT_GAMMA_INPUT_DEPTH
 msgid "Gamma input depth:"
-msgstr "Исходная глубина гаммы:"
+msgstr "Входная глубина гаммы:"
 
 #. TEXT_GAMMA_OUTPUT_DEPTH
 msgid "Gamma output depth:"
-msgstr "Результирующая глубина гаммы:"
+msgstr "Выходная глубина гаммы:"
 
 #. TEXT_SCANNER_OUTPUT_DEPTH
 msgid "Scanner output depth:"
-msgstr "Глубина цвета сканера:"
+msgstr "Выходная глубина цвета сканера:"
 
 #. TEXT_OUTPUT_FORMATS
 msgid "XSane output formats:"
-msgstr "Форматы файлов XSane:"
+msgstr "Выходные форматы файлов XSane:"
 
 #. TEXT_8BIT_FORMATS
 msgid "8 bit output formats:"
@@ -650,13 +638,12 @@ msgid "16 bit output formats:"
 msgstr "16-битные выходные форматы:"
 
 #. TEXT_REDUCE_16BIT_TO_8BIT
-#, fuzzy
 msgid ""
 "Bit depth 16 bits/channel is not supported for this output format.\n"
 "Do you want to reduce the depth to 8 bits/channel?"
 msgstr ""
-"Данный формат файла не поддерживает глубину цвета в 16 бит.\n"
-"Уменьшить глубину до 8 бит на цвет?"
+"Данный выходной формат файла не поддерживает глубину цвета,\n"
+"равную 16 бит на канал. Уменьшить глубину до 8 бит на канал?"
 
 #. TEXT_AUTHORIZATION_REQ
 msgid "Authorization required for"
@@ -672,28 +659,27 @@ msgstr "Пароль передаётся открытым текстом"
 
 #. TEXT_USERNAME
 msgid "Username :"
-msgstr "Имя пользователя :"
+msgstr "Имя пользователя:"
 
 #. TEXT_PASSWORD
 msgid "Password :"
-msgstr "Пароль :"
+msgstr "Пароль:"
 
 #. TEXT_INVALID_PARAMS
 msgid "Invalid parameters."
-msgstr "Неверные параметры."
+msgstr "Недопустимые параметры."
 
 #. TEXT_VERSION
 msgid "version:"
-msgstr "версии:"
+msgstr "версии"
 
 #. TEXT_PACKAGE
 msgid "package"
 msgstr "пакет"
 
 #. TEXT_WITH_CMS_FUNCTION
-#, fuzzy
 msgid "with color management function"
-msgstr "Полная палитра цветов"
+msgstr "с функцией управления цветом"
 
 #. TEXT_WITH_GIMP_SUPPORT
 msgid "with GIMP support"
@@ -701,7 +687,7 @@ msgstr "с поддержкой GIMP"
 
 #. TEXT_WITHOUT_GIMP_SUPPORT
 msgid "without GIMP support"
-msgstr "поддержка GIMP отсутствует"
+msgstr "без поддержки GIMP"
 
 #. TEXT_GTK_VERSION
 msgid "compiled with GTK-"
@@ -730,15 +716,17 @@ msgid ""
 "have to read, understand and accept the following\n"
 "\"NO WARRANTY\" agreement.\n"
 msgstr ""
-"XSane распространяется в соответствиями с условиями версии 2\n"
-"либо по вашему выбору более поздней версии\n"
-"Стандартной Общественной Лицензии GNU,\n"
-"опубликованной Free Software Foundation.\n"
+"Программа XSane распространяется в соответствии с условиями\n"
+"лицензии GNU General Public License 2 или любой более поздней версии,\n"
+"опубликованной Фондом свободного программного обеспечения.\n"
 "\n"
-"Мы распространяем данную программу в надежде на то, что она будет\n"
-"вам полезной, однако НЕ ПРЕДОСТАВЛЯЕМ НА НЕЁ НИКАКИХ ГАРАНТИЙ,\n"
-"в том числе ГАРАНТИИ ТОВАРНОГО СОСТОЯНИЯ ПРИ ПРОДАЖЕ\n"
-"и ПРИГОДНОСТИ ДЛЯ ИСПОЛЬЗОВАНИЯ В КОНКРЕТНЫХ ЦЕЛЯХ.\n"
+"Программа распространяется в надежде, что она может быть полезной,\n"
+"но БЕЗ КАКИХ-ЛИБО ГАРАНТИЙ, ВЫРАЖЕННЫХ ЯВНО ИЛИ ПОДРАЗУМЕВАЕМЫХ,\n"
+"В ТОМ ЧИСЛЕ БЕЗ ГАРАНТИЙ КОММЕРЧЕСКОЙ ЦЕННОСТИ\n"
+"И ПРИГОДНОСТИ ДЛЯ КОНКРЕТНОЙ ЦЕЛИ.\n"
+"При сбоях в работе программы вы берёте на себя расходы на всё необходимое\n"
+"обслуживание, ремонт или исправления. Для использования данной программы\n"
+"необходимо прочитать и принять следующее соглашение об отказе от гарантий.\n"
 
 #. TEXT_GPL
 msgid ""
@@ -750,15 +738,14 @@ msgid ""
 "WITHOUT ANY WARRANTY; without even the implied warranty of\n"
 "MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n"
 msgstr ""
-"XSane распространяется в соответствиями с условиями версии 2\n"
-"либо по вашему выбору более поздней версии\n"
-"Стандартной Общественной Лицензии GNU,\n"
-"опубликованной Free Software Foundation.\n"
+"Программа XSane распространяется в соответствии с условиями\n"
+"лицензии GNU General Public License 2 или любой более поздней версии,\n"
+"опубликованной Фондом свободного программного обеспечения.\n"
 "\n"
-"Мы распространяем данную программу в надежде на то, что она будет вам\n"
-"полезной, однако НЕ ПРЕДОСТАВЛЯЕМ НА НЕЁ НИКАКИХ ГАРАНТИЙ, в том числе\n"
-"ГАРАНТИИ ТОВАРНОГО СОСТОЯНИЯ ПРИ ПРОДАЖЕ\n"
-"и ПРИГОДНОСТИ ДЛЯ ИСПОЛЬЗОВАНИЯ В КОНКРЕТНЫХ ЦЕЛЯХ.\n"
+"Программа распространяется в надежде, что она может быть полезной,\n"
+"но БЕЗ КАКИХ-ЛИБО ГАРАНТИЙ, ВЫРАЖЕННЫХ ЯВНО ИЛИ ПОДРАЗУМЕВАЕМЫХ,\n"
+"В ТОМ ЧИСЛЕ БЕЗ ГАРАНТИЙ КОММЕРЧЕСКОЙ ЦЕННОСТИ\n"
+"И ПРИГОДНОСТИ ДЛЯ КОНКРЕТНОЙ ЦЕЛИ.\n"
 
 #. TEXT_EMAIL_ADR
 msgid "E-mail:"
@@ -766,7 +753,7 @@ msgstr "Эл. почта:"
 
 #. TEXT_HOMEPAGE
 msgid "Homepage:"
-msgstr "Домашняя страница проекта:"
+msgstr "Домашняя страница:"
 
 #. TEXT_FILE
 msgid "File:"
@@ -786,13 +773,14 @@ msgid ""
 "by Oliver Rauch\n"
 "E-mail: Oliver.Rauch@rauch-domain.de\n"
 msgstr ""
-"русский перевод:\n"
+"перевод на русский язык:\n"
 "Виталий Липатов <lav@altlinux.ru>\n"
 "John Profic <profic@lrn.ru>\n"
+"Дмитрий Астанков <mornie@basealt.ru>\n"
 
 #. TEXT_INFO_BOX
 msgid "0x0: 0KB"
-msgstr "0x0: 0Кбайт"
+msgstr "0×0: 0 Кбайт"
 
 #. TEXT_ADF_PAGES_SCANNED
 msgid "Scanned pages: "
@@ -804,11 +792,11 @@ msgstr "Текст письма:"
 
 #. TEXT_ATTACHMENTS
 msgid "Attachments:"
-msgstr "Изображения:"
+msgstr "Вложения:"
 
 #. TEXT_EMAIL_STATUS
 msgid "Project status:"
-msgstr "Состояние послания:"
+msgstr "Состояние проекта:"
 
 #. TEXT_EMAIL_FILETYPE
 msgid "E-mail image filetype:"
@@ -824,20 +812,20 @@ msgstr "Тип многостраничного документа:"
 
 #. TEXT_MEDIUM_DEFINITION_NAME
 msgid "Medium Name:"
-msgstr "Название носителя: "
+msgstr "Название носителя:"
 
 #. TEXT_VIEWER_IMAGE_INFO
-#, fuzzy, c-format
+#, c-format
 msgid ""
-"Size %d x %d pixel, %d bits/channel, %d channels, %1.0f dpi x %1.0f dpi, "
-"%1.1f %s"
+"Size %d x %d pixel, %d bits/channel, %d channels, %1.0f dpi x %1.0f dpi, %"
+"1.1f %s"
 msgstr ""
-"Размер %d на %d точек, %d бит/цвет, %d цветов, %1.0f dpi x %1.0f dpi, %1.1f "
-"%s"
+"Размер: %d×%d пикселов, %d бит на канал, %d каналов, %1.0f dpi × %1.0f dpi, "
+"%1.1f %s"
 
 #. TEXT_DESPECKLE_RADIUS
 msgid "Despeckle radius:"
-msgstr "Радиус убирания растра:"
+msgstr "Радиус удаления зернистости:"
 
 #. TEXT_BLUR_RADIUS
 msgid "Blur radius:"
@@ -893,90 +881,77 @@ msgid "Copy number option:"
 msgstr "Параметр для количества копий:"
 
 #. TEXT_SETUP_SCAN_RESOLUTION_PRINTER
-#, fuzzy
 msgid "Scan resolution:"
-msgstr "Выбор разрешения сканирования"
+msgstr "Разрешение сканирования:"
 
 #. TEXT_SETUP_PRINTER_LINEART_RES
-#, fuzzy
 msgid "lineart [dpi]"
-msgstr "Разрешение для штрихового изображения (dpi):"
+msgstr "штриховое изображение (dpi)"
 
 #. TEXT_SETUP_PRINTER_GRAYSCALE_RES
-#, fuzzy
 msgid "grayscale [dpi]"
-msgstr "Разрешение для чёрно-белого изображения (dpi):"
+msgstr "изображение в градациях серого (dpi)"
 
 #. TEXT_SETUP_PRINTER_COLOR_RES
 msgid "color [dpi]"
-msgstr ""
+msgstr "цветное изображение (dpi)"
 
 #. TEXT_SETUP_PRINTER_PAPER_GEOMETRIE
 msgid "Paper geometrie:"
-msgstr ""
+msgstr "Размеры бумаги:"
 
 #. TEXT_SETUP_PRINTER_WIDTH
-#, fuzzy
 msgid "width"
-msgstr "Ширина"
+msgstr "ширина"
 
 #. TEXT_SETUP_PRINTER_HEIGHT
-#, fuzzy
 msgid "height"
-msgstr "Высота"
+msgstr "высота"
 
 #. TEXT_SETUP_PRINTER_LEFT
-#, fuzzy
 msgid "left offset"
-msgstr "Отступ слева"
+msgstr "отступ слева"
 
 #. TEXT_SETUP_PRINTER_BOTTOM
-#, fuzzy
 msgid "bottom offset"
-msgstr "Отступ снизу"
+msgstr "отступ снизу"
 
 #. TEXT_SETUP_PRINTER_GAMMA_CORRECTION
-#, fuzzy
 msgid "Printer gamma:"
-msgstr "Значение красного компонента гаммы для принтера:"
+msgstr "Гамма принтера:"
 
 #. TEXT_SETUP_PRINTER_GAMMA
-#, fuzzy
 msgid "common value"
-msgstr "Последние значения:"
+msgstr "общее значение"
 
 #. TEXT_SETUP_PRINTER_GAMMA_RED
-#, fuzzy
 msgid "red"
-msgstr "чтение"
+msgstr "красный канал"
 
 #. TEXT_SETUP_PRINTER_GAMMA_GREEN
 msgid "green"
-msgstr ""
+msgstr "зелёный канал"
 
 #. TEXT_SETUP_PRINTER_GAMMA_BLUE
-#, fuzzy
 msgid "blue"
-msgstr "Размыть"
+msgstr "синий канал"
 
 #. TEXT_SETUP_PRINTER_EMBED_CSA
-#, fuzzy
 msgid "Embed scanner ICM profile as CSA"
-msgstr "Удалить описание принтера"
+msgstr "Встроить профиль ICM сканера как CSA"
 
 #. TEXT_SETUP_PRINTER_EMBED_CRD
-#, fuzzy
 msgid "Embed printer ICM profile as CRD"
-msgstr "Удалить описание принтера"
+msgstr "Встроить профиль ICM принтера как CRD"
 
 #. TEXT_SETUP_PRINTER_CMS_BPC
 msgid "Apply black point compensation"
-msgstr ""
+msgstr "Применять компенсацию точек чёрного"
 
 #. TEXT_SETUP_PRINTER_PS_FLATEDECODED
-#, fuzzy
 msgid "Create zlib compressed postscript image (PS level 3) for printing"
-msgstr "Создать Postscript (level 3) для печати, сжатый zlib"
+msgstr ""
+"Создавать сжатое с помощью zlib изображение PostScript (level 3) для печати"
 
 #. TEXT_SETUP_TMP_PATH
 msgid "Temporary directory"
@@ -984,19 +959,19 @@ msgstr "Временный каталог"
 
 #. TEXT_SETUP_IMAGE_PERMISSION
 msgid "Image-file permissions"
-msgstr "Права на файл с изображением"
+msgstr "Разрешения для файлов изображений"
 
 #. TEXT_SETUP_DIR_PERMISSION
 msgid "Directory permissions"
-msgstr "Права на каталог"
+msgstr "Разрешения для каталогов"
 
 #. TEXT_SETUP_JPEG_QUALITY
 msgid "JPEG image quality"
-msgstr "Качество изображения JPEG"
+msgstr "Качество изображений JPEG"
 
 #. TEXT_SETUP_PNG_COMPRESSION
 msgid "PNG image compression"
-msgstr "Степень сжатия изображения PNG"
+msgstr "Степень сжатия изображений PNG"
 
 #. TEXT_SETUP_FILENAME_COUNTER_LEN
 msgid "Filename counter length"
@@ -1004,19 +979,19 @@ msgstr "Длина счётчика файлов"
 
 #. TEXT_SETUP_TIFF_ZIP_COMPRESSION
 msgid "TIFF zip compression rate"
-msgstr "Сжатие zip для изображения TIFF"
+msgstr "Степень сжатия zip для изображений TIFF"
 
 #. TEXT_SETUP_TIFF_COMPRESSION_16
 msgid "TIFF 16 bit image compression"
-msgstr "Сжатие для 16-битного изображения TIFF"
+msgstr "Степень сжатия 16-битных изображений TIFF"
 
 #. TEXT_SETUP_TIFF_COMPRESSION_8
 msgid "TIFF 8 bit image compression"
-msgstr "Сжатие для 8-битного изображения TIFF"
+msgstr "Степень сжатия 8-битных изображений TIFF"
 
 #. TEXT_SETUP_TIFF_COMPRESSION_1
 msgid "TIFF lineart image compression"
-msgstr "Сжатия для штрихового (1-битного) изображения TIFF"
+msgstr "Степень сжатия штриховых изображений TIFF"
 
 #. TEXT_SETUP_SHOW_RANGE_MODE
 msgid "Show range as:"
@@ -1024,31 +999,31 @@ msgstr "Показать диапазон как:"
 
 #. TEXT_SETUP_PREVIEW_OVERSAMPLING
 msgid "Preview oversampling:"
-msgstr "Увеличение при предварительном сканировании:"
+msgstr "Передискретизация при предварительном просмотре:"
 
 #. TEXT_SETUP_PREVIEW_GAMMA
 msgid "Preview gamma:"
-msgstr "Значение гаммы для предварительного сканирования:"
+msgstr "Значение гаммы при предварительном просмотре:"
 
 #. TEXT_SETUP_PREVIEW_GAMMA_RED
 msgid "Preview gamma red:"
-msgstr "Значение красного компонента гаммы для предварительного сканирования:"
+msgstr "Значение красного компонента гаммы для предварительного просмотра:"
 
 #. TEXT_SETUP_PREVIEW_GAMMA_GREEN
 msgid "Preview gamma green:"
-msgstr "Значение зелёного компонента гаммы для предварительного сканирования:"
+msgstr "Значение зелёного компонента гаммы для предварительного просмотра:"
 
 #. TEXT_SETUP_PREVIEW_GAMMA_BLUE
 msgid "Preview gamma blue:"
-msgstr "Значение синего компонента гаммы для предварительного сканирования:"
+msgstr "Значение синего компонента гаммы для предварительного просмотра:"
 
 #. TEXT_SETUP_LINEART_MODE
 msgid "Threshold option:"
-msgstr "Параметры управления порогом:"
+msgstr "Пороговое значение:"
 
 #. TEXT_SETUP_PREVIEW_PIPETTE_RANGE
 msgid "Preview pipette range"
-msgstr "Размер пипетки для предварительного сканирования"
+msgstr "Размер пипетки для предварительного просмотра"
 
 #. TEXT_SETUP_THRESHOLD_MIN
 msgid "Threshold minimum:"
@@ -1068,11 +1043,11 @@ msgstr "Смещение для порога:"
 
 #. TEXT_SETUP_GRAYSCALE_SCANMODE
 msgid "Name of grayscale scanmode:"
-msgstr "Название режима чёрно-белого сканирования:"
+msgstr "Название режима сканирования в градациях серого:"
 
 #. TEXT_SETUP_HELPFILE_VIEWER
 msgid "Helpfile viewer (HTML):"
-msgstr "Просмотрщик документации (HTML)"
+msgstr "Средство просмотра документации (HTML):"
 
 #. TEXT_SETUP_FAX_RECEIVER_OPTION
 msgid "Receiver option:"
@@ -1080,23 +1055,23 @@ msgstr "Параметр для приёма:"
 
 #. TEXT_SETUP_FAX_POSTSCRIPT_OPT
 msgid "Postscriptfile option:"
-msgstr "Параметр для PostScript-файла:"
+msgstr "Параметр для файла PostScript:"
 
 #. TEXT_SETUP_FAX_NORMAL_MODE_OPT
 msgid "Normal mode option:"
-msgstr "Параметр, указывающий нормальный режим:"
+msgstr "Параметр для стандартного режима:"
 
 #. TEXT_SETUP_FAX_FINE_MODE_OPT
 msgid "Fine mode option:"
-msgstr "Параметр, указывающий хороший режим:"
+msgstr "Параметр для режима хорошего качества:"
 
 #. TEXT_SETUP_FAX_PROGRAM_DEFAULTS
 msgid "Set program defaults for:"
-msgstr "Установить умолчания для:"
+msgstr "Установить значения по умолчанию для:"
 
 #. TEXT_SETUP_FAX_VIEWER
 msgid "Viewer (Postscript):"
-msgstr "Программа просмотра PostScript-файлов:"
+msgstr "Программа просмотра файлов PostScript:"
 
 #. TEXT_SETUP_FAX_WIDTH
 msgid "Width"
@@ -1115,9 +1090,10 @@ msgid "Bottom offset"
 msgstr "Отступ снизу"
 
 #. TEXT_SETUP_FAX_PS_FLATEDECODED
-#, fuzzy
 msgid "Create zlib compressed postscript image (PS level 3) for fax"
-msgstr "Создать Postscript (level 3), сжатый zlip, для отправки по факсу"
+msgstr ""
+"Создавать сжатое с помощью zlib изображение PostScript (level 3) "
+"для отправки по факсу"
 
 #. TEXT_SETUP_SMTP_SERVER
 msgid "SMTP server:"
@@ -1133,15 +1109,15 @@ msgstr "Отправитель:"
 
 #. TEXT_SETUP_EMAIL_REPLY_TO
 msgid "Reply to:"
-msgstr "Отвечать на:"
+msgstr "Адрес для ответа:"
 
 #. TEXT_SETUP_EMAIL_AUTHENTICATION
 msgid "E-mail authentication"
-msgstr "Авторизация эл. почты"
+msgstr "Проверка подлинности электронной почты"
 
 #. TEXT_SETUP_EMAIL_AUTH_USER
 msgid "User:"
-msgstr "Учётная запись:"
+msgstr "Имя пользователя:"
 
 #. TEXT_SETUP_EMAIL_AUTH_PASS
 msgid "Password:"
@@ -1157,15 +1133,15 @@ msgstr "Порт POP3:"
 
 #. TEXT_SETUP_OCR_COMMAND
 msgid "OCR Command:"
-msgstr "Команда распознавания текста:"
+msgstr "Команда для распознавания текста:"
 
 #. TEXT_SETUP_OCR_INPUTFILE_OPT
 msgid "Inputfile option:"
-msgstr "Параметр для входного файла:"
+msgstr "Параметр inputfile:"
 
 #. TEXT_SETUP_OCR_OUTPUTFILE_OPT
 msgid "Outputfile option:"
-msgstr "Параметр для выходного файла:"
+msgstr "Параметр outputfile:"
 
 #. TEXT_SETUP_OCR_USE_GUI_PIPE_OPT
 msgid "Use GUI progress pipe:"
@@ -1173,7 +1149,7 @@ msgstr "Использовать канал GUI:"
 
 #. TEXT_SETUP_OCR_OUTFD_OPT
 msgid "GUI output-fd option:"
-msgstr "Параметр для выхода-fd GUI:"
+msgstr "Параметр GUI output-fd:"
 
 #. TEXT_SETUP_OCR_PROGRESS_KEYWORD
 msgid "Progress keyword:"
@@ -1181,7 +1157,7 @@ msgstr "Ключевое слово степени выполнения:"
 
 #. TEXT_SETUP_PERMISSION_USER
 msgid "user"
-msgstr "владелец"
+msgstr "пользователь"
 
 #. TEXT_SETUP_PERMISSION_GROUP
 msgid "group"
@@ -1189,41 +1165,37 @@ msgstr "группа"
 
 #. TEXT_SETUP_PERMISSION_ALL
 msgid "all"
-msgstr "прочие"
+msgstr "все"
 
 #. TEXT_SETUP_SCANNER_DEFAULT_COLOR_ICM_PROFILE
 #. DESC_SCANNER_DEFAULT_COLOR_ICM_PROFILE
-#, fuzzy
 msgid "Scanner default color ICM-profile"
-msgstr "Удалить описание принтера"
+msgstr "Цветовой профиль ICM сканера по умолчанию"
 
 #. TEXT_SETUP_SCANNER_DEFAULT_GRAY_ICM_PROFILE
 #. DESC_SCANNER_DEFAULT_GRAY_ICM_PROFILE
-#, fuzzy
 msgid "Scanner default gray ICM-profile"
-msgstr "Удалить описание принтера"
+msgstr "Чёрно-белый профиль ICM сканера по умолчанию"
 
 #. TEXT_SETUP_DISPLAY_ICM_PROFILE
 #. DESC_DISPLAY_ICM_PROFILE
 msgid "Display ICM-profile"
-msgstr ""
+msgstr "Профиль ICM экрана"
 
 #. TEXT_SETUP_CUSTOM_PROOFING_ICM_PROFILE
 #. DESC_CUSTOM_PROOFING_ICM_PROFILE
-#, fuzzy
 msgid "Custom proofing ICM-profile"
-msgstr "Удалить описание принтера"
+msgstr "Профиль ICM настраиваемой проверки"
 
 #. TEXT_SETUP_WORKING_COLOR_SPACE_ICM_PROFILE
 #. DESC_WORKING_COLOR_SPACE_ICM_PROFILE
-#, fuzzy
 msgid "Working color space ICM-profile"
-msgstr "Выбрать название файла изображения"
+msgstr "Профиль ICM рабочего цветового пространства"
 
 #. TEXT_SETUP_PRINTER_ICM_PROFILE
 #. DESC_PRINTER_ICM_PROFILE
 msgid "Printer ICM-profile"
-msgstr ""
+msgstr "Профиль ICM принтера"
 
 msgid "new media"
 msgstr "новый носитель"
@@ -1231,7 +1203,7 @@ msgstr "новый носитель"
 #. NOTEBOOK_SAVING_OPTIONS
 #. MENU_ITEM_SAVE
 msgid "Save"
-msgstr "Файл"
+msgstr "Сохранение"
 
 #. NOTEBOOK_FILETYPE_OPTIONS
 msgid "Filetype"
@@ -1258,11 +1230,11 @@ msgstr "Распознавание текста"
 
 #. NOTEBOOK_DISPLAY_OPTIONS
 msgid "Display"
-msgstr "Вид"
+msgstr "Отображение"
 
 #. NOTEBOOK_ENHANCE_OPTIONS
 msgid "Enhancement"
-msgstr "Прочее"
+msgstr "Улучшение"
 
 #. MENU_ITEM_MULTIPAGE
 msgid "Multipage"
@@ -1274,31 +1246,31 @@ msgstr "Показывать всплывающие подсказки"
 
 #. MENU_ITEM_SHOW_PREVIEW
 msgid "Show preview"
-msgstr "Показывать область предварительного просмотра"
+msgstr "Показать область предварительного просмотра"
 
 #. MENU_ITEM_SHOW_HISTOGRAM
 msgid "Show histogram"
-msgstr "Показывать уровни"
+msgstr "Показать гистограмму"
 
 #. MENU_ITEM_SHOW_GAMMA
 msgid "Show gamma curve"
-msgstr "Показывать гамму"
+msgstr "Показать гамму"
 
 #. MENU_ITEM_SHOW_BATCH_SCAN
 msgid "Show batch scan"
-msgstr "Показывать окно пакетного сканирования"
+msgstr "Показать окно пакетного сканирования"
 
 #. MENU_ITEM_SHOW_STANDARDOPTIONS
 msgid "Show standard options"
-msgstr "Показывать стандартные параметры"
+msgstr "Показать стандартные параметры"
 
 #. MENU_ITEM_SHOW_ADVANCEDOPTIONS
 msgid "Show advanced options"
-msgstr "Показывать дополнительные параметры"
+msgstr "Показать дополнительные параметры"
 
 #. MENU_ITEM_SETUP
 msgid "Setup"
-msgstr "Настройки"
+msgstr "Настройка"
 
 #. MENU_ITEM_LENGTH_UNIT
 msgid "Length unit"
@@ -1318,7 +1290,7 @@ msgstr "дюймы"
 
 #. MENU_ITEM_UPDATE_POLICY
 msgid "Update policy"
-msgstr "Режим обновления"
+msgstr "Политика обновления"
 
 #. SUBMENU_ITEM_POLICY_CONTINUOUS
 msgid "continuous"
@@ -1334,7 +1306,7 @@ msgstr "отложенное"
 
 #. MENU_ITEM_SHOW_RESOLUTIONLIST
 msgid "Show resolution list"
-msgstr "Показать список разрешений сканирования"
+msgstr "Показать список разрешений"
 
 #. MENU_ITEM_PAGE_ROTATE
 msgid "Rotate postscript"
@@ -1342,13 +1314,12 @@ msgstr "Повернуть PostScript"
 
 #. MENU_ITEM_ENABLE_COLOR_MANAGEMENT
 #. MENU_ITEM_CMS_ENABLE_COLOR_MANAGEMENT
-#, fuzzy
 msgid "Enable color management"
-msgstr "Полная палитра цветов"
+msgstr "Включить управление цветом"
 
 #. MENU_ITEM_EDIT_MEDIUM_DEF
 msgid "Edit medium definition"
-msgstr "Изменять определения носителей"
+msgstr "Изменить определение носителя"
 
 #. MENU_ITEM_SAVE_DEVICE_SETTINGS
 msgid "Save device settings"
@@ -1388,91 +1359,83 @@ msgstr "Подсказки по сканированию"
 
 #. MENU_ITEM_PROBLEMS
 msgid "Problems?"
-msgstr "Проблемы?"
+msgstr "Решение проблем"
 
 #. MENU_ITEM_CMS_PROOFING
-#, fuzzy
 msgid "Proofing"
-msgstr "Добавить описание принтера"
+msgstr "Проверка"
 
 #. SUBMENU_ITEM_CMS_PROOF_OFF
 msgid "no proofing (Display)"
-msgstr ""
+msgstr "без проверки (экран)"
 
 #. SUBMENU_ITEM_CMS_PROOF_PRINTER
-#, fuzzy
 msgid "Proof printer"
-msgstr "Добавить описание принтера"
+msgstr "Проверить принтер"
 
 #. SUBMENU_ITEM_CMS_PROOF_CUSTOM
 msgid "Proof custom device"
-msgstr ""
+msgstr "Проверить пользовательское устройство"
 
 #. MENU_ITEM_CMS_RENDERING_INTENT
-#, fuzzy
 msgid "Rendering intent"
-msgstr "Добавить описание принтера"
+msgstr "Цель отрисовки"
 
 #. MENU_ITEM_CMS_PROOFING_INTENT
-#, fuzzy
 msgid "Proofing rendering intent"
-msgstr "Добавить описание принтера"
+msgstr "Проверочная"
 
 #. SUBMENU_ITEM_CMS_INTENT_PERCEPTUAL
 msgid "Perceptual"
-msgstr ""
+msgstr "Перцепционная"
 
 #. SUBMENU_ITEM_CMS_INTENT_RELATIVE_COLORIMETRIC
 msgid "Relative colorimetric"
-msgstr ""
+msgstr "Относительная цветометрическая"
 
 #. SUBMENU_ITEM_CMS_INTENT_ABSOLUTE_COLORIMETRIC
 msgid "Absolute colorimentric"
-msgstr ""
+msgstr "Абсолютная цветометрическая"
 
 #. SUBMENU_ITEM_CMS_INTENT_SATURATION
-#, fuzzy
 msgid "Saturation"
-msgstr "авторизация"
+msgstr "С сохранением насыщенности"
 
 #. MENU_ITEM_CMS_GAMUT_CHECK
 msgid "Gamut check"
-msgstr ""
+msgstr "Проверка палитры"
 
 #. MENU_ITEM_CMS_GAMUT_ALARM_COLOR
 msgid "Gamut alarm color"
-msgstr ""
+msgstr "Предупреждающий цвет палитры"
 
 #. SUBMENU_ITEM_CMS_COLOR_BLACK
 msgid "Black"
-msgstr ""
+msgstr "Чёрный"
 
 #. SUBMENU_ITEM_CMS_COLOR_GRAY
 msgid "Gray"
-msgstr ""
+msgstr "Серый"
 
 #. SUBMENU_ITEM_CMS_COLOR_WHITE
-#, fuzzy
 msgid "White"
-msgstr "запись"
+msgstr "Белый"
 
 #. SUBMENU_ITEM_CMS_COLOR_RED
-#, fuzzy
 msgid "Red"
-msgstr "Уменьшить"
+msgstr "Красный"
 
 #. SUBMENU_ITEM_CMS_COLOR_GREEN
 msgid "Green"
-msgstr ""
+msgstr "Зелёный"
 
 #. SUBMENU_ITEM_CMS_COLOR_BLUE
-#, fuzzy
 msgid "Blue"
-msgstr "Размыть"
+msgstr "Синий"
 
 #. MENU_ITEM_COUNTER_LEN_INACTIVE
 msgid "inactive"
-msgstr "не активно"
+msgstr "неактивно"
 
 #. MENU_ITEM_TIFF_COMP_NONE
 msgid "no compression"
@@ -1483,14 +1446,12 @@ msgid "CCITT 1D Huffman compression"
 msgstr "сжатие CCITT 1D Huffman"
 
 #. MENU_ITEM_TIFF_COMP_CCITFAX3
-#, fuzzy
 msgid "CCITT Group 3 fax compression"
-msgstr "сжатие CCITT Group 3 Fax"
+msgstr "сжатие CCITT Group 3 fax"
 
 #. MENU_ITEM_TIFF_COMP_CCITFAX4
-#, fuzzy
 msgid "CCITT Group 4 fax compression"
-msgstr "сжатие CCITT Group 4 Fax"
+msgstr "сжатие CCITT Group 4 fax"
 
 #. MENU_ITEM_TIFF_COMP_JPEG
 msgid "JPEG DCT compression"
@@ -1498,31 +1459,31 @@ msgstr "сжатие JPEG DCT"
 
 #. MENU_ITEM_TIFF_COMP_PACKBITS
 msgid "pack bits"
-msgstr "упаковывать биты"
+msgstr "Packbits"
 
 #. MENU_ITEM_TIFF_COMP_DEFLATE
 msgid "deflate"
-msgstr "deflate"
+msgstr "Deflate"
 
 #. MENU_ITEM_RANGE_SCALE
 msgid "Slider (Scale)"
-msgstr "Слайдер (Изменение размера)"
+msgstr "Ползунок (масштабирование)"
 
 #. MENU_ITEM_RANGE_SCROLLBAR
 msgid "Slider (Scrollbar)"
-msgstr "Слайдер (полоса прокрутки)"
+msgstr "Ползунок (полоса прокрутки)"
 
 #. MENU_ITEM_RANGE_SPINBUTTON
 msgid "Spinbutton"
-msgstr "Кнопка поворота"
+msgstr "Элемент SpinButton"
 
 #. MENU_ITEM_RANGE_SCALE_SPIN
 msgid "Scale and Spinbutton"
-msgstr "Изменения размера и кнопка поворота"
+msgstr "Масштабирование и элемент SpinButton"
 
 #. MENU_ITEM_RANGE_SCROLL_SPIN
 msgid "Scrollbar and Spinbutton"
-msgstr "Полоса прокрутки и кнопка поворота"
+msgstr "Полоса прокрутки и элемент SpinButton"
 
 #. MENU_ITEM_LINEART_MODE_STANDARD
 msgid "Standard options window (lineart)"
@@ -1534,7 +1495,7 @@ msgstr "Главное окно XSane (штриховое)"
 
 #. MENU_ITEM_LINEART_MODE_GRAY
 msgid "XSane main window (grayscale->lineart)"
-msgstr "Главное окно XSane (чёрно-белое -> штриховое)"
+msgstr "Главное окно XSane (в градациях серого -> штриховое)"
 
 #. MENU_ITEM_SELECTION_NONE
 msgid "(none)"
@@ -1554,23 +1515,23 @@ msgstr "Добавить определение носителя"
 
 #. MENU_ITEM_RENAME
 msgid "Rename item"
-msgstr "Переименовать пункт"
+msgstr "Переименовать элемент"
 
 #. MENU_ITEM_DELETE
 msgid "Delete item"
-msgstr "Удалить пункт"
+msgstr "Удалить элемент"
 
 #. MENU_ITEM_MOVE_UP
 msgid "Move item up"
-msgstr "На позицию вверх"
+msgstr "Переместить элемент вверх"
 
 #. MENU_ITEM_MOVE_DWN
 msgid "Move item down"
-msgstr "На позицию вниз"
+msgstr "Переместить элемент вниз"
 
 #. MENU_ITEM_AUTH_NONE
 msgid "no authentication"
-msgstr "без авторизации"
+msgstr "без проверки подлинности"
 
 #. MENU_ITEM_AUTH_POP3
 msgid "POP3 before SMTP"
@@ -1589,18 +1550,16 @@ msgid "ASMTP CRAM-MD5"
 msgstr "ASMTP CRAM-MD5"
 
 #. MENU_ITEM_CMS_FUNCTION_EMBED_SCANNER_ICM_PROFILE
-#, fuzzy
 msgid "Embed scanner ICM profile"
-msgstr "Удалить описание принтера"
+msgstr "Встроить профиль ICM сканера"
 
 #. MENU_ITEM_CMS_FUNCTION_CONVERT_TO_SRGB
 msgid "Convert to sRGB"
-msgstr ""
+msgstr "Преобразовать в sRGB"
 
 #. MENU_ITEM_FUNCTION_CONVERT_TO_WORKING_CS
-#, fuzzy
 msgid "Convert to working color space"
-msgstr "Автокоррекция цвета"
+msgstr "Преобразовать в рабочее цветовое пространство"
 
 #. PROGRESS_SCANNING
 msgid "Scanning"
@@ -1616,7 +1575,6 @@ msgid "page"
 msgstr "страница"
 
 #. PROGRESS_TRANSFERRING_DATA
-#, fuzzy
 msgid "Transferring image"
 msgstr "Передача изображения"
 
@@ -1642,15 +1600,15 @@ msgstr "Сохранение изображения"
 
 #. PROGRESS_CLONING_DATA
 msgid "Cloning image"
-msgstr "Создание копии изображения"
+msgstr "Копирование изображения"
 
 #. PROGRESS_SCALING_DATA
 msgid "Scaling image"
-msgstr "Изменение размера изображения"
+msgstr "Масштабирование изображения"
 
 #. PROGRESS_DESPECKLING_DATA
 msgid "Despeckling image"
-msgstr "Убирание растра с изображения"
+msgstr "Удаление зернистости на изображении"
 
 #. PROGRESS_BLURING_DATA
 msgid "Bluring image"
@@ -1661,9 +1619,8 @@ msgid "OCR in progress"
 msgstr "Распознавание текста"
 
 #. PROGRESS_ICM_CONVERSION
-#, fuzzy
 msgid "converting colors"
-msgstr "Автокоррекция цвета"
+msgstr "преобразование цветов"
 
 #. DESC_SCAN_START
 msgid "Start scan <Ctrl-Enter>"
@@ -1675,7 +1632,7 @@ msgstr "Отменить сканирование <ESC>"
 
 #. DESC_PREVIEW_ACQUIRE
 msgid "Acquire preview scan <Alt-p>"
-msgstr "Начать предварительное сканирование <Alt-p>"
+msgstr "Начать предварительное сканирование <Alt-P>"
 
 #. DESC_PREVIEW_CANCEL
 msgid "Cancel preview scan <Alt-ESC>"
@@ -1686,12 +1643,11 @@ msgid ""
 "viewer-<Ctrl-v>, save-<Ctrl-s>, photocopy-<Ctrl-c>, multipage-<Ctrl-m>, fax-"
 "<Ctrl-f> or e-mail-<Ctrl-e>"
 msgstr ""
-"Сохранить-<Ctrl-s>, просмотреть-<Ctrl-v>, Напечатать копию-<Ctrl-c>, "
-"многостраничный-<Ctrl-m>, отправить по факсу-<Ctrl-f> или отправить письмо-"
-"<Ctrl-e>"
+"просмотреть-<Ctrl-V>, сохранить-<Ctrl-S>, копировать-<Ctrl-C>, "
+"переключить многостраничный режим-<Ctrl-M>, отправить по факсу-<Ctrl-F> "
+"или отправить по электронной почте-<Ctrl-E>"
 
 #. DESC_XSANE_MEDIUM
-#, fuzzy
 msgid ""
 "Select source medium type.\n"
 "To rename, reorder or delete an entry use context menu (alternate mouse "
@@ -1699,11 +1655,11 @@ msgid ""
 "To create a medium enable the option edit medium definition in preferences "
 "menu."
 msgstr ""
-"Выберите тип носителя.\n"
-"Для переименования, переупорядочивания или удаления строки используйте "
-"контекстное меню (по правой кнопке мыши).\n"
-"Для создания носителя включите параметр Изменять определения носителей в "
-"меню Параметры."
+"Выбор типа носителя.\n"
+"Для переименования, изменения порядка или удаления записей используйте "
+"контекстное меню, вызываемое правой кнопкой мыши.\n"
+"Для создания носителя установите флажок «Изменить определение носителя» "
+"в меню параметров."
 
 #. DESC_FILENAME_COUNTER_STEP
 msgid "Value that is added to filenamecounter after scan"
@@ -1712,7 +1668,7 @@ msgstr ""
 
 #. DESC_BROWSE_FILENAME
 msgid "Browse for image filename"
-msgstr "Выбрать название файла изображения"
+msgstr "Выбор названия файла изображения"
 
 #. DESC_FILENAME
 msgid "Filename for scanned image"
@@ -1723,13 +1679,12 @@ msgid ""
 "Type of image format, the suitable filename extension is automatically added "
 "to the filename"
 msgstr ""
-"Формат изображения, необходимое расширение автоматически добавляется к "
-"названию файла"
+"Формат изображения. Необходимое расширение автоматически добавляется к "
+"имени файла"
 
 #. DESC_FAXPROJECT
-#, fuzzy
 msgid "Enter fax project directory name"
-msgstr "Указать временный каталог"
+msgstr "Имя каталога проекта факсимильного сообщения"
 
 #. DESC_FAXPAGENAME
 msgid "Enter new name for faxpage"
@@ -1737,17 +1692,15 @@ msgstr "Название факсимильной страницы"
 
 #. DESC_FAXRECEIVER
 msgid "Enter receiver phone number or address"
-msgstr "Номер телефона или адрес для отправки"
+msgstr "Номер телефона или адрес получателя"
 
 #. DESC_FAX_PROJECT_BROWSE
-#, fuzzy
 msgid "Browse for fax project directory"
-msgstr "Указать временный каталог"
+msgstr "Выбор каталога для проекта факсимильного сообщения"
 
 #. DESC_EMAIL_PROJECT
-#, fuzzy
 msgid "Enter e-mail project directory name"
-msgstr "Указать временный каталог"
+msgstr "Имя каталога для проекта электронного письма"
 
 #. DESC_EMAIL_IMAGENAME
 msgid "Enter new name for e-mail image"
@@ -1758,51 +1711,48 @@ msgid "Enter e-mail address"
 msgstr "Адрес электронной почты"
 
 #. DESC_EMAIL_PROJECT_BROWSE
-#, fuzzy
 msgid "Browse for email project directory"
-msgstr "Указать временный каталог"
+msgstr "Выбор каталога для проекта электронного письма"
 
 #. DESC_EMAIL_SUBJECT
 msgid "Enter subject of e-mail"
-msgstr "Тема письма"
+msgstr "Тема электронного письма"
 
 #. DESC_EMAIL_FILETYPE
 msgid "Select filetype for image attachments"
-msgstr "Выберите формат файла для вложения изображения"
+msgstr "Выбор типа файлов вложенных изображений"
 
 #. DESC_MULTIPAGE_PROJECT
-#, fuzzy
 msgid "Enter multipage project directory name"
-msgstr "Указать временный каталог"
+msgstr "Имя каталога для многостраничного проекта"
 
 #. DESC_MULTIPAGE_PROJECT_BROWSE
-#, fuzzy
 msgid "Browse for multipage project directory"
-msgstr "Указать временный каталог"
+msgstr "Выбор каталога для многостраничного проекта"
 
 #. DESC_MULTIPAGE_FILETYPE
 msgid "Select filetype for multipage file"
-msgstr "Выберите формат файла для многостраничного изображения"
+msgstr "Выбор типа многостраничного файла"
 
 #. DESC_PRESET_AREA_RENAME
 msgid "Enter new name for preset area"
-msgstr "Новое название для области"
+msgstr "Новое название области предварительной настройки"
 
 #. DESC_PRESET_AREA_ADD
 msgid "Enter name for new preset area"
-msgstr "Введите название для новой области предварительной настройки"
+msgstr "Название новой области предварительной настройки"
 
 #. DESC_MEDIUM_RENAME
 msgid "Enter new name for medium definition"
-msgstr "Введите новое название для определения носителя"
+msgstr "Новое название определения носителя"
 
 #. DESC_MEDIUM_ADD
 msgid "Enter name for new medium definition"
-msgstr "Введите название для нового определения носителя"
+msgstr "Название нового определения носителя"
 
 #. DESC_PRINTER_SELECT
 msgid "Select printerdefinition <Shift-F1/F2/...>"
-msgstr "Выбор описания принтера <Shift-F1/F2/...>"
+msgstr "Выбор определения принтера <Shift-F1/F2/...>"
 
 #. DESC_RESOLUTION
 msgid "Set scan resolution"
@@ -1810,7 +1760,7 @@ msgstr "Выбор разрешения сканирования"
 
 #. DESC_RESOLUTION_X
 msgid "Set scan resolution for x direction"
-msgstr "Разрешения сканирования по оси X"
+msgstr "Разрешение сканирования по оси X"
 
 #. DESC_RESOLUTION_Y
 msgid "Set scan resolution for y direction"
@@ -1858,15 +1808,15 @@ msgstr "Яркость"
 
 #. DESC_BRIGHTNESS_R
 msgid "Set brightness for red component"
-msgstr "Яркость для красного компонента"
+msgstr "Яркость красного компонента"
 
 #. DESC_BRIGHTNESS_G
 msgid "Set brightness for green component"
-msgstr "Яркость для зелёного компонента"
+msgstr "Яркость зелёного компонента"
 
 #. DESC_BRIGHTNESS_B
 msgid "Set brightness for blue component"
-msgstr "Яркость для синего компонента"
+msgstr "Яркость синего компонента"
 
 #. DESC_CONTRAST
 msgid "Set contrast"
@@ -1874,19 +1824,19 @@ msgstr "Контрастность"
 
 #. DESC_CONTRAST_R
 msgid "Set contrast for red component"
-msgstr "Контрастность для красного компонента"
+msgstr "Контрастность красного компонента"
 
 #. DESC_CONTRAST_G
 msgid "Set contrast for green component"
-msgstr "Контрастность для зелёного компонента"
+msgstr "Контрастность зелёного компонента"
 
 #. DESC_CONTRAST_B
 msgid "Set contrast for blue component"
-msgstr "Контрастность для синего компонента"
+msgstr "Контрастность синего компонента"
 
 #. DESC_THRESHOLD
 msgid "Set threshold"
-msgstr "Управление порогом"
+msgstr "Пороговое значение"
 
 #. DESC_RGB_DEFAULT
 msgid ""
@@ -1896,16 +1846,15 @@ msgid ""
 " brightness = 0\n"
 " contrast = 0"
 msgstr ""
-"RGB по умолчанию: красный, зелёный и синий компонент = значение по "
-"умолчанию<Ctrl-b>:\n"
-"гамма = 1.0\n"
-"яркость = 0\n"
-"контрастность = 0"
+"RGB по умолчанию: установка значений красного, зелёного "
+"и синего компонентов равными значениям по умолчанию<Ctrl-b>:\n"
+" гамма = 1.0\n"
+" яркость = 0\n"
+" контрастность = 0"
 
 #. DESC_ENH_AUTO
-#, fuzzy
 msgid "Autoadjust gamma, brightness and contrast <Ctrl-a>"
-msgstr "Автоподбор значений гаммы, яркости и контрастности <Ctrl-e>"
+msgstr "Автонастройка значений гаммы, яркости и контрастности <Ctrl-a>"
 
 #. DESC_ENH_DEFAULT
 msgid ""
@@ -1914,58 +1863,59 @@ msgid ""
 "brightness = 0\n"
 "contrast = 0"
 msgstr ""
-"Параметры по умолчанию <Ctrl-0>:\n"
+"Установка параметров улучшения по умолчанию <Ctrl-0>:\n"
 "гамма = 1.0\n"
 "яркость = 0\n"
 "контрастность = 0"
 
 #. DESC_ENH_RESTORE
 msgid "Restore enhancement values from preferences <Ctrl-r>"
-msgstr "Восстановить настройки выразительности <Ctrl-r>"
+msgstr "Восстановить значения параметров улучшения <Ctrl-r>"
 
 #. DESC_ENH_STORE
 msgid "Store active enhancement values to preferences <Ctrl-+>"
-msgstr "Запомнить настройки выразительности изображения <Ctrl-+>"
+msgstr "Сохранить текущие значения параметров улучшения <Ctrl-+>"
 
 #. DESC_HIST_INTENSITY
 msgid "Show histogram of intensity/gray <Alt-i>"
-msgstr "Показать уровни для интенсивности/степени серости <Alt-i>"
+msgstr "Показать гистограмму для интенсивности/уровней серого <Alt-i>"
 
 #. DESC_HIST_RED
 msgid "Show histogram of red component <Alt-r>"
-msgstr "Показать уровни для красного компонента <Alt-r>"
+msgstr "Показать гистограмму для красного компонента <Alt-r>"
 
 #. DESC_HIST_GREEN
 msgid "Show histogram of green component <Alt-g>"
-msgstr "Показать уровни для зелёного компонента <Alt-r>"
+msgstr "Показать гистограмму для зелёного компонента <Alt-r>"
 
 #. DESC_HIST_BLUE
 msgid "Show histogram of blue component <Alt-b>"
-msgstr "Показать уровни для синего компонента <Alt-r>"
+msgstr "Показать гистограмму для синего компонента <Alt-r>"
 
 #. DESC_HIST_PIXEL
 msgid "Display mode: show histogram with lines instead of pixels <Alt-m>"
-msgstr "Режим отображения: показать уровни с линиями вместо точек <Alt-m>"
+msgstr ""
+"Режим отображения: показать гистограмму с линиями вместо пикселов <Alt-m>"
 
 #. DESC_HIST_LOG
 msgid "Show logarithm of pixelcount <Alt-l>"
-msgstr "Показать логарифм точек <Alt-l>"
+msgstr "Показать логарифм количества пикселов <Alt-l>"
 
 #. DESC_PRINTER_SETUP
 msgid "Select definition to change"
-msgstr "Описание для редактирования"
+msgstr "Определение для изменения"
 
 #. DESC_PRINTER_NAME
 msgid "Define a name for the selection of this definition"
-msgstr "Название для данного описания"
+msgstr "Название для выделения данного определения"
 
 #. DESC_PRINTER_COMMAND
 msgid "Enter command to be executed in copy mode (e.g. \"lpr\")"
-msgstr "Команда, выполняемая в режиме копирования (например, \"lpr\")"
+msgstr "Команда, выполняемая в режиме копирования (например, «lpr»)"
 
 #. DESC_COPY_NUMBER_OPTION
 msgid "Enter option for copy numbers"
-msgstr "Параметр для указания количества копий"
+msgstr "Параметр для количества копий"
 
 #. DESC_PRINTER_LINEART_RESOLUTION
 msgid ""
@@ -1978,7 +1928,8 @@ msgstr ""
 msgid ""
 "Resolution with which grayscale images are printed and saved in postscript"
 msgstr ""
-"Разрешение, с которым чёрно-белые изображения печатаются и сохраняются в "
+"Разрешение, с которым изображения в градациях серого печатаются и сохраняются"
+" в "
 "PostScript"
 
 #. DESC_PRINTER_COLOR_RESOLUTION
@@ -1990,22 +1941,22 @@ msgstr ""
 #. DESC_PRINTER_WIDTH
 #. DESC_FAX_WIDTH
 msgid "Width of printable area"
-msgstr "Ширина печатаемой области"
+msgstr "Ширина области печати"
 
 #. DESC_PRINTER_HEIGHT
 #. DESC_FAX_HEIGHT
 msgid "Height of printable area"
-msgstr "Высота печатаемой области"
+msgstr "Высота области печати"
 
 #. DESC_PRINTER_LEFTOFFSET
 #. DESC_FAX_LEFTOFFSET
 msgid "Left offset from the edge of the paper to the printable area"
-msgstr "Отступ слева от угла бумаги до печатаемой области"
+msgstr "Отступ слева от края бумаги до области печати"
 
 #. DESC_PRINTER_BOTTOMOFFSET
 #. DESC_FAX_BOTTOMOFFSET
 msgid "Bottom offset from the edge of the paper to the printable area"
-msgstr "Отступ снизу от угла бумаги до печатаемой области"
+msgstr "Отступ снизу от края бумаги до области печати"
 
 #. DESC_PRINTER_GAMMA
 msgid "Additional gamma value for photocopy"
@@ -2013,80 +1964,77 @@ msgstr "Дополнительное значение гаммы при копи
 
 #. DESC_PRINTER_GAMMA_RED
 msgid "Additional gamma value for red component for photocopy"
-msgstr "Дополнительное значение красного компонента гаммы при копировании"
+msgstr "Дополнительное значение гаммы для красного компонента при копировании"
 
 #. DESC_PRINTER_GAMMA_GREEN
 msgid "Additional gamma value for green component for photocopy"
-msgstr "Дополнительное значение зелёного компонента гаммы при копировании"
+msgstr "Дополнительное значение гаммы для зелёного компонента при копировании"
 
 #. DESC_PRINTER_GAMMA_BLUE
 msgid "Additional gamma value for blue component for photocopy"
-msgstr "Дополнительное значение синего компонента гаммы при копировании"
+msgstr "Дополнительное значение гаммы для синего компонента при копировании"
 
 #. DESC_PRINTER_EMBED_CSA
 msgid "Creates a postscript file that contains the ICM profile of the scanner"
-msgstr ""
+msgstr "Создавать файл PostScript, содержащий профиль ICM сканера"
 
 #. DESC_PRINTER_EMBED_CRD
 msgid "Creates a postscript file that contains the ICM profile of the printer"
-msgstr ""
+msgstr "Создавать файл PostScript, содержащий профиль ICM принтера"
 
 #. DESC_PRINTER_CMS_BPC
 msgid "Applies black point compensation"
-msgstr ""
+msgstr "Применять компенсацию точек чёрного"
 
 #. DESC_PRINTER_PS_FLATEDECODED
-#, fuzzy
 msgid ""
 "Create zlib compressed postscript image for printer (flatedecode).\n"
 "The printer has to understand postscript level 3!"
 msgstr ""
-"Создаём сжатое с помощью zlib Postscript-изображение для принтера "
+"Создавать сжатое с помощью zlib изображение PostScript для принтера "
 "(flatdecode).\n"
-"Принтер должен понимать postscript level 3!"
+"Принтер должен поддерживать формат PostScript level 3."
 
 #. DESC_TMP_PATH
 msgid "Path to temp directory"
-msgstr "Путь к каталогу для временных файлов"
+msgstr "Путь к временному каталогу"
 
 #. DESC_BUTTON_TMP_PATH_BROWSE
 msgid "Browse for temporary directory"
-msgstr "Указать временный каталог"
+msgstr "Выбор временного каталога"
 
 #. DESC_JPEG_QUALITY
-#, fuzzy
 msgid ""
 "Quality in percent if image is saved as JPEG or TIFF with JPEG compression"
-msgstr "Качество в процентах для формата JPEG или TIFF с JPEG-сжатием"
+msgstr ""
+"Качество в процентах при сохранении изображения в формате JPEG или TIFF со"
+" сжатием JPEG"
 
 #. DESC_PNG_COMPRESSION
-#, fuzzy
 msgid "Compression if image is saved as PNG"
-msgstr "Сжатие для формата PNG"
+msgstr "Сжатие при сохранении изображения в формате PNG"
 
 #. DESC_FILENAME_COUNTER_LEN
 msgid "Minimum length of counter in filename"
 msgstr "Минимальная длина счётчика в названии файла"
 
 #. DESC_TIFF_ZIP_COMPRESSION
-#, fuzzy
 msgid "Compression rate for zip compressed TIFF (deflate)"
 msgstr "Степень сжатия для сжатых zip изображений TIFF (deflate)"
 
 #. DESC_TIFF_COMPRESSION_16
-#, fuzzy
 msgid "Compression type if 16 bit image is saved as TIFF"
-msgstr "Тип сжатия для формата TIFF при глубине цвета 16 бит"
+msgstr ""
+"Тип сжатия при сохранении изображения с глубиной цвета 16 бит в формате TIFF"
 
 #. DESC_TIFF_COMPRESSION_8
-#, fuzzy
 msgid "Compression type if 8 bit image is saved as TIFF"
-msgstr "Тип сжатия для формата TIFF при глубине цвета 8 бит"
+msgstr ""
+"Тип сжатия при сохранении изображения с глубиной цвета 8 бит в формате TIFF"
 
 #. DESC_TIFF_COMPRESSION_1
-#, fuzzy
 msgid "Compression type if lineart image is saved as TIFF"
-msgstr "Тип сжатия для формата TIFF при сохранении штриховых изображений"
+msgstr "Тип сжатия при сохранении штрихового изображения в формате TIFF"
 
 #. DESC_SAVE_DEVPREFS_AT_EXIT
 msgid "Save device dependent preferences in default file at exit of xsane"
@@ -2095,7 +2043,7 @@ msgstr ""
 
 #. DESC_OVERWRITE_WARNING
 msgid "Warn before overwriting an existing file"
-msgstr "Предупреждать перед перезаписыванием существующего файла"
+msgstr "Предупреждать перед заменой существующего файла"
 
 #. DESC_SKIP_EXISTING
 msgid ""
@@ -2105,86 +2053,85 @@ msgstr ""
 "пропускаются"
 
 #. DESC_SAVE_PS_FLATEDECODED
-#, fuzzy
 msgid ""
 "compress postscript image with zlib algorithm (flatedecode). When you want "
 "to print such a file your printer has to understand postscript level 3"
 msgstr ""
-"сжимает изображение postscript по алгоритму zlib (flatdecode). Если вы "
-"захотите распечатать такой файл, вам потребуется принтер, понимающий "
-"postscript level 3"
+"Сжимать изображения PostScript с помощью алгоритма zlib (flatdecode). "
+"Для печати таких файлов потребуется принтер, поддерживающий PostScript level"
+" 3."
 
 #. DESC_SAVE_PDF_FLATEDECODED
-#, fuzzy
 msgid "compress PDF image with zlib algorithm (flatedecode)."
-msgstr "сжимает изображение PDF по алгоритму zlib (flatdecode)."
+msgstr "Сжимать изображения PDF с помощью алгоритма zlib (flatdecode)."
 
 #. DESC_SAVE_PNM16_AS_ASCII
-#, fuzzy
 msgid ""
 "When a 16 bit image shall be saved in PNM format then use ASCII format "
 "instead of binary format. The binary format is a new format that is not "
 "supported by all programs. The ASCII format is supported by more programs "
 "but it produces really huge files!!!"
 msgstr ""
-"При сохранении 16-битных изображений в формате pnm используйте текстовый "
-"(ascii) формат вместо двоичного. Двоичный формат появился недавно и не "
-"всеми  программами поддерживается. Текстовый формат поддерживается многими "
-"программами, но занимает значительно больше места на диске!!!"
+"При сохранении 16-битных изображений в формате PNM следует использовать "
+"формат ASCII вместо двоичного. Двоичный формат является относительно новым "
+"и может поддерживаться не всеми программами. Файлы в формате ASCII"
+" поддерживаются большим количеством программ, но могут занимать крайне много"
+" места на диске."
 
 #. DESC_REDUCE_16BIT_TO_8BIT
-#, fuzzy
 msgid ""
 "If scanner sends image with 16 bits/channel save image with 8 bits/channel"
-msgstr "При сканировании с глубиной цвета 16 бит уменьшать цветность до 8 бит"
+msgstr ""
+"При сканировании с глубиной цвета 16 бит на канал "
+"сохранять изображение с глубиной цвета 8 бит на канал"
 
 #. DESC_PSFILE_WIDTH
 msgid "Width of paper for postscript files"
-msgstr "Ширина бумаги для файла PostScript"
+msgstr "Ширина бумаги для файлов PostScript"
 
 #. DESC_PSFILE_HEIGHT
 msgid "Height of paper for postscript files"
-msgstr "Высота бумаги для файла PostScript"
+msgstr "Высота бумаги для файлов PostScript"
 
 #. DESC_PSFILE_LEFTOFFSET
 msgid ""
 "Left offset from the edge of the paper to the usable area for postscript "
 "files"
-msgstr "Отступ слева от угла бумаги до области печати для файлов PostScript"
+msgstr "Отступ слева от края бумаги до области печати для файлов PostScript"
 
 #. DESC_PSFILE_BOTTOMOFFSET
 msgid ""
 "Bottom offset from the edge of the paper to the usable area for postscript "
 "files"
-msgstr "Отступ снизу от угла бумаги до области печати для файлов PostScript"
+msgstr "Отступ снизу от края бумаги до области печати для файлов PostScript"
 
 #. DESC_MAIN_WINDOW_FIXED
 msgid "Use fixed main window size or scrolled, resizable main window"
-msgstr "Размеры главного окна фиксированы или изменяемы"
+msgstr ""
+"Использовать фиксированный размер главного окна "
+"или прокручиваемое главное окно с изменяемым размером"
 
 #. DESC_DISABLE_GIMP_PREVIEW_GAMMA
-#, fuzzy
 msgid "Disable preview gamma when XSane runs as GIMP plugin"
 msgstr ""
-"Отключать гамма-коррекцию для предварительного сканирования привызове XSane "
-"как модуля GIMP"
+"Отключить гамма-коррекцию для предварительного просмотра "
+"при запуске XSane как модуля GIMP"
 
 #. DESC_PREVIEW_COLORMAP
 msgid "Use an own colormap for preview if display depth is 8 bpp"
 msgstr ""
-"Использовать собственную цветовую палитру для предварительного сканирования "
-"при цветности монитора в 8 bpp"
+"Использовать собственную карту цветов для предварительного просмотра "
+"при глубине цвета экрана 8 бит"
 
 #. DESC_SHOW_RANGE_MODE
 msgid "Select how a range is displayed"
-msgstr "Выберите, как будет отображаться диапазон"
+msgstr "Выбор отображения диапазона"
 
 #. DESC_PREVIEW_OVERSAMPLING
-#, fuzzy
 msgid "Value with which the calculated preview resolution is multiplied"
 msgstr ""
-"Значение, на которое умножается высчитанное разрешение для предварительного "
-"сканирования"
+"Значение, на которое умножается вычисленное разрешение "
+"предварительного просмотра"
 
 #. DESC_PREVIEW_GAMMA
 msgid "Set gamma correction value for preview image"
@@ -2210,36 +2157,36 @@ msgstr ""
 
 #. DESC_LINEART_MODE
 msgid "Define the way XSane shall handle the threshold option"
-msgstr "Способ, которым XSane будет использовать параметры порога"
+msgstr "Способ обработки XSane порогового параметра"
 
 #. DESC_GRAYSCALE_SCANMODE
 msgid ""
 "Select grayscale scanmode. This scanmode is used for lineart preview scan "
 "when transformation from grayscale to lineart is enabled"
 msgstr ""
-"Выберите режим сканирования для чёрно-белых изображений. Этот режим будет "
-"использоваться для предварительного просмотра штриховых изображений, если "
-"преобразование из чёрно-белого изображения в штриховое включено"
+"Выбор режима сканирования в градациях серого. Этот режим будет "
+"использоваться для предварительного сканирования штриховых изображений, "
+"если включено преобразование изображения в градациях серого в штриховое"
 
 #. DESC_PREVIEW_THRESHOLD_MIN
 #, no-c-format
 msgid "The scanner's minimum threshold level in %"
-msgstr "Минимальный порог для сканера в %"
+msgstr "Минимальный пороговый уровень для сканера в %"
 
 #. DESC_PREVIEW_THRESHOLD_MAX
 #, no-c-format
 msgid "The scanner's maximum threshold level in %"
-msgstr "Максимальный порог для сканера в %"
+msgstr "Максимальный пороговый уровень для сканера в %"
 
 #. DESC_PREVIEW_THRESHOLD_MUL
 msgid ""
 "Multiplier to make XSane threshold range and scanner threshold range the same"
-msgstr "Множитель для уравнивания порогов XSane и сканера"
+msgstr "Множитель для уравнивания пороговых диапазонов XSane и сканера"
 
 #. DESC_PREVIEW_THRESHOLD_OFF
 msgid ""
 "Offset to make XSane threshold range and scanner threshold range the same"
-msgstr "Смещение для уравнивания порогов XSane и сканера"
+msgstr "Смещение для уравнивания пороговых диапазонов XSane и сканера"
 
 #. DESC_ADF_PAGES_MAX
 msgid "Number of pages to scan"
@@ -2248,22 +2195,21 @@ msgstr "Число страниц для сканирования"
 #. DESC_PREVIEW_PIPETTE_RANGE
 msgid "dimension of square that is used to average color for pipette function"
 msgstr ""
-"Размеры квадрата, который используется для определения среднего значения "
+"Размеры квадрата, который используется для усреднения значения "
 "цвета при его получении с помощью пипетки"
 
 #. DESC_DOC_VIEWER
-#, fuzzy
 msgid ""
 "Enter command to be executed to display helpfiles, must be a HTML-viewer!"
 msgstr ""
-"Команда для отображения файлов справки, должна уметь отображать файлы HTML"
+"Команда для запуска средства просмотра файлов справки. "
+"Средство просмотра должно поддерживать формат HTML."
 
 #. DESC_AUTOENHANCE_GAMMA
 msgid "Change gamma value when autoenhancement button is pressed"
-msgstr "Изменять значение гаммы при нажатии кнопки автоподбора значений"
+msgstr "Изменять значение гаммы при нажатии кнопки автоулучшения"
 
 #. DESC_PRESELECT_SCAN_AREA
-#, fuzzy
 msgid "Select scan area after preview scan has finished"
 msgstr ""
 "Выделять область сканирования после завершения предварительного сканирования"
@@ -2274,14 +2220,16 @@ msgstr ""
 "Выполнять цветовую коррекцию после завершения предварительного сканирования"
 
 #. DESC_RENDERING_INTENT
-#, fuzzy
 msgid "Select rendering intent for preview and saving"
 msgstr ""
-"Выделять область сканирования после завершения предварительного сканирования"
+"Выбрать цель отрисовки для предварительного "
+"просмотра и сохранения"
 
 #. DESC_CMS_BPC
 msgid "Apply black point compensation when color transformation is done"
 msgstr ""
+"Применять компенсацию точек чёрного при завершении "
+"преобразования цвета"
 
 #. DESC_FAX_COMMAND
 msgid "Enter command to be executed in fax mode"
@@ -2289,11 +2237,11 @@ msgstr "Команда для выполнения в режиме факса"
 
 #. DESC_FAX_RECEIVER_OPT
 msgid "Enter option to specify receiver"
-msgstr "Параметр для определения получателя"
+msgstr "Параметр для указания получателя"
 
 #. DESC_FAX_POSTSCRIPT_OPT
 msgid "Enter option to specify postscript files following"
-msgstr "Параметр, которым указывается входной файл PostScript"
+msgstr "Параметр для указания последующих файлов PostScript"
 
 #. DESC_FAX_NORMAL_OPT
 msgid "Enter option to specify normal mode (low resolution)"
@@ -2310,20 +2258,21 @@ msgstr "Команда для просмотра факсимильного по
 #. DESC_FAX_FINE_MODE
 msgid "Send fax with high vertical resolution (196 lpi instead of 98 lpi)"
 msgstr ""
-"Отсылать факс с высоким вертикальным разрешением (196 lpi вместо 98 lpi)"
+"Отправлять факс с высоким разрешением по вертикали (196 lpi вместо 98 lpi)"
 
 #. DESC_FAX_PS_FLATEDECODED
-#, fuzzy
 msgid "Create zlib compressed postscript image for fax (flatedecode)"
-msgstr "Создаёт сжатое zlib изображение postscript для факса (flatdecode)"
+msgstr ""
+"Создавать сжатое с помощью zlib изображение PostScript "
+"для отправки по факсу (flatedecode)"
 
 #. DESC_SMTP_SERVER
 msgid "IP Address or Domain name of SMTP server"
-msgstr "IP-адрес или название домена SMTP-сервера"
+msgstr "IP-адрес или доменное имя SMTP-сервера"
 
 #. DESC_SMTP_PORT
 msgid "port to connect to SMTP server"
-msgstr "Порт для SMTP-сервера"
+msgstr "Порт для подключения к SMTP-серверу"
 
 #. DESC_EMAIL_FROM
 msgid "enter your e-mail address"
@@ -2335,65 +2284,61 @@ msgstr "Адрес для ответа"
 
 #. DESC_EMAIL_AUTHENTICATION
 msgid "Type of authentication before sending e-mail"
-msgstr "Тип авторизации перед отправкой письма"
+msgstr "Тип проверки подлинности перед отправкой письма"
 
 #. DESC_EMAIL_AUTH_USER
 msgid "user name for e-mail server"
-msgstr "учётная запись для почтового сервера"
+msgstr "Имя пользователя для почтового сервера"
 
 #. DESC_EMAIL_AUTH_PASS
 msgid "password for e-mail server"
-msgstr "пароль для почтового сервера"
+msgstr "Пароль для почтового сервера"
 
 #. DESC_POP3_SERVER
 msgid "IP Address or Domain name of POP3 server"
-msgstr "IP-адрес или название домена POP3-сервера"
+msgstr "IP-адрес или доменное имя POP3-сервера"
 
 #. DESC_POP3_PORT
 msgid "port to connect to POP3 server"
-msgstr "Порт для POP3-сервера"
+msgstr "Порт для подключения к POP3-серверу"
 
 #. DESC_HTML_EMAIL
-#, fuzzy
 msgid "E-mail is sent in HTML mode, place image with: <IMAGE>"
 msgstr ""
-"Письмо отправлено в виде HTML-документа, размещение изображения: <IMAGE>"
+"Письмо отправлено в режиме HTML. Размещение изображений "
+"осуществляется с помощью тега <IMAGE>"
 
 #. DESC_OCR_COMMAND
-#, fuzzy
 msgid "Enter command to start OCR program"
-msgstr "Введите команду распознавания текста"
+msgstr "Команда для запуска программы для распознавания текста"
 
 #. DESC_OCR_INPUTFILE_OPT
-#, fuzzy
 msgid "Enter option of the OCR program to define input file"
-msgstr "Параметр, указывающий входной файл программе распознавания текста"
+msgstr "Параметр программы для распознавания текста, определяющий входной файл"
 
 #. DESC_OCR_OUTPUTFILE_OPT
-#, fuzzy
 msgid "Enter option of the OCR program to define output file"
-msgstr "Параметр, указывающий выходной файл программе распознавания текста"
+msgstr ""
+"Параметр программы для распознавания текста, определяющий выходной файл"
 
 #. DESC_OCR_USE_GUI_PIPE_OPT
-#, fuzzy
 msgid "Define if the OCR program supports gui progress pipe"
 msgstr ""
-"Определяет, поддерживает ли программа распознавания текста GUI-канал степени "
-"выполнения"
+"Определяет поддержку программой для распознавания текста "
+"GUI-канала хода выполнения"
 
 #. DESC_OCR_OUTFD_OPT
-#, fuzzy
 msgid ""
 "Enter option of the OCR program to define output filedescripor in GUI mode"
 msgstr ""
-"Укажите параметр для программы распознавания текста, определяющий выходной "
-"файловый дескриптор в режиме GUI."
+"Параметр для программы распознавания текста, определяющий "
+"дескриптор выходного файла в режиме GUI"
 
 #. DESC_OCR_PROGRESS_KEYWORD
 msgid "Define Keyword that is used to mark progress information"
 msgstr ""
-"Определите ключевое слово, которое будет использоваться для отметки "
-"информации о ходе выполнения."
+"Определяет ключевое слово, которое будет использоваться для отметки "
+"информации о ходе выполнения"
 
 #. DESC_PERMISSION_READ
 msgid "read"
@@ -2404,43 +2349,41 @@ msgid "write"
 msgstr "запись"
 
 #. DESC_PERMISSION_SEARCH
-#, fuzzy
 msgid "search"
-msgstr "владелец"
+msgstr "поиск"
 
 #. DESC_ADD_BATCH
 msgid "Add selection for batch scan"
-msgstr "Добавить выделение к пакету"
+msgstr "Добавить выделение к пакетному сканированию"
 
 #. DESC_PIPETTE_WHITE
 msgid "Pick white point"
-msgstr "Выбрать белую точку"
+msgstr "Выбрать точку белого"
 
 #. DESC_PIPETTE_GRAY
 msgid "Pick gray point"
-msgstr "Выбрать серую точку"
+msgstr "Выбрать точку серого"
 
 #. DESC_PIPETTE_BLACK
 msgid "Pick black point"
-msgstr "Выбрать чёрную точку"
+msgstr "Выбрать точку чёрного"
 
 #. DESC_ZOOM_FULL
-#, fuzzy
 msgid "Use full scan area"
-msgstr "Использовать полную область сканирования"
+msgstr "Использовать всю область сканирования"
 
 #. DESC_ZOOM_OUT
 #, no-c-format
 msgid "Zoom 20% out"
-msgstr "Уменьшить на 20%"
+msgstr "Уменьшить масштаб на 20%"
 
 #. DESC_ZOOM_IN
 msgid "Click at position to zoom to"
-msgstr "Увеличить на 20% в месте нажатия"
+msgstr "Увеличить масштаб в месте нажатия"
 
 #. DESC_ZOOM_AREA
 msgid "Zoom into selected area"
-msgstr "Увеличить до выбранной области"
+msgstr "Увеличить масштаб в выбранной области"
 
 #. DESC_ZOOM_UNDO
 msgid "Undo last zoom"
@@ -2451,29 +2394,26 @@ msgid "Select visible area"
 msgstr "Выбрать всю видимую область для сканирования"
 
 #. DESC_AUTOSELECT_SCAN_AREA
-#, fuzzy
 msgid "Autoselect scan area"
-msgstr "Автоматически выбрать область сканирования"
+msgstr "Выбрать область сканирования автоматически"
 
 #. DESC_AUTORAISE_SCAN_AREA
-#, fuzzy
 msgid "Autoraise scan area"
-msgstr "Автоматически расширить область сканирования"
+msgstr "Расширить область сканирования автоматически"
 
 #. DESC_DELETE_IMAGES
 msgid "Delete preview image cache"
-msgstr "Удалить кэш изображений предварительного просмотра"
+msgstr "Удалить кэш предварительного просмотра изображений"
 
 #. DESC_PRESET_AREA
-#, fuzzy
 msgid ""
 "Preset area:\n"
 "To add new area or edit an existing area use context menu (alternate mouse "
 "button)."
 msgstr ""
-"Область предварительных настроек:\n"
-"Для добавление новой области или изменения существующей используйте "
-"контекстное меню (через правую кнопку мыши)."
+"Область предварительной настройки:\n"
+"Для добавления новой области или изменения существующей "
+"используйте контекстное меню (вызывается правой кнопкой мыши)."
 
 #. DESC_ROTATION
 msgid "Rotate preview and scan"
@@ -2481,15 +2421,15 @@ msgstr "Поворот предварительного и окончатель�
 
 #. DESC_RATIO
 msgid "Aspect ratio of selection"
-msgstr "Отношение сторон выделения"
+msgstr "Соотношение сторон выделения"
 
 #. DESC_PAPER_ORIENTATION
 msgid "Define image position for printing"
-msgstr "Укажите расположения печатаемого изображения"
+msgstr "Определяет положение печатаемого изображения"
 
 #. DESC_VIEWER_OCR
 msgid "Optical Character Recognition"
-msgstr "Распознавание текстов"
+msgstr "Оптическое распознавание символов"
 
 #. DESC_VIEWER_UNDO
 msgid "Undo last change"
@@ -2497,42 +2437,39 @@ msgstr "Отменить последнее изменение"
 
 #. DESC_VIEWER_CLONE
 msgid "Clone image"
-msgstr "Сделать копию изображения"
+msgstr "Копировать изображение"
 
 #. DESC_ROTATE90
-#, fuzzy
 msgid "Rotate image 90 degrees"
 msgstr "Повернуть изображение на 90 градусов"
 
 #. DESC_ROTATE180
-#, fuzzy
 msgid "Rotate image 180 degrees"
 msgstr "Повернуть изображение на 180 градусов"
 
 #. DESC_ROTATE270
-#, fuzzy
 msgid "Rotate image 270 degrees"
 msgstr "Повернуть изображение на 270 градусов"
 
 #. DESC_MIRROR_X
 msgid "Mirror image at vertical axis"
-msgstr "Отобразить по горизонтали"
+msgstr "Отразить изображение по горизонтали"
 
 #. DESC_MIRROR_Y
 msgid "Mirror image at horizontal axis"
-msgstr "Отобразить по вертикали"
+msgstr "Отразить изображение по вертикали"
 
 #. DESC_VIEWER_ZOOM
 msgid "Zoom image"
-msgstr "Увеличить изображение"
+msgstr "Масштабировать изображение"
 
 #. DESC_STORE_MEDIUM
 msgid "Store medium"
-msgstr "Сохранить тип носителя"
+msgstr "Сохранить носитель"
 
 #. DESC_DELETE_MEDIUM
 msgid "Delete active medium"
-msgstr "Удалить тип носителя"
+msgstr "Удалить активный носитель"
 
 #. DESC_SCALE_FACTOR
 msgid "Scale factor"
@@ -2540,33 +2477,31 @@ msgstr "Коэффициент масштабирования"
 
 #. DESC_X_SCALE_FACTOR
 msgid "X-Scale factor"
-msgstr "Увеличение по оси X"
+msgstr "Масштаб по оси X"
 
 #. DESC_Y_SCALE_FACTOR
 msgid "Y-Scale factor"
-msgstr "Увеличение по оси Y"
+msgstr "Масштаб по оси Y"
 
 #. DESC_SCALE_WIDTH
-#, fuzzy
 msgid "Scale image to width [pixels]"
-msgstr "Изменить размер изображения до ширины [в точках]"
+msgstr "Изменить размер изображения до указанной ширины (в пикселах)"
 
 #. DESC_SCALE_HEIGHT
-#, fuzzy
 msgid "Scale image to height [pixels]"
-msgstr "Изменить размер изображения до высоты [в точках]"
+msgstr "Изменить размер изображения до указанной высоты (в пикселах)"
 
 #. DESC_BATCH_LIST_EMPTY
 msgid "Empty batch list"
-msgstr "Очистить пакет"
+msgstr "Очистить список пакетов"
 
 #. DESC_BATCH_LIST_SAVE
 msgid "Save batch list"
-msgstr "Сохранить пакет"
+msgstr "Сохранить список пакетов"
 
 #. DESC_BATCH_LIST_LOAD
 msgid "Load batch list"
-msgstr "Открыть пакет"
+msgstr "Загрузить список пакетов"
 
 #. DESC_BATCH_RENAME
 msgid "Rename area"
@@ -2574,57 +2509,53 @@ msgstr "Переименовать область"
 
 #. DESC_BATCH_ADD
 msgid "Add selected preview area to batch list"
-msgstr "Добавить выделение к пакету"
+msgstr ""
+"Добавить выделенную область предварительного просмотра "
+"к списку пакетов"
 
 #. DESC_BATCH_DEL
 msgid "Delete selected area from batch list"
-msgstr "Удалить выделение из пакета"
+msgstr "Удалить выделенную область из списка пакетов"
 
 #. DESC_AUTOMATIC
 msgid "Turns on automatic mode"
-msgstr "Включает автоматический режим"
+msgstr "Включить автоматический режим"
 
 #. DESC_BUTTON_SCANNER_DEFAULT_COLOR_ICM_PROFILE_BROWSE
-#, fuzzy
 msgid "Browse for scanner default color ICM-profile"
-msgstr "Выбрать название файла изображения"
+msgstr "Выбор цветового профиля ICM сканера по умолчанию"
 
 #. DESC_BUTTON_SCANNER_DEFAULT_GRAY_ICM_PROFILE_BROWSE
-#, fuzzy
 msgid "Browse for scanner default gray ICM-profile"
-msgstr "Выбрать название файла изображения"
+msgstr "Выбор чёрно-белого профиля ICM сканера по умолчанию"
 
 #. DESC_BUTTON_DISPLAY_ICM_PROFILE_BROWSE
-#, fuzzy
 msgid "Browse for display ICM-profile"
-msgstr "Выбрать название файла изображения"
+msgstr "Выбор ICM профиля экрана"
 
 #. DESC_BUTTON_PRINTER_ICM_PROFILE_BROWSE
-#, fuzzy
 msgid "Browse for printer ICM-profile"
-msgstr "Выбрать название файла изображения"
+msgstr "Выбор ICM профиля принтера"
 
 #. DESC_BUTTON_CUSTOM_PROOFING_ICM_PROFILE_BROWSE
-#, fuzzy
 msgid "Browse for custom proofing ICM-profile"
-msgstr "Выбрать название файла изображения"
+msgstr "Выбор профиля ICM настраиваемой проверки"
 
 #. DESC_BUTTON_WORKING_COLOR_SPACE_ICM_PROFILE_BROWSE
-#, fuzzy
 msgid "Browse for working color space ICM-profile"
-msgstr "Выбрать название файла изображения"
+msgstr "Выбор ICM профиля рабочего цветового пространства"
 
 #. ERR_HOME_DIR
 msgid "Failed to determine home directory:"
-msgstr "Невозможно определить домашний каталог:"
+msgstr "Не удалось определить домашний каталог:"
 
 #. ERR_CHANGE_WORKING_DIR
 msgid "Failed to change working directory to"
-msgstr "Невозможно изменить каталог на"
+msgstr "Не удалось изменить рабочий каталог на"
 
 #. ERR_FILENAME_TOO_LONG
 msgid "Filename too long"
-msgstr "Название файла слишком длинное"
+msgstr "Слишком длинное имя файла"
 
 #. ERR_CREATE_TEMP_FILE
 msgid ""
@@ -2633,14 +2564,18 @@ msgid ""
 "select a temporary directory where you have\n"
 "write permissions."
 msgstr ""
+"Не удалось создать временный файл.\n"
+"Перейдите на вкладку меню Параметры -> Настройка -> Файл\n"
+"и укажите временный каталог, для которого у вас\n"
+"имеются права на запись."
 
 #. ERR_SET_OPTION
 msgid "Failed to set value of option"
-msgstr "Невозможно установить значение параметра"
+msgstr "Не удалось установить значение параметра"
 
 #. ERR_GET_OPTION
 msgid "Failed to obtain value of option"
-msgstr "Невозможно получить значение параметра"
+msgstr "Не удалось получить значение параметра"
 
 #. ERR_OPTION_COUNT
 msgid "Error obtaining option count"
@@ -2648,7 +2583,7 @@ msgstr "Ошибка при подсчёте количества парамет
 
 #. ERR_DEVICE_OPEN_FAILED
 msgid "Failed to open device"
-msgstr "Невозможно открыть устройство"
+msgstr "Не удалось открыть устройство"
 
 #. ERR_NO_DEVICES
 msgid "no devices available"
@@ -2656,52 +2591,51 @@ msgstr "нет доступных устройств"
 
 #. ERR_DURING_READ
 msgid "Error during read:"
-msgstr "Ошибка во время чтения:"
+msgstr "Ошибка при чтении:"
 
 #. ERR_DURING_SAVE
 msgid "Error during save:"
-msgstr "Ошибка во время сохранения:"
+msgstr "Ошибка при сохранении:"
 
 #. ERR_BAD_DEPTH
 msgid "Can't handle depth"
-msgstr "Невозможно определить глубину цвета"
+msgstr "Недопустимая глубина цвета"
 
 #. ERR_UNKNOWN_SAVING_FORMAT
 msgid "Unknown file format for saving"
-msgstr "Неизвестный формат файла для записи"
+msgstr "Неизвестный формат файла для сохранения"
 
 #. ERR_OPEN_FAILED
 msgid "Failed to open"
-msgstr "Невозможно открыть"
+msgstr "Не удалось открыть"
 
 #. ERR_CREATE_SECURE_FILE
-#, fuzzy
 msgid "Could not create secure file (maybe a link does exist):"
-msgstr "Невозможно создать секретный файл (возможно ссылка не существует):"
+msgstr "Не удалось создать защищённый файл (возможно, ссылка существует):"
 
 #. ERR_FAILED_PRINTER_PIPE
 msgid "Failed to open pipe for executing printercommand"
-msgstr "Невозможно открыть канал для выполнения команды печати"
+msgstr "Не удалось открыть канал для выполнения команды печати"
 
 #. ERR_FAILED_EXEC_PRINTER_CMD
 msgid "Failed to execute printercommand:"
-msgstr "Невозможно вызвать команду печати при копирования:"
+msgstr "Не удалось выполнить команду печати:"
 
 #. ERR_FAILED_START_SCANNER
 msgid "Failed to start scanner:"
-msgstr "Невозможно инициализировать сканирование:"
+msgstr "Не удалось начать сканирование:"
 
 #. ERR_FAILED_GET_PARAMS
 msgid "Failed to get parameters:"
-msgstr "Невозможно получить параметры:"
+msgstr "Не удалось получить параметры:"
 
 #. ERR_NO_OUTPUT_FORMAT
 msgid "No output format given"
-msgstr "Не задан формат файла"
+msgstr "Не задан выходной формат"
 
 #. ERR_NO_MEM
 msgid "out of memory"
-msgstr "нехватка памяти"
+msgstr "недостаточно памяти"
 
 #. ERR_TOO_MUCH_DATA
 msgid "Backend sends more image data than it defined in parameters"
@@ -2721,7 +2655,7 @@ msgstr "LIBJPEG сообщает об ошибке"
 
 #. ERR_ZLIB
 msgid "ZLIB error or memory allocation problem"
-msgstr "Ошибка ZLIB или проблемы с выделением памяти"
+msgstr "Ошибка ZLIB или проблема с выделением памяти"
 
 #. ERR_UNKNOWN_TYPE
 msgid "unknown type"
@@ -2729,36 +2663,35 @@ msgstr "неизвестный тип"
 
 #. ERR_UNKNOWN_CONSTRAINT_TYPE
 msgid "unknown constraint type"
-msgstr "неизвестный принуждённый тип"
+msgstr "неизвестный тип ограничения"
 
 #. ERR_OPTION_NAME_NULL
 msgid "Option has empty name (NULL)."
-msgstr "Параметр имеет пустое название (NULL)."
+msgstr "Пустое имя параметра (NULL)."
 
 #. ERR_BACKEND_BUG
 msgid "This is a backend bug. Please inform the author of the backend!"
-msgstr "Это ошибка движка (драйвера) - пожалуйста, проинформируйте его автора!"
+msgstr "Это ошибка драйвера. Сообщите об этом разработчику драйвера."
 
 #. ERR_FAILED_EXEC_DOC_VIEWER
 msgid "Failed to execute documentation viewer:"
-msgstr "Невозможно вызвать программу просмотра документации:"
+msgstr "Не удалось открыть программу для просмотра документации:"
 
 #. ERR_FAILED_EXEC_FAX_VIEWER
 msgid "Failed to execute fax viewer:"
-msgstr "Невозможно вызвать программу просмотра факсимильных посланий:"
+msgstr "Не удалось открыть программу для просмотра факсимильных сообщений:"
 
 #. ERR_FAILED_EXEC_FAX_CMD
 msgid "Failed to execute fax command:"
-msgstr "Невозможно выполнить команду отправки факсимильного послания"
+msgstr "Не удалось выполнить команду отправки факсимильного сообщения:"
 
 #. ERR_FAILED_EXEC_OCR_CMD
-#, fuzzy
 msgid "Failed to execute OCR command:"
-msgstr "Невозможно выполнить команду отправки факсимильного послания"
+msgstr "Не удалось выполнить команду распознавания текста:"
 
 #. ERR_BAD_FRAME_FORMAT
 msgid "bad frame format"
-msgstr "неправильный формат файла"
+msgstr "неправильный формат кадра"
 
 #. ERR_FAILED_SET_RESOLUTION
 msgid "unable to set resolution"
@@ -2767,7 +2700,7 @@ msgstr "невозможно установить разрешение"
 #. ERR_PASSWORD_FILE_INSECURE
 #, c-format
 msgid "Password file (%s) is insecure, use permission x00\n"
-msgstr "Файл паролей (%s) не безопасный, права доступа x00\n"
+msgstr "Файл паролей (%s) не безопасный, используйте права доступа x00\n"
 
 #. ERR_ERROR
 msgid "error"
@@ -2775,15 +2708,15 @@ msgstr "ошибка"
 
 #. ERR_MAJOR_VERSION_NR_CONFLICT
 msgid "Sane major version number mismatch!"
-msgstr "Недопустимая версия sane!"
+msgstr "Основные номера версий Sane не совпадают."
 
 #. ERR_XSANE_MAJOR_VERSION
 msgid "XSane major version ="
-msgstr "Версия XSane ="
+msgstr "Основная версия XSane ="
 
 #. ERR_BACKEND_MAJOR_VERSION
 msgid "backend major version ="
-msgstr "Версия драйвера ="
+msgstr "Основная версия драйвера ="
 
 #. ERR_PROGRAM_ABORTED
 msgid "*** PROGRAM ABORTED ***"
@@ -2791,11 +2724,11 @@ msgstr "*** ПРОГРАММА ПРЕРВАНА ***"
 
 #. ERR_FAILED_ALLOCATE_IMAGE
 msgid "Failed to allocate image memory:"
-msgstr "Невозможно выделить память для изображения:"
+msgstr "Не удалось выделить память для изображения:"
 
 #. ERR_PREVIEW_BAD_DEPTH
 msgid "Preview cannot handle bit depth"
-msgstr "Окно предварительного сканирования не поддерживает цветность"
+msgstr "Окно предварительного просмотра не поддерживает глубину цвета"
 
 #. ERR_GIMP_SUPPORT_MISSING
 msgid "GIMP support missing"
@@ -2814,7 +2747,6 @@ msgid "warning: option has no value constraint"
 msgstr "предупреждение: параметр не содержит значения"
 
 #. WARN_XSANE_AS_ROOT
-#, fuzzy
 msgid ""
 "You try to run XSane as ROOT, that really is DANGEROUS!\n"
 "\n"
@@ -2822,11 +2754,10 @@ msgid ""
 "have any problems while running XSane as root:\n"
 "YOU ARE ALONE!"
 msgstr ""
-"Вы запускаете XSane как ROOT, что ОЧЕНЬ ОПАСНО!\n"
+"Вы запускаете XSane с правами root. Делать это крайне опасно.\n"
 "\n"
-"Не присылайте сообщения об ошибках когда вы\n"
-"испытываете некоторые проблемы при работе с XSane из-под ROOT:\n"
-"ВЫ СО СВОИМИ ПРОБЛЕМАМИ НАЕДИНЕ!"
+"При возникновении ошибок или проблем во время работы с XSane,\n"
+"запущенной с правами root, поддержка не предоставляется.\n"
 
 #. ERR_HEADER_ERROR
 msgid "Error"
@@ -2846,19 +2777,19 @@ msgstr "Ошибка дочернего процесса"
 
 #. ERR_FAILED_CREATE_FILE
 msgid "Failed to create file:"
-msgstr "Невозможно создать файл:"
+msgstr "Не удалось создать файл:"
 
 #. ERR_LOAD_DEVICE_SETTINGS
 msgid "Error while loading device settings:"
-msgstr "Невозможно загрузить параметры устройства:"
+msgstr "Ошибка при загрузке параметров устройства:"
 
 #. ERR_NO_DRC_FILE
 msgid "is not a device-rc-file !!!"
-msgstr "не является допустимым файлом конфигурации устройства!!!"
+msgstr "не является файлом конфигурации устройства."
 
 #. ERR_NETSCAPE_EXECUTE_FAIL
 msgid "Failed to execute netscape!"
-msgstr "Невозможно запустить netscape!"
+msgstr "Не удалось запустить netscape."
 
 #. ERR_SENDFAX_RECEIVER_MISSING
 msgid "Send fax: no receiver defined"
@@ -2874,12 +2805,12 @@ msgstr "вы хотите использовать его для устройс�
 
 #. ERR_MAY_CAUSE_PROBLEMS
 msgid "this may cause problems!"
-msgstr "это может привести к проблемам!"
+msgstr "это может вызвать проблемы."
 
 #. WARN_UNSAVED_IMAGES
 #, c-format
 msgid "There are %d unsaved images"
-msgstr "Имеется %d несохранённых изображений"
+msgstr "Несохранённых изображений: %d"
 
 #. WARN_FILE_EXISTS
 #, c-format
@@ -2902,34 +2833,28 @@ msgid "Unsupported %d-bit output format: %s"
 msgstr "Неподдерживаемая глубина цвета в %d для формата: %s"
 
 #. ERR_CMS_CONVERSION
-#, fuzzy
 msgid "Error during CMS conversion:"
-msgstr "Ошибка во время сохранения:"
+msgstr "Ошибка при преобразовании CMS:"
 
 #. ERR_CMS_OPEN_ICM_FILE
-#, fuzzy
 msgid "Could not open"
-msgstr "Невозможно открыть"
+msgstr "Не удалось открыть"
 
 #. CMS_SCANNER_ICM
-#, fuzzy
 msgid "scanner ICM profile"
-msgstr "Удалить описание принтера"
+msgstr "профиль ICM сканера"
 
 #. CMS_DISPLAY_ICM
-#, fuzzy
 msgid "display ICM profile"
-msgstr "Выбрать название файла изображения"
+msgstr "профиль ICM экрана"
 
 #. CMS_PROOF_ICM
-#, fuzzy
 msgid "proofing ICM profile"
-msgstr "Удалить описание принтера"
+msgstr "профиль ICM проверки"
 
 #. ERR_CMS_CREATE_TRANSFORM
-#, fuzzy
 msgid "Could not create transform"
-msgstr "Невозможно создать временный файл"
+msgstr "Не удалось создать преобразование"
 
 #. WARN_VIEWER_IMAGE_NOT_SAVED
 msgid "viewer image is not saved"
@@ -2937,31 +2862,27 @@ msgstr "Просматриваемое изображение не сохран�
 
 #. FILE_FILTER_ALL_FILES
 msgid "All files"
-msgstr ""
+msgstr "Все файлы"
 
 #. FILE_FILTER_IMAGES
-#, fuzzy
 msgid "Images"
-msgstr "Страниц:"
+msgstr "Изображения"
 
 #. FILE_FILTER_XBL
-#, fuzzy
 msgid "XSane batch list"
-msgstr "Сохранить пакет"
+msgstr "Список пакетов XSane"
 
 #. FILE_FILTER_ICM
 msgid "ICC/ICM Profiles"
-msgstr ""
+msgstr "Профили ICC/ICM"
 
 #. FILE_FILTER_DRC
-#, fuzzy
 msgid "XSane device preferences"
-msgstr "Сохранять параметры устройства при выходе"
+msgstr "Параметры устройства XSane"
 
 #. FILE_FILTER_RC
-#, fuzzy
 msgid "XSane preferences"
-msgstr "Параметры"
+msgstr "Параметры XSane"
 
 #. TEXT_USAGE
 msgid "Usage:"
@@ -3010,42 +2931,44 @@ msgstr ""
 "Запускает графический интерфейс для работы с устройствами SANE (Scanner "
 "Access Now Easy).\n"
 "\n"
-"Формат [УСТРОЙСТВО]: драйвер:файл_устройства (например, umax:/dev/scanner).\n"
-"[КЛЮЧИ]... любая комбинация из следующих:\n"
+"Формат аргумента [УСТРОЙСТВО]: драйвер:файл_устройства (например,"
+" umax:/dev/scanner).\n"
+"[ПАРАМЕТРЫ]... могут представлять собой любую комбинацию следующих"
+" аргументов:\n"
 " -h, --help                   вывести это сообщение и выйти\n"
-" -v, --version                вывести информации о версии\n"
-" -l, --license                вывести информации о лицензии\n"
+" -v, --version                вывести информацию о версии\n"
+" -l, --license                вывести информацию о лицензии\n"
 "\n"
 " -d, --device-settings file   загрузить параметры устройства из файла (без "
-"\".drc\")\n"
+"«.drc»)\n"
 "\n"
 " -V, --viewer                 запустить в режиме просмотра (по умолчанию)\n"
 " -s, --save                   запустить в режиме сканирования\n"
 " -c, --copy                   запустить в режиме копирования\n"
 " -f, --fax                    запустить в режиме факса\n"
 " -m, --multipage            запустить в многостраничном режиме\n"
-" -e, --email                   запустить в режиме почты\n"
+" -e, --email                   запустить в режиме электронной почты\n"
 " -n, --no-mode-selection      отключить меню выбора режима XSane\n"
 "\n"
-" -F, --Fixed                  не позволять менять размер главного окна "
-"(перезаписывает настройки)\n"
-" -R, --Resizeable             позволяет изменение размера главного окна и "
-"прокручивание в нём (перезаписывает настройки)\n"
+" -F, --Fixed                  фиксировать размеры главного окна "
+"(заменяет параметры)\n"
+" -R, --Resizeable             разрешить изменение размеров главного окна и "
+"прокручивание в нём (заменяет параметры)\n"
 "\n"
 " -p, --print-filenames        выводить названия изображений, созданных "
 "XSane\n"
-" -N, --force-filename name    назначить названия файла автоматически и "
-"отключить возможность его выбора пользователем\n"
+" -N, --force-filename name    задавать имена файлов автоматически и "
+"отключить возможность их выбора пользователем\n"
 "\n"
-" --display X11-display        перенаправить вывод на дисплей X11\n"
-" --no-xshm                    не использовать изображений в разделяемой "
+" --display X11-display        перенаправить вывод на X11-display\n"
+" --no-xshm                    не использовать изображения в разделяемой "
 "памяти\n"
 " --sync                       запросить синхронное соединение с X11-сервером"
 
 #. strings for gimp plugin
 #. XSANE_GIMP_INSTALL_BLURB
 msgid "Front-end to the SANE interface"
-msgstr "Графическая оболочка к интерфейсу SANE"
+msgstr "Графическая оболочка интерфейса SANE"
 
 #. XSANE_GIMP_INSTALL_HELP
 msgid ""
@@ -3053,19 +2976,26 @@ msgid ""
 "devices through the SANE (Scanner Access Now Easy) interface."
 msgstr ""
 "Данная функция предоставляет доступ к сканерам и другим подобным устройствам "
-"через интерфейс SANE (Scanner Acess Now Easy)."
+"через интерфейс SANE (Scanner Access Now Easy)."
 
 #. Menu path must not be translated, this is done by the gimp. Only translate the text behind the last "/"
 #. XSANE_GIMP_MENU_DIALOG
-msgid "Device dialog..."
-msgstr "Выбор устройства..."
+msgid "<Toolbox>/File/Acquire/XSane: Device dialog..."
+msgstr "<Toolbox>/File/Acquire/XSane: Выбор устройства..."
 
 #. XSANE_GIMP_MENU
 msgid "<Toolbox>/File/Acquire/XSane: "
 msgstr "<Toolbox>/File/Acquire/XSane: "
 
+#. XSANE_GIMP_MENU_DIALOG_OLD
+msgid "<Toolbox>/Xtns/XSane/Device dialog..."
+msgstr "<Toolbox>/Xtns/XSane/Выбор устройства..."
+
+#. XSANE_GIMP_MENU_OLD
+msgid "<Toolbox>/Xtns/XSane/"
+msgstr "<Toolbox>/Xtns/XSane/"
+
 #. HELP_NO_DEVICES
-#, fuzzy
 msgid ""
 "Possible reasons:\n"
 "1) There really is no device that is supported by SANE\n"
@@ -3077,13 +3007,13 @@ msgid ""
 "6) Possibly there is more than one SANE version installed"
 msgstr ""
 "Возможные причины:\n"
-"1) Действительно нет устройств, поддерживаемых SANE\n"
-"2) Поддерживаемые устройства заняты\n"
-"3) Права доступа к устройству не дают возможности использовать его -- "
-"попробуйте запустить xsane с правами root\n"
-"4) Драйвер не загружен в SANE (см. man sane-dll)\n"
-"5) Драйвер настроен неправильно (см. man sane-\"драйвер\")\n"
-"6) Возможно, установлена более чем одна версия SANE"
+"1. Действительно отсутствуют устройства, поддерживаемые SANE.\n"
+"2. Поддерживаемые устройства заняты.\n"
+"3. Права доступа к файлу устройства не позволяют использовать его. "
+"Попробуйте запустить XSane с правами root.\n"
+"4. Драйвер не загружен программой SANE (см. man sane-dll).\n"
+"5. Драйвер неправильно настроен (см. man sane-\"драйвер\").\n"
+"6. Возможно, установлено более одной версии SANE."
 
 #. strings that are used in structures, so it is not allowed to use _()/gettext() here
 #. gettext_noop does mark these texts but does not change the string
@@ -3093,71 +3023,71 @@ msgstr "полный размер"
 
 #. MENU_ITEM_SURFACE_DIN_A3P
 msgid "DIN A3 port."
-msgstr "A3 портрет"
+msgstr "DIN A3 (книжн.)"
 
 #. MENU_ITEM_SURFACE_DIN_A3L
 msgid "DIN A3 land."
-msgstr "A3 альбом"
+msgstr "DIN A3 (альбомн.)"
 
 #. MENU_ITEM_SURFACE_DIN_A4P
 msgid "DIN A4 port."
-msgstr "A4 портрет"
+msgstr "DIN A4 (книжн.)"
 
 #. MENU_ITEM_SURFACE_DIN_A4L
 msgid "DIN A4 land."
-msgstr "A4 альбом"
+msgstr "DIN A4 (альбомн.)"
 
 #. MENU_ITEM_SURFACE_DIN_A5P
 msgid "DIN A5 port."
-msgstr "A5 портрет"
+msgstr "DIN A5 (книжн.)"
 
 #. MENU_ITEM_SURFACE_DIN_A5L
 msgid "DIN A5 land."
-msgstr "A5 альбом"
+msgstr "DIN A5 (альбомн.)"
 
 #. MENU_ITEM_SURFACE_13cmx18cm
 msgid "13cm x 18cm"
-msgstr "13см x 18см"
+msgstr "13 см × 18 см"
 
 #. MENU_ITEM_SURFACE_18cmx13cm
 msgid "18cm x 13cm"
-msgstr "18см x 13см"
+msgstr "18 см × 13 см"
 
 #. MENU_ITEM_SURFACE_10cmx15cm
 msgid "10cm x 15cm"
-msgstr "10см x 15см"
+msgstr "10 см × 15 см"
 
 #. MENU_ITEM_SURFACE_15cmx10cm
 msgid "15cm x 10cm"
-msgstr "15см x 10см"
+msgstr "15 см × 10 см"
 
 #. MENU_ITEM_SURFACE_9cmx13cm
 msgid "9cm x 13cm"
-msgstr "9см x 13см"
+msgstr "9 см × 13 см"
 
 #. MENU_ITEM_SURFACE_13cmx9cm
 msgid "13cm x 9cm"
-msgstr "13см x 9см"
+msgstr "13 см × 9 см"
 
 #. MENU_ITEM_SURFACE_legal_P
 msgid "legal port."
-msgstr "Legal портрет"
+msgstr "Legal (книжн.)"
 
 #. MENU_ITEM_SURFACE_legal_L
 msgid "legal land."
-msgstr "Legal альбом"
+msgstr "Legal (альбомн.)"
 
 #. MENU_ITEM_SURFACE_letter_P
 msgid "letter port."
-msgstr "Letter портрет"
+msgstr "Letter (книжн.)"
 
 #. MENU_ITEM_SURFACE_letter_L
 msgid "letter land."
-msgstr "Letter альбом"
+msgstr "Letter (альбомн.)"
 
 #. MENU_ITEM_MEDIUM_FULL_COLOR_RANGE
 msgid "Full color range"
-msgstr "Полная палитра цветов"
+msgstr "Полный диапазон цветов"
 
 #. MENU_ITEM_MEDIUM_SLIDE
 msgid "Slide"
@@ -3201,7 +3131,7 @@ msgstr "Негатив Rossmann HR 100"
 
 #. TEXT_PROJECT_STATUS_NOT_CREATED
 msgid "Project not created"
-msgstr "Проект создан"
+msgstr "Проект не создан"
 
 #. TEXT_PROJECT_STATUS_CREATED
 msgid "Project created"
@@ -3217,7 +3147,7 @@ msgstr "Ошибка при чтении проекта"
 
 #. TEXT_PROJECT_STATUS_FILE_SAVING_ERROR
 msgid "Error saving file"
-msgstr "Ошибка при записи файла"
+msgstr "Ошибка при сохранении файла"
 
 #. TEXT_PROJECT_STATUS_FILE_SAVING
 msgid "Saving file"
@@ -3225,31 +3155,31 @@ msgstr "Сохранение файла"
 
 #. TEXT_PROJECT_STATUS_FILE_SAVING_ABORTED
 msgid "Aborted saving file"
-msgstr "Запись файла прервана"
+msgstr "Сохранение файла прервано"
 
 #. TEXT_PROJECT_STATUS_FILE_SAVED
 msgid "File has been saved"
-msgstr "Файл был записан"
+msgstr "Файл сохранён"
 
 #. TEXT_EMAIL_STATUS_POP3_CONNECTION_FAILED
 msgid "POP3 connection failed"
-msgstr "Не удалось соединиться через POP3"
+msgstr "Ошибка подключения по POP3"
 
 #. TEXT_EMAIL_STATUS_POP3_LOGIN_FAILED
 msgid "POP3 login failed"
-msgstr "Неверное имя пользователя для POP3"
+msgstr "Ошибка входа по POP3"
 
 #. TEXT_EMAIL_STATUS_ASMTP_AUTH_FAILED
 msgid "ASMTP authentication failed"
-msgstr "Не удалось соединиться по ASMTP"
+msgstr "Проверка подлинности по ASMTP не пройдена"
 
 #. TEXT_EMAIL_STATUS_SMTP_CONNECTION_FAILED
 msgid "SMTP connection failed"
-msgstr "Не удалось соединиться по SMTP"
+msgstr "Ошибка подключения по SMTP"
 
 #. TEXT_EMAIL_STATUS_SMTP_ERR_FROM
 msgid "From entry not accepted"
-msgstr "Информация об отправителе не принята"
+msgstr "Адрес отправителя не принят"
 
 #. TEXT_EMAIL_STATUS_SMTP_ERR_RCPT
 msgid "Receiver entry not accepted"
@@ -3257,24 +3187,23 @@ msgstr "Адрес получателя не принят"
 
 #. TEXT_EMAIL_STATUS_SMTP_ERR_DATA
 msgid "E-mail data not accepted"
-msgstr "Данные в письме не приняты"
+msgstr "Данные письма не приняты"
 
 #. TEXT_EMAIL_STATUS_SENDING
 msgid "Sending e-mail"
-msgstr "Отправляется письмо"
+msgstr "Отправка письма"
 
 #. TEXT_EMAIL_STATUS_SENT
 msgid "E-mail has been sent"
-msgstr "Письмо было отправлено"
+msgstr "Письмо отправлено"
 
 #. TEXT_FAX_STATUS_QUEUEING_FAX
-#, fuzzy
 msgid "Queueing fax"
-msgstr "Помещаем факс в очередь на отправку"
+msgstr "Постановка факса в очередь"
 
 #. TEXT_FAX_STATUS_FAX_QUEUED
 msgid "Fax is queued"
-msgstr "Факс размещён в очереди"
+msgstr "Факс поставлен в очередь"
 
 #. Sane backend messages
 msgid "flatbed scanner"
@@ -3287,13 +3216,13 @@ msgid "handheld scanner"
 msgstr "ручной сканер"
 
 msgid "still camera"
-msgstr "цифровая камера"
+msgstr "фотокамера"
 
 msgid "video camera"
 msgstr "видеокамера"
 
 msgid "virtual device"
-msgstr "вирт. устройство"
+msgstr "виртуальное устройство"
 
 msgid "Success"
 msgstr "Успешно"
@@ -3302,31 +3231,31 @@ msgid "Operation not supported"
 msgstr "Операция не поддерживается"
 
 msgid "Operation was cancelled"
-msgstr "Операция была прервана"
+msgstr "Операция отменена"
 
 msgid "Device busy"
 msgstr "Устройство занято"
 
 msgid "Invalid argument"
-msgstr "Неверный аргумент"
+msgstr "Недопустимый аргумент"
 
 msgid "End of file reached"
 msgstr "Достигнут конец файла"
 
 msgid "Document feeder jammed"
-msgstr "Автоподатчик документов зажевал бумагу"
+msgstr "Замятие бумаги в устройстве подачи"
 
 msgid "Document feeder out of documents"
-msgstr "Автоподатчик документов не может найти бумагу"
+msgstr "В устройстве подачи нет бумаги"
 
 msgid "Scanner cover is open"
 msgstr "Крышка сканера открыта"
 
 msgid "Error during device I/O"
-msgstr "Ошибка во время ввода-вывода с устройством"
+msgstr "Ошибка ввода/вывода при работе с устройством"
 
 msgid "Out of memory"
-msgstr "Не хватает памяти"
+msgstr "Недостаточно памяти"
 
 msgid "Access to resource has been denied"
 msgstr "Доступ к ресурсу запрещён"
