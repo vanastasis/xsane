@@ -430,7 +430,9 @@ Image_info;
 #ifdef HAVE_ANY_GIMP
 # include <libgimp/gimp.h>
 
+#ifdef HAVE_GIMP2
   extern GimpPlugInInfo PLUG_IN_INFO; /* needed for win32 */
+#endif
 
 #endif /* HAVE_ANY_GIMP */
 

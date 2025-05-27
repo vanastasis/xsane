@@ -25,9 +25,10 @@ AC_ARG_ENABLE(gimp, [  --disable-gimp          do not include GIMP plugin mode],
 # Checks for libraries. Necessary first, then optional.
 PKG_CHECK_MODULES(GTK3, [gtk+-3.0], [GTK3_LIBS="$GTK3_LIBS" GTK3_CFLAGS="$GTK3_CFLAGS"], [HAVE_GTK=yes])
 PKG_CHECK_MODULES([SANE], [sane-backends >= 1.0.0], [HAVE_SANE=yes])
-PKG_CHECK_MODULES([ZLIB], [zlib])
-
-# Defaults for options.
+PKG_CHECK_MODULES([ZLIB], [zlib], [
+	AC_DEFINE([HAVE_LIBZ], [1], [Define if ZLIB is to be used.])
+	])
+	
 
 if test "${USE_JPEG}" = "yes"; then
 	PKG_CHECK_MODULES([JPEG], [libjpeg], , [USE_JPEG=no])
@@ -59,10 +60,18 @@ if test "${USE_TIFF}" = "yes"; then
 fi
 
 if test "${USE_GIMP}" = "yes"; then
-	PKG_CHECK_MODULES([GIMP], [gimp-2.0], , [USE_GIMP=no])
+	PKG_CHECK_MODULES([GIMP], [gimp-3.0], , [USE_GIMP=no])
 	if test "${USE_GIMP}" = "yes"; then
-		AC_DEFINE([HAVE_GIMP], [1], [Define if GIMP2 is to be used.])
+		AC_DEFINE([HAVE_GIMP3], [1], [Define if GIMP3 is to be used.])
 		AC_DEFINE([HAVE_ANY_GIMP], [1], [Define if any GIMP is to be used.])
+		USE_GIMP_VER=3
+	else
+		PKG_CHECK_MODULES([GIMP], [gimp-2.0], , [USE_GIMP=no])
+		if test "${USE_GIMP}" = "yes"; then
+			AC_DEFINE([HAVE_GIMP2], [1], [Define if GIMP2 is to be used.])
+			AC_DEFINE([HAVE_ANY_GIMP], [1], [Define if any GIMP is to be used.])
+			USE_GIMP_VER=2
+		fi
 	fi
 fi
 
@@ -107,7 +116,10 @@ echo "JPEG Enabled: " ${USE_JPEG}
 echo "PNG Enabled:  " ${USE_PNG}
 echo "TIFF Enabled: " ${USE_TIFF}
 echo "LCMS Enabled: " ${USE_LCMS}
-echo "GIMP Enabled: " ${USE_GIMP}
+echo -n "GIMP Enabled: " ${USE_GIMP} 
+if test ${USE_GIMP} = yes; then
+	echo " (ver. ${USE_GIMP_VER})"
+fi
 echo "***********************************************"
 echo ""
 

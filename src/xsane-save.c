@@ -73,9 +73,11 @@
  
 #include <libgimp/gimp.h>
  
+#ifdef HAVE_GIMP2
+
 static void xsane_gimp_query(void);
 static void xsane_gimp_run(const gchar *name, gint nparams, const GimpParam *param, gint *nreturn_vals, GimpParam **return_vals);
- 
+
 GimpPlugInInfo PLUG_IN_INFO =
 {
 #if 1
@@ -88,6 +90,22 @@ GimpPlugInInfo PLUG_IN_INFO =
   xsane_gimp_run,               /* run_proc */
 };
 
+#elif HAVE_GIMP3
+
+static GList *
+xsane_gimp_query (GimpPlugIn *plug_in);
+
+static GimpProcedure *
+xsane_gimp_create (GimpPlugIn  *plug_in, const gchar *name);
+
+static GimpValueArray *
+xsane_gimp_run (GimpProcedure *procedure,
+		GimpRunMode run_mode,
+		GimpImage *image,
+		GimpDrawable **drawables,
+		GimpProcedureConfig *config,
+		gpointer run_data);
+#endif
 
 static int xsane_decode_devname(const char *encoded_devname, int n, char *buf);
 static int xsane_encode_devname(const char *devname, int n, char *buf);
@@ -6893,6 +6911,10 @@ int xsane_save_image_as(const char *output_filename, const char *input_filename,
 /* ---------------------------------------------------------------------------------------------------------------------- */
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
+/*
+ * Returns 0 on success, -1 on error.
+ *
+ */
 #ifdef HAVE_ANY_GIMP
 static int xsane_decode_devname(const char *encoded_devname, int n, char *buf)
 {
@@ -6963,6 +6985,10 @@ static int xsane_decode_devname(const char *encoded_devname, int n, char *buf)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
+/*
+ * Returns 0 on success, -1 on error.
+ *
+ */
 static int xsane_encode_devname(const char *devname, int n, char *buf)
 {
  static const char hexdigit[] = "0123456789abcdef";
@@ -7016,6 +7042,7 @@ static int xsane_encode_devname(const char *devname, int n, char *buf)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
+#ifdef HAVE_GIMP2
 static void xsane_gimp_query(void)
 {
  static GimpParamDef args[] =
@@ -7064,7 +7091,7 @@ static void xsane_gimp_query(void)
                            XSANE_AUTHOR,
                            XSANE_COPYRIGHT,
                            XSANE_DATE,
-						   xsane.devlist[i]->name,
+			   xsane.devlist[i]->name,
                            0, /* "RGB, GRAY", */
                            GIMP_EXTENSION,
                            nargs, nreturn_vals,
@@ -7077,14 +7104,16 @@ static void xsane_gimp_query(void)
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
-static void xsane_gimp_run(const gchar *name, gint nparams,
-		const GimpParam *param, gint *nreturn_vals, GimpParam **return_vals) {
- GimpRunMode run_mode;
+static void
+xsane_gimp_run (const gchar *name, gint nparams, const GimpParam *param,
+		gint *nreturn_vals, GimpParam **return_vals)
+{
+  GimpRunMode run_mode;
 
- static GimpParam values[2];
- char devname[1024];
- char *args[2];
- int nargs;
+  static GimpParam values[2];
+  char devname[1024];
+  char *args[2];
+  int nargs;
 
   DBG(DBG_proc, "xsane_gimp_run\n");
 
@@ -7102,20 +7131,20 @@ static void xsane_gimp_run(const gchar *name, gint nparams,
   args[nargs++] = "xsane";
 
   xsane.selected_dev = -1;
-  if (strncmp(name, "xsane-", 6) == 0)
-  {
-    if (xsane_decode_devname(name + 6, sizeof(devname), devname) < 0)
+  if (strncmp (name, "xsane-", 6) == 0)
     {
-      return;			/* name too long */
+      if (xsane_decode_devname (name + 6, sizeof(devname), devname) < 0)
+	{
+	  return; /* name too long */
+	}
+      args[nargs++] = devname;
     }
-    args[nargs++] = devname;
-  }
 
   switch (run_mode)
-  {
+    {
     case GIMP_RUN_INTERACTIVE:
-      gimp_extension_ack();
-      xsane_interface(nargs, args);
+      gimp_extension_ack ();
+      xsane_interface (nargs, args);
       values[0].data.d_status = GIMP_PDB_SUCCESS;
       break;
 
@@ -7129,8 +7158,268 @@ static void xsane_gimp_run(const gchar *name, gint nparams,
 
     default:
       break;
-  }
+    }
 }
+
+#elif HAVE_GIMP3
+
+/*
+ * GIMP Version 3 boilerplate.
+ * Pulled from the tutorial example.
+ *
+ */
+typedef struct _XSaneGimp      XSaneGimp;
+typedef struct _XSaneGimpClass XSaneGimpClass;
+
+struct _XSaneGimp
+{
+  GimpPlugIn      parent_instance;
+};
+
+struct _XSaneGimpClass
+{
+  GimpPlugInClass parent_class;
+};
+
+#define XSANEGIMP_TYPE  (xsanegimp_get_type ())
+#define XSANEGIMP (obj) (G_TYPE_CHECK_INSTANCE_CAST ((obj), XSANEGIMP_TYPE, XSaneGimp))
+
+GType xsanegimp_get_type (void) G_GNUC_CONST;
+
+G_DEFINE_TYPE (XSaneGimp, xsanegimp, GIMP_TYPE_PLUG_IN)
+
+static void
+xsanegimp_class_init (XSaneGimpClass *klass)
+{
+  GimpPlugInClass *plug_in_class = GIMP_PLUG_IN_CLASS (klass);
+
+  plug_in_class->query_procedures = xsane_gimp_query;
+  plug_in_class->create_procedure = xsane_gimp_create;
+}
+
+static void
+xsanegimp_init (XSaneGimp *xsanegimp)
+{
+}
+
+static GList *
+xsane_gimp_query (GimpPlugIn *plug_in)
+{
+  char name[1024];
+
+  DBG(DBG_proc, "xsane_gimp_query\n");
+
+  /*
+   * Add xsane main for GUI interaction.
+   *
+   */
+  GList *device_list = g_list_append (NULL, g_strdup (xsane.prog_name));
+
+  /*
+   * One entry also for each detected device.
+   *
+   */
+  sane_init (&xsane.sane_backend_versioncode,
+	     (void*) xsane_authorization_callback);
+  sane_get_devices (&xsane.devlist, SANE_FALSE);
+
+  const size_t prefix_len = strlen(xsane.prog_name) + 1;
+
+  for (size_t i = 0; xsane.devlist[i]; ++i)
+    {
+      snprintf (name, sizeof(name), "%s-", xsane.prog_name);
+
+      if (xsane_encode_devname (xsane.devlist[i]->name,
+				sizeof(name) - prefix_len, name + prefix_len) < 0)
+	{
+	  DBG(DBG_warning, "Could not encode GIMP device name. Ignoring.\n");
+	  continue; /* name too long... */
+	}
+
+      device_list =  g_list_append (device_list, g_strdup (name));
+    }
+
+  sane_exit ();
+
+  return device_list;
+}
+
+static GimpProcedure *
+xsane_gimp_create (GimpPlugIn  *plug_in, const gchar *name)
+{
+  GimpProcedure *procedure = NULL;
+
+    DBG(DBG_proc, "xsane_gimp_create\n");
+
+    if (g_strcmp0 (name, xsane.prog_name) == 0)
+      {
+	char mpath[1024];
+	snprintf (mpath, sizeof(mpath), "%s", XSANE_GIMP_MENU_DIALOG);
+
+	procedure = gimp_image_procedure_new (plug_in, name,
+					      GIMP_PDB_PROC_TYPE_PLUGIN,
+					      xsane_gimp_run, NULL, NULL);
+
+	gimp_procedure_set_sensitivity_mask (procedure,
+					     GIMP_PROCEDURE_SENSITIVE_ALWAYS);
+
+	gimp_procedure_set_menu_label (procedure, XSANE_GIMP_MENU_DIALOG);
+	gimp_procedure_add_menu_path (procedure, XSANE_GIMP_MENU);
+
+	gimp_procedure_set_documentation (procedure,
+					  XSANE_GIMP_INSTALL_BLURB,
+					  XSANE_GIMP_INSTALL_HELP,
+					  NULL);
+
+	gimp_procedure_set_attribution (procedure,
+					XSANE_AUTHOR,
+					XSANE_COPYRIGHT,
+					XSANE_DATE);
+    }
+  else
+    {
+      /*
+       * Extract and decode the device name from the procedure name.
+       * Make sure to sanity check it.
+       *
+       */
+      const size_t prefix_len = strlen (xsane.prog_name) + 1;
+
+      char devname[1024];
+      if ((strlen(name) < prefix_len) || (xsane_decode_devname (name + prefix_len, sizeof(devname), devname) < 0))
+	{
+	  DBG(DBG_error, "GIMP menu device name is INVALID: %s\n", name);
+	  return NULL;
+	}
+
+      procedure = gimp_image_procedure_new (plug_in, name,
+					    GIMP_PDB_PROC_TYPE_PLUGIN,
+					    xsane_gimp_run, NULL, NULL);
+
+      gimp_procedure_set_sensitivity_mask (procedure,
+					   GIMP_PROCEDURE_SENSITIVE_ALWAYS);
+
+      gimp_procedure_set_menu_label (procedure, devname);
+      gimp_procedure_add_menu_path (procedure, XSANE_GIMP_MENU_DEVICE);
+
+      gimp_procedure_set_documentation (procedure,
+					XSANE_GIMP_INSTALL_BLURB,
+					XSANE_GIMP_INSTALL_HELP,
+					NULL);
+
+      gimp_procedure_set_attribution (procedure,
+				      XSANE_AUTHOR,
+				      XSANE_COPYRIGHT,
+				      XSANE_DATE);
+    }
+
+  return procedure;
+}
+
+/*
+ * Entry point for main.
+ *
+ * This is kinda cheating because we are supposed to use the GIMP_MAIN() macro
+ * to cover for the different kinds of platform mains, but we only support this mode
+ * for Linux and GIMP_MAIN creates a main() function which will conflict with *our*
+ * main() which is used for standalone operation.
+ *
+ */
+int xsane_gimp_main(int argc, char *argv[])
+{
+  return gimp_main(XSANEGIMP_TYPE, argc, argv);
+}
+
+static GimpValueArray *
+xsane_gimp_run (GimpProcedure *procedure,
+		GimpRunMode run_mode,
+		GimpImage *image,
+		GimpDrawable **drawables,
+		GimpProcedureConfig *config,
+		gpointer run_data)
+{
+//  GimpRunMode run_mode;
+//
+//   static GimpParam values[2];
+//   char devname[1024];
+  char *args[2];
+  int nargs;
+//
+  DBG(DBG_proc, "xsane_gimp_run\n");
+//
+//   run_mode = param[0].data.d_int32;
+  xsane.mode = XSANE_GIMP_EXTENSION;
+  xsane.xsane_mode = XSANE_SAVE;
+//
+//   *nreturn_vals = 1;
+//   *return_vals = values;
+//
+//   values[0].type = GIMP_PDB_STATUS;
+//   values[0].data.d_status = GIMP_PDB_CALLING_ERROR;
+//
+  nargs = 0;
+
+  char prog_name[1024];
+  g_strlcpy(prog_name, xsane.prog_name, sizeof(prog_name));
+  args[nargs++] = prog_name;
+
+  xsane.selected_dev = -1;
+
+  const gchar *name = gimp_procedure_get_name (procedure);
+  if (NULL == name)
+    {
+      DBG(DBG_error, "Failed to get name from GIMP procedure.\n");
+      return gimp_procedure_new_return_values (procedure,
+					       GIMP_PDB_CALLING_ERROR, NULL);
+    }
+
+  /*
+   * If is a device-specific name, then extract the device.
+   *
+   * TODO: there might be a better way to do this if we could put the real device name into some
+   * context data with the procedure rather than this encode/decode malarky to get the device name.
+   * Look into this. [RL]
+   *
+   */
+  if (g_strcmp0 (name, xsane.prog_name) != 0)
+    {
+      const size_t prefix_len = strlen (xsane.prog_name) + 1;
+      char devname[1024];
+
+      if ((strlen(name) < prefix_len) || (xsane_decode_devname (name + prefix_len, sizeof(devname), devname) < 0))
+	{
+	  DBG(DBG_error, "GIMP menu device name is INVALID: %s\n", name);
+	  return gimp_procedure_new_return_values (procedure,
+						   GIMP_PDB_CALLING_ERROR, NULL);
+	}
+      args[nargs++] = devname;
+    }
+
+   switch (run_mode)
+     {
+     case GIMP_RUN_INTERACTIVE:
+//       gimp_extension_ack ();
+       xsane_interface (nargs, args);
+
+       /*
+        * TODO: can we support CANCEL? Does that even make sense for this plugin?
+        * Maybe it is if we chose a specific device and cancelled the scan.
+        * Not sure because we can acquire more than one image in a session. [RL]
+        *
+        */
+       return gimp_procedure_new_return_values(procedure, GIMP_PDB_SUCCESS, NULL);
+
+     case GIMP_RUN_NONINTERACTIVE:
+     case GIMP_RUN_WITH_LAST_VALS:
+     default:
+       // For the moment, we don't support this.
+       return gimp_procedure_new_return_values(procedure,
+					       GIMP_PDB_CALLING_ERROR,
+                                               NULL);
+     }
+}
+
+#endif	// HAVE_GIMP3
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
