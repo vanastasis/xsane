@@ -1,0 +1,38 @@
+#
+# Temporary build system artifacts.
+#
+config.log
+config.status
+config.h.in
+Makefile
+configure
+config.h
+.deps
+Makefile.in
+Makevars.template
+autom4te.cache
+aclocal.m4
+stamp-h1
+
+#
+# Build products.
+#
+*.o
+*.gmo
+src/xsane 
+*.a
+*.pot
+POTFILES
+
+#
+# Misc junk
+#
+*~
+
+#
+# IDE project files.
+#
+.cproject
+.settings
+.project
+
