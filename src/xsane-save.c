@@ -7338,28 +7338,16 @@ xsane_gimp_run (GimpProcedure *procedure,
 		GimpProcedureConfig *config,
 		gpointer run_data)
 {
-//  GimpRunMode run_mode;
-//
-//   static GimpParam values[2];
-//   char devname[1024];
-  char *args[2];
-  int nargs;
-//
+
   DBG(DBG_proc, "xsane_gimp_run\n");
-//
-//   run_mode = param[0].data.d_int32;
+
   xsane.mode = XSANE_GIMP_EXTENSION;
   xsane.xsane_mode = XSANE_SAVE;
-//
-//   *nreturn_vals = 1;
-//   *return_vals = values;
-//
-//   values[0].type = GIMP_PDB_STATUS;
-//   values[0].data.d_status = GIMP_PDB_CALLING_ERROR;
-//
-  nargs = 0;
 
+  char *args[2];
+  int nargs = 0;
   char prog_name[1024];
+
   g_strlcpy(prog_name, xsane.prog_name, sizeof(prog_name));
   args[nargs++] = prog_name;
 
@@ -7395,28 +7383,28 @@ xsane_gimp_run (GimpProcedure *procedure,
       args[nargs++] = devname;
     }
 
-   switch (run_mode)
-     {
-     case GIMP_RUN_INTERACTIVE:
-//       gimp_extension_ack ();
-       xsane_interface (nargs, args);
+  switch (run_mode)
+    {
+    case GIMP_RUN_INTERACTIVE:
+      xsane_interface (nargs, args);
 
-       /*
-        * TODO: can we support CANCEL? Does that even make sense for this plugin?
-        * Maybe it is if we chose a specific device and cancelled the scan.
-        * Not sure because we can acquire more than one image in a session. [RL]
-        *
-        */
-       return gimp_procedure_new_return_values(procedure, GIMP_PDB_SUCCESS, NULL);
+      /*
+       * TODO: can we support CANCEL? Does that even make sense for this plugin?
+       * Maybe it is if we chose a specific device and cancelled the scan.
+       * Not sure because we can acquire more than one image in a session. [RL]
+       *
+       */
+      return gimp_procedure_new_return_values (procedure, GIMP_PDB_SUCCESS,
+					       NULL);
 
-     case GIMP_RUN_NONINTERACTIVE:
-     case GIMP_RUN_WITH_LAST_VALS:
-     default:
-       // For the moment, we don't support this.
-       return gimp_procedure_new_return_values(procedure,
+    case GIMP_RUN_NONINTERACTIVE:
+    case GIMP_RUN_WITH_LAST_VALS:
+    default:
+      // For the moment, we don't support this.
+      return gimp_procedure_new_return_values (procedure,
 					       GIMP_PDB_CALLING_ERROR,
-                                               NULL);
-     }
+					       NULL);
+    }
 }
 
 #endif	// HAVE_GIMP3
@@ -7437,8 +7425,8 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, gu
  size_t tile_size;
  GimpImageBaseType image_type    = GIMP_GRAY;
  GimpImageType drawable_type = GIMP_GRAY_IMAGE;
- gint32 layer_ID;
- gint32 image_ID;
+ GimpLayer *layer_ID;
+ GimpImage *image_ID;
  GeglBuffer* buffer;
  guchar *tile;
  unsigned tile_offset;
@@ -7597,7 +7585,7 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, gu
 
   layer_ID = gimp_layer_new(image_ID, "Background", image_info.image_width, image_info.image_height, drawable_type, 100.0,
                             gimp_image_get_default_new_layer_mode(image_ID));
-  gimp_image_insert_layer(image_ID, layer_ID, -1 ,0);
+  gimp_image_insert_layer(image_ID, layer_ID, NULL ,0);
   tile = g_new(guchar, tile_size);
  
 
@@ -7628,7 +7616,7 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, gu
 
               if (y % tile_height == 0)
               {
-                buffer = gimp_drawable_get_buffer(layer_ID);
+                buffer = gimp_drawable_get_buffer(GIMP_DRAWABLE(layer_ID));
                 gegl_buffer_set(buffer,GEGL_RECTANGLE(0, y - tile_height, image_info.image_width, tile_height), 0, NULL, tile, GEGL_AUTO_ROWSTRIDE);
                 g_object_unref(buffer);
                 tile_offset = 0;
@@ -7685,7 +7673,7 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, gu
 
           if (y % tile_height == 0)
           {
-            buffer = gimp_drawable_get_buffer(layer_ID);
+            buffer = gimp_drawable_get_buffer(GIMP_DRAWABLE(layer_ID));
             gegl_buffer_set(buffer,GEGL_RECTANGLE(0, y - tile_height, image_info.image_width, tile_height), 0, NULL, tile, GEGL_AUTO_ROWSTRIDE);
             g_object_unref(buffer);
             tile_offset = 0;
@@ -7739,7 +7727,7 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, gu
 
           if (y % tile_height == 0)
           {
-            buffer = gimp_drawable_get_buffer(layer_ID);
+            buffer = gimp_drawable_get_buffer(GIMP_DRAWABLE(layer_ID));
             gegl_buffer_set(buffer,GEGL_RECTANGLE(0, y - tile_height, image_info.image_width, tile_height), 0, NULL, tile, GEGL_AUTO_ROWSTRIDE);
             g_object_unref(buffer);
             tile_offset = 0;
@@ -7803,7 +7791,7 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, gu
 
           if (y % tile_height == 0)
           {
-            buffer = gimp_drawable_get_buffer(layer_ID);
+            buffer = gimp_drawable_get_buffer(GIMP_DRAWABLE(layer_ID));
             gegl_buffer_set(buffer,GEGL_RECTANGLE(0, y - tile_height, image_info.image_width, tile_height), 0, NULL, tile, GEGL_AUTO_ROWSTRIDE);
             g_object_unref(buffer);
             tile_offset = 0;
@@ -7860,7 +7848,7 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, gu
 
           if (y % tile_height == 0)
           {
-            buffer = gimp_drawable_get_buffer(layer_ID);
+            buffer = gimp_drawable_get_buffer(GIMP_DRAWABLE(layer_ID));
             gegl_buffer_set(buffer,GEGL_RECTANGLE(0, y - tile_height, image_info.image_width, tile_height), 0, NULL, tile, GEGL_AUTO_ROWSTRIDE);
             g_object_unref(buffer);
             tile_offset = 0;
@@ -7902,7 +7890,7 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, gu
 
               if (y % tile_height == 0)
               {
-            buffer = gimp_drawable_get_buffer(layer_ID);
+            buffer = gimp_drawable_get_buffer(GIMP_DRAWABLE(layer_ID));
             gegl_buffer_set(buffer,GEGL_RECTANGLE(0, y - tile_height, image_info.image_width, tile_height), 0, NULL, tile, GEGL_AUTO_ROWSTRIDE);
             g_object_unref(buffer);
                 tile_offset = 0;
@@ -7935,7 +7923,7 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, gu
 
   if (remaining)
   {
-    buffer = gimp_drawable_get_buffer(layer_ID);
+    buffer = gimp_drawable_get_buffer(GIMP_DRAWABLE(layer_ID));
     gegl_buffer_set(buffer,GEGL_RECTANGLE(0, y - remaining, image_info.image_width, remaining), 0, NULL, tile, GEGL_AUTO_ROWSTRIDE);
     g_object_unref(buffer);
   }
