@@ -5801,27 +5801,27 @@ static int xsane_init(int argc, char **argv)
   setlocale(LC_NUMERIC, "");
 
 #ifdef HAVE_ANY_GIMP
-  gtk_rc_parse(gimp_gtkrc());
+//  gtk_rc_parse(gimp_gtkrc());
 
   gegl_init(&argc, &argv);
 #endif
 
-  /* before we open any windows we have to read the style file */
-  xsane_back_gtk_make_path(sizeof(filename), filename, "xsane", 0, "xsane-style", 0, ".rc", XSANE_PATH_LOCAL_SANE);
-  if (stat(filename, &st) >= 0)
-  {
-    DBG(DBG_info, "loading %s\n", filename);
-    gtk_rc_parse(filename);
-  }
-  else /* no local xsane-style.rc, look for system file */
-  {
-    xsane_back_gtk_make_path(sizeof(filename), filename, "xsane", 0, "xsane-style", 0, ".rc", XSANE_PATH_SYSTEM);
-    if (stat(filename, &st) >= 0)
-    {
-      DBG(DBG_info, "loading %s\n", filename);
-      gtk_rc_parse(filename);
-    }
-  }
+//  /* before we open any windows we have to read the style file */
+//  xsane_back_gtk_make_path(sizeof(filename), filename, "xsane", 0, "xsane-style", 0, ".rc", XSANE_PATH_LOCAL_SANE);
+//  if (stat(filename, &st) >= 0)
+//  {
+//    DBG(DBG_info, "loading %s\n", filename);
+//    gtk_rc_parse(filename);
+//  }
+//  else /* no local xsane-style.rc, look for system file */
+//  {
+//    xsane_back_gtk_make_path(sizeof(filename), filename, "xsane", 0, "xsane-style", 0, ".rc", XSANE_PATH_SYSTEM);
+//    if (stat(filename, &st) >= 0)
+//    {
+//      DBG(DBG_info, "loading %s\n", filename);
+//      gtk_rc_parse(filename);
+//    }
+//  }
 
   if (argc > 1)
   {
@@ -6353,7 +6353,7 @@ int main(int argc, char **argv)
 #endif
 
     /* gimp_main() returns 1 if xsane wasn't invoked by GIMP */
-    result = gimp_main(&PLUG_IN_INFO, argc, argv);
+    result = xsane_gimp_main(argc, argv);
 
 #if 0
     /* this is the old version that seems to use the compatibility functions */

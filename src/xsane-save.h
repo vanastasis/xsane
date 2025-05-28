@@ -129,6 +129,7 @@ extern int xsane_save_image_as(const char *output_filename, const char *input_fi
 extern void null_print_func(gchar *msg);
 extern int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, guint cms_function,
                                   GtkProgressBar *progress_bar, int *cancel_save);
+extern int xsane_gimp_main(int argc, char *argv[]);
 
 extern int write_base64(int fd_socket, FILE *infile);
 extern int write_email_header(int fd_socket, const char *from, const char *reply_to, const char *to, const char *subject,
