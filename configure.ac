@@ -60,18 +60,15 @@ if test "${USE_TIFF}" = "yes"; then
 fi
 
 if test "${USE_GIMP}" = "yes"; then
-	PKG_CHECK_MODULES([GIMP], [gimp-3.0], , [USE_GIMP=no])
-	if test "${USE_GIMP}" = "yes"; then
+	PKG_CHECK_MODULES([GIMP], [gimp-3.0], [USE_GIMP_VER=3],
+		[PKG_CHECK_MODULES([GIMP], [gimp-2.0], [USE_GIMP_VER=2], [USE_GIMP=no])] )
+		
+	if test "x${USE_GIMP_VER}" = "x3"; then
 		AC_DEFINE([HAVE_GIMP3], [1], [Define if GIMP3 is to be used.])
 		AC_DEFINE([HAVE_ANY_GIMP], [1], [Define if any GIMP is to be used.])
-		USE_GIMP_VER=3
-	else
-		PKG_CHECK_MODULES([GIMP], [gimp-2.0], , [USE_GIMP=no])
-		if test "${USE_GIMP}" = "yes"; then
-			AC_DEFINE([HAVE_GIMP2], [1], [Define if GIMP2 is to be used.])
-			AC_DEFINE([HAVE_ANY_GIMP], [1], [Define if any GIMP is to be used.])
-			USE_GIMP_VER=2
-		fi
+	elif test "x${USE_GIMP_VER}" = "x2"; then
+		AC_DEFINE([HAVE_GIMP2], [1], [Define if GIMP2 is to be used.])
+		AC_DEFINE([HAVE_ANY_GIMP], [1], [Define if any GIMP is to be used.])
 	fi
 fi
 
@@ -119,6 +116,8 @@ echo "LCMS Enabled: " ${USE_LCMS}
 echo -n "GIMP Enabled: " ${USE_GIMP} 
 if test ${USE_GIMP} = yes; then
 	echo " (ver. ${USE_GIMP_VER})"
+else
+	echo
 fi
 echo "***********************************************"
 echo ""

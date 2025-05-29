@@ -7161,6 +7161,20 @@ xsane_gimp_run (const gchar *name, gint nparams, const GimpParam *param,
     }
 }
 
+/*
+ * Entry point for main.
+ *
+ * This is kinda cheating because we are supposed to use the GIMP_MAIN() macro
+ * to cover for the different kinds of platform mains, but we only support this mode
+ * for Linux and GIMP_MAIN creates a main() function which will conflict with *our*
+ * main() which is used for standalone operation.
+ *
+ */
+int xsane_gimp_main(int argc, char *argv[])
+{
+  return gimp_main(&PLUG_IN_INFO, argc, argv);
+}
+
 #elif HAVE_GIMP3
 
 /*
@@ -7425,8 +7439,6 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, gu
  size_t tile_size;
  GimpImageBaseType image_type    = GIMP_GRAY;
  GimpImageType drawable_type = GIMP_GRAY_IMAGE;
- GimpLayer *layer_ID;
- GimpImage *image_ID;
  GeglBuffer* buffer;
  guchar *tile;
  unsigned tile_offset;
@@ -7442,6 +7454,13 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, gu
  cmsHTRANSFORM hTransform = NULL;
 #endif
 
+#ifdef HAVE_GIMP2
+ gint32 layer_ID;
+ gint32 image_ID;
+#elif HAVE_GIMP3
+ GimpLayer *layer_ID;
+ GimpImage *image_ID;
+#endif
   DBG(DBG_info, "xsane_transer_to_gimp\n");
 
   *cancel_save = 0;
@@ -7585,7 +7604,11 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, gu
 
   layer_ID = gimp_layer_new(image_ID, "Background", image_info.image_width, image_info.image_height, drawable_type, 100.0,
                             gimp_image_get_default_new_layer_mode(image_ID));
+#ifdef HAVE_GIMP2
+  gimp_image_insert_layer(image_ID, layer_ID, -1, 0);
+#elif HAVE_GIMP3
   gimp_image_insert_layer(image_ID, layer_ID, NULL ,0);
+#endif
   tile = g_new(guchar, tile_size);
  
 
@@ -7616,7 +7639,11 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, gu
 
               if (y % tile_height == 0)
               {
+#ifdef HAVE_GIMP2
+                buffer = gimp_drawable_get_buffer(layer_ID);
+#elif HAVE_GIMP3
                 buffer = gimp_drawable_get_buffer(GIMP_DRAWABLE(layer_ID));
+#endif
                 gegl_buffer_set(buffer,GEGL_RECTANGLE(0, y - tile_height, image_info.image_width, tile_height), 0, NULL, tile, GEGL_AUTO_ROWSTRIDE);
                 g_object_unref(buffer);
                 tile_offset = 0;
@@ -7673,7 +7700,11 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, gu
 
           if (y % tile_height == 0)
           {
-            buffer = gimp_drawable_get_buffer(GIMP_DRAWABLE(layer_ID));
+#ifdef HAVE_GIMP2
+	    buffer = gimp_drawable_get_buffer(layer_ID);
+#elif HAVE_GIMP3
+	    buffer = gimp_drawable_get_buffer(GIMP_DRAWABLE(layer_ID));
+#endif
             gegl_buffer_set(buffer,GEGL_RECTANGLE(0, y - tile_height, image_info.image_width, tile_height), 0, NULL, tile, GEGL_AUTO_ROWSTRIDE);
             g_object_unref(buffer);
             tile_offset = 0;
@@ -7727,7 +7758,11 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, gu
 
           if (y % tile_height == 0)
           {
-            buffer = gimp_drawable_get_buffer(GIMP_DRAWABLE(layer_ID));
+#ifdef HAVE_GIMP2
+                buffer = gimp_drawable_get_buffer(layer_ID);
+#elif HAVE_GIMP3
+                buffer = gimp_drawable_get_buffer(GIMP_DRAWABLE(layer_ID));
+#endif
             gegl_buffer_set(buffer,GEGL_RECTANGLE(0, y - tile_height, image_info.image_width, tile_height), 0, NULL, tile, GEGL_AUTO_ROWSTRIDE);
             g_object_unref(buffer);
             tile_offset = 0;
@@ -7791,7 +7826,11 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, gu
 
           if (y % tile_height == 0)
           {
-            buffer = gimp_drawable_get_buffer(GIMP_DRAWABLE(layer_ID));
+#ifdef HAVE_GIMP2
+                buffer = gimp_drawable_get_buffer(layer_ID);
+#elif HAVE_GIMP3
+                buffer = gimp_drawable_get_buffer(GIMP_DRAWABLE(layer_ID));
+#endif
             gegl_buffer_set(buffer,GEGL_RECTANGLE(0, y - tile_height, image_info.image_width, tile_height), 0, NULL, tile, GEGL_AUTO_ROWSTRIDE);
             g_object_unref(buffer);
             tile_offset = 0;
@@ -7848,7 +7887,11 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, gu
 
           if (y % tile_height == 0)
           {
-            buffer = gimp_drawable_get_buffer(GIMP_DRAWABLE(layer_ID));
+#ifdef HAVE_GIMP2
+                buffer = gimp_drawable_get_buffer(layer_ID);
+#elif HAVE_GIMP3
+                buffer = gimp_drawable_get_buffer(GIMP_DRAWABLE(layer_ID));
+#endif
             gegl_buffer_set(buffer,GEGL_RECTANGLE(0, y - tile_height, image_info.image_width, tile_height), 0, NULL, tile, GEGL_AUTO_ROWSTRIDE);
             g_object_unref(buffer);
             tile_offset = 0;
@@ -7890,7 +7933,11 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, gu
 
               if (y % tile_height == 0)
               {
-            buffer = gimp_drawable_get_buffer(GIMP_DRAWABLE(layer_ID));
+#ifdef HAVE_GIMP2
+                buffer = gimp_drawable_get_buffer(layer_ID);
+#elif HAVE_GIMP3
+                buffer = gimp_drawable_get_buffer(GIMP_DRAWABLE(layer_ID));
+#endif
             gegl_buffer_set(buffer,GEGL_RECTANGLE(0, y - tile_height, image_info.image_width, tile_height), 0, NULL, tile, GEGL_AUTO_ROWSTRIDE);
             g_object_unref(buffer);
                 tile_offset = 0;
@@ -7923,7 +7970,11 @@ int xsane_transfer_to_gimp(const char *input_filename, int apply_ICM_profile, gu
 
   if (remaining)
   {
-    buffer = gimp_drawable_get_buffer(GIMP_DRAWABLE(layer_ID));
+#ifdef HAVE_GIMP2
+                buffer = gimp_drawable_get_buffer(layer_ID);
+#elif HAVE_GIMP3
+                buffer = gimp_drawable_get_buffer(GIMP_DRAWABLE(layer_ID));
+#endif
     gegl_buffer_set(buffer,GEGL_RECTANGLE(0, y - remaining, image_info.image_width, remaining), 0, NULL, tile, GEGL_AUTO_ROWSTRIDE);
     g_object_unref(buffer);
   }
