@@ -1,0 +1,3234 @@
+# Georgian translation for xsane.
+# Copyright (C) 2026 xsane's authors.
+# This file is distributed under the same license as the xsane package.
+# Ekaterine Papava <papava.e@gtu.ge>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xsane\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2007-08-13 09:22+0200\n"
+"PO-Revision-Date: 2026-05-01 15:36+0200\n"
+"Last-Translator: Ekaterine Papava <papava.e@gtu.ge>\n"
+"Language-Team: Georgian <(nothing)>\n"
+"Language: ka\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Poedit 3.9\n"
+
+#. Please translate this to the correct directory name (eg. german=>de)
+#. XSANE_LANGUAGE_DIR
+msgid "language_dir"
+msgstr "ka"
+
+#. XSANE_COPYRIGHT_SIGN
+msgid "(c)"
+msgstr "(c)"
+
+#. can be translated with \251
+#. FILENAME_PREFIX_CLONE_OF
+msgid "clone-of-"
+msgstr "ასლი-ფაილისთვის-"
+
+#. WINDOW_ABOUT_XSANE
+msgid "About"
+msgstr "შესახებ"
+
+#. WINDOW_ABOUT_TRANSLATION, MENU_ITEM_ABOUT_TRANSLATION
+#. MENU_ITEM_ABOUT_TRANSLATION
+msgid "About translation"
+msgstr "თარგმანის შესახბ"
+
+#. WINDOW_AUTHORIZE
+msgid "authorization"
+msgstr "ავტორიზაცია"
+
+#. WINDOW_GPL
+msgid "GPL - the license"
+msgstr "GPL - ლიცენზია"
+
+#. WINDOW_EULA
+msgid "End User License Agreement"
+msgstr "მომხმარებლის სალიცენზიო შეთანხმება"
+
+#. WINDOW_INFO
+msgid "info"
+msgstr "ინფორმაცია"
+
+#. WINDOW_LOAD_BATCH_LIST
+msgid "load batch list"
+msgstr "პაკეტების სიის ჩატვირთვა"
+
+#. WINDOW_SAVE_BATCH_LIST
+msgid "save batch list"
+msgstr "პაკეტების სიის შენახვა"
+
+#. WINDOW_BATCH_SCAN
+msgid "batch scan"
+msgstr "პაკეტური სკანირება"
+
+#. WINDOW_BATCH_RENAME
+msgid "rename batch area"
+msgstr "პაკეტური არეს სახელის გადარქმევა"
+
+#. WINDOW_FAX_PROJECT
+msgid "fax project"
+msgstr "ფაქსის პროექტი"
+
+#. WINDOW_FAX_PROJECT_BROWSE
+msgid "browse for fax project"
+msgstr "ფაქსის პროექტის პოვნა"
+
+#. WINDOW_FAX_RENAME
+msgid "rename fax page"
+msgstr "ფაქსის გვერდის სახელის გადარქმევა"
+
+#. WINDOW_FAX_INSERT
+msgid "insert PS-file into fax"
+msgstr "PS ფაილის ჩასმა ფაქსში"
+
+#. WINDOW_EMAIL_PROJECT
+msgid "E-mail project"
+msgstr "ელფოსტის პროექტი"
+
+#. WINDOW_EMAIL_PROJECT_BROWSE
+msgid "browse for email project"
+msgstr "ელფოსტის პროექტის პოვნა"
+
+#. WINDOW_EMAIL_RENAME
+msgid "rename e-mail image"
+msgstr "ელფოსტის გამოსახულების სახელის გადარქმევა"
+
+#. WINDOW_EMAIL_INSERT
+msgid "insert file into e-mail"
+msgstr "ფაილის ჩასმა ელფოსტაში"
+
+#. WINDOW_MULTIPAGE_PROJECT
+msgid "multipage project"
+msgstr "მრავალგვერდიანი პროექტი"
+
+#. WINDOW_MULTIPAGE_PROJECT_BROWSE
+msgid "browse for multipage project"
+msgstr "მრავალგვერდიანი პროექტის პოვნა"
+
+#. WINDOW_PRESET_AREA_RENAME
+msgid "rename preset area"
+msgstr "პრესეტის არეს სახელის გადარქმევა"
+
+#. WINDOW_PRESET_AREA_ADD
+msgid "add preset area"
+msgstr "პრესეტის არეს დამატება"
+
+#. WINDOW_MEDIUM_RENAME
+msgid "rename medium"
+msgstr "მატარებლის სახელის გადარქმევა"
+
+#. WINDOW_MEDIUM_ADD
+msgid "add new medium"
+msgstr "ახალი მატარებლის დამატება"
+
+#. WINDOW_SETUP
+msgid "setup"
+msgstr "მორგება"
+
+#. WINDOW_HISTOGRAM
+msgid "Histogram"
+msgstr "ჰისტოგრამა"
+
+#. WINDOW_GAMMA
+msgid "Gamma curve"
+msgstr "გამის მრუდი"
+
+#. WINDOW_STANDARD_OPTIONS
+msgid "Standard options"
+msgstr "სტანდარტული პარამეტრები"
+
+#. WINDOW_ADVANCED_OPTIONS
+msgid "Advanced options"
+msgstr "დამატებითი პარამეტრები"
+
+#. WINDOW_DEVICE_SELECTION
+msgid "device selection"
+msgstr "მოწყობილობის არჩევანი"
+
+#. WINDOW_PREVIEW
+msgid "Preview"
+msgstr "მინიატურა"
+
+#. WINDOW_VIEWER
+#. MENU_ITEM_VIEWER
+msgid "Viewer"
+msgstr "მაყურებელი"
+
+#. WINDOW_VIEWER_OUTPUT_FILENAME
+msgid "Viewer: select output filename"
+msgstr "დამთვალიერებელი: აირჩიეთ გამოტანის ფაილის სახელი"
+
+#. WINDOW_OCR_OUTPUT_FILENAME
+msgid "Select output filename for OCR text file"
+msgstr "აირჩიეთ გამოტანის ფაილის სახელი OCR-ის ტექსტური ფაილისთვის"
+
+#. WINDOW_OUTPUT_FILENAME
+msgid "select output filename"
+msgstr "აირჩიეთ გამოტანის ფაილის სახელი"
+
+#. WINDOW_SAVE_SETTINGS
+msgid "save device settings"
+msgstr "მოწყობილობის პარამეტრების შენახვა"
+
+#. WINDOW_LOAD_SETTINGS
+msgid "load device settings"
+msgstr "მოწყობილობის პარამეტრების ჩატვირთვა"
+
+#. WINDOW_CHANGE_WORKING_DIR
+msgid "change working directory"
+msgstr "სამუშაო საქაღალდის შეცვლა"
+
+#. WINDOW_TMP_PATH
+msgid "select temporary directory"
+msgstr "აირჩიეთ დროებითი საქაღალდე"
+
+#. WINDOW_SCALE
+#. DESC_VIEWER_SCALE
+msgid "Scale image"
+msgstr "გამოსახულების მასშტაბირება"
+
+#. WINDOW_DESPECKLE
+#. DESC_VIEWER_DESPECKLE
+msgid "Despeckle image"
+msgstr "სურათის ლაქების მოცილება"
+
+#. WINDOW_BLUR
+#. DESC_VIEWER_BLUR
+msgid "Blur image"
+msgstr "სურათის ბუნდოვნება"
+
+#. WINDOW_STORE_MEDIUM
+msgid "Store medium definition"
+msgstr "მატარებლის აღწერის დამახსოვრება"
+
+#. WINDOW_NO_DEVICES
+msgid "No devices available"
+msgstr "მოწყობილობები მიუწვდომელია"
+
+#. WINDOW_SCANNER_DEFAULT_COLOR_ICM_PROFILE
+msgid "select scanner default color ICM-profile"
+msgstr "აირჩიეთ სკანერის ნაგულისხმევი ფერადი ICM პროფილი"
+
+#. WINDOW_SCANNER_DEFAULT_GRAY_ICM_PROFILE
+msgid "select scanner default gray ICM-profile"
+msgstr "აირჩიეთ სკანერის ნაგულისხმევი ნაცრისფერი ICM პროფილი"
+
+#. WINDOW_DISPLAY_ICM_PROFILE
+msgid "select display ICM-profile"
+msgstr "აირჩიეთ ეკრანის ICM პროფილი"
+
+#. WINDOW_CUSTOM_PROOFING_ICM_PROFILE
+msgid "select custom proofing ICM-profile"
+msgstr "აირჩიეთ ხელით შემოწმების ICM პროფილი"
+
+#. WINDOW_WORKING_COLOR_SPACE_ICM_PROFILE
+msgid "select working color space ICM-profile"
+msgstr "აირჩიეთ მუშა ფერის სივრცის ICM პროფილი"
+
+#. WINDOW_PRINTER_ICM_PROFILE
+msgid "select printer ICM-profile"
+msgstr "აირჩიეთ პრინტერის ICM პროფილი"
+
+#. MENU_FILE
+msgid "File"
+msgstr "ფაილი"
+
+#. MENU_PREFERENCES
+msgid "Preferences"
+msgstr "მორგება"
+
+#. MENU_VIEW
+msgid "View"
+msgstr "ხედი"
+
+#. MENU_WINDOW
+msgid "Window"
+msgstr "ფანჯარა"
+
+#. MENU_HELP
+#. BUTTON_HELP
+msgid "Help"
+msgstr "დახმარება"
+
+#. MENU_EDIT
+msgid "Edit"
+msgstr "ჩასწორება"
+
+#. MENU_FILTERS
+msgid "Filters"
+msgstr "ფილტრები"
+
+#. MENU_GEOMETRY
+msgid "Geometry"
+msgstr "გეომეტრია"
+
+#. MENU_COLOR_MANAGEMENT
+#. NOTEBOOK_COLOR_MANAGEMENT_OPTIONS
+msgid "Color management"
+msgstr "ფერების მართვა"
+
+#. MENU_ITEM_ABOUT_XSANE
+msgid "About XSane"
+msgstr "XSane-ის შესახებ"
+
+#. MENU_ITEM_INFO
+msgid "Info"
+msgstr "ინფორმაცია"
+
+#. MENU_ITEM_QUIT
+msgid "Quit"
+msgstr "გასვლა"
+
+#. MENU_ITEM_SAVE_IMAGE
+#. DESC_VIEWER_SAVE
+msgid "Save image"
+msgstr "გამოსახულების შენახვა"
+
+#. MENU_ITEM_OCR
+msgid "OCR - save as text"
+msgstr "OCR - ტექსტად შენახვა"
+
+#. MENU_ITEM_CLONE
+msgid "Clone"
+msgstr "კლონი"
+
+#. MENU_ITEM_SCALE
+msgid "Scale"
+msgstr "მასშტაბი"
+
+#. MENU_ITEM_CLOSE
+#. BUTTON_CLOSE
+msgid "Close"
+msgstr "დახურვა"
+
+#. MENU_ITEM_UNDO
+msgid "Undo"
+msgstr "გაუქმება"
+
+#. MENU_ITEM_DESPECKLE
+msgid "Despeckle"
+msgstr "ლაქების მოცილება"
+
+#. MENU_ITEM_BLUR
+msgid "Blur"
+msgstr "ბუნდოვნება"
+
+#. MENU_ITEM_ROTATE90
+msgid "Rotate 90"
+msgstr "90°-ით მობრუნება"
+
+#. MENU_ITEM_ROTATE180
+msgid "Rotate 180"
+msgstr "180°-ით შებრუნება"
+
+#. MENU_ITEM_ROTATE270
+msgid "Rotate 270"
+msgstr "270°-ით მობრუნება"
+
+#. MENU_ITEM_MIRROR_X
+msgid "Mirror |"
+msgstr "ანარეკლი |"
+
+#. MENU_ITEM_MIRROR_Y
+msgid "Mirror -"
+msgstr "ანარეკლი -"
+
+#. FRAME_RAW_IMAGE
+msgid "Raw image"
+msgstr "RAW გამოსახულება"
+
+#. FRAME_ENHANCED_IMAGE
+msgid "Enhanced image"
+msgstr "დამუშავებული გამოსახულება"
+
+#. BUTTON_SCAN
+msgid "Scan"
+msgstr "სკანირება"
+
+#. BUTTON_OK
+msgid "Ok"
+msgstr "დიახ"
+
+#. BUTTON_ACCEPT
+msgid "Accept"
+msgstr "დასტური"
+
+#. BUTTON_NOT_ACCEPT
+msgid "Not accept"
+msgstr "არდათანხმება"
+
+#. BUTTON_APPLY
+msgid "Apply"
+msgstr "გადატარება"
+
+#. BUTTON_CANCEL
+msgid "Cancel"
+msgstr "გაუქმება"
+
+#. BUTTON_REDUCE
+msgid "Reduce"
+msgstr "შემცირება"
+
+#. BUTTON_CONT_AT_OWN_RISK
+msgid "Continue at your own risk"
+msgstr "გაგრძელება თქვენი პასუხისმგებლობით"
+
+#. BUTTON_BROWSE
+msgid "Browse"
+msgstr "პოვნა"
+
+#. BUTTON_OVERWRITE
+msgid "Overwrite"
+msgstr "თავზე გადაწერა"
+
+#. BUTTON_BATCH_LIST_SCAN
+msgid "Scan batch list"
+msgstr "პაკეტის სიის სკანირება"
+
+#. BUTTON_BATCH_AREA_SCAN
+msgid "Scan selected area"
+msgstr "მონიშნული არეს სკანირება"
+
+#. BUTTON_PAGE_DELETE
+msgid "Delete page"
+msgstr "გვერდის წაშლა"
+
+#. BUTTON_PAGE_SHOW
+msgid "Show page"
+msgstr "გვერდის ჩვენება"
+
+#. BUTTON_PAGE_RENAME
+msgid "Rename page"
+msgstr "გვერდის სახელის გადარქმევა"
+
+#. BUTTON_IMAGE_DELETE
+msgid "Delete image"
+msgstr "გამოსახულების წაშლა"
+
+#. BUTTON_IMAGE_SHOW
+msgid "Show image"
+msgstr "გამოსახულების ჩვენება"
+
+#. BUTTON_IMAGE_EDIT
+msgid "Edit image"
+msgstr "გამოსახულების ჩასწორება"
+
+#. BUTTON_IMAGE_RENAME
+msgid "Rename image"
+msgstr "გამოსახულების სახელის გადარქმევა"
+
+#. BUTTON_FILE_INSERT
+msgid "Insert file"
+msgstr "ფაილის ჩასმა"
+
+#. BUTTON_CREATE_PROJECT
+msgid "Create project"
+msgstr "პროექტის შექმნა"
+
+#. BUTTON_SEND_PROJECT
+msgid "Send project"
+msgstr "პროექტის გაგზავნა"
+
+#. BUTTON_SAVE_MULTIPAGE
+msgid "Save multipage file"
+msgstr "მულტიგვერდის შენახვა"
+
+#. BUTTON_DELETE_PROJECT
+msgid "Delete project"
+msgstr "პროექტის წაშლა"
+
+#. BUTTON_ADD_PRINTER
+msgid "Add printer"
+msgstr "პრინტერის დამატება"
+
+#. BUTTON_DELETE_PRINTER
+msgid "Delete printer"
+msgstr "პრინტერის წაშლა"
+
+#. BUTTON_PREVIEW_ACQUIRE
+msgid "Acquire preview"
+msgstr "მინიატურის მიღება"
+
+#. BUTTON_PREVIEW_CANCEL
+msgid "Cancel preview"
+msgstr "მინიატურის გაუქმება"
+
+#. BUTTON_DISCARD_IMAGE
+msgid "Discard image"
+msgstr "გამოსახულების მოცილება"
+
+#. BUTTON_DISCARD_ALL_IMAGES
+msgid "Discard all images"
+msgstr "ყველა გამოსახულების მოცილება"
+
+#. BUTTON_DO_NOT_CLOSE
+msgid "Do not close"
+msgstr "არ დახურო"
+
+#. BUTTON_SCALE_BIND
+msgid "Bind scale"
+msgstr "მასშტაბის მიმაგრება"
+
+#. RADIO_BUTTON_FINE_MODE
+msgid "Fine mode"
+msgstr "კარგი ხარისხის რეჟიმი"
+
+#. RADIO_BUTTON_HTML_EMAIL
+msgid "HTML e-mail"
+msgstr "HTML ელფოსტა"
+
+#. RADIO_BUTTON_SAVE_DEVPREFS_AT_EXIT
+msgid "Save device preferences at exit"
+msgstr "მოწყობილობის პარამეტრების შენახვა გასვლისას"
+
+#. RADIO_BUTTON_OVERWRITE_WARNING
+msgid "Overwrite warning"
+msgstr "ფაილის გადაწერის გაფრთხილება"
+
+#. RADIO_BUTTON_SKIP_EXISTING_NRS
+msgid "Skip existing filenames"
+msgstr "არსებული ფაილების გამოტოვება"
+
+#. RADIO_BUTTON_SAVE_PS_FLATEDECODED
+msgid "Save postscript zlib compressed (PS level 3)"
+msgstr "zlib-ით შეკუმშული postscript-ის შენახვა (PS-ის დონე 3)"
+
+#. RADIO_BUTTON_SAVE_PDF_FLATEDECODED
+msgid "Save PDF zlib compressed"
+msgstr "zlib-ით შეკუმშული PDF-ის შენახვა"
+
+#. RADIO_BUTTON_SAVE_PNM16_AS_ASCII
+msgid "Save 16bit PNM in ASCII format"
+msgstr "16-ბიტიანი PNM-ის შენახვა ASCII ფორმატში"
+
+#. RADIO_BUTTON_REDUCE_16BIT_TO_8BIT
+msgid "Reduce 16 bit image to 8 bit"
+msgstr "16-ბიტიანი გამოსახულების შემცირება 8-ბიტიანამდე"
+
+#. RADIO_BUTTON_WINDOW_FIXED
+msgid "Main window size fixed"
+msgstr "მთავარი ფანჯრის ზომა უცვლელია"
+
+#. RADIO_BUTTON_DISABLE_GIMP_PREVIEW_GAMMA
+msgid "Disable GIMP preview gamma"
+msgstr "GIMP-ის მინიატურის გამის გამორთვა"
+
+#. RADIO_BUTTON_PRIVATE_COLORMAP
+msgid "Use private colormap"
+msgstr "პირადი ფერის რუკის გამოყენება"
+
+#. RADIO_BUTTON_AUTOENHANCE_GAMMA
+msgid "Autoenhance gamma"
+msgstr "გამის ავტოგაფართოება"
+
+#. RADIO_BUTTON_PRESELECT_SCAN_AREA
+msgid "Preselect scan area"
+msgstr "სკანირების არეს წინასწარი მონიშვნა"
+
+#. RADIO_BUTTON_AUTOCORRECT_COLORS
+msgid "Autocorrect colors"
+msgstr "ფერების ავტოკორექცია"
+
+#. RADIO_BUTTON_OCR_USE_GUI_PIPE
+msgid "Use GUI progress pipe"
+msgstr "GUI არხის გამოყენება"
+
+#. RADIO_BUTTON_CMS_BPC
+#. MENU_ITEM_CMS_BLACK_POINT_COMPENSATION
+msgid "Black point compensation"
+msgstr "შავი წერტილის კომპენსაცია"
+
+#. TEXT_SCANNING_DEVICES
+msgid "scanning for devices"
+msgstr "მოწყობილობების ძებნა"
+
+#. TEXT_AVAILABLE_DEVICES
+msgid "Available devices:"
+msgstr "ხელმისაწვდომი მოწყობილობები:"
+
+#. TEXT_FILETYPE
+msgid "Type"
+msgstr "ტიპი"
+
+#. TEXT_CMS_FUNCTION
+#. DESC_CMS_FUNCTION
+msgid "Color management function"
+msgstr "ფერების მართვის ფუნქცია"
+
+#. TEXT_SCANNER_BACKEND
+msgid "Scanner and backend:"
+msgstr "სკანერი და უკანაბოლო:"
+
+#. TEXT_VENDOR
+msgid "Vendor:"
+msgstr "მომწოდებელი:"
+
+#. TEXT_MODEL
+msgid "Model:"
+msgstr "მოდელი:"
+
+#. TEXT_TYPE
+msgid "Type:"
+msgstr "ტიპი:"
+
+#. TEXT_DEVICE
+msgid "Device:"
+msgstr "მოწყობილობა:"
+
+#. TEXT_LOADED_BACKEND
+msgid "Loaded backend:"
+msgstr "ჩატვირთული უკანაბოლო:"
+
+#. TEXT_SANE_VERSION
+msgid "Sane version:"
+msgstr "Sane-ის ვერსია:"
+
+#. TEXT_RECENT_VALUES
+msgid "Recent values:"
+msgstr "ბოლო მნიშვნელობები:"
+
+#. TEXT_GAMMA_CORR_BY
+msgid "Gamma correction by:"
+msgstr "გამის კორექცია:"
+
+#. TEXT_SCANNER
+msgid "scanner"
+msgstr "სკანერი"
+
+#. TEXT_SOFTWARE_XSANE
+msgid "software (XSane)"
+msgstr "პროგრამა (XSane)"
+
+#. TEXT_NONE
+msgid "none"
+msgstr "არცერთი"
+
+#. TEXT_GAMMA_INPUT_DEPTH
+msgid "Gamma input depth:"
+msgstr "გამის შეყვანის სიღრმე:"
+
+#. TEXT_GAMMA_OUTPUT_DEPTH
+msgid "Gamma output depth:"
+msgstr "გამის გამოტანის სიღრმე:"
+
+#. TEXT_SCANNER_OUTPUT_DEPTH
+msgid "Scanner output depth:"
+msgstr "სკანერის გამოტანის სიღრმე:"
+
+#. TEXT_OUTPUT_FORMATS
+msgid "XSane output formats:"
+msgstr "XSane-ის გამოტანის ფორმატები:"
+
+#. TEXT_8BIT_FORMATS
+msgid "8 bit output formats:"
+msgstr "8-ბიტიანი გამოტანის ფორმატები:"
+
+#. TEXT_16BIT_FORMATS
+msgid "16 bit output formats:"
+msgstr "16-ბიტიანი გამოტანის ფორმატები:"
+
+#. TEXT_REDUCE_16BIT_TO_8BIT
+msgid ""
+"Bit depth 16 bits/channel is not supported for this output format.\n"
+"Do you want to reduce the depth to 8 bits/channel?"
+msgstr ""
+"ბიტური სიღრმე 16 ბიტი/არხზე ამ გამოტანის ფორმატისთვის მხარდაჭერილი არაა.\n"
+"გნებავთ სიღრმის 8-ბიტი/არხამდე შემცირება?"
+
+#. TEXT_AUTHORIZATION_REQ
+msgid "Authorization required for"
+msgstr "საჭიროა ავთენტიკაცია სკანერისთვის"
+
+#. TEXT_AUTHORIZATION_SECURE
+msgid "Password transmission is secure"
+msgstr "პაროლის გადაცემა დაცულია"
+
+#. TEXT_AUTHORIZATION_INSECURE
+msgid "Backend requests plain-text password"
+msgstr "უკანაბოლო დაუშიფრავ პაროლს მოითხოვს"
+
+#. TEXT_USERNAME
+msgid "Username :"
+msgstr "მომხმარებლის სახელი :"
+
+#. TEXT_PASSWORD
+msgid "Password :"
+msgstr "პაროლი :"
+
+#. TEXT_INVALID_PARAMS
+msgid "Invalid parameters."
+msgstr "არასწორი პარამეტრები."
+
+#. TEXT_VERSION
+msgid "version:"
+msgstr "ვერსია:"
+
+#. TEXT_PACKAGE
+msgid "package"
+msgstr "პაკეტი"
+
+#. TEXT_WITH_CMS_FUNCTION
+msgid "with color management function"
+msgstr "ფერების მართვის ფუნქციით"
+
+#. TEXT_WITH_GIMP_SUPPORT
+msgid "with GIMP support"
+msgstr "GIMP-ის მხარდაჭერით"
+
+#. TEXT_WITHOUT_GIMP_SUPPORT
+msgid "without GIMP support"
+msgstr "GIMP-ის მხარდაჭერის გარეშე"
+
+#. TEXT_GTK_VERSION
+msgid "compiled with GTK-"
+msgstr "აგებულია ბიბლიოთეკით GTK-"
+
+#. TEXT_GIMP_VERSION
+msgid "compiled with GIMP-"
+msgstr "აგებულია ბიბლიოთეკით GIMP-"
+
+#. TEXT_UNKNOWN
+msgid "unknown"
+msgstr "უცნობი"
+
+#. TEXT_EULA
+msgid ""
+"XSane is distributed under the terms of the GNU General Public License\n"
+"as published by the Free Software Foundation; either version 2 of the\n"
+"License, or (at your option) any later version.\n"
+"\n"
+"This program is distributed in the hope that it will be useful, but\n"
+"WITHOUT ANY WARRANTY; without even the implied warranty of\n"
+"MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n"
+"Should the program prove defective, you assume the cost of all\n"
+"necessary servicing, repair or correction. To use this program you\n"
+"have to read, understand and accept the following\n"
+"\"NO WARRANTY\" agreement.\n"
+msgstr ""
+"XSane is distributed under the terms of the GNU General Public License\n"
+"as published by the Free Software Foundation; either version 2 of the\n"
+"License, or (at your option) any later version.\n"
+"\n"
+"This program is distributed in the hope that it will be useful, but\n"
+"WITHOUT ANY WARRANTY; without even the implied warranty of\n"
+"MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n"
+"Should the program prove defective, you assume the cost of all\n"
+"necessary servicing, repair or correction. To use this program you\n"
+"have to read, understand and accept the following\n"
+"\"NO WARRANTY\" agreement.\n"
+
+#. TEXT_GPL
+msgid ""
+"XSane is distributed under the terms of the GNU General Public License\n"
+"as published by the Free Software Foundation; either version 2 of the\n"
+"License, or (at your option) any later version.\n"
+"\n"
+"This program is distributed in the hope that it will be useful, but\n"
+"WITHOUT ANY WARRANTY; without even the implied warranty of\n"
+"MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n"
+msgstr ""
+"XSane is distributed under the terms of the GNU General Public License\n"
+"as published by the Free Software Foundation; either version 2 of the\n"
+"License, or (at your option) any later version.\n"
+"\n"
+"This program is distributed in the hope that it will be useful, but\n"
+"WITHOUT ANY WARRANTY; without even the implied warranty of\n"
+"MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n"
+
+#. TEXT_EMAIL_ADR
+msgid "E-mail:"
+msgstr "ელფოსტა:"
+
+#. TEXT_HOMEPAGE
+msgid "Homepage:"
+msgstr "საწყისი გვერდი:"
+
+#. TEXT_FILE
+msgid "File:"
+msgstr "ფაილი:"
+
+#. TEXT_TRANSLATION
+msgid "Translation:"
+msgstr "თარგმანი:"
+
+#. Please translate this to something like
+#. translation to YOUR LANGUAGE\n
+#. by YOUR NAME\n
+#. E-mail: your.name@yourdomain.com\n
+#. TEXT_TRANSLATION_INFO
+msgid ""
+"untranslated original english text\n"
+"by Oliver Rauch\n"
+"E-mail: Oliver.Rauch@rauch-domain.de\n"
+msgstr ""
+"უთარგმნელი ორიგინალი ინგლისური ტექსტის\n"
+"ავტორია ოლივერ რაუხი\n"
+"ელფოსტა: Oliver.Rauch@rauch-domain.de\n"
+
+#. TEXT_INFO_BOX
+msgid "0x0: 0KB"
+msgstr "0x0: 0კბ"
+
+#. TEXT_ADF_PAGES_SCANNED
+msgid "Scanned pages: "
+msgstr "დასკანერებული გვერდები: "
+
+#. TEXT_EMAIL_TEXT
+msgid "E-mail text:"
+msgstr "ელფოსტის ტექსტი:"
+
+#. TEXT_ATTACHMENTS
+msgid "Attachments:"
+msgstr "მიმაგრებული ფაილები:"
+
+#. TEXT_EMAIL_STATUS
+msgid "Project status:"
+msgstr "პროექტის სტატუსი:"
+
+#. TEXT_EMAIL_FILETYPE
+msgid "E-mail image filetype:"
+msgstr "ელფოსტის გამოსახულების ფალის ტიპი:"
+
+#. TEXT_PAGES
+msgid "Pages:"
+msgstr "გვერდები:"
+
+#. TEXT_MULTIPAGE_FILETYPE
+msgid "Multipage document filetype:"
+msgstr "მრავალგვერდიანი დოკუმენტის ფაილის ტიპი:"
+
+#. TEXT_MEDIUM_DEFINITION_NAME
+msgid "Medium Name:"
+msgstr "მატარებლის სახელი:"
+
+#. TEXT_VIEWER_IMAGE_INFO
+#, c-format
+msgid ""
+"Size %d x %d pixel, %d bits/channel, %d channels, %1.0f dpi x %1.0f dpi, "
+"%1.1f %s"
+msgstr ""
+"ზომა %d x %d პიქსელი, %d ბიტი/არხი, %d არხი, %1.0f dpi x %1.0f dpi, %1.1f %s"
+
+#. TEXT_DESPECKLE_RADIUS
+msgid "Despeckle radius:"
+msgstr "ლაქების მოცილების რადიუსი:"
+
+#. TEXT_BLUR_RADIUS
+msgid "Blur radius:"
+msgstr "ბუნდოვნების რადიუსი:"
+
+#. TEXT_BATCH_AREA_DEFAULT_NAME
+msgid "(no name)"
+msgstr "(უსახელო)"
+
+#. TEXT_BATCH_LIST_AREANAME
+msgid "Area name:"
+msgstr "არეს სახელი:"
+
+#. TEXT_BATCH_LIST_SCANMODE
+msgid "Scanmode:"
+msgstr "სკანირების რეჟიმი:"
+
+#. TEXT_BATCH_LIST_GEOMETRY_TL
+msgid "Top left:"
+msgstr "ზედა მარცხენა:"
+
+#. TEXT_BATCH_LIST_GEOMETRY_SIZE
+msgid "Size:"
+msgstr "ზომა:"
+
+#. TEXT_BATCH_LIST_RESOLUTION
+msgid "Resolution:"
+msgstr "გარჩევადობა:"
+
+#. TEXT_BATCH_LIST_BIT_DEPTH
+msgid "Bit depth:"
+msgstr "ბიტური სიღრმე:"
+
+#. TEXT_BATCH_LIST_BY_GUI
+msgid "as selected"
+msgstr "მონიშვნის მიხედვით"
+
+#. TEXT_SETUP_PRINTER_SEL
+msgid "Printer selection:"
+msgstr "პრინტერის არჩევანი:"
+
+#. TEXT_SETUP_PRINTER_NAME
+msgid "Name:"
+msgstr "სახელი:"
+
+#. TEXT_SETUP_PRINTER_CMD, TEXT_SETUP_FAX_CMD
+#. TEXT_SETUP_FAX_COMMAND
+msgid "Command:"
+msgstr "ბრძანება:"
+
+#. TEXT_SETUP_COPY_NR_OPT
+msgid "Copy number option:"
+msgstr "ასლების რაოდენობის პარამეტრი:"
+
+#. TEXT_SETUP_SCAN_RESOLUTION_PRINTER
+msgid "Scan resolution:"
+msgstr "სკანირების გარჩევადობა:"
+
+#. TEXT_SETUP_PRINTER_LINEART_RES
+msgid "lineart [dpi]"
+msgstr "ხაზებითხატვა [dpi]"
+
+#. TEXT_SETUP_PRINTER_GRAYSCALE_RES
+msgid "grayscale [dpi]"
+msgstr "ნაცრისფერი [dpi]"
+
+#. TEXT_SETUP_PRINTER_COLOR_RES
+msgid "color [dpi]"
+msgstr "ფერადი [dpi]"
+
+#. TEXT_SETUP_PRINTER_PAPER_GEOMETRIE
+msgid "Paper geometrie:"
+msgstr "ქაღალდის გეომეტრია:"
+
+#. TEXT_SETUP_PRINTER_WIDTH
+msgid "width"
+msgstr "სიგანე"
+
+#. TEXT_SETUP_PRINTER_HEIGHT
+msgid "height"
+msgstr "სიმაღლე"
+
+#. TEXT_SETUP_PRINTER_LEFT
+msgid "left offset"
+msgstr "მარცხენა წანაცვლება"
+
+#. TEXT_SETUP_PRINTER_BOTTOM
+msgid "bottom offset"
+msgstr "ქვედა წანაცვლება"
+
+#. TEXT_SETUP_PRINTER_GAMMA_CORRECTION
+msgid "Printer gamma:"
+msgstr "პრინტერის გამა:"
+
+#. TEXT_SETUP_PRINTER_GAMMA
+msgid "common value"
+msgstr "საერთო მნიშვნელობა"
+
+#. TEXT_SETUP_PRINTER_GAMMA_RED
+msgid "red"
+msgstr "წითელი"
+
+#. TEXT_SETUP_PRINTER_GAMMA_GREEN
+msgid "green"
+msgstr "მწვანე"
+
+#. TEXT_SETUP_PRINTER_GAMMA_BLUE
+msgid "blue"
+msgstr "ლურჯი"
+
+#. TEXT_SETUP_PRINTER_EMBED_CSA
+msgid "Embed scanner ICM profile as CSA"
+msgstr "სკანერის ICM პროფილის ჩაშენება CSA-ის სახით"
+
+#. TEXT_SETUP_PRINTER_EMBED_CRD
+msgid "Embed printer ICM profile as CRD"
+msgstr "სკანერის ICM პროფილის ჩაშენება CRD-ის სახით"
+
+#. TEXT_SETUP_PRINTER_CMS_BPC
+msgid "Apply black point compensation"
+msgstr "შავი წერტილის კომპენსაციის გამოყენება"
+
+#. TEXT_SETUP_PRINTER_PS_FLATEDECODED
+msgid "Create zlib compressed postscript image (PS level 3) for printing"
+msgstr "zlib-ით შეკუმშული postscript-ის (PS-ის დონე 3) შექმნა ბეჭდვისთვის"
+
+#. TEXT_SETUP_TMP_PATH
+msgid "Temporary directory"
+msgstr "დროებითი საქაღალდე"
+
+#. TEXT_SETUP_IMAGE_PERMISSION
+msgid "Image-file permissions"
+msgstr "გამოსახულების ფაილის წვდომები"
+
+#. TEXT_SETUP_DIR_PERMISSION
+msgid "Directory permissions"
+msgstr "საქაღალდის წვდომები"
+
+#. TEXT_SETUP_JPEG_QUALITY
+msgid "JPEG image quality"
+msgstr "JPEG გამოსახულების ხარისხი"
+
+#. TEXT_SETUP_PNG_COMPRESSION
+msgid "PNG image compression"
+msgstr "PNG გამოსახულების შეკუმშვა"
+
+#. TEXT_SETUP_FILENAME_COUNTER_LEN
+msgid "Filename counter length"
+msgstr "ფაილის სახელის მთვლელის სიგრძე"
+
+#. TEXT_SETUP_TIFF_ZIP_COMPRESSION
+msgid "TIFF zip compression rate"
+msgstr "TIFF zip შეკუმშვის სიჩქარე"
+
+#. TEXT_SETUP_TIFF_COMPRESSION_16
+msgid "TIFF 16 bit image compression"
+msgstr "TIFF 16 ბიტიანი გამოსახულების შეკუმშვა"
+
+#. TEXT_SETUP_TIFF_COMPRESSION_8
+msgid "TIFF 8 bit image compression"
+msgstr "TIFF 8 ბიტიანი გამოსახულების შეკუმშვა"
+
+#. TEXT_SETUP_TIFF_COMPRESSION_1
+msgid "TIFF lineart image compression"
+msgstr "TIFF lineart გამოსახულების შეკუმშვა"
+
+#. TEXT_SETUP_SHOW_RANGE_MODE
+msgid "Show range as:"
+msgstr "შუალედის ჩვენება, როგორც:"
+
+#. TEXT_SETUP_PREVIEW_OVERSAMPLING
+msgid "Preview oversampling:"
+msgstr "მინიატურის ოვერსემპლინგი:"
+
+#. TEXT_SETUP_PREVIEW_GAMMA
+msgid "Preview gamma:"
+msgstr "მინიატურის გამა:"
+
+#. TEXT_SETUP_PREVIEW_GAMMA_RED
+msgid "Preview gamma red:"
+msgstr "მინიატურის გამის წითელი:"
+
+#. TEXT_SETUP_PREVIEW_GAMMA_GREEN
+msgid "Preview gamma green:"
+msgstr "მინიატურის გამის მწვანე:"
+
+#. TEXT_SETUP_PREVIEW_GAMMA_BLUE
+msgid "Preview gamma blue:"
+msgstr "Preview gamma ლურჯი:"
+
+#. TEXT_SETUP_LINEART_MODE
+msgid "Threshold option:"
+msgstr "ზღვრის არჩევანი:"
+
+#. TEXT_SETUP_PREVIEW_PIPETTE_RANGE
+msgid "Preview pipette range"
+msgstr "მინიატურის პიპეტის შუალედი"
+
+#. TEXT_SETUP_THRESHOLD_MIN
+msgid "Threshold minimum:"
+msgstr "ზღვრის მინიმუმი:"
+
+#. TEXT_SETUP_THRESHOLD_MAX
+msgid "Threshold maximum:"
+msgstr "ზღვრის მაქსიმუმი:"
+
+#. TEXT_SETUP_THRESHOLD_MUL
+msgid "Threshold multiplier:"
+msgstr "ზღვრის მამრავლი:"
+
+#. TEXT_SETUP_THRESHOLD_OFF
+msgid "Threshold offset:"
+msgstr "ზღვრის წანაცვლება:"
+
+#. TEXT_SETUP_GRAYSCALE_SCANMODE
+msgid "Name of grayscale scanmode:"
+msgstr "ნაცრისფრის სკანირების რეჟიმის სახელი:"
+
+#. TEXT_SETUP_HELPFILE_VIEWER
+msgid "Helpfile viewer (HTML):"
+msgstr "დოკუმენტაციის დათვალიერების პროგრამა (HTML):"
+
+#. TEXT_SETUP_FAX_RECEIVER_OPTION
+msgid "Receiver option:"
+msgstr "მიმღების პარამეტრი:"
+
+#. TEXT_SETUP_FAX_POSTSCRIPT_OPT
+msgid "Postscriptfile option:"
+msgstr "Postscript-ის ფაილის პარამეტრი:"
+
+#. TEXT_SETUP_FAX_NORMAL_MODE_OPT
+msgid "Normal mode option:"
+msgstr "ნორმალური რეჟიმის პარამეტრი:"
+
+#. TEXT_SETUP_FAX_FINE_MODE_OPT
+msgid "Fine mode option:"
+msgstr "კარგი ხარისხის რეჟიმის პარამეტრი:"
+
+#. TEXT_SETUP_FAX_PROGRAM_DEFAULTS
+msgid "Set program defaults for:"
+msgstr "პროგრამის ნაგულისხმევების დაყენება:"
+
+#. TEXT_SETUP_FAX_VIEWER
+msgid "Viewer (Postscript):"
+msgstr "დამთვალიერებელი (Postscript):"
+
+#. TEXT_SETUP_FAX_WIDTH
+msgid "Width"
+msgstr "სიგანე"
+
+#. TEXT_SETUP_FAX_HEIGHT
+msgid "Height"
+msgstr "სიმაღლე"
+
+#. TEXT_SETUP_FAX_LEFT
+msgid "Left offset"
+msgstr "მარცხენა წანაცვლება"
+
+#. TEXT_SETUP_FAX_BOTTOM
+msgid "Bottom offset"
+msgstr "ქვედა წანაცვლება"
+
+#. TEXT_SETUP_FAX_PS_FLATEDECODED
+msgid "Create zlib compressed postscript image (PS level 3) for fax"
+msgstr "zlib-ით შეკუმშული postscript-ის (PS-ის დონე 3) შექმნა ფაქსისთვის"
+
+#. TEXT_SETUP_SMTP_SERVER
+msgid "SMTP server:"
+msgstr "SMTP სერვერი:"
+
+#. TEXT_SETUP_SMTP_PORT
+msgid "SMTP port:"
+msgstr "SMTP-ის პორტი:"
+
+#. TEXT_SETUP_EMAIL_FROM
+msgid "From:"
+msgstr "საიდან:"
+
+#. TEXT_SETUP_EMAIL_REPLY_TO
+msgid "Reply to:"
+msgstr "პასუხი ვის:"
+
+#. TEXT_SETUP_EMAIL_AUTHENTICATION
+msgid "E-mail authentication"
+msgstr "ელფოსტის ავთენტიკაცია"
+
+#. TEXT_SETUP_EMAIL_AUTH_USER
+msgid "User:"
+msgstr "მომხმარებელი:"
+
+#. TEXT_SETUP_EMAIL_AUTH_PASS
+msgid "Password:"
+msgstr "პაროლი:"
+
+#. TEXT_SETUP_POP3_SERVER
+msgid "POP3 server:"
+msgstr "POP3 სერვერი:"
+
+#. TEXT_SETUP_POP3_PORT
+msgid "POP3 port:"
+msgstr "POP3 პორტი:"
+
+#. TEXT_SETUP_OCR_COMMAND
+msgid "OCR Command:"
+msgstr "OCR-ის ბრძანება:"
+
+#. TEXT_SETUP_OCR_INPUTFILE_OPT
+msgid "Inputfile option:"
+msgstr "Inputfile-ის პარამეტრი:"
+
+#. TEXT_SETUP_OCR_OUTPUTFILE_OPT
+msgid "Outputfile option:"
+msgstr "Outputfile-ის პარამეტრი:"
+
+#. TEXT_SETUP_OCR_USE_GUI_PIPE_OPT
+msgid "Use GUI progress pipe:"
+msgstr "GUI არხის გამოყენება:"
+
+#. TEXT_SETUP_OCR_OUTFD_OPT
+msgid "GUI output-fd option:"
+msgstr "GUI output-fd-ის პარამეტრი:"
+
+#. TEXT_SETUP_OCR_PROGRESS_KEYWORD
+msgid "Progress keyword:"
+msgstr "მიმდინარეობის საკვანძო სიტყვა:"
+
+#. TEXT_SETUP_PERMISSION_USER
+msgid "user"
+msgstr "მომხმარებელი"
+
+#. TEXT_SETUP_PERMISSION_GROUP
+msgid "group"
+msgstr "ჯგუფი"
+
+#. TEXT_SETUP_PERMISSION_ALL
+msgid "all"
+msgstr "ყველა"
+
+#. TEXT_SETUP_SCANNER_DEFAULT_COLOR_ICM_PROFILE
+#. DESC_SCANNER_DEFAULT_COLOR_ICM_PROFILE
+msgid "Scanner default color ICM-profile"
+msgstr "სკანერის ნაგულისხმევი ფერადი ICM პროფილი"
+
+#. TEXT_SETUP_SCANNER_DEFAULT_GRAY_ICM_PROFILE
+#. DESC_SCANNER_DEFAULT_GRAY_ICM_PROFILE
+msgid "Scanner default gray ICM-profile"
+msgstr "სკანერის ნაგულისხმევი ნაცრისფერი ICM პროფილი"
+
+#. TEXT_SETUP_DISPLAY_ICM_PROFILE
+#. DESC_DISPLAY_ICM_PROFILE
+msgid "Display ICM-profile"
+msgstr "ეკრანის ICM პროფილი"
+
+#. TEXT_SETUP_CUSTOM_PROOFING_ICM_PROFILE
+#. DESC_CUSTOM_PROOFING_ICM_PROFILE
+msgid "Custom proofing ICM-profile"
+msgstr "ხელით შემოწმების ICM პროფილი"
+
+#. TEXT_SETUP_WORKING_COLOR_SPACE_ICM_PROFILE
+#. DESC_WORKING_COLOR_SPACE_ICM_PROFILE
+msgid "Working color space ICM-profile"
+msgstr "მუშა ფერის სივრცის ICM პროფილი"
+
+#. TEXT_SETUP_PRINTER_ICM_PROFILE
+#. DESC_PRINTER_ICM_PROFILE
+msgid "Printer ICM-profile"
+msgstr "პრინტერის ICM პროფილი"
+
+msgid "new media"
+msgstr "ახალი მედია"
+
+#. NOTEBOOK_SAVING_OPTIONS
+#. MENU_ITEM_SAVE
+msgid "Save"
+msgstr "შენახვა"
+
+#. NOTEBOOK_FILETYPE_OPTIONS
+msgid "Filetype"
+msgstr "ფაილის ტიპი"
+
+#. NOTEBOOK_COPY_OPTIONS
+#. MENU_ITEM_COPY
+msgid "Copy"
+msgstr "კოპირება"
+
+#. NOTEBOOK_FAX_OPTIONS
+#. MENU_ITEM_FAX
+msgid "Fax"
+msgstr "ფაქსი"
+
+#. NOTEBOOK_EMAIL_OPTIONS
+#. MENU_ITEM_EMAIL
+msgid "E-mail"
+msgstr "ელფოსტა"
+
+#. NOTEBOOK_OCR_OPTIONS
+msgid "OCR"
+msgstr "OCR"
+
+#. NOTEBOOK_DISPLAY_OPTIONS
+msgid "Display"
+msgstr "ჩვენება"
+
+#. NOTEBOOK_ENHANCE_OPTIONS
+msgid "Enhancement"
+msgstr "გაფართოება"
+
+#. MENU_ITEM_MULTIPAGE
+msgid "Multipage"
+msgstr "მრავალგვერდიანი"
+
+#. MENU_ITEM_SHOW_TOOLTIPS
+msgid "Show tooltips"
+msgstr "მინიშნებების ჩვენება"
+
+#. MENU_ITEM_SHOW_PREVIEW
+msgid "Show preview"
+msgstr "გადახედვის ჩვენება"
+
+#. MENU_ITEM_SHOW_HISTOGRAM
+msgid "Show histogram"
+msgstr "ჰისტოგრამის ჩვენება"
+
+#. MENU_ITEM_SHOW_GAMMA
+msgid "Show gamma curve"
+msgstr "გამას მრუდის ჩვენება"
+
+#. MENU_ITEM_SHOW_BATCH_SCAN
+msgid "Show batch scan"
+msgstr "ჯგუფური სკანირების ჩვენება"
+
+#. MENU_ITEM_SHOW_STANDARDOPTIONS
+msgid "Show standard options"
+msgstr "სტანდარტული პარამეტრების ჩვენება"
+
+#. MENU_ITEM_SHOW_ADVANCEDOPTIONS
+msgid "Show advanced options"
+msgstr "დამატებითი პარამეტრების ჩვენება"
+
+#. MENU_ITEM_SETUP
+msgid "Setup"
+msgstr "მორგება"
+
+#. MENU_ITEM_LENGTH_UNIT
+msgid "Length unit"
+msgstr "სიგრძის ერთეული"
+
+#. SUBMENU_ITEM_LENGTH_MILLIMETERS
+msgid "millimeters"
+msgstr "მილიმეტრი"
+
+#. SUBMENU_ITEM_LENGTH_CENTIMETERS
+msgid "centimeters"
+msgstr "სანტიმეტრი"
+
+#. SUBMENU_ITEM_LENGTH_INCHES
+msgid "inches"
+msgstr "დუიმი"
+
+#. MENU_ITEM_UPDATE_POLICY
+msgid "Update policy"
+msgstr "განახლების პოლიტიკა"
+
+#. SUBMENU_ITEM_POLICY_CONTINUOUS
+msgid "continuous"
+msgstr "უწყვეტი"
+
+#. SUBMENU_ITEM_POLICY_DISCONTINU
+msgid "discontinuous"
+msgstr "წყვეტილი"
+
+#. SUBMENU_ITEM_POLICY_DELAYED
+msgid "delayed"
+msgstr "დაყოვნებული"
+
+#. MENU_ITEM_SHOW_RESOLUTIONLIST
+msgid "Show resolution list"
+msgstr "გარჩევადობის სიის ჩვენება"
+
+#. MENU_ITEM_PAGE_ROTATE
+msgid "Rotate postscript"
+msgstr "PostScript-ის შებრუნება"
+
+#. MENU_ITEM_ENABLE_COLOR_MANAGEMENT
+#. MENU_ITEM_CMS_ENABLE_COLOR_MANAGEMENT
+msgid "Enable color management"
+msgstr "ფერების მართვის ჩართვა"
+
+#. MENU_ITEM_EDIT_MEDIUM_DEF
+msgid "Edit medium definition"
+msgstr "მატარებლის აღწერის ჩასწორება"
+
+#. MENU_ITEM_SAVE_DEVICE_SETTINGS
+msgid "Save device settings"
+msgstr "მოწყობილობის პარამეტრების შენახვა"
+
+#. MENU_ITEM_LOAD_DEVICE_SETTINGS
+msgid "Load device settings"
+msgstr "მოწყობილობის პარამეტრების ჩატვირთვა"
+
+#. MENU_ITEM_CHANGE_WORKING_DIR
+msgid "Change directory"
+msgstr "საქაღალდის შეცვლა"
+
+#. MENU_ITEM_XSANE_EULA
+msgid "Show EULA"
+msgstr "EULA-ის ჩვენება"
+
+#. MENU_ITEM_XSANE_GPL
+msgid "Show license (GPL)"
+msgstr "ლიცენზიის ჩვენება (GPL)"
+
+#. MENU_ITEM_XSANE_DOC
+msgid "XSane doc"
+msgstr "XSane-ის ჩვენება"
+
+#. MENU_ITEM_BACKEND_DOC
+msgid "Backend doc"
+msgstr "უკანაბოლოს დოკუმენტაცია"
+
+#. MENU_ITEM_AVAILABLE_BACKENDS
+msgid "Available backends"
+msgstr "ხელმისაწვდომი უკანაბოლოები"
+
+#. MENU_ITEM_SCANTIPS
+msgid "Scantips"
+msgstr "სკანირების მინიშნებები"
+
+#. MENU_ITEM_PROBLEMS
+msgid "Problems?"
+msgstr "პრობლემები გაქვთ?"
+
+#. MENU_ITEM_CMS_PROOFING
+msgid "Proofing"
+msgstr "პროგრამული დამუშავება"
+
+#. SUBMENU_ITEM_CMS_PROOF_OFF
+msgid "no proofing (Display)"
+msgstr "პროგრამული დამუშავების გარეშე (ეკრანი)"
+
+#. SUBMENU_ITEM_CMS_PROOF_PRINTER
+msgid "Proof printer"
+msgstr "პრინტერის პროგრამული დამუშავება"
+
+#. SUBMENU_ITEM_CMS_PROOF_CUSTOM
+msgid "Proof custom device"
+msgstr "მორგებული მოწყობილობის პროგრამული დამუშავება"
+
+#. MENU_ITEM_CMS_RENDERING_INTENT
+msgid "Rendering intent"
+msgstr "რენდერის დანიშნულება"
+
+#. MENU_ITEM_CMS_PROOFING_INTENT
+msgid "Proofing rendering intent"
+msgstr "რენდერის დანიშნულება პროგრამულად შემოწმება"
+
+#. SUBMENU_ITEM_CMS_INTENT_PERCEPTUAL
+msgid "Perceptual"
+msgstr "აღქმული"
+
+#. SUBMENU_ITEM_CMS_INTENT_RELATIVE_COLORIMETRIC
+msgid "Relative colorimetric"
+msgstr "შეფარდებითი კოლორიმეტრული"
+
+#. SUBMENU_ITEM_CMS_INTENT_ABSOLUTE_COLORIMETRIC
+msgid "Absolute colorimentric"
+msgstr "აბსოლუტური კოლორიმეტრული"
+
+#. SUBMENU_ITEM_CMS_INTENT_SATURATION
+msgid "Saturation"
+msgstr "გაჯერებულობა"
+
+#. MENU_ITEM_CMS_GAMUT_CHECK
+msgid "Gamut check"
+msgstr "ფერთა გამის შემოწმება"
+
+#. MENU_ITEM_CMS_GAMUT_ALARM_COLOR
+msgid "Gamut alarm color"
+msgstr "ფერთა გამის განგაშის ფერი"
+
+#. SUBMENU_ITEM_CMS_COLOR_BLACK
+msgid "Black"
+msgstr "შავი"
+
+#. SUBMENU_ITEM_CMS_COLOR_GRAY
+msgid "Gray"
+msgstr "ნაცრისფერი"
+
+#. SUBMENU_ITEM_CMS_COLOR_WHITE
+msgid "White"
+msgstr "თეთრი"
+
+#. SUBMENU_ITEM_CMS_COLOR_RED
+msgid "Red"
+msgstr "წითელი"
+
+#. SUBMENU_ITEM_CMS_COLOR_GREEN
+msgid "Green"
+msgstr "მწვანე"
+
+#. SUBMENU_ITEM_CMS_COLOR_BLUE
+msgid "Blue"
+msgstr "ლურჯი"
+
+#. MENU_ITEM_COUNTER_LEN_INACTIVE
+msgid "inactive"
+msgstr "არააქტიური"
+
+#. MENU_ITEM_TIFF_COMP_NONE
+msgid "no compression"
+msgstr "შეკუმშვის გარეშე"
+
+#. MENU_ITEM_TIFF_COMP_CCITTRLE
+msgid "CCITT 1D Huffman compression"
+msgstr "CCITT 1D ჰაფმანის შეკუმსვა"
+
+#. MENU_ITEM_TIFF_COMP_CCITFAX3
+msgid "CCITT Group 3 fax compression"
+msgstr "CCITT ჯგუფი 3 ფაქსის შეკუმშვა"
+
+#. MENU_ITEM_TIFF_COMP_CCITFAX4
+msgid "CCITT Group 4 fax compression"
+msgstr "CCITT ჯგუფი 4 ფაქსის შეკუმშვა"
+
+#. MENU_ITEM_TIFF_COMP_JPEG
+msgid "JPEG DCT compression"
+msgstr "JPEG DCT შეკუმშვა"
+
+#. MENU_ITEM_TIFF_COMP_PACKBITS
+msgid "pack bits"
+msgstr "packbits"
+
+#. MENU_ITEM_TIFF_COMP_DEFLATE
+msgid "deflate"
+msgstr "deflate"
+
+#. MENU_ITEM_RANGE_SCALE
+msgid "Slider (Scale)"
+msgstr "ჩოჩია (მასშტაბი)"
+
+#. MENU_ITEM_RANGE_SCROLLBAR
+msgid "Slider (Scrollbar)"
+msgstr "ჩოჩია (გადახვევის ზოლი)"
+
+#. MENU_ITEM_RANGE_SPINBUTTON
+msgid "Spinbutton"
+msgstr "Spinbutton"
+
+#. MENU_ITEM_RANGE_SCALE_SPIN
+msgid "Scale and Spinbutton"
+msgstr "მასშტაბი და Spinbutton"
+
+#. MENU_ITEM_RANGE_SCROLL_SPIN
+msgid "Scrollbar and Spinbutton"
+msgstr "გადახვევის ღილაკი და Spinbutton"
+
+#. MENU_ITEM_LINEART_MODE_STANDARD
+msgid "Standard options window (lineart)"
+msgstr "სტანდარტული მორგების ფანჯარა (ხაზებით ხატვა)"
+
+#. MENU_ITEM_LINEART_MODE_XSANE
+msgid "XSane main window (lineart)"
+msgstr "XSane-ის მთავარი ფანჯარა (ხაზებით ხატვა)"
+
+#. MENU_ITEM_LINEART_MODE_GRAY
+msgid "XSane main window (grayscale->lineart)"
+msgstr "XSane-ის მთავარი ფანჯარა (ნაცრისფერი->ხაზებით ხატვა)"
+
+#. MENU_ITEM_SELECTION_NONE
+msgid "(none)"
+msgstr "(არცერთი)"
+
+#. MENU_ITEM_FILETYPE_BY_EXT
+msgid "by ext"
+msgstr "გაფართოებთ"
+
+#. MENU_ITEM_PRESET_AREA_ADD_SEL
+msgid "Add selection to list"
+msgstr "მონიშნულის ჩამატება სიაში"
+
+#. MENU_ITEM_MEDIUM_ADD
+msgid "Add medium definition"
+msgstr "მატარებლის აღწერის დამატება"
+
+#. MENU_ITEM_RENAME
+msgid "Rename item"
+msgstr "ობიექტის მოცილება"
+
+#. MENU_ITEM_DELETE
+msgid "Delete item"
+msgstr "ჩანაწერის წაშლა"
+
+#. MENU_ITEM_MOVE_UP
+msgid "Move item up"
+msgstr "ჩანაწერის აწევა"
+
+#. MENU_ITEM_MOVE_DWN
+msgid "Move item down"
+msgstr "ჩანაწერის ჩამოწევა"
+
+#. MENU_ITEM_AUTH_NONE
+msgid "no authentication"
+msgstr "ავთენტიკაციის გარეშე"
+
+#. MENU_ITEM_AUTH_POP3
+msgid "POP3 before SMTP"
+msgstr "POP3 SMTP-მდე"
+
+#. MENU_ITEM_AUTH_ASMTP_PLAIN
+msgid "ASMTP Plain"
+msgstr "ASMTP უბრალო"
+
+#. MENU_ITEM_AUTH_ASMTP_LOGIN
+msgid "ASMTP Login"
+msgstr "ASMTP შესვლით"
+
+#. MENU_ITEM_AUTH_ASMTP_CRAM_MD5
+msgid "ASMTP CRAM-MD5"
+msgstr "ASMTP CRAM-MD5"
+
+#. MENU_ITEM_CMS_FUNCTION_EMBED_SCANNER_ICM_PROFILE
+msgid "Embed scanner ICM profile"
+msgstr "სკანერის ICM პროფილის ჩაშენენება"
+
+#. MENU_ITEM_CMS_FUNCTION_CONVERT_TO_SRGB
+msgid "Convert to sRGB"
+msgstr "გადაყვანა sRGB-ში"
+
+#. MENU_ITEM_FUNCTION_CONVERT_TO_WORKING_CS
+msgid "Convert to working color space"
+msgstr "გადაყვანა სამუშაო ფერთა სივრცეში"
+
+#. PROGRESS_SCANNING
+msgid "Scanning"
+msgstr "სკანირება"
+
+#. PROGRESS_RECEIVING_FRAME_DATA
+#, c-format
+msgid "Receiving %s data"
+msgstr "%s-ის მონაცემების მიღება"
+
+#. PROGRESS_PAGE
+msgid "page"
+msgstr "პანელი"
+
+#. PROGRESS_TRANSFERRING_DATA
+msgid "Transferring image"
+msgstr "გამოსახულების გადაცემა"
+
+#. PROGRESS_ROTATING_DATA
+msgid "Rotating image"
+msgstr "გამოსახულების შებრუნება"
+
+#. PROGRESS_MIRRORING_DATA
+msgid "Mirroring image"
+msgstr "გამოსახულების ანარეკლი"
+
+#. PROGRESS_PACKING_DATA
+msgid "Packing image"
+msgstr "გამოსახულების შეფუთვა"
+
+#. PROGRESS_CONVERTING_DATA
+msgid "Converting image"
+msgstr "გამოსახულების გადაყვანა"
+
+#. PROGRESS_SAVING_DATA
+msgid "Saving image"
+msgstr "გამოსახულების შენახვა"
+
+#. PROGRESS_CLONING_DATA
+msgid "Cloning image"
+msgstr "გამოსახულების კლონირება"
+
+#. PROGRESS_SCALING_DATA
+msgid "Scaling image"
+msgstr "გამოსახულების გადიდება"
+
+#. PROGRESS_DESPECKLING_DATA
+msgid "Despeckling image"
+msgstr "გამოსახულებიდან ლაქების მოცილება"
+
+#. PROGRESS_BLURING_DATA
+msgid "Bluring image"
+msgstr "გამოსახულების დაბინდვა"
+
+#. PROGRESS_OCR
+msgid "OCR in progress"
+msgstr "მიმდინარეობს OCR"
+
+#. PROGRESS_ICM_CONVERSION
+msgid "converting colors"
+msgstr "ფერების გადაყვანა"
+
+#. DESC_SCAN_START
+msgid "Start scan <Ctrl-Enter>"
+msgstr "სკანირების დაწყება <Ctrl-Enter>"
+
+#. DESC_SCAN_CANCEL
+msgid "Cancel scan <ESC>"
+msgstr "სკანირების გაუქმება <ESC>"
+
+#. DESC_PREVIEW_ACQUIRE
+msgid "Acquire preview scan <Alt-p>"
+msgstr "სკანირების მინიატურის მიღება <Alt-p>"
+
+#. DESC_PREVIEW_CANCEL
+msgid "Cancel preview scan <Alt-ESC>"
+msgstr "მინიატურის სკანირების გაუქმება <Alt-ESC>"
+
+#. DESC_XSANE_MODE
+msgid ""
+"viewer-<Ctrl-v>, save-<Ctrl-s>, photocopy-<Ctrl-c>, multipage-<Ctrl-m>, fax-"
+"<Ctrl-f> or e-mail-<Ctrl-e>"
+msgstr ""
+"დამთვალიერებელი-<Ctrl-v>, შენახვა-<Ctrl-s>, ფოტოასლი-<Ctrl-c>, "
+"მრავალგვერდიანი-<Ctrl-m>, ფაქსი-<Ctrl-f>, ან ელფოსტა-<Ctrl-e>"
+
+#. DESC_XSANE_MEDIUM
+msgid ""
+"Select source medium type.\n"
+"To rename, reorder or delete an entry use context menu (alternate mouse "
+"button).\n"
+"To create a medium enable the option edit medium definition in preferences "
+"menu."
+msgstr ""
+"აირჩიეთ წყარო მატარებლის ტიპი.\n"
+"ჩანაწერის სახელის გადასარქმევად, გადასალაგებლად, ან წასაშლელად გამოიყენეთ "
+"კონტექსტური მენიუ (მარჯვენა თაგუნას ღილაკი).\n"
+"მატარებლის შესაქმნელად ჩართეთ მორგების მენიუში ჩართეთ პარამეტრი 'მატარებლის "
+"აღწერის ჩასწორება'."
+
+#. DESC_FILENAME_COUNTER_STEP
+msgid "Value that is added to filenamecounter after scan"
+msgstr "მნიშვნელობა, რომელიც ფაილის სახელის მთვლელს სკანირების შემდეგ ემატება"
+
+#. DESC_BROWSE_FILENAME
+msgid "Browse for image filename"
+msgstr "გამოსახულების ფაილის სახელის პოვნა"
+
+#. DESC_FILENAME
+msgid "Filename for scanned image"
+msgstr "დასკანერებული გამოსახულების ფაილის სახელი"
+
+#. DESC_FILETYPE
+msgid ""
+"Type of image format, the suitable filename extension is automatically added "
+"to the filename"
+msgstr ""
+"გამოსახულების ფორმატის ტიპი. შესაბამისი გაფართოება ფაილის სახელს ავტომატურად "
+"ემატება"
+
+#. DESC_FAXPROJECT
+msgid "Enter fax project directory name"
+msgstr "შეიყვანეთ ფაქსის პროექტის საქაღალდის სახელი"
+
+#. DESC_FAXPAGENAME
+msgid "Enter new name for faxpage"
+msgstr "შეიყვანეთ ახალი სახელი ფაქსის გვერდისთვის"
+
+#. DESC_FAXRECEIVER
+msgid "Enter receiver phone number or address"
+msgstr "შეიყვანეთ მიმღების ტელეფონის ნომერი, ან მისამართი"
+
+#. DESC_FAX_PROJECT_BROWSE
+msgid "Browse for fax project directory"
+msgstr "ფაქსის პროექტის საქაღალდის პოვნა"
+
+#. DESC_EMAIL_PROJECT
+msgid "Enter e-mail project directory name"
+msgstr "შეიყვანეთ ელფოსტის პროექტის საქაღალდის სახელი"
+
+#. DESC_EMAIL_IMAGENAME
+msgid "Enter new name for e-mail image"
+msgstr "შეიყვანეთ ახალი სახელი ელფოსტის გამოსახულებისთვის"
+
+#. DESC_EMAIL_RECEIVER
+msgid "Enter e-mail address"
+msgstr "შეიყვანეთ ელფოსტის მისამართი"
+
+#. DESC_EMAIL_PROJECT_BROWSE
+msgid "Browse for email project directory"
+msgstr "ელფოსტის პროექტის საქაღალდის მოძებნა"
+
+#. DESC_EMAIL_SUBJECT
+msgid "Enter subject of e-mail"
+msgstr "შეიყვანეთ ელფოსტის თემა"
+
+#. DESC_EMAIL_FILETYPE
+msgid "Select filetype for image attachments"
+msgstr "აირჩიეთ ფაილის ტიპი მიმაგრებული გამოსახულებებისთვის"
+
+#. DESC_MULTIPAGE_PROJECT
+msgid "Enter multipage project directory name"
+msgstr "შეიყვანეთ მრავალგვერდიანი პროექტის საქაღალდის სახელი"
+
+#. DESC_MULTIPAGE_PROJECT_BROWSE
+msgid "Browse for multipage project directory"
+msgstr "მრავალგვერდიანი პროექტის საქაღალდის მოძებნა"
+
+#. DESC_MULTIPAGE_FILETYPE
+msgid "Select filetype for multipage file"
+msgstr "აირჩიეთ ფაილის ტიპი მრავალგვერდიანი ფაილისთვის"
+
+#. DESC_PRESET_AREA_RENAME
+msgid "Enter new name for preset area"
+msgstr "შეიყვანეთ ახალი სახელი პრესეტის არესთვის"
+
+#. DESC_PRESET_AREA_ADD
+msgid "Enter name for new preset area"
+msgstr "შეიყვანეთ სახელი ახალი პრესეტის არესთვის"
+
+#. DESC_MEDIUM_RENAME
+msgid "Enter new name for medium definition"
+msgstr "შეიყვანეთ ახალი სახელი მატარებლის აღწერისთვის"
+
+#. DESC_MEDIUM_ADD
+msgid "Enter name for new medium definition"
+msgstr "შეიყვანეთ სახელი ახალი მატარებლის აღწერისთვის"
+
+#. DESC_PRINTER_SELECT
+msgid "Select printerdefinition <Shift-F1/F2/...>"
+msgstr "პრინტერის აღწერის არჩევა <Shift-F1/F2/...>"
+
+#. DESC_RESOLUTION
+msgid "Set scan resolution"
+msgstr "სკანირების გარჩევადობის დაყენება"
+
+#. DESC_RESOLUTION_X
+msgid "Set scan resolution for x direction"
+msgstr "სკანირების გარჩევადობის დაყენება x მიმართულებისთვის"
+
+#. DESC_RESOLUTION_Y
+msgid "Set scan resolution for y direction"
+msgstr "სკანირების გარჩევადობის დაყენება y მიმართულებისთვის"
+
+#. DESC_ZOOM
+msgid "Set zoomfactor"
+msgstr "გადიდების კოეფიციენტის დაყენება"
+
+#. DESC_ZOOM_X
+msgid "Set zoomfactor for x direction"
+msgstr "გადიდების კოეფიციენტის დაყენება x მიმართულებისთვის"
+
+#. DESC_ZOOM_Y
+msgid "Set zoomfactor for y direction"
+msgstr "გადიდების კოეფიციენტის დაყენება y მიმართულებისთვის"
+
+#. DESC_COPY_NUMBER
+msgid "Set number of copies"
+msgstr "დააყენეთ ასლების რაოდენობა"
+
+#. DESC_NEGATIVE
+msgid "Negative: Invert colors for scanning negatives <Ctrl-n>"
+msgstr "ნეგატივი: ფერების ინვერსია ნეგატივის სკანირებისთვის <Ctrl-n>"
+
+#. DESC_GAMMA
+msgid "Set gamma value"
+msgstr "გამის მნიშვნელობის დაყენება"
+
+#. DESC_GAMMA_R
+msgid "Set gamma value for red component"
+msgstr "გამის მნიშვნელობის დაყენება წითელი კომპონენტისთვის"
+
+#. DESC_GAMMA_G
+msgid "Set gamma value for green component"
+msgstr "გამის მნიშვნელობის დაყენება მწვანე კომპონენტისთვის"
+
+#. DESC_GAMMA_B
+msgid "Set gamma value for blue component"
+msgstr "გამის მნიშვნელობის დაყენება ლურჯი კომპონენტისთვის"
+
+#. DESC_BRIGHTNESS
+msgid "Set brightness"
+msgstr "სიკაშკაშის დაყენება"
+
+#. DESC_BRIGHTNESS_R
+msgid "Set brightness for red component"
+msgstr "სიკაშკაშის მნიშვნელობის დაყენება წითელი კომპონენტისთვის"
+
+#. DESC_BRIGHTNESS_G
+msgid "Set brightness for green component"
+msgstr "სიკაშკაშის მნიშვნელობის დაყენება მწვანე კომპონენტისთვის"
+
+#. DESC_BRIGHTNESS_B
+msgid "Set brightness for blue component"
+msgstr "სიკაშკაშის მნიშვნელობის დაყენება ლურჯი კომპონენტისთვის"
+
+#. DESC_CONTRAST
+msgid "Set contrast"
+msgstr "კონტრასტის დაყენება"
+
+#. DESC_CONTRAST_R
+msgid "Set contrast for red component"
+msgstr "კონტრასტის დაყენება წითელი კომპონენტისთვის"
+
+#. DESC_CONTRAST_G
+msgid "Set contrast for green component"
+msgstr "კონტრასტის დაყენება მწვანე კომპონენტისთვის"
+
+#. DESC_CONTRAST_B
+msgid "Set contrast for blue component"
+msgstr "კონტრასტის დაყენება ლურჯი კომპონენტისთვის"
+
+#. DESC_THRESHOLD
+msgid "Set threshold"
+msgstr "ზღვრის დაყენება"
+
+#. DESC_RGB_DEFAULT
+msgid ""
+"RGB default: Set enhancement values for red, green and blue to default "
+"values <Ctrl-b>:\n"
+" gamma = 1.0\n"
+" brightness = 0\n"
+" contrast = 0"
+msgstr ""
+"RGB ნაგულისხმევი: დააყენეთ გაუმჯობესების მნიშვნელობები წითლისთვის, "
+"მწვანისთვის და ლურჯისთვის ნაგულისხმევ მნიშვნელობებზე <Ctrl-b>:\n"
+" გამა = 1.0\n"
+" სიკაშკაშე = 0\n"
+" კონტრასტი = 0"
+
+#. DESC_ENH_AUTO
+msgid "Autoadjust gamma, brightness and contrast <Ctrl-a>"
+msgstr "გამის, სიკაშკაშისა და კონტრასტის ავტომატური გასწორება <Ctrl-a>"
+
+#. DESC_ENH_DEFAULT
+msgid ""
+"Set default enhancement values <Ctrl-0>:\n"
+"gamma = 1.0\n"
+"brightness = 0\n"
+"contrast = 0"
+msgstr ""
+"ნაგულისხმევი გაუმჯობესების მნიშვნელობების დაყენება <Ctrl-0>:\n"
+"გამა = 1.0\n"
+"სიკაშკაშე = 0\n"
+"კონტრასტი = 0"
+
+#. DESC_ENH_RESTORE
+msgid "Restore enhancement values from preferences <Ctrl-r>"
+msgstr "გაუმჯობესების მნიშვნელობების აღდგენა პარამეტრებიდან <Ctrl-r>"
+
+#. DESC_ENH_STORE
+msgid "Store active enhancement values to preferences <Ctrl-+>"
+msgstr "აქტიური გაუმჯობესების მნიშვნელობების პარამეტრებში შენახვა <Ctrl-+>"
+
+#. DESC_HIST_INTENSITY
+msgid "Show histogram of intensity/gray <Alt-i>"
+msgstr "ინტენსივობის/ნაცრისფრის ჰისტოგრამის ჩვენება <Alt-i>"
+
+#. DESC_HIST_RED
+msgid "Show histogram of red component <Alt-r>"
+msgstr "წითელი კომპონენტის ჰისტოგრამის ჩვენება <Alt-i>"
+
+#. DESC_HIST_GREEN
+msgid "Show histogram of green component <Alt-g>"
+msgstr "მწვანე კომპონენტის ჰისტოგრამის ჩვენება <Alt-i>"
+
+#. DESC_HIST_BLUE
+msgid "Show histogram of blue component <Alt-b>"
+msgstr "ლურჯი histogram of blue component <Alt-b>"
+
+#. DESC_HIST_PIXEL
+msgid "Display mode: show histogram with lines instead of pixels <Alt-m>"
+msgstr "ჩვენების რეჟიმი: ჰისტოგრამის ჩვენება ხაზებით პიქსელების მაგიერ <Alt-m>"
+
+#. DESC_HIST_LOG
+msgid "Show logarithm of pixelcount <Alt-l>"
+msgstr "პიქსელების დათვლის ალგორითმის ჩვენება <Alt-l>"
+
+#. DESC_PRINTER_SETUP
+msgid "Select definition to change"
+msgstr "აირჩიეთ შესაცვლელი აღწერა"
+
+#. DESC_PRINTER_NAME
+msgid "Define a name for the selection of this definition"
+msgstr "აღწერეთ სახელი ამ აღწერის მონიშნულისთვის"
+
+#. DESC_PRINTER_COMMAND
+msgid "Enter command to be executed in copy mode (e.g. \"lpr\")"
+msgstr "შეიყვანეთ ბრძანება კოპირების რეჟიმში გასაშვებად (მაგ: \"lpr\")"
+
+#. DESC_COPY_NUMBER_OPTION
+msgid "Enter option for copy numbers"
+msgstr "პარამეტრი ასლების რაოდენობისთვის"
+
+#. DESC_PRINTER_LINEART_RESOLUTION
+msgid ""
+"Resolution with which lineart images are printed and saved in postscript"
+msgstr ""
+"გარჩევადობა, რომელშიც ხაზებით დახატული გამოსახულებების დაბეჭდვა და "
+"PostScript-ში შენახვა ხდება"
+
+#. DESC_PRINTER_GRAYSCALE_RESOLUTION
+msgid ""
+"Resolution with which grayscale images are printed and saved in postscript"
+msgstr ""
+"გარჩევადობა, რომელშიც ნაცრისფერი გამოსახულებების დაბეჭდვა და PostScript-ში "
+"შენახვა ხდება"
+
+#. DESC_PRINTER_COLOR_RESOLUTION
+msgid "Resolution with which color images are printed and saved in postscript"
+msgstr ""
+"გარჩევადობა, რომელშიც ფერადი გამოსახულებების დაბეჭდვა და PostScript-ში "
+"შენახვა ხდება"
+
+#. DESC_PRINTER_WIDTH
+#. DESC_FAX_WIDTH
+msgid "Width of printable area"
+msgstr "დასაბეჭდი არეს სიგანე"
+
+#. DESC_PRINTER_HEIGHT
+#. DESC_FAX_HEIGHT
+msgid "Height of printable area"
+msgstr "დასაბეჭდი არეს სიმაღლე"
+
+#. DESC_PRINTER_LEFTOFFSET
+#. DESC_FAX_LEFTOFFSET
+msgid "Left offset from the edge of the paper to the printable area"
+msgstr "მარცხენა წანაცვლება ფურცლის წიბოდან დაბეჭდვად არემდე"
+
+#. DESC_PRINTER_BOTTOMOFFSET
+#. DESC_FAX_BOTTOMOFFSET
+msgid "Bottom offset from the edge of the paper to the printable area"
+msgstr "ქვედა წანაცვლება ფურცლის წიბოდან დაბეჭდვად არემდე"
+
+#. DESC_PRINTER_GAMMA
+msgid "Additional gamma value for photocopy"
+msgstr "დამატებითი გამის მნიშვნელობა ფოტოასლისთვის"
+
+#. DESC_PRINTER_GAMMA_RED
+msgid "Additional gamma value for red component for photocopy"
+msgstr "დამატებითი გამის მნიშვნელობა ფოტოასლის წითელი კომპონენტისთვის"
+
+#. DESC_PRINTER_GAMMA_GREEN
+msgid "Additional gamma value for green component for photocopy"
+msgstr "დამატებითი გამის მნიშვნელობა ფოტოასლის მწვანე კომპონენტისთვის"
+
+#. DESC_PRINTER_GAMMA_BLUE
+msgid "Additional gamma value for blue component for photocopy"
+msgstr "დამატებითი გამის მნიშვნელობა ფოტოასლის ლურჯი კომპონენტისთვის"
+
+#. DESC_PRINTER_EMBED_CSA
+msgid "Creates a postsciptfile that contains the ICM profile of the scanner"
+msgstr "შექმნის PostScript-ის ფაილს, რომელიც სკანერის ICM პროფილს შეიცავს"
+
+#. DESC_PRINTER_EMBED_CRD
+msgid "Creates a postsciptfile that contains the ICM profile of the printer"
+msgstr "შექმნის PostScript-ის ფაილს, რომელიც პრინტერის ICM პროფილს შეიცავს"
+
+#. DESC_PRINTER_CMS_BPC
+msgid "Applies black point compensation"
+msgstr "გადაატარებს შავი წერტილის კომპენსაციას"
+
+#. DESC_PRINTER_PS_FLATEDECODED
+msgid ""
+"Create zlib compressed postscript image for printer (flatedecode).\n"
+"The printer has to understand postscript level 3!"
+msgstr ""
+"zlip-ით შეკუმშული PostScript გამოსახულების შექმნა (flatedecode).\n"
+"პრინტერს უნდა ესმოდეს PostScript-ის მესამე დონე!"
+
+#. DESC_TMP_PATH
+msgid "Path to temp directory"
+msgstr "დროებითი საქაღალდის ბილიკი"
+
+#. DESC_BUTTON_TMP_PATH_BROWSE
+msgid "Browse for temporary directory"
+msgstr "დროებითი საქაღალდის პოვნა"
+
+#. DESC_JPEG_QUALITY
+msgid ""
+"Quality in percent if image is saved as JPEG or TIFF with JPEG compression"
+msgstr ""
+"ხარისხი პროცენტებში, თუ გამოსახულების შენახვა JPEG-ში, ან TIFF-ში, მაგრამ "
+"JPEG-ის შეკუმშვით ხდება"
+
+#. DESC_PNG_COMPRESSION
+msgid "Compression if image is saved as PNG"
+msgstr "შეკუმშვა, თუ გამოსახულების შენახვა PNG ფორმატში ხდება"
+
+#. DESC_FILENAME_COUNTER_LEN
+msgid "Minimum length of counter in filename"
+msgstr "მთვლელის მინიმალური სიგრძე ფაილის სახელში"
+
+#. DESC_TIFF_ZIP_COMPRESSION
+msgid "Compression rate for zip compressed TIFF (deflate)"
+msgstr "შეკუმშვის დონე zip-ით შეკუმშული TIFF ფორმატისთვის (deflate)"
+
+#. DESC_TIFF_COMPRESSION_16
+msgid "Compression type if 16 bit image is saved as TIFF"
+msgstr ""
+"შეკუმშვის ტიპი, თუ ხდება 16-ბიტიანი გამოსახულების შენახვა ფორმატში TIFF"
+
+#. DESC_TIFF_COMPRESSION_8
+msgid "Compression type if 8 bit image is saved as TIFF"
+msgstr "შეკუმშვის ტიპი, თუ ხდება 8-ბიტიანი გამოსახულების შენახვა ფორმატში TIFF"
+
+#. DESC_TIFF_COMPRESSION_1
+msgid "Compression type if lineart image is saved as TIFF"
+msgstr ""
+"შეკუმშვის ტიპი, თუ ხდება ხაზებით დახატული გამოსახულების შენახვა ფორმატში TIFF"
+
+#. DESC_SAVE_DEVPREFS_AT_EXIT
+msgid "Save device dependant preferences in default file at exit of xsane"
+msgstr ""
+"მოწყობილობაზე დამოკიდებული პარამეტრების ჩაწერა ნაგულისხმევ ფაილში xsane-დან "
+"გასვლისას"
+
+#. DESC_OVERWRITE_WARNING
+msgid "Warn before overwriting an existing file"
+msgstr "გაფრთხილება არსებული ფაილის თავზე გადაწერამდე"
+
+#. DESC_SKIP_EXISTING
+msgid ""
+"If filename counter is automatically increased, used numbers are skipped"
+msgstr ""
+"თუ ფაილის სახელის მთვლელი ავტომატურად იზრდება, გამოყენებული რიცხვები "
+"გამოტოვებული იქნება"
+
+#. DESC_SAVE_PS_FLATEDECODED
+msgid ""
+"compress postscript image with zlib algorithm (flatedecode). When you want "
+"to print such a file your printer has to understand postscript level 3"
+msgstr ""
+"PostScript გამოსახულების შეკუმშვა ალგორითმით zlip (flatedecode). როცა "
+"მოგინდებათ, ასეთი ფაილი დაბეჭდოთ, თქვენს პრინტერს უნდა ესმოდეს PostScript-ის "
+"მესამე დონე"
+
+#. DESC_SAVE_PDF_FLATEDECODED
+msgid "compress PDF image with zlib algorithm (flatedecode)."
+msgstr "PDF გამოსახულებების შეკუმშვა ალგორითმით zlib (flatedecode)."
+
+#. DESC_SAVE_PNM16_AS_ASCII
+msgid ""
+"When a 16 bit image shall be saved in PNM format then use ASCII format "
+"instead of binary format. The binary format is a new format that is not "
+"supported by all programs. The ASCII format is supported by more programs "
+"but it produces really huge files!!!"
+msgstr ""
+"როცა მოხდება 16 ბიტიანი გამოსახულების შენახვა PNM ფორმატში, ბინარულის მაგიერ "
+"გამოყენებული იქნება ASCII ფორმატი. ბინარული ფორმატი ახალია და ყველა "
+"პროგრამის მიერ მხარდაჭერილი არაა. ASCII ფორმატი მხარდაჭერილია მეტი პროგრამის "
+"მიერ, მაგრამ ფაილები, მართლაც, უზარმაზარი გამოდის!!!"
+
+#. DESC_REDUCE_16BIT_TO_8BIT
+msgid ""
+"If scanner sends image with 16 bits/channel save image with 8 bits/channel"
+msgstr ""
+"თუ სკანერი გამოაგზავნის 16-ბიტი/არხით, გამოსახულების 8 ბიტი/არხით შენახვა"
+
+#. DESC_PSFILE_WIDTH
+msgid "Width of paper for postscript files"
+msgstr "ქაღალდის სიგანე PostScript-ის ფაილებისთვის"
+
+#. DESC_PSFILE_HEIGHT
+msgid "Height of paper for postscript files"
+msgstr "ქაღალდის სიმაღლე PostScript-ის ფაილებისთვის"
+
+#. DESC_PSFILE_LEFTOFFSET
+msgid ""
+"Left offset from the edge of the paper to the usable area for postscript "
+"files"
+msgstr ""
+"მარცხენა წანაცვლება ფურცლის წიბოდან გამოყენებად არემდე PostScript "
+"ფაილებისთვის"
+
+#. DESC_PSFILE_BOTTOMOFFSET
+msgid ""
+"Bottom offset from the edge of the paper to the usable area for postscript "
+"files"
+msgstr ""
+"ქვედა წანაცვლება ფურცლის წიბოდან გამოყენებად არემდე PostScript ფაილებისთვის"
+
+#. DESC_MAIN_WINDOW_FIXED
+msgid "Use fixed main window size or scrolled, resizable main window"
+msgstr "ფიქსირებული, ან გადახვევადი, ზომაცვლადი მთავარი ფანჯრის გამოყენება"
+
+#. DESC_DISABLE_GIMP_PREVIEW_GAMMA
+msgid "Disable preview gamma when XSane runs as GIMP plugin"
+msgstr ""
+"მინიატურის გამის გამორთვა, როცა XSane GIMP-ის დამატების სახითაა გაშვებული"
+
+#. DESC_PREVIEW_COLORMAP
+msgid "Use an own colormap for preview if display depth is 8 bpp"
+msgstr ""
+"საკუთარი ფერთა რუკის გამოყენება მინიატურისთვის, თუ ჩვენების სიღრმე 8 bpp-ს "
+"წარმოადგენს"
+
+#. DESC_SHOW_RANGE_MODE
+msgid "Select how a range is displayed"
+msgstr "აირჩიეთ, როგორ ხდება შუალედის ჩვენება"
+
+#. DESC_PREVIEW_OVERSAMPLING
+msgid "Value with which the calculated preview resolution is multiplied"
+msgstr "მნიშვნელობა, რომელზეც გამოთვლილი მინიატურის გარჩევადობა გამრავლდება"
+
+#. DESC_PREVIEW_GAMMA
+msgid "Set gamma correction value for preview image"
+msgstr "გამის კორექციის მნიშვნელობა მინიატურის გამოსახულებისთვის"
+
+#. DESC_PREVIEW_GAMMA_RED
+msgid "Set gamma correction value for red component of preview image"
+msgstr ""
+"გამის კორექციის მნიშვნელობა მინიატურის გამოსახულების წითელი კომპონენტისთვის"
+
+#. DESC_PREVIEW_GAMMA_GREEN
+msgid "Set gamma correction value for green component of preview image"
+msgstr ""
+"გამის კორექციის მნიშვნელობა მინიატურის გამოსახულების მწვანე კომპონენტისთვის"
+
+#. DESC_PREVIEW_GAMMA_BLUE
+msgid "Set gamma correction value for blue component of preview image"
+msgstr ""
+"გამის კორექციის მნიშვნელობა მინიატურის გამოსახულების ლურჯი კომპონენტისთვის"
+
+#. DESC_LINEART_MODE
+msgid "Define the way XSane shall handle the threshold option"
+msgstr "აღწერეთ, როგორ უნდა დაამუშაოს XSane-მა ზღვრის პარამეტრი"
+
+#. DESC_GRAYSCALE_SCANMODE
+msgid ""
+"Select grayscale scanmode. This scanmode is used for lineart preview scan "
+"when transformation from grayscale to lineart is enabled"
+msgstr ""
+"ნაცრისფერი სკანირების რეჟიმის არჩევა. სკანირების რეჟიმი გამოიყენება ხაზებით "
+"ნახატის მინიატურის სკანირებისას, როცა ჩართულია ნაცრისფრიდან ხაზების ხატვაზე "
+"გადაყვანა"
+
+#. DESC_PREVIEW_THRESHOLD_MIN
+#, no-c-format
+msgid "The scanner's minimum threshold level in %"
+msgstr "სკანერის მინიმალური ზღვრის დონე %-ში"
+
+#. DESC_PREVIEW_THRESHOLD_MAX
+#, no-c-format
+msgid "The scanner's maximum threshold level in %"
+msgstr "სკანერის მაქსიმალური ზღვრის დონე %-ში"
+
+#. DESC_PREVIEW_THRESHOLD_MUL
+msgid ""
+"Multiplier to make XSane threshold range and scanner threshold range the same"
+msgstr ""
+"მამრავლი XSane-ის ზღვრის შუალედისა და სკანერის ზღვრის შუალედის გასატოლებლად"
+
+#. DESC_PREVIEW_THRESHOLD_OFF
+msgid ""
+"Offset to make XSane threshold range and scanner threshold range the same"
+msgstr ""
+"წანაცვლება XSane-ის ზღვრის შუალედისა და სკანერის ზღვრის შუალედის გასატოლებლად"
+
+#. DESC_ADF_PAGES_MAX
+msgid "Number of pages to scan"
+msgstr "დასასკანერებელი გვერდების რაოდენობა"
+
+#. DESC_PREVIEW_PIPETTE_RANGE
+msgid "dimension of square that is used to average color for pipette function"
+msgstr ""
+"კვადრატის ზომები, რომელიც პიპეტის ფუნქციის ფერის გასასაშუალოებლად გამოიყენება"
+
+#. DESC_DOC_VIEWER
+msgid ""
+"Enter command to be executed to display helpfiles, must be a HTML-viewer!"
+msgstr ""
+"შეიყვანეთ ბრძანება დახმარების ფაილების გასახსნელად. უნდა შეეძლოს HTML-ის "
+"რენდერი!"
+
+#. DESC_AUTOENHANCE_GAMMA
+msgid "Change gamma value when autoenhancement button is pressed"
+msgstr "გამის შეცვლა, როცა ავტოგაუმჯობესების ღილაკს დააჭერენ"
+
+#. DESC_PRESELECT_SCAN_AREA
+msgid "Select scan area after preview scan has finished"
+msgstr ""
+"სკანირების არეს მოშნივნა მას შემდეგ, რაც მინიატურის სკანირება დასრულდება"
+
+#. DESC_AUTOCORRECT_COLORS
+msgid "Do color correction after preview scan has finished"
+msgstr "ფერების კორექცია მინიატურის სკანირების დასრულების სემდეგ"
+
+#. DESC_RENDERING_INTENT
+msgid "Select rendering intent for preview and saving"
+msgstr "აირჩიეთ რენდერის დანიშნულება მინიატურისა და შენახვისთვის"
+
+#. DESC_CMS_BPC
+msgid "Apply black point compensation when color transformation is done"
+msgstr ""
+"შავი წერტილის კომპენსაციის გამოყენება, ფერების გარდაქმნის დასრულების შემდეგ"
+
+#. DESC_FAX_COMMAND
+msgid "Enter command to be executed in fax mode"
+msgstr "შეიყვანეთ ბრძანება ფაქსის რეჟიმში გასაშვებად"
+
+#. DESC_FAX_RECEIVER_OPT
+msgid "Enter option to specify receiver"
+msgstr "შეიყვანეთ პარამეტრი მიმღების მისათითებლად"
+
+#. DESC_FAX_POSTSCRIPT_OPT
+msgid "Enter option to specify postscript files following"
+msgstr "შეიყვანეთ პარამეტრი შემდეგი PostScript ფაილების მისათითებლად"
+
+#. DESC_FAX_NORMAL_OPT
+msgid "Enter option to specify normal mode (low resolution)"
+msgstr ""
+"შეიყვანეთ პარამეტრი ნორმალური რეჟიმის (დაბალი გარჩევადობა) მისათითებლად"
+
+#. DESC_FAX_FINE_OPT
+msgid "Enter option to specify fine mode (high resolution)"
+msgstr "შეიყვანეთ პარამეტრი ზუსტი რეჟიმის (მაღალი გარჩევადობა) მისათითებლად"
+
+#. DESC_FAX_VIEWER
+msgid "Enter command to be executed to view a fax"
+msgstr "შეიყვანეთ ბრძანება ფაქსის სანახავად"
+
+#. DESC_FAX_FINE_MODE
+msgid "Send fax with high vertical resolution (196 lpi instead of 98 lpi)"
+msgstr ""
+"ფაქსის გაგზავნა მაღალი ვერტიკალური გარჩევადობით (196 lpi 98lpi-ის მაგიერ)"
+
+#. DESC_FAX_PS_FLATEDECODED
+msgid "Create zlib compressed postscript image for fax (flatedecode)"
+msgstr ""
+"zlib-ით შეკუმშული postscript-ის გამოსახულების შექმნა ფაქსისთვის (flatedecode)"
+
+#. DESC_SMTP_SERVER
+msgid "IP Address or Domain name of SMTP server"
+msgstr "SMTP სერვერის IP მისამართი, ან დომენის სახელი"
+
+#. DESC_SMTP_PORT
+msgid "port to connect to SMTP server"
+msgstr "პორტი SMTP სერვერთან დასაკავშირებლად"
+
+#. DESC_EMAIL_FROM
+msgid "enter your e-mail address"
+msgstr "შეიყვანეთ თქვენი ელფოსტის მისამართი"
+
+#. DESC_EMAIL_REPLY_TO
+msgid "enter e-mail address for replied e-mails"
+msgstr "შეიყვანეთ ელფოსტის მისამართი პასუხი ელფოსტებისთვის"
+
+#. DESC_EMAIL_AUTHENTICATION
+msgid "Type of authentication before sending e-mail"
+msgstr "ავთენტიკაციის ტიპი ელფოსტის გაგზავნამდე"
+
+#. DESC_EMAIL_AUTH_USER
+msgid "user name for e-mail server"
+msgstr "მომხმარებლის სახელი ელფოსტის სერვერისთვის"
+
+#. DESC_EMAIL_AUTH_PASS
+msgid "password for e-mail server"
+msgstr "პაროლი ელფოსტის სერვერისთვის"
+
+#. DESC_POP3_SERVER
+msgid "IP Address or Domain name of POP3 server"
+msgstr "POP3 სერვერის IP მისამართი, ან დომენის სახელი"
+
+#. DESC_POP3_PORT
+msgid "port to connect to POP3 server"
+msgstr "პორტი POP3 სერვერთან დასაკავშირებლად"
+
+#. DESC_HTML_EMAIL
+msgid "E-mail is sent in HTML mode, place image with: <IMAGE>"
+msgstr "ელფოსტა იგზავნება HTML-ში. მოათავსეთ ზედ სურათები ჭდით: <IMAGE>"
+
+#. DESC_OCR_COMMAND
+msgid "Enter command to start OCR program"
+msgstr "შეიყვანეთ ბრძანება OCR პროგრამის გასაშვებად"
+
+#. DESC_OCR_INPUTFILE_OPT
+msgid "Enter option of the OCR program to define input file"
+msgstr "შეიყვანეთ OCR პროგრამის პარამეტრი შეყვანის ფაილის აღწერისთვის"
+
+#. DESC_OCR_OUTPUTFILE_OPT
+msgid "Enter option of the OCR program to define output file"
+msgstr "შეიყვანეთ OCR პროგრამის პარამეტრი გამოტანის ფაილის აღწერისთვის"
+
+#. DESC_OCR_USE_GUI_PIPE_OPT
+msgid "Define if the OCR program supports gui progress pipe"
+msgstr ""
+"განსაზღვრეთ, აქვს, თუ არა OCR პროგრამას გრაფიკული მიმდინარეობის არხის "
+"მხარდაჭერა"
+
+#. DESC_OCR_OUTFD_OPT
+msgid ""
+"Enter option of the OCR program to define output filedescripor in GUI mode"
+msgstr ""
+"შეიყვანეთ OCR პროგრამის პარამეტრი გრაფიკულ რეჟიმში გამოტანის ფაილის "
+"დესკრიპტორის აღწერისთვის"
+
+#. DESC_OCR_PROGRESS_KEYWORD
+msgid "Define Keyword that is used to mark progress information"
+msgstr ""
+"აღწერეთ საკვანძო სიტყვა, რომელიც მიმდინარეობის ინფორმაციის აღსანიშნად იქნება "
+"გამოყენებული"
+
+#. DESC_PERMISSION_READ
+msgid "read"
+msgstr "კითხვა"
+
+#. DESC_PERMISSION_WRITE
+msgid "write"
+msgstr "ჩაწერა"
+
+#. DESC_PERMISSION_SEARCH
+msgid "search"
+msgstr "ძებნა"
+
+#. DESC_ADD_BATCH
+msgid "Add selection for batch scan"
+msgstr "მონიშნულის ჩამატება პაკეტურ სკანირებაში"
+
+#. DESC_PIPETTE_WHITE
+msgid "Pick white point"
+msgstr "თეთრი წერტილის არჩევა"
+
+#. DESC_PIPETTE_GRAY
+msgid "Pick gray point"
+msgstr "ნაცრისფერი წერტილის არჩევა"
+
+#. DESC_PIPETTE_BLACK
+msgid "Pick black point"
+msgstr "შავი წერტილის არჩევა"
+
+#. DESC_ZOOM_FULL
+msgid "Use full scan area"
+msgstr "სრული სკანირების არეს გამოყენება"
+
+#. DESC_ZOOM_OUT
+#, no-c-format
+msgid "Zoom 20% out"
+msgstr "20%-ით დაპატარავება"
+
+#. DESC_ZOOM_IN
+msgid "Click at position to zoom to"
+msgstr "დააწკაპუნეთ გასადიდებელ ადგილას"
+
+#. DESC_ZOOM_AREA
+msgid "Zoom into selected area"
+msgstr "მონიშნულ ადგილზე გადიდება"
+
+#. DESC_ZOOM_UNDO
+msgid "Undo last zoom"
+msgstr "ბოლო გადიდების გაუქმება"
+
+#. DESC_FULL_PREVIEW_AREA
+msgid "Select visible area"
+msgstr "ხილული არეს მონიშვნა"
+
+#. DESC_AUTOSELECT_SCAN_AREA
+msgid "Autoselect scan area"
+msgstr "სკანირების არეს ავტომონისვნა"
+
+#. DESC_AUTORAISE_SCAN_AREA
+msgid "Autoraise scan area"
+msgstr "სკანირების არეს ავტოამოწევა"
+
+#. DESC_DELETE_IMAGES
+msgid "Delete preview image cache"
+msgstr "მინიატურის გამოსახულების კეშის წაშლა"
+
+#. DESC_PRESET_AREA
+msgid ""
+"Preset area:\n"
+"To add new area or edit an existing area use context menu (alternate mouse "
+"button)."
+msgstr ""
+"პრესეტის არე:\n"
+"გამოიყენეთ კონტექსტური მენიუ ახალი არეს დასამატებლად, ან არსებული არეს "
+"ჩასასწორებლად (თაგუნას სხვა ღილაკი)."
+
+#. DESC_ROTATION
+msgid "Rotate preview and scan"
+msgstr "მინიატურის მობრუნება და სკანირება"
+
+#. DESC_RATIO
+msgid "Aspect ratio of selection"
+msgstr "მონიშნულის გვერდების ფარდობა"
+
+#. DESC_PAPER_ORIENTATION
+msgid "Define image position for printing"
+msgstr "გამოსახულების პოზიციის აღწერა დასაბეჭდად"
+
+#. DESC_VIEWER_OCR
+msgid "Optical Character Recognition"
+msgstr "სიმბოლოების ოპტიკური ამოცნობა"
+
+#. DESC_VIEWER_UNDO
+msgid "Undo last change"
+msgstr "ბოლო ცვლილების დაბრუნება"
+
+#. DESC_VIEWER_CLONE
+msgid "Clone image"
+msgstr "გამოსახულების კლონირება"
+
+#. DESC_ROTATE90
+msgid "Rotate image 90 degrees"
+msgstr "გამოსახულების შებრუნება 90°-ით"
+
+#. DESC_ROTATE180
+msgid "Rotate image 180 degrees"
+msgstr "გამოსახულების 180°-ით შებრუნება"
+
+#. DESC_ROTATE270
+msgid "Rotate image 270 degrees"
+msgstr "გამოსახულების შებრუნება 270°-ით"
+
+#. DESC_MIRROR_X
+msgid "Mirror image at vertical axis"
+msgstr "გამოსახულების ანარეკლი ვერტიკალურ ღერძთან"
+
+#. DESC_MIRROR_Y
+msgid "Mirror image at horizontal axis"
+msgstr "გამოსახულების ანარეკლი ჰორიზონტალურ ღერძთან"
+
+#. DESC_VIEWER_ZOOM
+msgid "Zoom image"
+msgstr "გამოსახულების გადიდება"
+
+#. DESC_STORE_MEDIUM
+msgid "Store medium"
+msgstr "მატარებლის დამახსოვრება"
+
+#. DESC_DELETE_MEDIUM
+msgid "Delete active medium"
+msgstr "აქტიური მატარებლის წაშლა"
+
+#. DESC_SCALE_FACTOR
+msgid "Scale factor"
+msgstr "გადიდების კოეფიციენტი"
+
+#. DESC_X_SCALE_FACTOR
+msgid "X-Scale factor"
+msgstr "X-მასშტაბის კოეფიციენტი"
+
+#. DESC_Y_SCALE_FACTOR
+msgid "Y-Scale factor"
+msgstr "Y-მასშტაბის კოეფიციენტი"
+
+#. DESC_SCALE_WIDTH
+msgid "Scale image to width [pixels]"
+msgstr "გამოსახულების გადიდება სიგანემდე [პიქსელებში]"
+
+#. DESC_SCALE_HEIGHT
+msgid "Scale image to height [pixels]"
+msgstr "გამოსახულების გადიდება სიმაღლემდე [პიქსელებში]"
+
+#. DESC_BATCH_LIST_EMPTY
+msgid "Empty batch list"
+msgstr "პაკეტების სიის გასუფთავება"
+
+#. DESC_BATCH_LIST_SAVE
+msgid "Save batch list"
+msgstr "პაკეტების სიის შენახვა"
+
+#. DESC_BATCH_LIST_LOAD
+msgid "Load batch list"
+msgstr "პაკეტების სიის ჩატვირთვა"
+
+#. DESC_BATCH_RENAME
+msgid "Rename area"
+msgstr "არეს სახელის გადარქმევა"
+
+#. DESC_BATCH_ADD
+msgid "Add selected preview area to batch list"
+msgstr "მონიშნული მინიატურის არეს დამატება პაკეტების სიაში"
+
+#. DESC_BATCH_DEL
+msgid "Delete selected area from batch list"
+msgstr "მონიშნული არეს წაშლა პაკეტების სიიდან"
+
+#. DESC_AUTOMATIC
+msgid "Turns on automatic mode"
+msgstr "ჩართავს ავტომატურ რეჟიმს"
+
+#. DESC_BUTTON_SCANNER_DEFAULT_COLOR_ICM_PROFILE_BROWSE
+msgid "Browse for scanner default color ICM-profile"
+msgstr "სკანერის ნაგულისხმევი ფერადი ICM პროფილის ძებნა"
+
+#. DESC_BUTTON_SCANNER_DEFAULT_GRAY_ICM_PROFILE_BROWSE
+msgid "Browse for scanner default gray ICM-profile"
+msgstr "სკანერის ნაგულისხმევი ნაცრისფერი ICM პროფილის ძებნა"
+
+#. DESC_BUTTON_DISPLAY_ICM_PROFILE_BROWSE
+msgid "Browse for display ICM-profile"
+msgstr "ეკრანის ICM პროფილის ძებნა"
+
+#. DESC_BUTTON_PRINTER_ICM_PROFILE_BROWSE
+msgid "Browse for printer ICM-profile"
+msgstr "პრინტერის ICM პროფილის ძებნა"
+
+#. DESC_BUTTON_CUSTOM_PROOFING_ICM_PROFILE_BROWSE
+msgid "Browse for custom proofing ICM-profile"
+msgstr "ხელით შემოწმების ICM პროფილის ძებნა"
+
+#. DESC_BUTTON_WORKING_COLOR_SPACE_ICM_PROFILE_BROWSE
+msgid "Browse for working color space ICM-profile"
+msgstr "მუშა ფერის სივრცის ICM პროფილის ძებნა"
+
+#. ERR_HOME_DIR
+msgid "Failed to determine home directory:"
+msgstr "საწყისი საქაღალდის დადგენა შეუძლებელია:"
+
+#. ERR_CHANGE_WORKING_DIR
+msgid "Failed to change working directory to"
+msgstr "სამუშაო საქაღალდის შეცვლის შეცდომა მნიშვნელობაზე"
+
+#. ERR_FILENAME_TOO_LONG
+msgid "Filename too long"
+msgstr "ფაილის სახელი ძალიან გრძელია"
+
+#. ERR_CREATE_TEMP_FILE
+msgid ""
+"Could not create temporary file.\n"
+"Open Menue Preferences->Setup Tab Save and\n"
+"select a temporary directory where you have\n"
+"write permissions."
+msgstr ""
+"დროებითი ფაილის შექმნა შეუძლებელია.\n"
+"გახსენით მენიუ მორგება-> მორგება -> შენახვა\n"
+"და აირჩიეთ დროებითი საქაღალდე,\n"
+"სადაც ჩაწერის უფლება გაქვთ."
+
+#. ERR_SET_OPTION
+msgid "Failed to set value of option"
+msgstr "პარამეტრის მნიშვნელობის დაყენება ჩავარდა"
+
+#. ERR_GET_OPTION
+msgid "Failed to obtain value of option"
+msgstr "პარამეტრის მნიშვნელობის მიღება ჩავარდა"
+
+#. ERR_OPTION_COUNT
+msgid "Error obtaining option count"
+msgstr "პარამეტრების რაოდენობის მიღება ჩავარდა"
+
+#. ERR_DEVICE_OPEN_FAILED
+msgid "Failed to open device"
+msgstr "მოწყობილობის გახსნა ჩავარდა"
+
+#. ERR_NO_DEVICES
+msgid "no devices available"
+msgstr "მოწყობილობები მიუწვდომელია"
+
+#. ERR_DURING_READ
+msgid "Error during read:"
+msgstr "შეცდომა წაკითხვისას:"
+
+#. ERR_DURING_SAVE
+msgid "Error during save:"
+msgstr "შეცდომა შენახვისას:"
+
+#. ERR_BAD_DEPTH
+msgid "Can't handle depth"
+msgstr "სიღრმის დამუშავება შეუძლებელია"
+
+#. ERR_UNKNOWN_SAVING_FORMAT
+msgid "Unknown file format for saving"
+msgstr "უცნობი ფაილის ფორმატი შესანახად"
+
+#. ERR_OPEN_FAILED
+msgid "Failed to open"
+msgstr "გახსნის შეცდომა"
+
+#. ERR_CREATE_SECURE_FILE
+msgid "Could not create secure file (maybe a link does exist):"
+msgstr "დაცული ფაილის შექმნა შეუძლებელია (შეიძლება, ბმული არ არსებობს):"
+
+#. ERR_FAILED_PRINTER_PIPE
+msgid "Failed to open pipe for executing printercommand"
+msgstr "პრინტერის ბრძანების შესასრულებლად არხის გახსნის შეცდომა"
+
+#. ERR_FAILED_EXEC_PRINTER_CMD
+msgid "Failed to execute printercommand:"
+msgstr "პრინტერის ბრძანების შესრულება ჩავარდა:"
+
+#. ERR_FAILED_START_SCANNER
+msgid "Failed to start scanner:"
+msgstr "სკანერის გაშვება ჩავარდა:"
+
+#. ERR_FAILED_GET_PARAMS
+msgid "Failed to get parameters:"
+msgstr "პარამეტრების მიღება ჩავარდა:"
+
+#. ERR_NO_OUTPUT_FORMAT
+msgid "No output format given"
+msgstr "გამოტანის ფორმატი მითითებული არაა"
+
+#. ERR_NO_MEM
+msgid "out of memory"
+msgstr "არასაკმარისი მეხსიერება"
+
+#. ERR_TOO_MUCH_DATA
+msgid "Backend sends more image data than it defined in parameters"
+msgstr ""
+"უკანაბოლო აგზავნის მეტ გამოსახულების მონაცემებს, ვიდრე ეს პარამეტრებშია "
+"აღწერილი"
+
+#. ERR_LIBTIFF
+msgid "LIBTIFF reports error"
+msgstr "LIBTIFF-მა შეცდომა გადმოგვცა"
+
+#. ERR_LIBPNG
+msgid "LIBPNG reports error"
+msgstr "LIBPNG-მა შეცდომა გადმოგვცა"
+
+#. ERR_LIBJPEG
+msgid "LIBJPEG reports error"
+msgstr "LIBJPEG-მა შეცდომა გადმოგვცა"
+
+#. ERR_ZLIB
+msgid "ZLIB error or memory allocation problem"
+msgstr "ZLIB-ის შეცდომა, ან მეხსიერების გამოყოფის პრობლემა"
+
+#. ERR_UNKNOWN_TYPE
+msgid "unknown type"
+msgstr "უცნობი ტიპი"
+
+#. ERR_UNKNOWN_CONSTRAINT_TYPE
+msgid "unknown constraint type"
+msgstr "უცნობი შეზღუდვის ტიპი"
+
+#. ERR_OPTION_NAME_NULL
+msgid "Option has empty name (NULL)."
+msgstr "პარამეტრს აქვს ცარიელი სახელი (NULL)."
+
+#. ERR_BACKEND_BUG
+msgid "This is a backend bug. Please inform the author of the backend!"
+msgstr "ეს უკანაბოლოს შეცდომა. მისწერეთ უკანაბოლოს ავტორს!"
+
+#. ERR_FAILED_EXEC_DOC_VIEWER
+msgid "Failed to execute documentation viewer:"
+msgstr "დოკუმენტაციის დათვალიერების პროგრამის გაშვება ჩავარდა:"
+
+#. ERR_FAILED_EXEC_FAX_VIEWER
+msgid "Failed to execute fax viewer:"
+msgstr "ფაქსის დათვალიერების პროგრამის გაშვება ჩავარდა:"
+
+#. ERR_FAILED_EXEC_FAX_CMD
+msgid "Failed to execute fax command:"
+msgstr "ფაქსის ბრძანების გაშვება ჩავარდა:"
+
+#. ERR_FAILED_EXEC_OCR_CMD
+msgid "Failed to execute OCR command:"
+msgstr "OCR-ის ბრძანების გაშვება ჩავარდა:"
+
+#. ERR_BAD_FRAME_FORMAT
+msgid "bad frame format"
+msgstr "არასწორი კადრის ფორმატი"
+
+#. ERR_FAILED_SET_RESOLUTION
+msgid "unable to set resolution"
+msgstr "გარჩევადობის დაყენება შეუძლებელია"
+
+#. ERR_PASSWORD_FILE_INSECURE
+#, c-format
+msgid "Password file (%s) is insecure, use permission x00\n"
+msgstr "პაროლის ფაილი (%s) დაუცველია. გამოიყენეთ წვდომა x00\n"
+
+#. ERR_ERROR
+msgid "error"
+msgstr "შეცდომა"
+
+#. ERR_MAJOR_VERSION_NR_CONFLICT
+msgid "Sane major version number mismatch!"
+msgstr "Sane-ის ძირითადი ვერსიის ნომერი არ ემთხვევა!"
+
+#. ERR_XSANE_MAJOR_VERSION
+msgid "XSane major version ="
+msgstr "XSane-ის ძირითადი ვერსია ="
+
+#. ERR_BACKEND_MAJOR_VERSION
+msgid "backend major version ="
+msgstr "უკანაბოლოს ძირითადი ვერსია ="
+
+#. ERR_PROGRAM_ABORTED
+msgid "*** PROGRAM ABORTED ***"
+msgstr "*** პროგრამა შეწყდა ***"
+
+#. ERR_FAILED_ALLOCATE_IMAGE
+msgid "Failed to allocate image memory:"
+msgstr "გამოსახულებისთვის მეხსიერების გამოყოფა ჩავარდა:"
+
+#. ERR_PREVIEW_BAD_DEPTH
+msgid "Preview cannot handle bit depth"
+msgstr "მინიატურას ბიტური სიღრმის ატანა არ სეუძლია"
+
+#. ERR_GIMP_SUPPORT_MISSING
+msgid "GIMP support missing"
+msgstr "GIMP-ის მხარდაჭერა არ არსებობს"
+
+#. ERR_CREATE_FAX_PROJECT
+msgid "Could not create faxproject"
+msgstr "ფაქსის პროექტის შექმნა შეუძლებელია"
+
+#. WARN_COUNTER_UNDERRUN
+msgid "Filename counter underrun"
+msgstr "ფაილის სახელის მთვლელის არშევსება"
+
+#. WARN_NO_VALUE_CONSTRAINT
+msgid "warning: option has no value constraint"
+msgstr "გაფრთხილება: პარამეტრს მნიშვნელობის შეზღუდვა არ აქვს"
+
+#. WARN_XSANE_AS_ROOT
+msgid ""
+"You try to run XSane as ROOT, that really is DANGEROUS!\n"
+"\n"
+"Do not send any bug reports when you\n"
+"have any problems while running XSane as root:\n"
+"YOU ARE ALONE!"
+msgstr ""
+"ცდილობთ, XSane ROOT მომხმარებლით გაუშვათ, რაც *საშიშია*!\n"
+"\n"
+"ნუ მოგვწერთ ანგარიშებს შეცდომების შესახებ,\n"
+"თუ XSane-ის root-ით გაშვებისას შეცდომებს ნახავთ:\n"
+"*თქვენ მარტო ბრძანდებით*!"
+
+#. ERR_HEADER_ERROR
+msgid "Error"
+msgstr "შეცდომა"
+
+#. ERR_HEADER_WARNING
+msgid "Warning"
+msgstr "გაფრთხილება"
+
+#. ERR_HEADER_INFO
+msgid "Information"
+msgstr "ინფორმაცია"
+
+#. ERR_HEADER_CHILD_PROCESS_ERROR
+msgid "Child process error"
+msgstr "შვილი პროცესის შეცდომა"
+
+#. ERR_FAILED_CREATE_FILE
+msgid "Failed to create file:"
+msgstr "ფაილის შექმნის შეცდომა:"
+
+#. ERR_LOAD_DEVICE_SETTINGS
+msgid "Error while loading device settings:"
+msgstr "შეცდომა მოწყობილობის პარამეტრების ჩატვირთვისას:"
+
+#. ERR_NO_DRC_FILE
+msgid "is not a device-rc-file !!!"
+msgstr "ეს მოწყობილობის კონფიგურაციის ფაილი არაა !!!"
+
+#. ERR_NETSCAPE_EXECUTE_FAIL
+msgid "Failed to execute netscape!"
+msgstr "netscape-ის შესრულება ჩავარდა!"
+
+#. ERR_SENDFAX_RECEIVER_MISSING
+msgid "Send fax: no receiver defined"
+msgstr "ფაქსის გაგზავნა: მიმღები აღწერილი არაა"
+
+#. ERR_CREATED_FOR_DEVICE
+msgid "has been created for device"
+msgstr "შეიქმნა მოწყობილობისთვის"
+
+#. ERR_USED_FOR_DEVICE
+msgid "you want to use it for device"
+msgstr "გნებავთ, გამოიყენოთ მოწყობილობისთვის"
+
+#. ERR_MAY_CAUSE_PROBLEMS
+msgid "this may cause problems!"
+msgstr "ამას პრობლემების გამოწვევა შეუძლია!"
+
+#. WARN_UNSAVED_IMAGES
+#, c-format
+msgid "There are %d unsaved images"
+msgstr "არსებობს %d შეუნახავი გამოსახულება"
+
+#. WARN_FILE_EXISTS
+#, c-format
+msgid "File %s already exists"
+msgstr "ფაილის %s უკვე არსებობს"
+
+#. ERR_FILE_NOT_EXISTS
+#, c-format
+msgid "File %s does not exist"
+msgstr "ფაილი %s არ არსებობს"
+
+#. ERR_FILE_NOT_POSTSCRIPT
+#, c-format
+msgid "File %s is not a postscript file"
+msgstr "ფაილი %s PostScript-ის ფაილი არაა"
+
+#. ERR_UNSUPPORTED_OUTPUT_FORMAT
+#, c-format
+msgid "Unsupported %d-bit output format: %s"
+msgstr "მხარდაუჭერელი %d-ბიტიანი გამოტანის ფორმატი: %s"
+
+#. ERR_CMS_CONVERSION
+msgid "Error during CMS conversion:"
+msgstr "შეცდომა CMS-ის გადაყვანისას:"
+
+#. ERR_CMS_OPEN_ICM_FILE
+msgid "Could not open"
+msgstr "ვერ გავხსენი"
+
+#. CMS_SCANNER_ICM
+msgid "scanner ICM profile"
+msgstr "სკანერის ICM პროფილი"
+
+#. CMS_DISPLAY_ICM
+msgid "display ICM profile"
+msgstr "ეკრანის ICM პროფილი"
+
+#. CMS_PROOF_ICM
+msgid "proofing ICM profile"
+msgstr "ხელით შემოწმების ICM პროფილი"
+
+#. ERR_CMS_CREATE_TRANSFORM
+msgid "Could not create transform"
+msgstr "გარდაქმნის შექმნა შეუძლებელია"
+
+#. WARN_VIEWER_IMAGE_NOT_SAVED
+msgid "viewer image is not saved"
+msgstr "დამთვალიერებლის გამოსახულება შენახული არაა"
+
+#. FILE_FILTER_ALL_FILES
+msgid "All files"
+msgstr "ყველა ფაილი"
+
+#. FILE_FILTER_IMAGES
+msgid "Images"
+msgstr "გამოსახულებები"
+
+#. FILE_FILTER_XBL
+msgid "XSane batch list"
+msgstr "XSane-ის პაკეტების სია"
+
+#. FILE_FILTER_ICM
+msgid "ICC/ICM Profiles"
+msgstr "ICC/ICM პროფილები"
+
+#. FILE_FILTER_DRC
+msgid "XSane device preferences"
+msgstr "XSane-ის მოწყობილობის პარამეტრები"
+
+#. FILE_FILTER_RC
+msgid "XSane preferences"
+msgstr "XSane-ის მორგება"
+
+#. TEXT_USAGE
+msgid "Usage:"
+msgstr "გამოყენება:"
+
+#. TEXT_USAGE_OPTIONS
+msgid "[OPTION]... [DEVICE]"
+msgstr "[პარამეტრი]... [მოწყობილობა]"
+
+#. TEXT_HELP
+msgid ""
+"Start up graphical user interface to access SANE (Scanner Access Now Easy) "
+"devices.\n"
+"\n"
+"The format of [DEVICE] is backendname:devicefile (e.g. umax:/dev/scanner).\n"
+"[OPTION]... can be a combination of the following items:\n"
+" -h, --help                   display this help message and exit\n"
+" -v, --version                print version information\n"
+" -l, --license                print license information\n"
+"\n"
+" -d, --device-settings file   load device settings from file (without "
+"\".drc\")\n"
+"\n"
+" -V, --viewer                 start with viewer-mode active (default)\n"
+" -s, --save                   start with save-mode active\n"
+" -c, --copy                   start with copy-mode active\n"
+" -m, --multipage              start with multipage-mode active\n"
+" -f, --fax                    start with fax-mode active\n"
+" -e, --email                  start with e-mail-mode active\n"
+" -n, --no-mode-selection      disable menu for XSane mode selection\n"
+"\n"
+" -F, --Fixed                  fixed main window size (overwrite preferences "
+"value)\n"
+" -R, --Resizeable             resizable, scrolled main window (overwrite "
+"preferences value)\n"
+"\n"
+" -p, --print-filenames        print image filenames created by XSane\n"
+" -N, --force-filename name    force filename and disable user filename "
+"selection\n"
+"\n"
+" --display X11-display        redirect output to X11-display\n"
+" --no-xshm                    do not use shared memory images\n"
+" --sync                       request a synchronous connection with the X11 "
+"server"
+msgstr ""
+"გრაფიკული ინტერფეისის გაშვება SANE (Scanner Access Now Easy) მოწყობილობებთან "
+"წვდომისთვის.\n"
+"\n"
+"[მოწყობილობის] ფორმატია უკანაბოლოსსახელი:მოწყობილობისსახელი (მაგ: umax:/dev/"
+"scanner).\n"
+"[პარამეტრი] შეიძლება იყოს ერთ-ერთი, ან კომბინაცია:\n"
+"-h, --help                     ამ დახმარების შეტყობინების ჩვენება და გასვლა\n"
+"-v, --version                 ვერსიის ინფორმაციის გამოტანა\n"
+"-l, --license                   ლიცენზიის ინფორმაციის გამოტანა\n"
+"\n"
+"-d, --device-settings FILE  მოწყობილობის პარამეტრების ჩატვირთვა ფაილიდან "
+"(*.drc-ის გარეშე)\n"
+"\n"
+"-V, --viewer            viewer-mode ჩართულით გაშვება (ნაგულისხმევი)\n"
+"-s, --save                save-mode ჩართულით გაშვება\n"
+"-c, --copy               copy-mode ჩართულით გაშვება\n"
+"-m, --multipage     multipage-mode ჩართულით გაშვება\n"
+"-f, --fax                  fax-mode ჩართულით გაშვება\n"
+"-e, --email             e-mail-mode ჩართულით გაშვება\n"
+"-n, --no-mode-seletcion XSane-ის რეჟიმის არჩევის მენიუს გამორთვა\n"
+"\n"
+"-F, --fixed               ფიქსირებული მთავარი ფანჯრის ზომა (პარამეტრების "
+"მნიშვნელობის გადაფარვა)\n"
+"-R, --Resizeable      გადახვევადი, ზომაცვლადი მთავარი ფანჯარა (პარამეტრების "
+"მნიშვნელობის გადაფარვა)\n"
+"\n"
+"-p, --print-filenames    XSane-ის მიერ შექმნილი გამოსახულების ფაილის "
+"სახელების გამოტანა\n"
+"-N, --force-filename    ფაილის სახელის მითითება და მომხმარებლის არჩევნის "
+"გადაფარვა\n"
+"\n"
+"--display X11-display    გამოტანის გადამისამართება X11-display-ზე\n"
+"--no-xshm                    გამოსახულებებისთვის გაზიარებული მეხსიერების "
+"არგამოყენება\n"
+"--sync                           X11 სერვერთან სინქრონული კავშირის მოთხოვნა"
+
+#. strings for gimp plugin
+#. XSANE_GIMP_INSTALL_BLURB
+msgid "Front-end to the SANE interface"
+msgstr "SANE-ის ინტერფეისი წინაბოლო"
+
+#. XSANE_GIMP_INSTALL_HELP
+msgid ""
+"This function provides access to scanners and other image acquisition "
+"devices through the SANE (Scanner Access Now Easy) interface."
+msgstr ""
+"ეს ფუნქცია მოგაწვდით წვდომას სკანერებთან და სხვა გამოსახულების აღების "
+"მოწყობილობებთან SANE-ის (Scanner Access Now Easy) საშუალებით."
+
+#. Menu path must not be translated, this is done by the gimp. Only translate the text behind the last "/"
+#. XSANE_GIMP_MENU_DIALOG
+msgid "<Toolbox>/File/Acquire/XSane: Device dialog..."
+msgstr "<Toolbox>/File/Acquire/XSane:მოწყობილობის დიალოგი..."
+
+#. XSANE_GIMP_MENU
+msgid "<Toolbox>/File/Acquire/XSane: "
+msgstr "<Toolbox>/File/Acquire/XSane: "
+
+#. XSANE_GIMP_MENU_DIALOG_OLD
+msgid "<Toolbox>/Xtns/XSane/Device dialog..."
+msgstr "<Toolbox>/Xtns/XSane/მოწყობილობის დიალოგი..."
+
+#. XSANE_GIMP_MENU_OLD
+msgid "<Toolbox>/Xtns/XSane/"
+msgstr "<Toolbox>/Xtns/XSane/"
+
+#. HELP_NO_DEVICES
+msgid ""
+"Possible reasons:\n"
+"1) There really is no device that is supported by SANE\n"
+"2) Supported devices are busy\n"
+"3) The permissions for the device file do not allow you to use it - try as "
+"root\n"
+"4) The backend is not loaded by SANE (man sane-dll)\n"
+"5) The backend is not configured correctly (man sane-\"backendname\")\n"
+"6) Possibly there is more than one SANE version installed"
+msgstr ""
+"შესაძლო მიზეზები:\n"
+"1) ნამდვილად არ არსებობს მოწყობილობა SANE-ის მხარდაჭერით\n"
+"2) მხარდაჭერილი მოწყობილობები დაკავებულია\n"
+"3) მოწყობილობის ფაილის წვდომები არ გაძლევთ უფლებას, ის გამოიყენოთ - სცადეთ "
+"root-ით\n"
+"4) უკანაბოლო არ არის ჩატვირთული SANE-ში (man sane-dll)\n"
+"5) უკაბაბოლო არ არის მორგებული სწორად (man sane-\"უკანაბოლოსსახელი\")\n"
+"6) შესაძლოა დაყენებულია SANE-ის ერთზე მეტი ვერსია ვერსია"
+
+#. strings that are used in structures, so it is not allowed to use _()/gettext() here
+#. gettext_noop does mark these texts but does not change the string
+#. MENU_ITEM_SURFACE_FULL_SIZE
+msgid "full size"
+msgstr "სრული ზომა"
+
+#. MENU_ITEM_SURFACE_DIN_A3P
+msgid "DIN A3 port."
+msgstr "DIN A3 პორტ."
+
+#. MENU_ITEM_SURFACE_DIN_A3L
+msgid "DIN A3 land."
+msgstr "DIN A3 ლანდ."
+
+#. MENU_ITEM_SURFACE_DIN_A4P
+msgid "DIN A4 port."
+msgstr "DIN A4 პორტ."
+
+#. MENU_ITEM_SURFACE_DIN_A4L
+msgid "DIN A4 land."
+msgstr "DIN A4 ლანდ."
+
+#. MENU_ITEM_SURFACE_DIN_A5P
+msgid "DIN A5 port."
+msgstr "DIN A5 პორტ."
+
+#. MENU_ITEM_SURFACE_DIN_A5L
+msgid "DIN A5 land."
+msgstr "DIN A5 ლანდ."
+
+#. MENU_ITEM_SURFACE_13cmx18cm
+msgid "13cm x 18cm"
+msgstr "13სმ x 18სმ"
+
+#. MENU_ITEM_SURFACE_18cmx13cm
+msgid "18cm x 13cm"
+msgstr "18სმ x 13სმ"
+
+#. MENU_ITEM_SURFACE_10cmx15cm
+msgid "10cm x 15cm"
+msgstr "10cm x 15სმ"
+
+#. MENU_ITEM_SURFACE_15cmx10cm
+msgid "15cm x 10cm"
+msgstr "15სმ x 10სმ"
+
+#. MENU_ITEM_SURFACE_9cmx13cm
+msgid "9cm x 13cm"
+msgstr "9სმ x 13სმ"
+
+#. MENU_ITEM_SURFACE_13cmx9cm
+msgid "13cm x 9cm"
+msgstr "13სმ x 9სმ"
+
+#. MENU_ITEM_SURFACE_legal_P
+msgid "legal port."
+msgstr "იურიდიული პორტ."
+
+#. MENU_ITEM_SURFACE_legal_L
+msgid "legal land."
+msgstr "იურიდიული ლანდ."
+
+#. MENU_ITEM_SURFACE_letter_P
+msgid "letter port."
+msgstr "წერილი პორტ."
+
+#. MENU_ITEM_SURFACE_letter_L
+msgid "letter land."
+msgstr "წერილი ლანდ."
+
+#. MENU_ITEM_MEDIUM_FULL_COLOR_RANGE
+msgid "Full color range"
+msgstr "ფერების სრული დიაპაზონი"
+
+#. MENU_ITEM_MEDIUM_SLIDE
+msgid "Slide"
+msgstr "სლაიდი"
+
+#. MENU_ITEM_MEDIUM_STANDARD_NEG
+msgid "Standard negative"
+msgstr "სტანდარტული ნეგატივი"
+
+#. MENU_ITEM_MEDIUM_AGFA_NEG
+msgid "Agfa negative"
+msgstr "Agfa-ის ნეგატივი"
+
+#. MENU_ITEM_MEDIUM_AGFA_NEG_XRG200_4
+msgid "Agfa negative XRG 200-4"
+msgstr "Agfa-ის ნეგატივი XRG 200-4"
+
+#. MENU_ITEM_MEDIUM_AGFA_NEG_HDC_100
+msgid "Agfa negative HDC 100"
+msgstr "Agfa-ის ნეგატივი HDC 100"
+
+#. MENU_ITEM_MEDIUM_FUJI_NEG
+msgid "Fuji negative"
+msgstr "Fuji-ის ნეგატივი"
+
+#. MENU_ITEM_MEDIUM_KODAK_NEG
+msgid "Kodak negative"
+msgstr "Kodak-ის ნეგატივი"
+
+#. MENU_ITEM_MEDIUM_KONICA_NEG
+msgid "Konica negative"
+msgstr "Konica-ის ნეგატივი"
+
+#. MENU_ITEM_MEDIUM_KONICA_NEG_VX_100
+msgid "Konica negative VX 100"
+msgstr "Konica-ის ნეგატივი VX 100"
+
+#. MENU_ITEM_MEDIUM_ROSSMANN_NEG_HR_100
+msgid "Rossmann negative HR 100"
+msgstr "Rossmann-ის ნეგატივი HR 100"
+
+#. TEXT_PROJECT_STATUS_NOT_CREATED
+msgid "Project not created"
+msgstr "პროექტი არ შექმნილა"
+
+#. TEXT_PROJECT_STATUS_CREATED
+msgid "Project created"
+msgstr "პროექტი შეიქმნა"
+
+#. TEXT_PROJECT_STATUS_CHANGED
+msgid "Project changed"
+msgstr "პროექტი შეიცვალა"
+
+#. TEXT_PROJECT_STATUS_ERR_READ_PROJECT
+msgid "Error reading project"
+msgstr "პროექტის წაკითხვის შეცდომა"
+
+#. TEXT_PROJECT_STATUS_FILE_SAVING_ERROR
+msgid "Error saving file"
+msgstr "ფაილის შენახვის შეცდომა"
+
+#. TEXT_PROJECT_STATUS_FILE_SAVING
+msgid "Saving file"
+msgstr "ასლის ფაილები"
+
+#. TEXT_PROJECT_STATUS_FILE_SAVING_ABORTED
+msgid "Aborted saving file"
+msgstr "ფაილის შენახვა შეწყდა"
+
+#. TEXT_PROJECT_STATUS_FILE_SAVED
+msgid "File has been saved"
+msgstr "ფაილი შენახულია"
+
+#. TEXT_EMAIL_STATUS_POP3_CONNECTION_FAILED
+msgid "POP3 connection failed"
+msgstr "POP3-თან კავშირი ჩავარდა"
+
+#. TEXT_EMAIL_STATUS_POP3_LOGIN_FAILED
+msgid "POP3 login failed"
+msgstr "POP3-ით შესვლა ჩავარდა"
+
+#. TEXT_EMAIL_STATUS_ASMTP_AUTH_FAILED
+msgid "ASMTP authentication failed"
+msgstr "ASMTP-ში ავთენტიკაცია ჩავარდა"
+
+#. TEXT_EMAIL_STATUS_SMTP_CONNECTION_FAILED
+msgid "SMTP connection failed"
+msgstr "SMTP-ში ავთენტიკაცია ჩავარდა"
+
+#. TEXT_EMAIL_STATUS_SMTP_ERR_FROM
+msgid "From entry not accepted"
+msgstr "ჩანაწერი From მიუღებელია"
+
+#. TEXT_EMAIL_STATUS_SMTP_ERR_RCPT
+msgid "Receiver entry not accepted"
+msgstr "ჩანაწერი Rcpt To მიუღებელია"
+
+#. TEXT_EMAIL_STATUS_SMTP_ERR_DATA
+msgid "E-mail data not accepted"
+msgstr "ელფოსტის მონაცემები მიუღებელია"
+
+#. TEXT_EMAIL_STATUS_SENDING
+msgid "Sending e-mail"
+msgstr "ელფოსტის გაგზავნა"
+
+#. TEXT_EMAIL_STATUS_SENT
+msgid "E-mail has been sent"
+msgstr "ელფოსტა გაიგზავნა"
+
+#. TEXT_FAX_STATUS_QUEUEING_FAX
+msgid "Queueing fax"
+msgstr "ფაქსის რიგში დაყენება"
+
+#. TEXT_FAX_STATUS_FAX_QUEUED
+msgid "Fax is queued"
+msgstr "ფაქსი რიგშია"
+
+#. Sane backend messages
+msgid "flatbed scanner"
+msgstr "პლანშეტური სკანერი"
+
+msgid "frame grabber"
+msgstr "ფოტოსკანერი"
+
+msgid "handheld scanner"
+msgstr "ხელის სკანერი"
+
+msgid "still camera"
+msgstr "ფოტოკამერა"
+
+msgid "video camera"
+msgstr "ვიდეოკამერა2"
+
+msgid "virtual device"
+msgstr "ვირტუალური მოწყობილობა"
+
+msgid "Success"
+msgstr "წარმატება"
+
+msgid "Operation not supported"
+msgstr "ოპერაცია მხარდაჭერილი არაა"
+
+msgid "Operation was cancelled"
+msgstr "ოპერაცია გაუქმდა"
+
+msgid "Device busy"
+msgstr "მოწყობილობა დაკავებულია"
+
+msgid "Invalid argument"
+msgstr "არასწორი არგუმენტი"
+
+msgid "End of file reached"
+msgstr "მიღწეულია ფაილის ბოლო"
+
+msgid "Document feeder jammed"
+msgstr "დოკუმენტის მიმწოდებელი გაჭეილია"
+
+msgid "Document feeder out of documents"
+msgstr "დოკუმენტის მიმწოდებელში დოკუმენტები გათავდა"
+
+msgid "Scanner cover is open"
+msgstr "სკანერის თავსახური ახსნილია"
+
+msgid "Error during device I/O"
+msgstr "მოწყობილობასთან I/O-ის შეცდომა"
+
+msgid "Out of memory"
+msgstr "არასაკმარისი მეხსიერება"
+
+msgid "Access to resource has been denied"
+msgstr "რესურსთან წვდომა აკრძალულია"
