@@ -1677,8 +1677,10 @@ static void xsane_start_scan(void)
 
   if ((status == SANE_STATUS_NO_DOCS) && (xsane.adf_page_counter>0)) /* ADF out of docs but not first page */
   {
+    /* xsane_scan_done can reset adf_page_counter */
+    int page_count = xsane.adf_page_counter;
     xsane_scan_done(status); /* ok, stop multi image scan */
-    snprintf(buf, sizeof(buf), "%s %d", TEXT_ADF_PAGES_SCANNED, xsane.adf_page_counter);
+    snprintf(buf, sizeof(buf), "%s %d", TEXT_ADF_PAGES_SCANNED, page_count);
     xsane_back_gtk_info(buf, FALSE);
     xsane.adf_page_counter = 0;
    return;
