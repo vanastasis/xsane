@@ -6196,6 +6196,34 @@ void xsane_interface(int argc, char **argv)
 
 int main(int argc, char **argv)
 {
+
+#ifndef _WIN32
+  /*
+   * Preserve XSane window-position compatibility
+   *
+   * XSane 0.999 used GTK2.  On a Wayland desktop GTK2 applications
+   * run through XWayland, which provides the global coordinates that
+   * XSane's existing .drc window-position save/restore code requires.
+   *
+   * GTK3 otherwise selects its native Wayland backend, where
+   * gtk_window_get_position() cannot return meaningful global X/Y
+   * coordinates and gtk_window_move() cannot restore them.
+   *
+   * Preserve the historical XSane behaviour by preferring X11 when
+   * running inside a Wayland desktop.  An explicitly supplied
+   * GDK_BACKEND is respected, so:
+   *
+   *   GDK_BACKEND=wayland xsane
+   *
+   * can still be used to request native Wayland deliberately.
+   */
+  if (getenv("WAYLAND_DISPLAY") &&
+      (!getenv("GDK_BACKEND") || !*getenv("GDK_BACKEND")))
+  {
+    setenv("GDK_BACKEND", "x11", 1);
+  }
+#endif
+
   DBG_init();
 
   DBG(DBG_error, "This is xsane version %s\n", XSANE_VERSION);

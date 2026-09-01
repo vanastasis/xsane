@@ -740,13 +740,39 @@ static gboolean xsane_hist_configure_event_cb(GtkWidget *widget, GdkEventConfigu
   if (hist->surface)
     cairo_surface_destroy(hist->surface);
 
-  GtkRequisition wanted_size;
-  gtk_widget_get_preferred_size(widget, NULL, &wanted_size);
+  /*
+   * GTK3 histogram backing-surface fix:
+   *
+   * The old GTK3 port created the backing Cairo surface using the
+   * widget's preferred size.  The actual GtkDrawingArea can be wider
+   * or taller than that, leaving part of the widget outside the
+   * backing surface and producing black/stale rectangular artifacts.
+   *
+   * Always size the backing surface to the real allocation.
+   */
+  gint surface_width  = gtk_widget_get_allocated_width(widget);
+  gint surface_height = gtk_widget_get_allocated_height(widget);
+
+  if (event)
+  {
+    if (event->width > 0)
+      surface_width = event->width;
+
+    if (event->height > 0)
+      surface_height = event->height;
+  }
+
+  surface_width  = MAX(surface_width,  1);
+  surface_height = MAX(surface_height, 1);
+
+  DBG(DBG_info,
+      "histogram backing surface: %dx%d\n",
+      surface_width, surface_height);
 
   hist->surface = gdk_window_create_similar_surface(gtk_widget_get_window(widget),
                                                      CAIRO_CONTENT_COLOR,
-                                                     wanted_size.width  /* gtk_widget_get_allocated_width(widget)  */,
-                                                     wanted_size.height /* gtk_widget_get_allocated_height(widget) */);
+                                                     surface_width,
+                                                     surface_height);
 
   /* Initialize the surface to white */
   xsane_clear_histogram(hist);
@@ -763,11 +789,28 @@ static gboolean xsane_hist_draw_cb(GtkWidget *widget, cairo_t *cr, gpointer data
 
   DBG(DBG_proc, "xsane_hist_draw_cb\n");
 
-  if (!hist->surface) return FALSE;
+  /*
+   * Paint the complete widget background first.  This avoids exposed
+   * GTK theme areas if the backing surface has not yet caught up with
+   * a resize/configure event.
+   */
+  GtkAllocation allocation;
+  gtk_widget_get_allocation(widget, &allocation);
 
+  GtkStyleContext *style = gtk_widget_get_style_context(widget);
+  gtk_render_background(style, cr,
+                        0, 0,
+                        allocation.width,
+                        allocation.height);
+
+  if (!hist->surface)
+    return FALSE;
+
+  cairo_save(cr);
   cairo_set_operator(cr, CAIRO_OPERATOR_SOURCE);
   cairo_set_source_surface(cr, hist->surface, 0, 0);
   cairo_paint(cr);
+  cairo_restore(cr);
 
   return FALSE;
 }
@@ -1878,23 +1921,23 @@ static void xsane_enhancement_update(void)
 
   xsane.block_enhancement_update = TRUE;
 
-  gtk_adjustment_set_value(GTK_ADJUSTMENT(xsane.gamma_widget),      xsane.gamma);
-  gtk_adjustment_set_value(GTK_ADJUSTMENT(xsane.brightness_widget), xsane.brightness);
-  gtk_adjustment_set_value(GTK_ADJUSTMENT(xsane.contrast_widget),   xsane.contrast);
+  gtk_range_set_value(GTK_RANGE(xsane.gamma_widget),      xsane.gamma);
+  gtk_range_set_value(GTK_RANGE(xsane.brightness_widget), xsane.brightness);
+  gtk_range_set_value(GTK_RANGE(xsane.contrast_widget),   xsane.contrast);
 
   if ( (xsane.xsane_channels > 1) && (!xsane.enhancement_rgb_default) )
   {
-    gtk_adjustment_set_value(GTK_ADJUSTMENT(xsane.gamma_red_widget),      xsane.gamma_red);
-    gtk_adjustment_set_value(GTK_ADJUSTMENT(xsane.brightness_red_widget), xsane.brightness_red);
-    gtk_adjustment_set_value(GTK_ADJUSTMENT(xsane.contrast_red_widget),   xsane.contrast_red);
+    gtk_range_set_value(GTK_RANGE(xsane.gamma_red_widget),      xsane.gamma_red);
+    gtk_range_set_value(GTK_RANGE(xsane.brightness_red_widget), xsane.brightness_red);
+    gtk_range_set_value(GTK_RANGE(xsane.contrast_red_widget),   xsane.contrast_red);
 
-    gtk_adjustment_set_value(GTK_ADJUSTMENT(xsane.gamma_green_widget),      xsane.gamma_green);
-    gtk_adjustment_set_value(GTK_ADJUSTMENT(xsane.brightness_green_widget), xsane.brightness_green);
-    gtk_adjustment_set_value(GTK_ADJUSTMENT(xsane.contrast_green_widget),   xsane.contrast_green);
+    gtk_range_set_value(GTK_RANGE(xsane.gamma_green_widget),      xsane.gamma_green);
+    gtk_range_set_value(GTK_RANGE(xsane.brightness_green_widget), xsane.brightness_green);
+    gtk_range_set_value(GTK_RANGE(xsane.contrast_green_widget),   xsane.contrast_green);
 
-    gtk_adjustment_set_value(GTK_ADJUSTMENT(xsane.gamma_blue_widget),      xsane.gamma_blue);
-    gtk_adjustment_set_value(GTK_ADJUSTMENT(xsane.brightness_blue_widget), xsane.brightness_blue);
-    gtk_adjustment_set_value(GTK_ADJUSTMENT(xsane.contrast_blue_widget),   xsane.contrast_blue);
+    gtk_range_set_value(GTK_RANGE(xsane.gamma_blue_widget),      xsane.gamma_blue);
+    gtk_range_set_value(GTK_RANGE(xsane.brightness_blue_widget), xsane.brightness_blue);
+    gtk_range_set_value(GTK_RANGE(xsane.contrast_blue_widget),   xsane.contrast_blue);
   }
 
   xsane.block_enhancement_update = FALSE;

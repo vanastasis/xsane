@@ -1046,8 +1046,8 @@ static void preview_display_image(Preview *p)
   {
     p->image_height   = p->image_y;
 
-    p->image_data_raw = realloc(p->image_data_raw, 6 * (guint) p->image_width * (guint) p->image_height);
-    p->image_data_enh = realloc(p->image_data_enh, 3 * (guint) p->image_width * (guint) p->image_height);
+    p->image_data_raw = realloc(p->image_data_raw, (size_t) 6 * (size_t) p->image_width * (size_t) p->image_height);
+    p->image_data_enh = realloc(p->image_data_enh, (size_t) 3 * (size_t) p->image_width * (size_t) p->image_height);
     assert(p->image_data_raw);
     assert(p->image_data_enh);
   }
@@ -1199,8 +1199,8 @@ static int preview_increment_image_y(Preview *p)
 
   if (p->params.lines <= 0 && p->image_y >= p->image_height) /* backend said it does not know image height */
   {
-    size_t offset = (size_t) (3 * p->image_width*p->image_height);
-    size_t extra_size = (size_t) (3 * 32 * p->image_width);
+    size_t offset = (size_t) 3 * (size_t) p->image_width * (size_t) p->image_height;
+    size_t extra_size = (size_t) 3 * (size_t) 32 * (size_t) p->image_width;
     p->image_height += 32;
 
     p->image_data_raw = realloc(p->image_data_raw, (offset + extra_size) * 2);
@@ -1689,9 +1689,65 @@ static int preview_get_memory(Preview *p)
     p->preview_row = 0;
   }
 
-  p->image_data_raw = malloc((size_t) (6 * p->image_width * p->image_height));
-  p->image_data_enh = malloc((size_t) (3 * p->image_width * p->image_height));
-  p->preview_row    = malloc((size_t) (3 * p->preview_window_width));
+  /*
+   * Calculate image allocation sizes using size_t from the beginning.
+   *
+   * The historical expression:
+   *
+   *   (size_t) (6 * width * height)
+   *
+   * performs the multiplication as signed int before the cast.  Large
+   * scanner images therefore overflow INT_MAX and may become a huge
+   * size_t allocation request, causing a false ENOMEM.
+   */
+  if ((p->image_width <= 0) || (p->image_height <= 0) ||
+      (p->preview_window_width <= 0))
+  {
+    DBG(DBG_error,
+        "invalid preview dimensions: image=%dx%d window_width=%d\n",
+        p->image_width, p->image_height, p->preview_window_width);
+    return -1;
+  }
+
+  const size_t image_width  = (size_t) p->image_width;
+  const size_t image_height = (size_t) p->image_height;
+  const size_t window_width = (size_t) p->preview_window_width;
+
+  if (image_width > SIZE_MAX / image_height)
+  {
+    DBG(DBG_error,
+        "preview pixel-count overflow: %zu x %zu\n",
+        image_width, image_height);
+    return -1;
+  }
+
+  const size_t pixels = image_width * image_height;
+
+  if ((pixels > SIZE_MAX / 6) ||
+      (pixels > SIZE_MAX / 3) ||
+      (window_width > SIZE_MAX / 3))
+  {
+    DBG(DBG_error,
+        "preview allocation-size overflow: pixels=%zu window_width=%zu\n",
+        pixels, window_width);
+    return -1;
+  }
+
+  const size_t raw_size = pixels * 6;
+  const size_t enh_size = pixels * 3;
+  const size_t row_size = window_width * 3;
+
+  DBG(DBG_info,
+      "preview allocation: %zux%zu pixels=%zu raw=%zu enh=%zu row=%zu total=%zu bytes\n",
+      image_width, image_height, pixels,
+      raw_size, enh_size, row_size,
+      raw_size + enh_size + row_size);
+
+  errno = 0;
+
+  p->image_data_raw = malloc(raw_size);
+  p->image_data_enh = malloc(enh_size);
+  p->preview_row    = malloc(row_size);
 
   if ( (!p->image_data_raw) || (!p->image_data_enh) || (!p->preview_row) )
   {
@@ -1721,8 +1777,8 @@ static int preview_get_memory(Preview *p)
     return -1; /* error */
   }
 
-  memset(p->image_data_raw, 0x80, (size_t) (6*p->image_width*p->image_height)); /* clean memory */
-  memset(p->image_data_enh, 0x80, (size_t) (3*p->image_width*p->image_height)); /* clean memory */
+  memset(p->image_data_raw, 0x80, raw_size); /* clean memory */
+  memset(p->image_data_enh, 0x80, enh_size); /* clean memory */
 
   return 0; /* ok */
 }
@@ -1847,8 +1903,8 @@ static void preview_scan_start(Preview *p)
   }
   else if (p->scanning == FALSE) /* single pass scan or first run in 3 pass mode */
   {
-    memset(p->image_data_raw, 0x80, (size_t) (6*p->image_width*p->image_height)); /* clean memory */
-    memset(p->image_data_enh, 0x80, (size_t) (3*p->image_width*p->image_height)); /* clean memory */
+    memset(p->image_data_raw, 0x80, (size_t) 6 * (size_t) p->image_width * (size_t) p->image_height); /* clean memory */
+    memset(p->image_data_enh, 0x80, (size_t) 3 * (size_t) p->image_width * (size_t) p->image_height); /* clean memory */
   }
 
   /* we do not have any active selection (image is redrawn while scanning) */
@@ -4763,7 +4819,7 @@ static void preview_save_image_file(const Preview *p, FILE *out)
                  (int) time(NULL),
                  p->image_width, p->image_height);
 
-    fwrite(p->image_data_raw, 6, (size_t) (p->image_width*p->image_height), out);
+    fwrite(p->image_data_raw, 6, (size_t) p->image_width * (size_t) p->image_height, out);
     fclose(out);
   }
 }
@@ -5814,29 +5870,86 @@ static void preview_init_window_size(Preview* p)
 {
   DBG(DBG_proc, "preview_init_window_size\n");
 
-  int i;
-  gint min_width, min_height;
-  GdkRectangle geometry;
+  gint min_width = G_MAXINT;
+  gint min_height = G_MAXINT;
 
-  /* ensure preview window fits on displays, account for multi-head */
-  GdkRectangle workarea;
-  gdk_monitor_get_workarea(gdk_display_get_primary_monitor(gdk_display_get_default()), &workarea);
-  min_width = workarea.width;
-  min_height = workarea.height;
-
+  /*
+   * Handle monitor geometry robustly under GTK3/Wayland:
+   *
+   * gdk_display_get_primary_monitor() is allowed to return NULL.
+   * The old code passed that NULL directly to
+   * gdk_monitor_get_workarea(), leaving workarea undefined and
+   * producing negative/garbage preview dimensions.
+   *
+   * Instead inspect every valid monitor and choose dimensions that
+   * fit on all attached displays.
+   */
   GdkDisplay *display = gdk_display_get_default();
-  for (i = 0; i < gdk_display_get_n_monitors(display); i++)
+
+  if (display)
   {
-    GdkMonitor *monitor = gdk_display_get_monitor(display, i);
-    gdk_monitor_get_geometry(monitor, &geometry);
-    min_width = MIN(min_width, geometry.width);
-    min_height = MIN(min_height, geometry.height);
+    const gint n_monitors = gdk_display_get_n_monitors(display);
+
+    for (gint i = 0; i < n_monitors; i++)
+    {
+      GdkMonitor *monitor = gdk_display_get_monitor(display, i);
+
+      if (monitor)
+      {
+        GdkRectangle workarea = { 0, 0, 0, 0 };
+
+        gdk_monitor_get_workarea(monitor, &workarea);
+
+        if ((workarea.width > 0) && (workarea.height > 0))
+        {
+          min_width  = MIN(min_width,  workarea.width);
+          min_height = MIN(min_height, workarea.height);
+        }
+      }
+    }
   }
 
-  p->preview_window_width  = (int) (0.3 * min_width);
-  p->preview_window_height = (int) (0.5 * min_height);
+  /*
+   * Fallback for compositors/backends that do not expose a usable
+   * monitor workarea at this stage of window construction.
+   */
+  if ((min_width == G_MAXINT) || (min_height == G_MAXINT) ||
+      (min_width <= 0) || (min_height <= 0))
+  {
+    GdkScreen *screen = gdk_screen_get_default();
 
-  gtk_widget_set_size_request(GTK_WIDGET(p->window), p->preview_window_width, p->preview_window_height);
+    if (screen)
+    {
+      min_width  = gdk_screen_get_width(screen);
+      min_height = gdk_screen_get_height(screen);
+    }
+  }
+
+  /*
+   * Final defensive fallback.  Never allow undefined or negative
+   * geometry to enter the preview calculations.
+   */
+  if (min_width <= 0)
+  {
+    min_width = 1024;
+  }
+
+  if (min_height <= 0)
+  {
+    min_height = 768;
+  }
+
+  p->preview_window_width  = MAX(320, (int) (0.3 * min_width));
+  p->preview_window_height = MAX(300, (int) (0.5 * min_height));
+
+  DBG(DBG_info,
+      "preview monitor geometry: usable=%dx%d initial-preview=%dx%d\n",
+      min_width, min_height,
+      p->preview_window_width, p->preview_window_height);
+
+  gtk_widget_set_size_request(GTK_WIDGET(p->window),
+                              p->preview_window_width,
+                              p->preview_window_height);
 
   DBG(DBG_info, "preview_init_window_size: width = %d, height = %d\n",
       p->preview_window_width, p->preview_window_height);
