@@ -328,7 +328,7 @@ static int xsane_device_preferences_save_values(Wire *w, SANE_Handle device)
           str_size = ((size_t) opt->size + 1024) & (size_t) ~1023;
 
           char *new_str = realloc(str, str_size);
-          if (new_str)
+          if (!new_str)
           {
             /* Malloc failed, so return an error. */
             w->status = ENOMEM;

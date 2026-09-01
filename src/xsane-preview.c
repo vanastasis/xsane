@@ -192,6 +192,7 @@ static void preview_transform_coordinate_window_to_image(const Preview *p, const
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
+static void preview_normalize_selection(Preview *p, gboolean update_drag_edges);
 static void preview_bound_selection(Preview *p);
 static void preview_draw_rect(Preview *p, cairo_t *cr, double coord[4], gboolean is_maximum);
 static void preview_draw_selection(Preview *p);
@@ -671,9 +672,71 @@ static void preview_transform_coordinate_window_to_image(const Preview *p, const
 
 /* ---------------------------------------------------------------------------------------------------------------------- */
 
+static void preview_normalize_selection(Preview *p, gboolean update_drag_edges)
+{
+ double tmp;
+
+  /*
+   * Keep selection coordinates canonical:
+   *
+   *   [0] <= [2]   left <= right
+   *   [1] <= [3]   top  <= bottom
+   *
+   * When an actively dragged edge crosses its opposite edge, move the
+   * active-edge index as well.  This preserves the stationary anchor and
+   * allows selections to be drawn/resized in every direction, including
+   * towards the scanner origin (0,0).
+   */
+  if (p->selection.coordinate[0] > p->selection.coordinate[2])
+  {
+    tmp = p->selection.coordinate[0];
+    p->selection.coordinate[0] = p->selection.coordinate[2];
+    p->selection.coordinate[2] = tmp;
+
+    if (update_drag_edges)
+    {
+      if (p->selection_xedge == 0)
+      {
+        p->selection_xedge = 2;
+      }
+      else if (p->selection_xedge == 2)
+      {
+        p->selection_xedge = 0;
+      }
+    }
+  }
+
+  if (p->selection.coordinate[1] > p->selection.coordinate[3])
+  {
+    tmp = p->selection.coordinate[1];
+    p->selection.coordinate[1] = p->selection.coordinate[3];
+    p->selection.coordinate[3] = tmp;
+
+    if (update_drag_edges)
+    {
+      if (p->selection_yedge == 1)
+      {
+        p->selection_yedge = 3;
+      }
+      else if (p->selection_yedge == 3)
+      {
+        p->selection_yedge = 1;
+      }
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------- */
+
 static void preview_bound_selection(Preview *p)
 {
   DBG(DBG_proc, "preview_bound_selection\n");
+
+  /*
+   * Backend, preset and restored selections must never be allowed to
+   * propagate reversed geometry to SANE.
+   */
+  preview_normalize_selection(p, FALSE);
 
   p->selection.active = ( (p->selection.coordinate[0] != p->selection.coordinate[2]) &&
                           (p->selection.coordinate[1] != p->selection.coordinate[3]) );
@@ -2826,6 +2889,12 @@ static gint preview_motion_event_handler(GtkWidget *window, GdkEvent *event, gpo
           p->selection.coordinate[p->selection_yedge] = preview_point[1];
         }
 
+        /*
+         * If the pointer crosses the opposite side of the selection,
+         * exchange the coordinates and continue dragging the new edge.
+         */
+        preview_normalize_selection(p, TRUE);
+
         if (p->ratio) /* forced preview ratio ? */
         {
           if ( (p->selection_xedge == 0) && (p->selection_yedge == 0) ) /* top left corner */
@@ -2838,11 +2907,11 @@ static gint preview_motion_event_handler(GtkWidget *window, GdkEvent *event, gpo
             {
               p->selection.coordinate[3] = p->scanner_surface[3];
 
-              const double height = geom_get_width_of_surface(p->selection.coordinate);
+              const double height = geom_get_height_of_surface(p->selection.coordinate);
               p->selection.coordinate[0] = p->selection.coordinate[2] - height * p->ratio;
             }
           }
-          else if ( (p->selection_xedge == 3) && (p->selection_yedge == 1) )/* top right corner */
+          else if ( (p->selection_xedge == 2) && (p->selection_yedge == 1) )/* top right corner */
           {
             const double width = geom_get_width_of_surface(p->selection.coordinate);
 
@@ -2852,7 +2921,7 @@ static gint preview_motion_event_handler(GtkWidget *window, GdkEvent *event, gpo
             {
               p->selection.coordinate[3] = p->scanner_surface[3];
 
-              const double height = geom_get_width_of_surface(p->selection.coordinate);
+              const double height = geom_get_height_of_surface(p->selection.coordinate);
               p->selection.coordinate[2] = p->selection.coordinate[0] + height * p->ratio;
             }
           }
@@ -2866,7 +2935,7 @@ static gint preview_motion_event_handler(GtkWidget *window, GdkEvent *event, gpo
             {
               p->selection.coordinate[1] = p->scanner_surface[1];
 
-              const double height = geom_get_width_of_surface(p->selection.coordinate);
+              const double height = geom_get_height_of_surface(p->selection.coordinate);
               p->selection.coordinate[0] = p->selection.coordinate[2] - height * p->ratio;
             }
           }
@@ -2880,7 +2949,7 @@ static gint preview_motion_event_handler(GtkWidget *window, GdkEvent *event, gpo
             {
               p->selection.coordinate[1] = p->scanner_surface[1];
 
-              const double height = geom_get_width_of_surface(p->selection.coordinate);
+              const double height = geom_get_height_of_surface(p->selection.coordinate);
               p->selection.coordinate[2] = p->selection.coordinate[0] + height * p->ratio;
             }
           }
@@ -2894,7 +2963,7 @@ static gint preview_motion_event_handler(GtkWidget *window, GdkEvent *event, gpo
             {
               p->selection.coordinate[3] = p->scanner_surface[3];
 
-              const double height = geom_get_width_of_surface(p->selection.coordinate);
+              const double height = geom_get_height_of_surface(p->selection.coordinate);
               p->selection.coordinate[0] = p->selection.coordinate[2] - height * p->ratio;
             }
           }
@@ -2908,13 +2977,13 @@ static gint preview_motion_event_handler(GtkWidget *window, GdkEvent *event, gpo
             {
               p->selection.coordinate[3] = p->scanner_surface[3];
 
-              const double height = geom_get_width_of_surface(p->selection.coordinate);
+              const double height = geom_get_height_of_surface(p->selection.coordinate);
               p->selection.coordinate[2] = p->selection.coordinate[0] + height * p->ratio;
             }
           }
           else if (p->selection_yedge == 1) /* top edge */
           {
-            const double height = geom_get_width_of_surface(p->selection.coordinate);
+            const double height = geom_get_height_of_surface(p->selection.coordinate);
 
             p->selection.coordinate[2] = p->selection.coordinate[0] + height * p->ratio;
 
@@ -2928,7 +2997,7 @@ static gint preview_motion_event_handler(GtkWidget *window, GdkEvent *event, gpo
           }
           else if (p->selection_yedge == 3) /* bottom edge */
           {
-            const double height = geom_get_width_of_surface(p->selection.coordinate);
+            const double height = geom_get_height_of_surface(p->selection.coordinate);
 
             p->selection.coordinate[2] = p->selection.coordinate[0] + height * p->ratio;
 
